@@ -1,0 +1,244 @@
+"""Tests für alle Produktionsschritte (ohne Netzwerk). Ausführen: python -m pytest -q"""
+from __future__ import annotations
+
+import copy
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from fcm.agents import scriptwriter, seo, virality  # noqa: E402
+from fcm.agents.visuals import THEMES, draw_icon, procedural_background  # noqa: E402
+from fcm.agents.voice import distribute, split_sentences  # noqa: E402
+from fcm.analytics.importers import _num, import_csv  # noqa: E402
+from fcm.analytics.store import Store  # noqa: E402
+from fcm.config import load_config  # noqa: E402
+from fcm.learning import optimizer  # noqa: E402
+from fcm.models import Scene, Script  # noqa: E402
+from fcm.pipeline import make_srt  # noqa: E402
+from fcm.render.frames import Renderer, format_number, parse_number  # noqa: E402
+from fcm.research import trends  # noqa: E402
+
+KRAKEN = ROOT / "examples" / "kraken_script.json"
+
+
+@pytest.fixture()
+def cfg():
+    return load_config()
+
+
+# ------------------------------------------------------------------ Trend-Research
+GOOGLE_RSS = """<?xml version="1.0"?><rss xmlns:ht="https://trends.google.com/trending/rss" version="2.0"><channel>
+<item><title>Nordlichter</title><ht:approx_traffic>200.000+</ht:approx_traffic><link>https://x</link>
+<ht:news_item><ht:news_item_title>Polarlichter heute Nacht über Deutschland sichtbar</ht:news_item_title></ht:news_item></item>
+<item><title>Bitcoin Kurs</title><ht:approx_traffic>50.000+</ht:approx_traffic></item></channel></rss>"""
+
+
+def test_parse_google_trends():
+    items = trends.parse_google_trends_rss(GOOGLE_RSS)
+    assert [i.title for i in items] == ["Nordlichter", "Bitcoin Kurs"]
+    assert items[0].score > items[1].score
+    assert items[0].meta["news"][0].startswith("Polarlichter")
+
+
+def test_parse_youtube_reddit_wiki_hn():
+    yt = trends.parse_youtube_videos({"items": [{"id": "abc", "snippet": {"title": "Psychologie Trick", "publishedAt": "2026-12-10T10:00:00Z"},
+                                                 "statistics": {"viewCount": "500000"}}]}, "youtube_trending")
+    assert yt[0].url.endswith("abc") and yt[0].meta["views"] == 500000
+    rd = trends.parse_reddit({"data": {"children": [{"data": {"title": "TIL that octopuses have three hearts", "score": 900,
+                                                              "permalink": "/r/x", "num_comments": 5}}]}}, "todayilearned")
+    assert rd[0].title == "octopuses have three hearts"
+    wk = trends.parse_wikipedia_top({"items": [{"articles": [{"article": "Hauptseite", "views": 9}, {"article": "Kraken", "views": 5}]}]}, 10)
+    assert [w.title for w in wk] == ["Kraken"]
+    hn = trends.parse_hackernews({"hits": [{"title": "New AI chip", "points": 300, "url": "u"}]})
+    assert hn[0].score == 1.0
+
+
+def test_rank_merges_sources_and_filters_sensitive(cfg):
+    items = [trends.TrendItem("Kraken haben drei Herzen", "reddit", 0.6),
+             trends.TrendItem("Kraken haben drei Herzen – warum?", "youtube_shorts", 0.5),
+             trends.TrendItem("Schauspieler gestorben", "google_trends", 1.0),
+             trends.TrendItem("Inflation und dein Geld", "google_trends", 0.4)]
+    ranked = trends.rank(items, cfg)
+    top = ranked[0]
+    assert "Kraken" in top["title"] and len(top["sources"]) == 2
+    assert next(r for r in ranked if "gestorben" in r["title"])["sensitive"]
+    assert next(r for r in ranked if "Inflation" in r["title"])["category"] == "Geld"
+
+
+def test_seeds_available(cfg):
+    assert len(trends.TrendResearcher(cfg).seeds()) > 10
+
+
+# ------------------------------------------------------------------ Skript & Viralität
+def test_example_script_valid_and_viral(cfg):
+    s = scriptwriter.load_script(KRAKEN)
+    assert scriptwriter.validate(s, cfg) == []
+    rep = virality.analyze(s, cfg)
+    assert rep.score >= 80, rep
+
+
+def test_bad_script_scores_low(cfg):
+    s = Script(topic="x", hook="", scenes=[Scene(text="Hallo und willkommen zu meinem Video, heute erzähle ich euch "
+                                                      "etwas über ein sehr interessantes Thema aus der Naturwissenschaft.",
+                                                 layout="fact")])
+    rep = virality.analyze(s, cfg)
+    assert rep.score < 50 and rep.issues
+
+
+def test_validation_errors(cfg):
+    s = Script(topic="x", hook="", scenes=[Scene(text="a", layout="chart", items=["a", "b"], values=[1])])
+    errs = scriptwriter.validate(s, cfg)
+    assert any("values" in e for e in errs)
+
+
+def test_offline_writer(cfg):
+    facts = ["Kraken haben drei Herzen.", "Ihr Blut ist blau, weil es Kupfer enthält.",
+             "Rund 500 Millionen Nervenzellen hat ein Krake.", "Zwei Drittel davon sitzen in den Armen."]
+    s = scriptwriter.write_offline(cfg, "Warum haben Kraken drei Herzen?", facts, {})
+    assert scriptwriter.validate(s, cfg) == []
+    assert s.scenes[0].layout == "hook" and s.scenes[-1].layout == "cta"
+    with pytest.raises(Exception):
+        scriptwriter.write_offline(cfg, "x", [], {})
+
+
+def test_paid_llm_disabled_by_default(cfg, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "dummy")
+    assert scriptwriter.llm_available(cfg) is False
+
+
+# ------------------------------------------------------------------ Voice / Untertitel
+def test_distribute_and_sentences():
+    w = distribute(["kurz", "Donaudampfschiff"], 1.0, 3.0)
+    assert w[0][1] == 1.0 and abs(w[-1][2] - 3.0) < 1e-9 and (w[1][2] - w[1][1]) > (w[0][2] - w[0][1])
+    assert split_sentences("Eins. Zwei? Drei!") == ["Eins.", "Zwei?", "Drei!"]
+
+
+def test_srt():
+    words = [{"text": "Hallo", "start": 0.0, "end": 0.4, "scene": 0}, {"text": "Welt.", "start": 0.4, "end": 0.9, "scene": 0}]
+    assert "00:00:00,000 --> 00:00:00,900" in make_srt(words)
+
+
+# ------------------------------------------------------------------ Rendering
+def test_numbers():
+    assert parse_number("500 Mio.")[1] == 500
+    assert parse_number("86,5 %")[1] == 86.5
+    assert parse_number("1.200")[1] == 1200
+    assert format_number(1200, 0, True) == "1.200"
+    assert format_number(86.5, 1, False) == "86,5"
+
+
+def test_icons_and_background():
+    for name in ["heart", "brain", "money", "clock", "eye", "bolt", "globe", "warning", "star", "rocket", "chart", "check", "cross", "?"]:
+        assert draw_icon(name, 64, (255, 255, 255)).size == (64, 64)
+    bg = procedural_background(108, 192, THEMES["midnight"], 1, "heart")
+    assert bg.size == (int(108 * 1.15), int(192 * 1.15))
+
+
+def test_renderer_all_layouts(tmp_path, cfg):
+    s = scriptwriter.load_script(KRAKEN)
+    s.scenes.append(Scene(text="Chart", layout="chart", headline="Vergleich", items=["A", "B"], values=[3, 7]))
+    s.scenes.append(Scene(text="Zitat", layout="quote", headline="Ein Satz"))
+    t, words, scenes = 0.0, [], []
+    for i, sc in enumerate(s.scenes):
+        bg = tmp_path / f"bg{i}.png"
+        procedural_background(216, 384, THEMES["neon"], i, sc.icon).save(bg)
+        sc.start, sc.end = t, t + 2.0
+        for k, tok in enumerate(sc.text.split()):
+            words.append({"text": tok, "start": t + 0.1 + k * 0.15, "end": t + 0.25 + k * 0.15, "scene": i})
+        scenes.append(dict(sc.__dict__, bg=str(bg)))
+        t += 2.0
+    plan = {"w": 216, "h": 384, "fps": 10, "duration": t, "theme": "neon", "render": dict(cfg.render),
+            "captions": dict(cfg.captions), "scenes": scenes, "words": words}
+    r = Renderer(plan)
+    for k in range(int(t * 10)):
+        im = r.frame(k / 10)
+        assert im.size == (216, 384)
+
+
+# ------------------------------------------------------------------ SEO
+def test_seo(cfg):
+    meta = seo.build(scriptwriter.load_script(KRAKEN), cfg, {}, 31.0)
+    assert len(meta["tiktok"]["hashtags"]) <= cfg.export.max_hashtags
+    assert meta["youtube_shorts"]["title"].endswith("#shorts") and "Quellen" in meta["youtube_shorts"]["description"]
+    assert "31 Sekunden" in meta["tiktok"]["caption"]
+
+
+# ------------------------------------------------------------------ Analytics & Lernen
+def test_number_parsing_import():
+    assert _num("12.345") == 12345 and _num("1,2K") == 1200 and _num("0:23") == 23 and _num("45,5%") == 45.5
+    assert _num("1.234,5") == 1234.5 and _num("") is None
+
+
+def test_csv_import(tmp_path):
+    st = Store(tmp_path / "t.sqlite")
+    st.add_video("v1", title="Warum Kraken drei Herzen haben", duration=30, features={}, created="2026-12-01")
+    csv = tmp_path / "tiktok.csv"
+    csv.write_text("Video title;Video views;Shares;New followers;Average watch time;Posted\n"
+                   "Warum Kraken drei Herzen haben #wissen;12.400;310;95;0:17;2026-12-01\n"
+                   "Unbekanntes Video;100;1;0;0:05;2026-12-02\n", encoding="utf-8")
+    res = import_csv(st, csv, "tiktok")
+    assert res == {"imported": 1, "unmatched": 1}
+    m = st.latest_metrics()[0]
+    assert m["views"] == 12400 and m["avg_watch_seconds"] == 17
+
+
+def test_learning_recovers_planted_effect(tmp_path, cfg, monkeypatch):
+    """Simulierte Daten mit eingebautem Effekt: 'shock'-Hooks sind besser -> Lernprozess muss das finden."""
+    import random
+    monkeypatch.setattr(optimizer, "resolve", lambda p: tmp_path / Path(p).name)
+    st = Store(tmp_path / "l.sqlite")
+    rnd = random.Random(3)
+    for k in range(40):
+        hs = ["shock", "question", "story"][k % 3]
+        q = {"shock": 75, "question": 50, "story": 30}[hs] + rnd.gauss(0, 5)
+        st.add_video(f"v{k}", title=f"V{k}", duration=30, virality=q, created="2026-12-01",
+                     features={"hook_style": hs, "category": "Natur"})
+        st.add_metrics(f"v{k}", "tiktok", "2026-12-10", views=int(1000 * q), shares=int(q * 3), follows=int(q),
+                       avg_watch_pct=q, posted_at=f"2026-12-0{1 + k % 9}T{17 + k % 3}:00:00")
+    pb = optimizer.learn(st, cfg, seed=1)
+    assert pb["learning_active"]
+    assert pb["recommendations"]["hook_style"] == "shock"
+    assert pb["virality_correlation"] > 0.8
+    assert (tmp_path / "playbook.json").exists()
+
+
+def test_variant_applies(cfg):
+    c = copy.deepcopy(cfg)
+    v = optimizer.next_variant({}, c, seed=5)
+    optimizer.apply_variant(c, v)
+    assert c["visuals"]["theme"] == v["theme"] and c["script"]["target_seconds"] == v["target_seconds"]
+
+
+def test_n8n_workflows_valid():
+    for f in (ROOT / "workflows" / "n8n").glob("*.json"):
+        wf = json.loads(f.read_text(encoding="utf-8"))
+        names = {n["name"] for n in wf["nodes"]}
+        for src, conn in wf["connections"].items():
+            assert src in names
+            assert all(t["node"] in names for t in conn["main"][0])
+
+
+def test_categorize_whole_words():
+    assert trends.categorize("Warum sind Flamingos rosa? Algen und kleine Krebse") == "Natur"   # nicht "Geschichte" wegen "war"
+    assert trends.categorize("Krieg der Römer") == "Geschichte"
+
+
+def test_offline_hooks_for_question_topics(cfg):
+    facts = ["Flamingos werden grau geboren.", "Ihre Farbe kommt aus Algen."]
+    for style in ("myth", "you", "question", "shock"):
+        s = scriptwriter.write_offline(cfg, "Warum sind Flamingos rosa?", facts, {"recommendations": {"hook_style": style}})
+        assert "über Warum" not in s.hook and "Flamingos" in s.hook
+
+
+def test_list_items_appear_in_order(cfg):
+    scenes = [{"start": 0.0, "end": 6.0, "layout": "list", "headline": "x", "items": ["Krabbeln: a", "Schwimmen: b", "Folge: c"], "bg": ""}]
+    words = [{"text": t, "start": s, "end": s + 0.2, "scene": 0} for t, s in [("Krabbeln", 0.5), ("Schwimmen", 4.0)]]
+    plan = {"w": 108, "h": 192, "fps": 10, "duration": 6.0, "theme": "midnight", "render": dict(cfg.render),
+            "captions": dict(cfg.captions), "scenes": scenes, "words": words}
+    times = Renderer(plan)._item_times(0, scenes[0]["items"])
+    assert times == sorted(times) and times[1] >= 3.8

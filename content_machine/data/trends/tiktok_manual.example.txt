@@ -1,0 +1,2 @@
+# Trends aus dem TikTok Creative Center (ads.tiktok.com/business/creativecenter) – eine Zeile pro Hashtag/Thema
+// Zeilen mit // werden ignoriert

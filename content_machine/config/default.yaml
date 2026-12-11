@@ -1,0 +1,120 @@
+# =====================================================================
+# Faceless Content Machine – zentrale Konfiguration
+# Eigene Anpassungen am besten in config/local.yaml (überschreibt diese Datei,
+# wird nicht eingecheckt). Geheime Keys gehören in .env, nie hierher.
+# =====================================================================
+
+channel:
+  name: "Kurz erklärt"
+  language: "de"
+  niche: "Wissen & Psychologie in 40 Sekunden"
+  tone: "neugierig, klar, leicht frech – wie ein Freund, der etwas Krasses erzählt"
+  audience: "18-34, deutschsprachig, scrollt abends TikTok/Shorts"
+  categories: [Psychologie, Wissenschaft, Geld, Technik, Geschichte, Natur, Körper, KI]
+
+# ---------------------------------------------------------------- Sicherheit
+safety:
+  allow_paid_services: false   # true = bezahlte APIs (LLM, ElevenLabs, OpenAI-Bilder) dürfen genutzt werden
+  allow_publish: false         # Upload ist absichtlich NICHT implementiert – Pakete werden nur exportiert
+
+# ---------------------------------------------------------------- LLM
+llm:
+  # auto: Skript vom Claude-Code-Agenten (script.json) > Anthropic-API (nur wenn erlaubt) > Offline-Vorlage
+  provider: "auto"             # auto | anthropic | offline
+  model: "claude-sonnet-5-5"
+  max_tokens: 4000
+  temperature: 0.8
+
+# ---------------------------------------------------------------- Trend-Recherche
+research:
+  geo: "DE"
+  sources: [google_trends, youtube_trending, youtube_shorts_search, wikipedia_top, reddit, hackernews, seeds]
+  reddit_subs: [todayilearned, explainlikeimfive, de, Finanzen, science]
+  youtube_search_terms: ["wusstest du", "psychologie trick", "fakten die", "erklärt in 60 sekunden"]
+  max_items_per_source: 25
+  timeout: 15
+  top_n: 15
+
+# ---------------------------------------------------------------- Skript
+script:
+  target_seconds: 38
+  min_seconds: 22
+  max_seconds: 58
+  words_per_second: 2.55
+  min_virality_score: 70       # darunter: Skript wird überarbeitet (Agent/LLM) oder Warnung
+
+# ---------------------------------------------------------------- Stimme
+voice:
+  # Reihenfolge = Priorität. edge = gratis Microsoft-Neural (online), piper = offline,
+  # elevenlabs = kostenpflichtig (nur mit safety.allow_paid_services), espeak = Notfall
+  providers: [edge, piper, espeak]
+  edge_voice: "de-DE-ConradNeural"
+  edge_rate: "+10%"
+  piper_model: "models/voices/de-thorsten-low.onnx"
+  piper_length_scale: 0.92     # < 1 = schneller
+  elevenlabs_voice_id: ""
+  elevenlabs_model: "eleven_multilingual_v2"
+  pad_start: 0.15
+  pad_end: 0.6
+  sentence_pause: 0.12
+
+# ---------------------------------------------------------------- Bilder
+visuals:
+  # procedural = eingebauter Motion-Graphics-Generator (gratis, offline)
+  # comfyui   = lokales Stable Diffusion/Flux über ComfyUI-API (gratis, eigene GPU)
+  # openai    = gpt-image (kostenpflichtig)
+  providers: [comfyui, procedural]
+  comfyui_url: "http://127.0.0.1:8188"
+  comfyui_workflow: "config/comfyui_txt2img.json"
+  style_suffix: "cinematic vertical illustration, bold shapes, high contrast, no text"
+  theme: "midnight"            # midnight | sunset | neon | paper
+
+# ---------------------------------------------------------------- Animation / Schnitt
+render:
+  width: 1080
+  height: 1920
+  fps: 30
+  workers: 0                   # 0 = automatisch (CPU-Kerne)
+  transition: 0.28             # Sekunden
+  zoom: 0.10                   # Ken-Burns-Zoom pro Szene
+  shake_on_impact: true
+  progress_bar: true
+  crf: 19
+  preset: "medium"
+
+captions:
+  enabled: true
+  font: "assets/fonts/Inter-ExtraBold.otf"   # Fallback: Systemfont
+  size: 88
+  max_words: 3
+  y: 0.69                      # 0 = oben, 1 = unten (TikTok-UI unten/rechts frei lassen)
+  color: "#FFFFFF"
+  active_color: "#FFD43B"
+  stroke: 8
+  uppercase: true
+
+audio:
+  music: true
+  music_mood: "auto"           # auto | curious | dark | upbeat – oder eigene Datei in assets/music/
+  music_volume: 0.16
+  duck_amount: 0.45            # Musik wird beim Sprechen auf diesen Anteil gesenkt
+  sfx: true
+  sfx_volume: 0.55
+  target_lufs: -14
+  true_peak: -1.5
+
+# ---------------------------------------------------------------- Export
+export:
+  output_dir: "output"
+  platforms: [tiktok, youtube_shorts]
+  max_hashtags: 5
+
+# ---------------------------------------------------------------- Lernen
+learning:
+  min_videos_for_learning: 5   # vorher: Exploration mit Standardwerten
+  exploration: 0.25            # Anteil Experimente (Thompson Sampling)
+  weights:                     # Gewichtung des Performance-Scores
+    retention: 0.40
+    share_rate: 0.25
+    follow_rate: 0.20
+    views: 0.15

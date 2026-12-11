@@ -1,0 +1,72 @@
+{
+  "name": "FCM – Auf Abruf: Idee per Webhook → Video",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fcm-idee",
+        "responseMode": "lastNode",
+        "command": ""
+      },
+      "name": "Webhook: Idee",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=cd /data/repo/content_machine/.. && claude -p \"Nutze den Subagenten script-writer für diese Idee und lege das Skript in content_machine/data/queue/ ab: {{ String($json.body.idee || '').replace(/[^\\p{L}\\p{N} ?!.,:-]/gu, '').slice(0, 200) }}\" --allowedTools \"Read,Write,Bash(python3 -m fcm analyze:*),Bash(cd:*),Agent\""
+      },
+      "name": "Skript schreiben (Claude Code)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "cd /data/repo/content_machine && python3 -m fcm queue --max 1"
+      },
+      "name": "Video produzieren",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook: Idee": {
+      "main": [
+        [
+          {
+            "node": "Skript schreiben (Claude Code)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skript schreiben (Claude Code)": {
+      "main": [
+        [
+          {
+            "node": "Video produzieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

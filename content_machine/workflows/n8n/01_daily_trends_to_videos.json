@@ -1,0 +1,122 @@
+{
+  "name": "FCM – Täglich: Trends → Skripte → Videos",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 7 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Täglich 07:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "cd /data/repo/content_machine && python3 -m fcm trends --top 10"
+      },
+      "name": "Trend-Recherche",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "cd /data/repo/content_machine/.. && claude -p \"Nutze den Subagenten script-writer: Schreibe 2 Skripte zu den besten Ideen aus content_machine/data/trends/latest.json (nicht sensitive, nicht schon produziert) und lege sie in content_machine/data/queue/ ab. Prüfe sie mit python -m fcm analyze.\" --allowedTools \"Read,Write,Bash(python3 -m fcm analyze:*),Bash(cd:*),Agent\""
+      },
+      "name": "Skripte schreiben (Claude Code)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "cd /data/repo/content_machine && python3 -m fcm queue --max 2"
+      },
+      "name": "Videos produzieren",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "cd /data/repo/content_machine && ls -1t output | head -3 && cat output/$(ls -1t output | grep -v dashboard | head -1)/report.md"
+      },
+      "name": "Zusammenfassung",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        960,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Täglich 07:30": {
+      "main": [
+        [
+          {
+            "node": "Trend-Recherche",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trend-Recherche": {
+      "main": [
+        [
+          {
+            "node": "Skripte schreiben (Claude Code)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skripte schreiben (Claude Code)": {
+      "main": [
+        [
+          {
+            "node": "Videos produzieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Videos produzieren": {
+      "main": [
+        [
+          {
+            "node": "Zusammenfassung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

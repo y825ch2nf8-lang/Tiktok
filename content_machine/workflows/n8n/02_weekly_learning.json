@@ -1,0 +1,99 @@
+{
+  "name": "FCM – Wöchentlich: Analytics → Lernen → Dashboard",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "10 8 * * 1"
+            }
+          ]
+        }
+      },
+      "name": "Montags 08:10",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "cd /data/repo/content_machine && for f in data/metrics_import/*.csv; do [ \"$(basename $f)\" = TEMPLATE.csv ] && continue; python3 -m fcm import-metrics \"$f\" --platform $(echo $f | grep -qi youtube && echo youtube || echo tiktok) && mkdir -p data/metrics_import/done && mv \"$f\" data/metrics_import/done/; done"
+      },
+      "name": "Kennzahlen importieren",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "cd /data/repo/content_machine && python3 -m fcm learn"
+      },
+      "name": "Lernen (Playbook)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "cd /data/repo/content_machine && python3 -m fcm dashboard"
+      },
+      "name": "Dashboard",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        720,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Montags 08:10": {
+      "main": [
+        [
+          {
+            "node": "Kennzahlen importieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kennzahlen importieren": {
+      "main": [
+        [
+          {
+            "node": "Lernen (Playbook)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lernen (Playbook)": {
+      "main": [
+        [
+          {
+            "node": "Dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,0 +1,42 @@
+{
+  "topic": "Warum Kraken drei Herzen haben",
+  "title": "Warum Kraken drei Herzen haben",
+  "hook_style": "shock",
+  "category": "Natur",
+  "music_mood": "curious",
+  "hook_variants": [
+    "Kraken haben drei Herzen – und eins stoppt beim Schwimmen.",
+    "Warum braucht ein Tier drei Herzen?",
+    "Dein Herz schlägt immer. Das eines Kraken nicht."
+  ],
+  "sources": [
+    "Wells, M. J. (1983): Circulation in Cephalopods. In: The Mollusca, Vol. 5",
+    "Smithsonian Ocean Portal – Octopuses (ocean.si.edu)",
+    "Godfrey-Smith, P. (2016): Other Minds. Farrar, Straus and Giroux"
+  ],
+  "scenes": [
+    {"text": "Kraken haben drei Herzen – und eins stoppt beim Schwimmen.", "layout": "hook",
+     "headline": "Drei Herzen?!", "icon": "heart", "sfx": "impact", "emphasis": ["drei", "stoppt"],
+     "visual_prompt": "octopus in deep blue ocean, glowing hearts visible through its body"},
+    {"text": "Zwei davon pumpen das Blut nur durch die Kiemen.", "layout": "number",
+     "number": "2", "headline": "Kiemen-Herzen", "emphasis": ["Kiemen"],
+     "visual_prompt": "octopus gills close-up, scientific illustration"},
+    {"text": "Das dritte versorgt den ganzen restlichen Körper.", "layout": "fact",
+     "headline": "Das Körper-Herz", "sub": "pumpt Blut in Arme & Organe", "icon": "heart"},
+    {"text": "Aber warum braucht ein Tier so viel Pumpkraft?", "layout": "fact",
+     "headline": "Aber warum?", "icon": "question", "sfx": "riser"},
+    {"text": "Ihr Blut ist blau. Statt Eisen transportiert bei ihnen Kupfer den Sauerstoff.", "layout": "compare",
+     "headline": "Eisen vs. Kupfer", "items": ["Mensch: Eisen = rotes Blut", "Krake: Kupfer = blaues Blut"],
+     "emphasis": ["blau", "Kupfer"]},
+    {"text": "Das Kupfer-Blut bindet Sauerstoff schlechter. Also muss mehr gepumpt werden.", "layout": "fact",
+     "headline": "Mehr Druck nötig", "icon": "bolt"},
+    {"text": "Und jetzt der Haken: Beim Schwimmen setzt das Körper-Herz aus.", "layout": "fact",
+     "headline": "Herz-Stopp", "sub": "beim Schwimmen", "icon": "warning", "sfx": "impact", "emphasis": ["aus"]},
+    {"text": "Deshalb krabbeln Kraken lieber. Schwimmen erschöpft sie.", "layout": "list",
+     "headline": "Darum krabbeln sie", "items": ["Krabbeln: Herz schlägt", "Schwimmen: Herz stoppt", "Folge: schnell erschöpft"]},
+    {"text": "Noch krasser: Von rund 500 Millionen Nervenzellen stecken zwei Drittel in den Armen.", "layout": "number",
+     "number": "500 Mio.", "headline": "Nervenzellen", "emphasis": ["Armen"]},
+    {"text": "Folg für mehr Tierwissen, das dich umhaut.", "layout": "cta",
+     "headline": "Mehr davon?", "sub": "Folgen", "icon": "star"}
+  ]
+}

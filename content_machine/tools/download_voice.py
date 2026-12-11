@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Lädt eine deutsche Piper-Stimme nach models/voices/.
+
+    python tools/download_voice.py            # Thorsten "high" (beste Qualität, Hugging Face, ~110 MB)
+    python tools/download_voice.py --low      # Thorsten "low" (GitHub-Release, 16 kHz, ~60 MB)
+
+Danach in config/local.yaml:  voice: { piper_model: "models/voices/<datei>.onnx" }
+Stimme: Thorsten-Voice (CC0) – https://github.com/thorstenMueller/Thorsten-Voice
+"""
+import sys
+import tarfile
+import urllib.request
+from pathlib import Path
+
+DEST = Path(__file__).resolve().parent.parent / "models" / "voices"
+HF = "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/high/"
+LOW = "https://github.com/rhasspy/piper/releases/download/v0.0.2/voice-de-thorsten-low.tar.gz"
+
+
+def get(url: str, out: Path) -> None:
+    print(f"lade {url}")
+    urllib.request.urlretrieve(url, out)
+
+
+def main() -> int:
+    DEST.mkdir(parents=True, exist_ok=True)
+    if "--low" in sys.argv:
+        tgz = DEST / "thorsten-low.tar.gz"
+        get(LOW, tgz)
+        with tarfile.open(tgz) as t:
+            t.extractall(DEST, filter="data")
+        tgz.unlink()
+        print("fertig: models/voices/de-thorsten-low.onnx")
+    else:
+        for f in ("de_DE-thorsten-high.onnx", "de_DE-thorsten-high.onnx.json"):
+            get(HF + f, DEST / f)
+        print('fertig – in config/local.yaml setzen:  voice: {piper_model: "models/voices/de_DE-thorsten-high.onnx"}')
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
