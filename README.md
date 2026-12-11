@@ -1,5 +1,7 @@
 # TikTok-Bot – Dark Cinematic Knowledge
 
+> **Nightnotes-Wallpaper-Account:** siehe [nightnotes/README.md](nightnotes/README.md).
+>
 > **Neu: [Faceless Content Machine](content_machine/README.md)**: lernende KI-Videoagentur mit Claude-Code-Subagents, Trend-Recherche, Animation, Analyse-Dashboard und n8n-Workflows (`content_machine/`).
 
 Vollautomatische Produktion von TikTok-Videos (1080×1920, 30 fps, H.264) mit einem einzigen Befehl:
