@@ -173,6 +173,14 @@ def cmd_demo_data(cfg, args) -> int:
     return 0
 
 
+def cmd_story(cfg, args) -> int:
+    from .story.produce import produce
+    info = produce(Path(args.story), cfg, fast=args.fast, prefer_voice=args.voice, keep_work=args.keep_work)
+    print(f"\nFertig: {info['video']}  ({info['duration']} s, Stimmen: {', '.join(info['voices'])}, SFX: {info['sfx']})")
+    print("Caption: caption.txt im selben Ordner. Nichts wurde veröffentlicht.")
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="fcm", description="Faceless Content Machine")
     p.add_argument("--config", type=Path, default=None, help="zusätzliche YAML-Datei")
@@ -194,6 +202,12 @@ def main(argv=None) -> int:
     pr.add_argument("--no-learning", action="store_true", help="Playbook/Experimente ignorieren")
     pr.add_argument("--fast", action="store_true", help="schnelleres Encoding (Vorschau)")
     pr.add_argument("--keep-work", action="store_true")
+
+    stp = sub.add_parser("story", help="POV-Story-Video aus story.json (Comic, mehrere Stimmen, Umfrage)")
+    stp.add_argument("story", help="story.json (vom Agenten story-writer)")
+    stp.add_argument("--voice", choices=["edge", "piper"])
+    stp.add_argument("--fast", action="store_true")
+    stp.add_argument("--keep-work", action="store_true")
 
     q = sub.add_parser("queue", help="alle Skripte aus data/queue/ produzieren")
     q.add_argument("--max", type=int, default=5)
@@ -221,7 +235,7 @@ def main(argv=None) -> int:
     cfg = load_config(args.config)
     fn = {"doctor": cmd_doctor, "trends": cmd_trends, "produce": cmd_produce, "queue": cmd_queue,
           "analyze": cmd_analyze, "import-metrics": cmd_import, "learn": cmd_learn, "dashboard": cmd_dashboard,
-          "demo-data": cmd_demo_data}[args.cmd]
+          "demo-data": cmd_demo_data, "story": cmd_story}[args.cmd]
     try:
         return fn(cfg, args)
     except FcmError as exc:

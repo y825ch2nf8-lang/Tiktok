@@ -43,7 +43,7 @@ pip install -r requirements.txt
 python tools/download_voice.py          # deutsche Offline-Stimme (Thorsten, CC0) – optional, edge braucht keine
 cp .env.example .env                    # optional: YOUTUBE_API_KEY (gratis) für YouTube-Trends
 python -m fcm doctor                    # prüft alles
-python -m pytest -q                     # 24 Tests
+python -m pytest -q                     # 25 Tests
 ```
 
 Eigene Einstellungen gehören in `config/local.yaml` (überschreibt `config/default.yaml`), z. B.:
@@ -111,6 +111,19 @@ output/2026-12-11_warum-kraken-drei-herzen-haben/
 
 Upload: Video in TikTok/YouTube hochladen, Caption aus `report.md` kopieren. Die `fcm_id` aus
 `upload_package.json` brauchst du später für den Kennzahlen-Import.
+
+## 2b. POV-Storys (Comic-Storytime mit Umfrage)
+
+Zweites Format neben den Erklärvideos: Comic-POV-Geschichten mit mehreren Figuren, eigener Stimme pro Figur,
+Lippensync, farbigen Untertiteln pro Sprecher, Soundeffekten (earshot), Titel „POV: …“ + „TEIL N“ und einer
+Umfrage am Ende („Was würdest du tun? A ODER B – schreib es in die Kommentare“).
+
+```bash
+python -m fcm story examples/story_kasse.json          # ~45 s auf 4 Kernen
+```
+In Claude Code: *„Schreib eine neue POV-Story über … und produzier sie“* → Agent `story-writer`.
+Format: [docs/STORY_FORMAT.md](docs/STORY_FORMAT.md). Mit Internet nutzt jede Figur eine eigene Microsoft-Stimme
+(edge-tts, gratis); offline wird die Thorsten-Stimme pro Figur in Tonhöhe/Tempo verschoben.
 
 ## 3. Was jeder Schritt macht
 

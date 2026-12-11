@@ -264,3 +264,32 @@ def test_earshot_sfx_aligned_or_fallback():
     assert sound.sfx_source(cfg).provider == "builtin"
     # unbekannte ID -> None -> builtin
     assert earshot_sfx.matched("whoosh", 0, sound.sfx("whoosh"), 44100, {"whoosh": "gibt/esnicht"}) is None
+
+
+# ------------------------------------------------------------------ POV-Story
+def test_story_chunks_mask_and_frame():
+    import numpy as np
+    from fcm.story import cartoon, produce
+    from fcm.story.render import StoryRenderer
+    words = [("Die", 0.0, 0.2), ("Oma", 0.2, 0.5), ("hinter", 0.5, 0.8), ("mir.", 0.8, 1.1), ("Ich", 1.3, 1.5)]
+    ch = produce.chunks(words)
+    assert ch[0]["text"] == "Die Oma hinter" and ch[1]["text"] == "mir." and ch[-1]["text"] == "Ich"
+    tone = np.sin(np.arange(44100) / 44100 * 2 * np.pi * 200).astype(np.float32)
+    m = produce.talk_mask(np.concatenate([np.zeros(22050, np.float32), tone]))
+    assert "1" in m and m[:10] == "0" * 10
+    for e in cartoon.EXPRS:
+        assert cartoon.draw_character({}, e, "open").size == (cartoon.CW, cartoon.CH)
+    plan = {"fps": 30, "w": 1080, "h": 1920, "duration": 2.0, "pov": {}, "caption_y": 0.63,
+            "characters": {"a": {"color": "#FFD43B", "look": {"hair": "bun"}}},
+            "shots": [{"set": "checkout", "start": 0, "end": 1, "camera": "push", "hand": {"prop": "bon"},
+                       "cast": [{"id": "a"}], "screen": [{"at": 0, "text": "1,00 €"}],
+                       "lines": [{"who": "a", "start": 0.1, "end": 0.9, "talk": "1010101010", "expr": {},
+                                  "chunks": [{"text": "Hallo du", "start": 0.1, "end": 0.9}]}]},
+                      {"set": "aisle", "start": 1, "end": 1.5, "cast": [{"id": "a", "z_from": 3, "z_to": 1, "walk": True}],
+                       "lines": []}],
+            "poll": {"start": 1.5, "question": "WAS?", "a": "JA", "b": "NEIN"},
+            "title_card": {"lines": ["POV: Test"], "chip": "TEIL 1", "until": 1.0}}
+    r = StoryRenderer(plan)
+    for t in (0.3, 1.2, 1.9):
+        f = r.frame(t)
+        assert f.shape == (1920, 1080, 3) and f.std() > 5

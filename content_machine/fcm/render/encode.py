@@ -17,8 +17,11 @@ from ..util import FcmError, log, run
 
 def _render_segment(args: Tuple[str, int, int, str, int, str]) -> str:
     plan_path, f0, f1, out, crf, preset = args
-    from .frames import Renderer
     plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
+    if plan.get("renderer") == "story":
+        from ..story.render import StoryRenderer as Renderer
+    else:
+        from .frames import Renderer
     r = Renderer(plan)
     W, H, fps = plan["w"], plan["h"], plan["fps"]
     cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps),

@@ -1,0 +1,50 @@
+# POV-Story-Format (`python -m fcm story story.json`)
+
+Comic-Storytime-Videos: POV-Kamera, mehrere Figuren mit eigener Stimme, Lippensync, Untertitel in Sprecherfarbe,
+Soundeffekte (earshot), Hook-Titel mit „TEIL N“ und eine Umfrage am Ende („Was würdest du tun?“).
+Beispiel: `examples/story_kasse.json`.
+
+## Oberste Ebene
+| Feld | Bedeutung |
+|---|---|
+| `title` | Hook, erscheint 3 s als Titelkarte, auch in `caption.txt` |
+| `part` | Teil-Nummer (Chip „TEIL N“ + Caption) |
+| `hashtags` | Liste für die Caption |
+| `music` | `curious` / `dark` / `upbeat` (leise, unter der Stimme abgesenkt) |
+| `ambience` | earshot-IDs für den Raumklang (Standard: `room_tone/quiet`, `fridge/hum`) |
+| `pov_look` | `skin`, `sleeve` der POV-Hand |
+| `characters` | Figuren (siehe unten), genau eine mit `"pov": true` |
+| `shots` | Szenen in Reihenfolge |
+| `poll` | `question`, `a`, `b`, `or`, `cta`, optional `say` (wird gesprochen) |
+
+## Figur
+```json
+"jana": {"name": "Jana", "color": "#FFD43B",
+         "look": {"hair": "ponytail", "hair_color": "#8A4B2A", "top": "uniform", "top_color": "#D8413A",
+                  "accent": "#F6C440", "name_tag": "JANA", "skin": "#F4C7A1"},
+         "voice": {"edge": "de-DE-KatjaNeural", "pitch": 4.5, "tempo": 1.05}}
+```
+- `look.hair`: short, ponytail, long, bun, curly, bald, cap · `look.top`: tshirt, uniform, cardigan, shirt_tie, hoodie
+- weitere: `pants`, `shoes`, `glasses` (round/square), `glasses_color`, `mustache`, `build` (0.8–1.2), `blush`
+- `voice.edge`: Microsoft-Stimme (online, gratis; z. B. KatjaNeural, AmalaNeural, ConradNeural, KillianNeural,
+  FlorianMultilingualNeural, SeraphinaMultilingualNeural), dazu `edge_rate`, `edge_pitch`.
+  Ohne Internet: piper (Thorsten) + `pitch` (Halbtöne) und `tempo` – so klingen die Figuren unterschiedlich.
+- `color`: Untertitelfarbe der Figur
+
+## Shot
+| Feld | Bedeutung |
+|---|---|
+| `set` | `checkout` (Kasse, Display rechts), `aisle` (Gang, Perspektive), `display` (Display-Nahaufnahme) |
+| `camera` | `push` (langsam ran), `pull`, `static`, `crash` (schneller Zoom-In) |
+| `cast` | Figuren: an der Kasse `x`/`y`/`scale` (Standard passt), im Gang `X` (−1…1) und `z` (Tiefe, 0.7 = nah) bzw. `z_from`/`z_to` + `walk: true` (läuft auf dich zu); `expr` |
+| `hand` | POV-Hand: `prop` = gum, bon (`data.lines`), phone (`data.label`), cash |
+| `screen` | Display-Zustände `[{at, text, flash}]` (`\n` für Zeilen) |
+| `lines` | `{who, text, expr: {figur: mimik}, punch, pause, gap}` |
+| `sfx` | `{id (earshot), at, line (relativ zu Zeile n), gain, shake, confetti}` |
+| `min`, `hold` | Mindestdauer / Nachlauf in s |
+
+Mimik: neutral, happy, shocked, angry, sad, sly, worried. Mund bewegt sich automatisch zur Stimme, Blinzeln automatisch.
+
+## Ausgabe
+`output/story_<datum>_<titel>/`: Video (1080×1920, 30 fps, -14 LUFS), `cover.jpg`, `caption.txt`, `story.json`, `info.json`.
+Nichts wird veröffentlicht. Tipp: In TikTok eine Playlist/Serie anlegen, damit „Teil 2“ verlinkt ist, und KI-Inhalte kennzeichnen.

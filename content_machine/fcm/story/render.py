@@ -1,0 +1,325 @@
+"""Frame-Renderer für POV-Storys (wird von render/encode.py parallel aufgerufen, renderer="story").
+
+Ebenen pro Frame: Kulisse (hinten) → Figuren → Kulisse (vorne) → Display → Kamera (Zoom/Wackeln/Shake)
+→ POV-Hand → Konfetti → Untertitel → Titel/Teil-Chip → Umfrage am Ende.
+"""
+from __future__ import annotations
+
+import json
+import math
+import random
+from typing import Dict, List, Optional
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+
+from ..render.text import font
+from . import cartoon as C
+
+W, H = C.W, C.H
+
+
+def ease(x: float) -> float:
+    x = min(1.0, max(0.0, x))
+    return 1 - (1 - x) ** 3
+
+
+def back(x: float) -> float:
+    x = min(1.0, max(0.0, x))
+    c1 = 1.70158
+    return 1 + (c1 + 1) * (x - 1) ** 3 + c1 * (x - 1) ** 2
+
+
+class StoryRenderer:
+    def __init__(self, plan: Dict):
+        self.p = plan
+        self.fps = plan["fps"]
+        self.chars = plan["characters"]
+        self._sets: Dict[str, tuple] = {}
+        self._sprites: Dict[tuple, Image.Image] = {}
+        self._screens: Dict[tuple, Image.Image] = {}
+        self._text: Dict[tuple, Image.Image] = {}
+        self._poll_base: Optional[Image.Image] = None
+
+    # ------------------------------------------------------------ Caches
+    def set_layers(self, shot):
+        key = shot["set"] + json.dumps(shot.get("set_args", {}), sort_keys=True)
+        if key not in self._sets:
+            self._sets[key] = C.SETS[shot["set"]](**shot.get("set_args", {}))
+        return self._sets[key]
+
+    def sprite(self, cid: str, expr: str, mouth: str, blink: bool, step: int, scale: float, flip: bool):
+        sc = round(scale, 3)
+        key = (cid, expr, mouth, blink, step, sc, flip)
+        if key not in self._sprites:
+            base_key = (cid, expr, mouth, blink, step, None, False)
+            if base_key not in self._sprites:
+                self._sprites[base_key] = C.draw_character(self.chars[cid].get("look", {}), expr, mouth, blink, step)
+            im = self._sprites[base_key]
+            im = im.resize((max(1, int(C.CW * sc)), max(1, int(C.CH * sc))), Image.BILINEAR)
+            if flip:
+                im = im.transpose(Image.FLIP_LEFT_RIGHT)
+            if len(self._sprites) > 400:
+                self._sprites = {k: v for k, v in self._sprites.items() if k[5] is None}
+            self._sprites[key] = im
+        return self._sprites[key]
+
+    def text_img(self, s: str, size: int, color, stroke: int, weight="black") -> Image.Image:
+        key = (s, size, tuple(color), stroke, weight)
+        if key not in self._text:
+            f = font(weight, size)
+            l, t, r, b = f.getbbox(s, stroke_width=stroke)
+            im = Image.new("RGBA", (r - l + 16, b - t + 24), (0, 0, 0, 0))
+            d = ImageDraw.Draw(im)
+            d.text((8 - l, 16 - t), s, font=f, fill=(0, 0, 0, 150), stroke_width=stroke, stroke_fill=(0, 0, 0, 150))
+            im = im.filter(ImageFilter.GaussianBlur(3))
+            d = ImageDraw.Draw(im)
+            d.text((8 - l, 8 - t), s, font=f, fill=tuple(color), stroke_width=stroke, stroke_fill=(16, 14, 20))
+            if len(self._text) > 300:
+                self._text.clear()
+            self._text[key] = im
+        return self._text[key]
+
+    # ------------------------------------------------------------ Hilfen
+    def shot_at(self, t: float):
+        shots = self.p["shots"]
+        for s in shots:
+            if s["start"] <= t < s["end"]:
+                return s
+        return shots[-1]
+
+    def blink(self, cid: str, t: float) -> bool:
+        off = (sum(map(ord, cid)) % 17) / 7.0
+        period = 3.1 + (sum(map(ord, cid)) % 5) * 0.37
+        return ((t + off) % period) < 0.12
+
+    def expr_at(self, shot, cid: str, t: float, default: str) -> str:
+        e = default
+        for ln in shot["lines"]:
+            if ln["start"] - 0.05 <= t and cid in ln.get("expr", {}):
+                e = ln["expr"][cid]
+        return e
+
+    def talking(self, shot, cid: str, t: float) -> bool:
+        for ln in shot["lines"]:
+            if ln["who"] == cid and ln["start"] <= t < ln["end"]:
+                i = int((t - ln["start"]) * self.fps)
+                m = ln["talk"]
+                return i < len(m) and m[i] == "1"
+        return False
+
+    # ------------------------------------------------------------ Welt
+    def world(self, shot, t: float) -> Image.Image:
+        bg, fg, meta = self.set_layers(shot)
+        im = bg.copy()
+        lt = t - shot["start"]
+        dur = max(0.01, shot["end"] - shot["start"])
+        cast = sorted(shot.get("cast", []), key=lambda c: -c.get("z", 1.0) if "z" in c or "z_from" in c else 0)
+        for c in cast:
+            cid = c["id"]
+            u = ease(lt / dur) if c.get("walk") else 0.0
+            walking = bool(c.get("walk")) and lt < dur * 0.98
+            if "z_from" in c or "z" in c:                     # Perspektive (Gang)
+                vx, vy, f = meta["persp"]
+                z = c.get("z_from", c.get("z", 2)) + (c.get("z_to", c.get("z", 2)) - c.get("z_from", c.get("z", 2))) * u
+                X = c.get("X", 0.0)
+                fx, fy = vx + X * f / z, vy + meta["floor"] * f / z
+                scale = 0.586 / z * c.get("size", 1.0)
+            else:
+                d = meta.get("cast_default", {"x": 0.5, "y": 1900, "scale": 0.7})
+                fx = c.get("x", d["x"]) * C.SW
+                fy = c.get("y", d["y"])
+                scale = c.get("scale", d["scale"])
+            step = int(lt * 4) % 3 if walking else 0
+            bob = abs(math.sin(lt * math.pi * 4)) * 14 * scale if walking else math.sin(lt * 2.2 + len(cid)) * 4 * scale
+            mouth = "open" if self.talking(shot, cid, t) else "closed"
+            expr = self.expr_at(shot, cid, t, c.get("expr", "neutral"))
+            sp = self.sprite(cid, expr, mouth, self.blink(cid, t), step, scale, bool(c.get("flip")))
+            x = int(fx - sp.width / 2)
+            y = int(fy - 1960 * scale - bob)
+            src = (max(0, -x), max(0, -y))
+            crop_w, crop_h = min(sp.width - src[0], C.SW - max(0, x)), min(sp.height - src[1], C.SH - max(0, y))
+            if crop_w > 0 and crop_h > 0:
+                im.alpha_composite(sp.crop((src[0], src[1], src[0] + crop_w, src[1] + crop_h)), (max(0, x), max(0, y)))
+        im.alpha_composite(fg)
+        if "screen" in meta and shot.get("screen"):
+            st = None
+            for s in shot["screen"]:
+                if lt >= s.get("at", 0):
+                    st = s
+            if st:
+                x0, y0, x1, y1 = meta["screen"]
+                on = int(lt * 6) % 2 == 0
+                key = (st["text"], bool(st.get("flash")), on, x1 - x0, y1 - y0)
+                if key not in self._screens:
+                    self._screens[key] = C.draw_screen((int(x1 - x0), int(y1 - y0)), st["text"], bool(st.get("flash")), on)
+                im.alpha_composite(self._screens[key], (int(x0), int(y0)))
+        return im
+
+    def camera(self, shot, t: float) -> tuple:
+        lt = t - shot["start"]
+        dur = max(0.01, shot["end"] - shot["start"])
+        cam = shot.get("camera", "push")
+        z = 1.05
+        if cam == "push":
+            z += 0.07 * ease(lt / dur)
+        elif cam == "pull":
+            z += 0.07 * (1 - ease(lt / dur))
+        elif cam == "crash":
+            z += 0.18 * (1 - ease(lt / 0.35))
+        for pt in shot.get("punches", []):
+            d = t - pt
+            if 0 <= d < 1.2:
+                z += 0.09 * min(1.0, d / 0.08) * math.exp(-d * 3)
+        dx = math.sin(t * 1.3) * 7 + math.sin(t * 3.1) * 3
+        dy = math.cos(t * 1.1) * 6 + math.sin(t * 2.7) * 3
+        for st in shot.get("shakes", []):
+            d = t - st
+            if 0 <= d < 0.45:
+                a = 28 * math.exp(-d * 9)
+                dx += a * math.sin(d * 90)
+                dy += a * math.cos(d * 77)
+        return z, dx, dy
+
+    def render_shot(self, shot, t: float) -> Image.Image:
+        world = self.world(shot, t)
+        z, dx, dy = self.camera(shot, t)
+        cw, ch = C.SW / z, C.SH / z
+        cx, cy = C.SW / 2 + dx, C.SH / 2 + dy + shot.get("cam_y", 0)
+        box = (cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2)
+        frame = world.resize((W, H), Image.BILINEAR, box=box)
+        hand = shot.get("hand")
+        if hand and hand.get("prop"):
+            lt = t - shot["start"]
+            enter = 1 - ease(lt / 0.4)
+            pov = self.p.get("pov", {})
+            him = C.draw_hand(hand["prop"], pov.get("skin", "#F2C29B"), pov.get("sleeve", "#3C6E9E"),
+                              json.dumps(hand.get("data", {}), sort_keys=True))
+            ang = math.sin(t * 1.7) * 2.5 - 8
+            r = him.rotate(ang, Image.BILINEAR, expand=True)
+            hx = int(W - r.width + 60 + math.sin(t * 1.2) * 8 + hand.get("dx", 0))
+            hy = int(H - r.height + 140 + enter * 700 + math.cos(t * 1.5) * 8 + hand.get("dy", 0))
+            frame.alpha_composite(r, (hx, hy))
+        return frame
+
+    # ------------------------------------------------------------ Overlays
+    def confetti(self, frame: Image.Image, shot, t: float):
+        d = ImageDraw.Draw(frame)
+        for k, ct in enumerate(shot.get("confetti", [])):
+            age = t - ct
+            if not (0 <= age < 3.0):
+                continue
+            rnd = random.Random(k * 101 + 7)
+            for i in range(140):
+                x0 = rnd.uniform(-50, W + 50)
+                vx = rnd.uniform(-120, 120)
+                vy = rnd.uniform(-1500, -700)
+                x = x0 + vx * age
+                y = H * 0.55 + vy * age + 1400 * age * age
+                if y > H + 40:
+                    continue
+                s = rnd.uniform(14, 26)
+                rot = rnd.uniform(0, 6.28) + age * rnd.uniform(-9, 9)
+                col = C.PALETTE[i % len(C.PALETTE)]
+                pts = [(x + math.cos(rot + a) * s, y + math.sin(rot + a) * s * 0.5) for a in (0, 1.6, 3.14, 4.7)]
+                d.polygon(pts, fill=col)
+
+    def captions(self, frame: Image.Image, shot, t: float):
+        for ln in shot["lines"]:
+            for ch in ln["chunks"]:
+                if ch["start"] <= t < ch["end"]:
+                    col = self.chars.get(ln["who"], {}).get("color", "#FFFFFF")
+                    col = C.hexc(col) + (255,)
+                    im = self.text_img(ch["text"], 92, col, 10)
+                    k = 0.82 + 0.18 * back((t - ch["start"]) / 0.12)
+                    if k != 1:
+                        im = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.BILINEAR)
+                    if im.width > W - 80:
+                        f = (W - 80) / im.width
+                        im = im.resize((int(im.width * f), int(im.height * f)), Image.BILINEAR)
+                    frame.alpha_composite(im, (int(W / 2 - im.width / 2), int(H * self.p.get("caption_y", 0.63) - im.height / 2)))
+                    return
+
+    def title(self, frame: Image.Image, t: float):
+        ti = self.p.get("title_card")
+        if not ti or t > ti["until"]:
+            return
+        a = ease(t / 0.25) * (1 - ease((t - ti["until"] + 0.3) / 0.3))
+        if a <= 0.01:
+            return
+        lines = ti["lines"]
+        f = font("black", 62)
+        lh = 78
+        wmax = max(f.getlength(s) for s in lines)
+        bw, bh = int(wmax + 80), int(lh * len(lines) + 50)
+        box = Image.new("RGBA", (bw, bh + 70), (0, 0, 0, 0))
+        d = ImageDraw.Draw(box)
+        d.rounded_rectangle([0, 70, bw - 1, bh + 69], 26, fill=(255, 255, 255, 245), outline=(16, 14, 20), width=6)
+        for i, s in enumerate(lines):
+            d.text((bw / 2, 70 + 25 + lh * i + lh / 2), s, font=f, fill=(16, 14, 20), anchor="mm")
+        if ti.get("chip"):
+            fc = font("black", 40)
+            cwid = int(fc.getlength(ti["chip"]) + 50)
+            d.rounded_rectangle([(bw - cwid) / 2, 10, (bw + cwid) / 2, 82], 20, fill=(230, 50, 60), outline=(16, 14, 20), width=5)
+            d.text((bw / 2, 46), ti["chip"], font=fc, fill=(255, 255, 255), anchor="mm")
+        if a < 1:
+            box.putalpha(box.getchannel("A").point(lambda v: int(v * a)))
+        frame.alpha_composite(box, (int(W / 2 - bw / 2), int(H * 0.17)))
+
+    def poll(self, t: float) -> Image.Image:
+        po = self.p["poll"]
+        if self._poll_base is None:
+            last = self.p["shots"][-1]
+            base = self.render_shot(last, last["end"] - 0.01)
+            base = base.filter(ImageFilter.GaussianBlur(10))
+            self._poll_base = ImageEnhance.Brightness(base).enhance(0.5)
+        frame = self._poll_base.copy()
+        lt = t - po["start"]
+        q = self.text_img(po["question"], 104, (255, 255, 255, 255), 11)
+        k = 0.6 + 0.4 * back(lt / 0.3)
+        qi = q.resize((max(1, int(q.width * k)), max(1, int(q.height * k))), Image.BILINEAR)
+        if qi.width > W - 60:
+            f = (W - 60) / qi.width
+            qi = qi.resize((int(qi.width * f), int(qi.height * f)))
+        frame.alpha_composite(qi, (int(W / 2 - qi.width / 2), int(H * 0.27 - qi.height / 2)))
+        for i, (key, col, y) in enumerate((("a", (46, 108, 230), 0.42), ("b", (222, 52, 52), 0.58))):
+            u = back((lt - 0.35 - i * 0.25) / 0.35)
+            if lt < 0.35 + i * 0.25:
+                continue
+            bw, bh = 940, 170
+            btn = Image.new("RGBA", (bw + 20, bh + 30), (0, 0, 0, 0))
+            d = ImageDraw.Draw(btn)
+            d.rounded_rectangle([6, 18, bw + 6, bh + 18], 44, fill=(10, 10, 14, 120))
+            d.rounded_rectangle([0, 0, bw, bh], 44, fill=col, outline=(16, 14, 20), width=7)
+            d.ellipse([28, 25, 148, 145], fill=(255, 255, 255), outline=(16, 14, 20), width=6)
+            d.text((88, 85), key.upper(), font=font("black", 74), fill=col, anchor="mm")
+            txt = po[key]
+            f = font("black", 70)
+            while f.getlength(txt) > bw - 220 and f.size > 40:
+                f = font("black", f.size - 4)
+            d.text((175 + (bw - 175) / 2, 85), txt, font=f, fill=(255, 255, 255), anchor="mm",
+                   stroke_width=3, stroke_fill=(16, 14, 20))
+            x = int(W / 2 - bw / 2 + (1 - u) * (W if i else -W))
+            frame.alpha_composite(btn, (x, int(H * y - bh / 2)))
+        if lt > 0.75:
+            o = self.text_img(po.get("or", "ODER"), 76, (255, 212, 59, 255), 9)
+            frame.alpha_composite(o, (int(W / 2 - o.width / 2), int(H * 0.5 - o.height / 2)))
+        if lt > 1.2:
+            c = self.text_img(po.get("cta", "Schreib es in die Kommentare"), 58, (255, 255, 255, 255), 7)
+            pulse = 1 + 0.04 * math.sin(lt * 6)
+            c = c.resize((int(c.width * pulse), int(c.height * pulse)), Image.BILINEAR)
+            frame.alpha_composite(c, (int(W / 2 - c.width / 2), int(H * 0.69 - c.height / 2)))
+        return frame
+
+    # ------------------------------------------------------------ Frame
+    def frame(self, t: float) -> np.ndarray:
+        po = self.p.get("poll")
+        if po and t >= po["start"]:
+            fr = self.poll(t)
+        else:
+            shot = self.shot_at(t)
+            fr = self.render_shot(shot, t)
+            self.confetti(fr, shot, t)
+            self.captions(fr, shot, t)
+            self.title(fr, t)
+        return np.asarray(fr.convert("RGB"))
