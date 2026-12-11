@@ -1,75 +1,387 @@
 {
-  "title": "POV: Die Oma lässt dich an der Kasse vor",
-  "part": 1,
-  "hashtags": ["#pov", "#storytime", "#supermarkt", "#waswürdestdutun", "#fyp"],
-  "music": "curious",
-  "pov_look": {"skin": "#F2C29B", "sleeve": "#3C6E9E"},
-  "characters": {
-    "ich": {"name": "Du", "pov": true, "color": "#FFFFFF",
-            "voice": {"edge": "de-DE-KillianNeural", "pitch": 0, "tempo": 1.0}},
-    "jana": {"name": "Jana", "color": "#FFD43B",
-             "look": {"hair": "ponytail", "hair_color": "#8A4B2A", "top": "uniform", "top_color": "#D8413A",
-                      "accent": "#F6C440", "name_tag": "JANA", "skin": "#F4C7A1"},
-             "voice": {"edge": "de-DE-KatjaNeural", "pitch": 4.5, "tempo": 1.05}},
-    "gerda": {"name": "Oma Gerda", "color": "#9EE6FF",
-              "look": {"hair": "bun", "hair_color": "#C9C9CF", "top": "cardigan", "top_color": "#7C9A6A",
-                       "accent": "#E9DCC4", "glasses": "round", "glasses_color": "#8A5A2A", "skin": "#F2C7A8", "build": 0.9},
-              "voice": {"edge": "de-DE-SeraphinaMultilingualNeural", "edge_rate": "-6%", "pitch": 3.5, "tempo": 0.92}},
-    "brandt": {"name": "Herr Brandt", "color": "#FF7A6B",
-               "look": {"hair": "bald", "hair_color": "#5A4030", "top": "shirt_tie", "top_color": "#F4F4F6",
-                        "accent": "#2D5BA8", "mustache": true, "skin": "#E8B48C", "build": 1.15},
-               "voice": {"edge": "de-DE-ConradNeural", "pitch": -3, "tempo": 1.02}}
+ "title": "POV: Die Oma lässt dich an der Kasse vor",
+ "part": 1,
+ "hashtags": [
+  "#pov",
+  "#storytime",
+  "#supermarkt",
+  "#waswürdestdutun",
+  "#fyp"
+ ],
+ "music": "curious",
+ "pov_look": {
+  "skin": "#F2C29B",
+  "sleeve": "#3C6E9E"
+ },
+ "characters": {
+  "ich": {
+   "name": "Du",
+   "pov": true,
+   "color": "#FFFFFF",
+   "voice": {
+    "edge": "de-DE-KillianNeural",
+    "piper_model": "models/voices/de-thorsten-low.onnx",
+    "pitch": 0.5,
+    "tempo": 1.04
+   }
   },
-  "shots": [
-    {"set": "checkout", "camera": "push", "hand": {"prop": "gum"},
-     "cast": [{"id": "jana", "expr": "neutral"}],
-     "screen": [{"at": 0, "text": "0,99 €"}],
+  "jana": {
+   "name": "Jana",
+   "color": "#FFD43B",
+   "look": {
+    "hair": "ponytail",
+    "hair_color": "#8A4B2A",
+    "top": "uniform",
+    "top_color": "#D8413A",
+    "accent": "#F6C440",
+    "name_tag": "JANA",
+    "skin": "#F4C7A1"
+   },
+   "voice": {
+    "edge": "de-DE-KatjaNeural",
+    "piper_model": "models/voices/de-kerstin-low.onnx",
+    "pitch": 0,
+    "tempo": 1.06
+   }
+  },
+  "gerda": {
+   "name": "Oma Gerda",
+   "color": "#9EE6FF",
+   "look": {
+    "hair": "bun",
+    "hair_color": "#C9C9CF",
+    "top": "cardigan",
+    "top_color": "#7C9A6A",
+    "accent": "#E9DCC4",
+    "glasses": "round",
+    "glasses_color": "#8A5A2A",
+    "skin": "#F2C7A8",
+    "build": 0.9
+   },
+   "voice": {
+    "edge": "de-DE-SeraphinaMultilingualNeural",
+    "edge_rate": "-6%",
+    "piper_model": "models/voices/de-ramona-low.onnx",
+    "pitch": -1.0,
+    "tempo": 0.93
+   }
+  },
+  "brandt": {
+   "name": "Herr Brandt",
+   "color": "#FF7A6B",
+   "look": {
+    "hair": "bald",
+    "hair_color": "#5A4030",
+    "top": "shirt_tie",
+    "top_color": "#F4F4F6",
+    "accent": "#2D5BA8",
+    "mustache": true,
+    "skin": "#E8B48C",
+    "build": 1.15
+   },
+   "voice": {
+    "edge": "de-DE-ConradNeural",
+    "piper_model": "models/voices/de-karlsson-low.onnx",
+    "pitch": -1.0,
+    "tempo": 1.05
+   }
+  }
+ },
+ "shots": [
+  {
+   "set": "checkout",
+   "camera": "push",
+   "hand": {
+    "prop": "gum"
+   },
+   "cast": [
+    {
+     "id": "jana",
+     "expr": "neutral"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "0,99 €"
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Die Oma hinter mir lässt mich vor. Ich hab ja nur einen Kaugummi.",
+     "emotion": "calm"
+    },
+    {
+     "who": "jana",
+     "text": "Neunundneunzig Cent, bitte.",
+     "emotion": "happy",
+     "expr": {
+      "jana": "happy"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "countdown/beep",
+     "line": 1,
+     "at": -0.25,
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "set": "checkout",
+   "camera": "static",
+   "hand": {
+    "prop": "gum"
+   },
+   "cast": [
+    {
+     "id": "jana",
+     "expr": "neutral"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "0,99 €"
+    },
+    {
+     "at": 0.9,
+     "text": "GEWINNER!\n10.000,00 €",
+     "flash": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "jana",
+     "text": "Moment … was?! Die Kasse spielt total verrückt!",
+     "emotion": "shocked",
+     "pause": 1.6,
+     "expr": {
+      "jana": "shocked"
+     },
+     "punch": true
+    },
+    {
+     "who": "jana",
+     "text": "Du bist unser millionster Kunde! Zehntausend Euro!",
+     "emotion": "excited",
+     "expr": {
+      "jana": "happy"
+     },
+     "punch": true
+    }
+   ],
+   "sfx": [
+    {
+     "id": "countdown/beep",
+     "at": 0.3,
+     "gain": 0.5
+    },
+    {
+     "id": "win/fanfare",
+     "at": 0.9,
+     "gain": 0.8,
+     "confetti": true,
+     "shake": true
+    }
+   ]
+  },
+  {
+   "set": "display",
+   "camera": "crash",
+   "min": 1.8,
+   "screen": [
+    {
+     "at": 0,
+     "text": "10.000,00 €",
+     "flash": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Zehntausend Euro?! Für einen Kaugummi?!",
+     "emotion": "shocked",
+     "pause": 0.5
+    }
+   ],
+   "sfx": [
+    {
+     "id": "sting/reveal",
+     "at": 0.0,
+     "gain": 0.8
+    },
+    {
+     "id": "gasp/breath",
+     "at": 0.05,
+     "gain": 0.9
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "gerda",
+     "X": 0.05,
+     "z": 0.72,
+     "expr": "worried"
+    }
+   ],
+   "lines": [
+    {
+     "who": "gerda",
+     "text": "Junge … eigentlich wär ich jetzt dran gewesen.",
+     "emotion": "sad",
+     "expr": {
+      "gerda": "sad"
+     }
+    },
+    {
+     "who": "gerda",
+     "text": "Ich hab dich vorgelassen! Das weißt du ganz genau!",
+     "emotion": "angry",
+     "expr": {
+      "gerda": "angry"
+     },
+     "punch": true
+    }
+   ],
+   "sfx": [
+    {
+     "id": "whoosh/soft",
+     "at": 0.0,
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "static",
+   "cast": [
+    {
+     "id": "brandt",
+     "X": 0.0,
+     "z_from": 3.6,
+     "z_to": 0.9,
+     "walk": true,
+     "expr": "shocked"
+    }
+   ],
+   "lines": [
+    {
+     "who": "brandt",
+     "text": "Wer hat gewonnen?! Die Presse ist in zehn Minuten hier!",
+     "emotion": "excited",
+     "pause": 0.6,
+     "punch": true
+    }
+   ],
+   "sfx": [
+    {
+     "id": "step/tile",
+     "at": 0.1,
+     "gain": 0.4
+    },
+    {
+     "id": "step/tile",
+     "at": 0.55,
+     "gain": 0.45
+    },
+    {
+     "id": "step/tile",
+     "at": 1.0,
+     "gain": 0.5
+    },
+    {
+     "id": "step/tile",
+     "at": 1.45,
+     "gain": 0.55
+    },
+    {
+     "id": "step/tile",
+     "at": 1.9,
+     "gain": 0.6
+    },
+    {
+     "id": "step/tile",
+     "at": 2.35,
+     "gain": 0.65
+    }
+   ]
+  },
+  {
+   "set": "checkout",
+   "camera": "push",
+   "hand": {
+    "prop": "bon",
+    "data": {
      "lines": [
-       {"who": "ich", "text": "Die Oma hinter mir hat mich vorgelassen. Ich hab ja nur einen Kaugummi."},
-       {"who": "jana", "text": "Null neunundneunzig, bitte.", "expr": {"jana": "happy"}}
-     ],
-     "sfx": [{"id": "countdown/beep", "line": 1, "at": -0.25, "gain": 0.5}]},
-
-    {"set": "checkout", "camera": "static", "hand": {"prop": "gum"},
-     "cast": [{"id": "jana", "expr": "neutral"}],
-     "screen": [{"at": 0, "text": "0,99 €"}, {"at": 0.9, "text": "GEWINNER!\n10.000,00 €", "flash": true}],
-     "lines": [
-       {"who": "jana", "text": "Moment. Die Kasse spielt verrückt.", "pause": 1.6, "expr": {"jana": "shocked"}, "punch": true},
-       {"who": "jana", "text": "Du bist unser millionster Kunde. Du hast zehntausend Euro gewonnen!", "expr": {"jana": "happy"}, "punch": true}
-     ],
-     "sfx": [{"id": "countdown/beep", "at": 0.3, "gain": 0.5},
-             {"id": "win/fanfare", "at": 0.9, "gain": 0.8, "confetti": true, "shake": true}]},
-
-    {"set": "display", "camera": "crash", "min": 1.8,
-     "screen": [{"at": 0, "text": "10.000,00 €", "flash": true}],
-     "lines": [{"who": "ich", "text": "Zehntausend Euro. Für einen Kaugummi."}],
-     "sfx": [{"id": "sting/reveal", "at": 0.0, "gain": 0.8}]},
-
-    {"set": "aisle", "camera": "push",
-     "cast": [{"id": "gerda", "X": 0.05, "z": 0.72, "expr": "worried"}],
-     "lines": [
-       {"who": "gerda", "text": "Junge … eigentlich wäre ich jetzt dran gewesen.", "expr": {"gerda": "worried"}},
-       {"who": "gerda", "text": "Ich hab dich vorgelassen. Das weißt du.", "expr": {"gerda": "sad"}, "punch": true}
-     ],
-     "sfx": [{"id": "whoosh/soft", "at": 0.0, "gain": 0.6}]},
-
-    {"set": "aisle", "camera": "static",
-     "cast": [{"id": "brandt", "X": 0.0, "z_from": 3.6, "z_to": 0.9, "walk": true, "expr": "shocked"}],
-     "lines": [{"who": "brandt", "text": "Wer hat gewonnen? Die Presse ist in zehn Minuten da!", "pause": 0.6, "punch": true}],
-     "sfx": [{"id": "step/tile", "at": 0.1, "gain": 0.4}, {"id": "step/tile", "at": 0.55, "gain": 0.45},
-             {"id": "step/tile", "at": 1.0, "gain": 0.5}, {"id": "step/tile", "at": 1.45, "gain": 0.55},
-             {"id": "step/tile", "at": 1.9, "gain": 0.6}, {"id": "step/tile", "at": 2.35, "gain": 0.65}]},
-
-    {"set": "checkout", "camera": "push",
-     "hand": {"prop": "bon", "data": {"lines": ["KAUFHALLE", "Kasse 3", "1x Kaugummi  0,99", "", "GEWINN", "10.000,00 €"]}},
-     "cast": [{"id": "jana", "expr": "sly"}],
-     "screen": [{"at": 0, "text": "10.000,00 €"}],
-     "lines": [
-       {"who": "jana", "text": "Der Bon gilt für den, der ihn in der Hand hält.", "expr": {"jana": "sly"}},
-       {"who": "ich", "text": "Und die Oma schaut mich an, als hätte ich ihr Leben geklaut.", "expr": {"jana": "worried"}}
-     ],
-     "sfx": [{"id": "paper/card", "at": 0.1, "gain": 0.6}, {"id": "rise/tension", "line": 1, "at": 0.2, "gain": 0.5}]}
-  ],
-  "poll": {"question": "WAS WÜRDEST DU TUN?", "a": "GEWINN BEHALTEN", "b": "DER OMA GEBEN",
-           "or": "ODER", "cta": "Schreib es in die Kommentare", "say": "Was würdest du tun? Schreib es in die Kommentare."}
+      "KAUFHALLE",
+      "Kasse 3",
+      "1x Kaugummi  0,99",
+      "",
+      "GEWINN",
+      "10.000,00 €"
+     ]
+    }
+   },
+   "cast": [
+    {
+     "id": "jana",
+     "expr": "sly"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "10.000,00 €"
+    }
+   ],
+   "lines": [
+    {
+     "who": "jana",
+     "text": "Psst. Der Bon gilt für den, der ihn in der Hand hält.",
+     "emotion": "whisper",
+     "expr": {
+      "jana": "sly"
+     }
+    },
+    {
+     "who": "ich",
+     "text": "Und die Oma starrt mich an, als hätte ich ihr Leben geklaut …",
+     "emotion": "nervous",
+     "expr": {
+      "jana": "worried"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "paper/card",
+     "at": 0.1,
+     "gain": 0.6
+    },
+    {
+     "id": "rise/tension",
+     "line": 1,
+     "at": 0.2,
+     "gain": 0.5
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "WAS WÜRDEST DU TUN?",
+  "a": "GEWINN BEHALTEN",
+  "b": "DER OMA GEBEN",
+  "or": "ODER",
+  "cta": "Schreib es in die Kommentare",
+  "say": "Und? Was würdest du tun? Schreib es in die Kommentare!",
+  "emotion": "excited"
+ }
 }

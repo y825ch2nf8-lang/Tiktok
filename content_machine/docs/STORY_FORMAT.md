@@ -28,7 +28,8 @@ Beispiel: `examples/story_kasse.json`.
 - weitere: `pants`, `shoes`, `glasses` (round/square), `glasses_color`, `mustache`, `build` (0.8–1.2), `blush`
 - `voice.edge`: Microsoft-Stimme (online, gratis; z. B. KatjaNeural, AmalaNeural, ConradNeural, KillianNeural,
   FlorianMultilingualNeural, SeraphinaMultilingualNeural), dazu `edge_rate`, `edge_pitch`.
-  Ohne Internet: piper (Thorsten) + `pitch` (Halbtöne) und `tempo` – so klingen die Figuren unterschiedlich.
+  Ohne Internet: piper mit eigener Stimme pro Figur (`voice.piper_model`, Download: `python tools/download_voice.py --story`
+  – Kerstin, Ramona, Eva K = Frauen; Thorsten, Karlsson = Männer) plus `pitch` (Halbtöne) und `tempo`.
 - `color`: Untertitelfarbe der Figur
 
 ## Shot
@@ -39,9 +40,12 @@ Beispiel: `examples/story_kasse.json`.
 | `cast` | Figuren: an der Kasse `x`/`y`/`scale` (Standard passt), im Gang `X` (−1…1) und `z` (Tiefe, 0.7 = nah) bzw. `z_from`/`z_to` + `walk: true` (läuft auf dich zu); `expr` |
 | `hand` | POV-Hand: `prop` = gum, bon (`data.lines`), phone (`data.label`), cash |
 | `screen` | Display-Zustände `[{at, text, flash}]` (`\n` für Zeilen) |
-| `lines` | `{who, text, expr: {figur: mimik}, punch, pause, gap}` |
+| `lines` | `{who, text, emotion, expr: {figur: mimik}, punch, pause, gap}` |
 | `sfx` | `{id (earshot), at, line (relativ zu Zeile n), gain, shake, confetti}` |
 | `min`, `hold` | Mindestdauer / Nachlauf in s |
+
+Emotion der Stimme (`emotion`): neutral, calm, happy, excited, shocked, angry, sad, nervous, sly, whisper –
+ändert Tempo, Tonhöhe, Lautstärke und Lebendigkeit der Betonung. Ohne Angabe: aus der Satzzeichensetzung („?!“ = shocked, „!“ = excited, „…“ = nervous).
 
 Mimik: neutral, happy, shocked, angry, sad, sly, worried. Mund bewegt sich automatisch zur Stimme, Blinzeln automatisch.
 

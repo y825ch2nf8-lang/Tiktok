@@ -19,7 +19,8 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 
 from ..agents import earshot_sfx, sound
-from ..agents.voice import SR, EdgeVoice, PiperVoice, _decode_to_array, distribute, trim_silence
+from ..agents.voice import (SR, EdgeVoice, PiperVoice, _decode_to_array, _resample, _tokens, distribute,
+                            split_sentences, trim_silence)
 from ..config import Cfg, resolve
 from ..render.encode import render_video
 from ..util import FcmError, log, read_json, run, slugify, write_json
@@ -28,6 +29,32 @@ FPS = 30
 
 
 # ------------------------------------------------------------------ Stimmen
+# Emotion pro Zeile: Sprechtempo (length), Lebendigkeit der Betonung (noise/noise_w), Tonhöhe, Lautstärke
+EMOTIONS = {
+    "neutral": dict(length=1.0, noise=0.75, noise_w=0.9, pitch=0.0, gain=1.0, edge_rate=0, edge_pitch=0),
+    "calm": dict(length=1.06, noise=0.6, noise_w=0.75, pitch=-0.5, gain=0.9, edge_rate=-6, edge_pitch=-3),
+    "happy": dict(length=0.94, noise=0.85, noise_w=1.0, pitch=1.0, gain=1.1, edge_rate=6, edge_pitch=6),
+    "excited": dict(length=0.86, noise=0.95, noise_w=1.1, pitch=2.0, gain=1.3, edge_rate=12, edge_pitch=12),
+    "shocked": dict(length=0.9, noise=1.0, noise_w=1.15, pitch=3.0, gain=1.3, edge_rate=8, edge_pitch=15),
+    "angry": dict(length=0.88, noise=0.9, noise_w=1.0, pitch=-0.5, gain=1.45, edge_rate=10, edge_pitch=-4),
+    "sad": dict(length=1.18, noise=0.55, noise_w=0.65, pitch=-1.5, gain=0.8, edge_rate=-12, edge_pitch=-8),
+    "nervous": dict(length=0.92, noise=1.0, noise_w=1.2, pitch=1.0, gain=0.95, edge_rate=6, edge_pitch=4),
+    "sly": dict(length=1.08, noise=0.8, noise_w=0.9, pitch=-1.0, gain=0.85, edge_rate=-4, edge_pitch=-6),
+    "whisper": dict(length=1.04, noise=0.6, noise_w=0.8, pitch=0.0, gain=0.55, edge_rate=-4, edge_pitch=-2),
+}
+
+
+def guess_emotion(text: str) -> str:
+    t = text.strip()
+    if "?!" in t or "!?" in t:
+        return "shocked"
+    if t.endswith("!"):
+        return "excited"
+    if "…" in t or "..." in t:
+        return "nervous"
+    return "neutral"
+
+
 class Voices:
     def __init__(self, cfg: Cfg, prefer: Optional[str] = None):
         self.cfg = cfg
@@ -36,14 +63,54 @@ class Voices:
         if not self.piper.available() and not self.edge_ok:
             raise FcmError("Keine Stimme verfügbar: edge-tts (online) oder piper + Stimme (tools/download_voice.py)")
 
-    def _edge(self, text: str, v: Dict):
+    _models: Dict[str, object] = {}
+
+    def _piper_model(self, path: str):
+        if path not in self._models:
+            import logging
+            for name in ("piper", "piper_tts"):
+                logging.getLogger(name).setLevel(logging.ERROR)
+            from piper import PiperVoice as PV
+            p = resolve(path)
+            if not p.exists():
+                log.warning("Stimme %s fehlt (tools/download_voice.py --all) – nehme Standardstimme", path)
+                p = resolve(self.cfg.voice.piper_model)
+            self._models[path] = PV.load(str(p))
+        return self._models[path]
+
+    def _piper(self, text: str, v: Dict, emo: Dict):
+        from piper import SynthesisConfig
+        voice = self._piper_model(v.get("piper_model", self.cfg.voice.piper_model))
+        syn = SynthesisConfig(length_scale=float(self.cfg.voice.piper_length_scale) * emo["length"] * float(v.get("length", 1.0)),
+                              noise_scale=emo["noise"], noise_w_scale=emo["noise_w"])
+        sr = voice.config.sample_rate
+        parts, words, t = [], [], 0.0
+        pause = np.zeros(int(0.1 * SR), np.float32)
+        for sent in split_sentences(text):
+            audio = np.concatenate([c.audio_float_array for c in voice.synthesize(sent, syn_config=syn)])
+            audio = trim_silence(_resample(audio, sr))
+            toks = _tokens(sent)
+            try:
+                weights = [sum(len(p) for p in voice.phonemize(tok)) + 1.0 for tok in toks]
+            except Exception:
+                weights = None
+            dur = len(audio) / SR
+            words += distribute(toks, t, t + dur, weights)
+            parts += [audio, pause]
+            t += dur + len(pause) / SR
+        return (np.concatenate(parts[:-1]) if parts else np.zeros(1, np.float32)), words
+
+    def _edge(self, text: str, v: Dict, emo: Dict = None):
         import asyncio
         import io
         import edge_tts
 
         async def go():
-            comm = edge_tts.Communicate(text, voice=v.get("edge", "de-DE-ConradNeural"), rate=v.get("edge_rate", "+8%"),
-                                        pitch=v.get("edge_pitch", "+0Hz"), boundary="WordBoundary")
+            e = emo or EMOTIONS["neutral"]
+            rate = int(str(v.get("edge_rate", "+8%")).rstrip("%")) + e["edge_rate"]
+            pitch = int(str(v.get("edge_pitch", "+0Hz")).rstrip("Hz")) + e["edge_pitch"]
+            comm = edge_tts.Communicate(text, voice=v.get("edge", "de-DE-ConradNeural"), rate=f"{rate:+d}%",
+                                        pitch=f"{pitch:+d}Hz", boundary="WordBoundary")
             buf, words = io.BytesIO(), []
             async for ch in comm.stream():
                 if ch["type"] == "audio":
@@ -77,22 +144,24 @@ class Voices:
             return audio
         return np.frombuffer(p.stdout, np.float32).copy()
 
-    def speak(self, text: str, v: Dict) -> Tuple[np.ndarray, List[Tuple[str, float, float]], str]:
+    def speak(self, text: str, v: Dict, emotion: Optional[str] = None) -> Tuple[np.ndarray, List[Tuple[str, float, float]], str]:
+        emo = EMOTIONS.get(emotion or guess_emotion(text), EMOTIONS["neutral"])
+        gain = emo["gain"] * float(v.get("gain", 1.0))
         if self.edge_ok and v.get("edge"):
             try:
-                a, w = self._edge(text, v)
+                a, w = self._edge(text, v, emo)
                 if not w:
                     w = distribute(text.split(), 0, len(a) / SR)
-                return a, w, "edge"
+                return a * gain, w, "edge"
             except Exception as e:
-                log.info("edge-tts nicht erreichbar (%s) – weiter mit piper + Tonhöhenverschiebung", type(e).__name__)
+                log.info("edge-tts nicht erreichbar (%s) – weiter mit piper (eigene Stimme pro Figur)", type(e).__name__)
                 self.edge_ok = False
-        audio, words = self.piper.speak(text)
+        audio, words = self._piper(text, v, emo)
         tempo = float(v.get("tempo", 1.0))
-        audio = self._shift(audio, float(v.get("pitch", 0)), tempo)
+        audio = self._shift(audio, float(v.get("pitch", 0)) + emo["pitch"], tempo)
         audio = trim_silence(audio)
         words = [(w, s / tempo, e / tempo) for w, s, e in words]
-        return audio, words, "piper"
+        return audio * gain, words, "piper"
 
 
 # ------------------------------------------------------------------ Hilfen
@@ -193,11 +262,11 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
         for li, ln in enumerate(sh.get("lines", [])):
             who = ln["who"]
             v = chars[who].get("voice", {})
-            audio, words, prov = voices.speak(ln["text"], v)
+            audio, words, prov = voices.speak(ln["text"], v, ln.get("emotion"))
             providers.add(prov)
             st = t + float(ln.get("pause", 0.12))
             dur = len(audio) / SR
-            voice_parts.append((st, audio * float(v.get("gain", 1.0))))
+            voice_parts.append((st, audio))
             wabs = [(w, st + a, st + b) for w, a, b in words]
             lines.append({"who": who, "text": ln["text"], "start": st, "end": st + dur, "talk": talk_mask(audio),
                           "chunks": chunks(wabs), "expr": ln.get("expr", {})})
@@ -226,7 +295,7 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
         pdur = 4.8
         if pv:
             who = poll.get("voice", pov_id) or next(iter(chars))
-            audio, _, _ = voices.speak(pv, chars[who].get("voice", {}))
+            audio, _, _ = voices.speak(pv, chars[who].get("voice", {}), poll.get("emotion", "excited"))
             voice_parts.append((t + 0.4, audio))
             pdur = max(pdur, 0.4 + len(audio) / SR + 1.6)
         events.append((t, "whoosh/soft", 0.6, 999))

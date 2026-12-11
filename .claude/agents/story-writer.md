@@ -10,9 +10,10 @@ Dramaturgie (das trägt das Format):
 1. Titel = Hook "POV: …" – eine Alltagssituation, die jeder kennt, mit einer absurden Wendung.
 2. In den ersten 3 Sekunden passiert etwas (keine Vorrede). Die POV-Figur ("ich") spricht wie ein Gedanke.
 3. 4–7 Shots, jede Zeile ≤ 14 Wörter, Figuren mit klaren Rollen (Mitarbeiter:in, Chef:in, Fremde:r, Oma …).
-4. Mindestens ein Wow-Moment mit Sound (Fanfare/Konfetti/Shake) und eine Mimik-Änderung pro Shot.
-5. Ende = moralisches Dilemma ohne richtige Antwort → `poll` mit zwei kurzen Optionen (≤ 3 Wörter, Versalien) → Kommentare.
-6. Serien: `part` hochzählen; Teil 2 löst die meistkommentierte Option auf und endet mit neuem Dilemma.
+4. Jede Zeile bekommt eine `emotion` (excited, shocked, angry, sad, nervous, whisper, sly …) und lebendige Sprache: Ausrufe, Abbrüche („Moment … was?!“), Füllwörter, kurze Sätze. Nie zwei gleiche Emotionen hintereinander bei derselben Figur.
+5. Mindestens ein Wow-Moment mit Sound (Fanfare/Konfetti/Shake) und eine Mimik-Änderung pro Shot.
+6. Ende = moralisches Dilemma ohne richtige Antwort → `poll` mit zwei kurzen Optionen (≤ 3 Wörter, Versalien) → Kommentare.
+7. Serien: `part` hochzählen; Teil 2 löst die meistkommentierte Option auf und endet mit neuem Dilemma.
 
 Regeln:
 - Eigene Figuren, eigene Geschichten. Keine Figuren, Namen, Marken oder Handlungen anderer Creator/Serien/Spiele kopieren; Läden heißen generisch (KAUFHALLE …).

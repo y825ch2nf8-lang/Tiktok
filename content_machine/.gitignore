@@ -20,3 +20,4 @@ models/voices/*.onnx
 models/voices/*.onnx.json
 models/voices/MODEL_CARD
 data/cache/
+models/voices/MODEL_CARD_*
