@@ -164,6 +164,31 @@ class Voices:
         return audio * gain, words, "piper"
 
 
+def load_take(ref: str, text: str, story_dir: Path) -> Tuple[np.ndarray, List[Tuple[str, float, float]]]:
+    """Fertig eingesprochene Zeile (z. B. ElevenLabs-Take) statt TTS.
+
+    Wort-Timings aus `<take>.words.json` ({"words": [[wort, start, ende], ...]}), sonst gleichmäßig verteilt.
+    Untertitel zeigen immer den Text aus der story.json (Audio-Tags wie [whispers] stehen nur im Prompt)."""
+    path = Path(ref)
+    if not path.is_absolute():
+        path = story_dir / ref if (story_dir / ref).exists() else resolve(ref)
+    if not path.exists():
+        raise FcmError(f"Take nicht gefunden: {ref}")
+    audio = _decode_to_array(path.read_bytes())
+    toks = text.split()
+    side = path.with_suffix(".words.json")
+    words: List[Tuple[str, float, float]] = []
+    if side.exists():
+        words = [(w, float(a), float(b)) for w, a, b in read_json(side).get("words", [])]
+    if len(words) == len(toks):
+        words = [(t, a, b) for t, (_, a, b) in zip(toks, words)]
+    elif words:
+        words = distribute(toks, words[0][1], words[-1][2])
+    else:
+        words = distribute(toks, 0.0, len(audio) / SR)
+    return audio, words
+
+
 # ------------------------------------------------------------------ Hilfen
 def chunks(words, max_words=3, max_chars=18) -> List[Dict]:
     out, cur = [], []
@@ -242,6 +267,7 @@ def normalize(src: Path, dst: Path, target: float, tp: float) -> None:
 def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: bool = False,
             prefer_voice: Optional[str] = None, keep_work: bool = False) -> Dict:
     t0 = time.time()
+    story_path = Path(story_path)
     story = read_json(story_path)
     chars = story["characters"]
     pov_id = next((k for k, v in chars.items() if v.get("pov")), None)
@@ -262,7 +288,12 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
         for li, ln in enumerate(sh.get("lines", [])):
             who = ln["who"]
             v = chars[who].get("voice", {})
-            audio, words, prov = voices.speak(ln["text"], v, ln.get("emotion"))
+            if ln.get("take"):
+                audio, words = load_take(ln["take"], ln["text"], story_path.parent)
+                audio = audio * float(v.get("gain", 1.0)) * float(ln.get("gain", 1.0))
+                prov = story.get("take_source", "take")
+            else:
+                audio, words, prov = voices.speak(ln["text"], v, ln.get("emotion"))
             providers.add(prov)
             st = t + float(ln.get("pause", 0.12))
             dur = len(audio) / SR
@@ -295,7 +326,10 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
         pdur = 4.8
         if pv:
             who = poll.get("voice", pov_id) or next(iter(chars))
-            audio, _, _ = voices.speak(pv, chars[who].get("voice", {}), poll.get("emotion", "excited"))
+            if poll.get("take"):
+                audio, _ = load_take(poll["take"], pv, story_path.parent)
+            else:
+                audio, _, _ = voices.speak(pv, chars[who].get("voice", {}), poll.get("emotion", "excited"))
             voice_parts.append((t + 0.4, audio))
             pdur = max(pdur, 0.4 + len(audio) / SR + 1.6)
         events.append((t, "whoosh/soft", 0.6, 999))

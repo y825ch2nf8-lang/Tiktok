@@ -40,12 +40,18 @@ Beispiel: `examples/story_kasse.json`.
 | `cast` | Figuren: an der Kasse `x`/`y`/`scale` (Standard passt), im Gang `X` (−1…1) und `z` (Tiefe, 0.7 = nah) bzw. `z_from`/`z_to` + `walk: true` (läuft auf dich zu); `expr` |
 | `hand` | POV-Hand: `prop` = gum, bon (`data.lines`), phone (`data.label`), cash |
 | `screen` | Display-Zustände `[{at, text, flash}]` (`\n` für Zeilen) |
-| `lines` | `{who, text, emotion, expr: {figur: mimik}, punch, pause, gap}` |
+| `lines` | `{who, text, emotion, expr: {figur: mimik}, punch, pause, gap, take, gain}` |
 | `sfx` | `{id (earshot), at, line (relativ zu Zeile n), gain, shake, confetti}` |
 | `min`, `hold` | Mindestdauer / Nachlauf in s |
 
 Emotion der Stimme (`emotion`): neutral, calm, happy, excited, shocked, angry, sad, nervous, sly, whisper –
 ändert Tempo, Tonhöhe, Lautstärke und Lebendigkeit der Betonung. Ohne Angabe: aus der Satzzeichensetzung („?!“ = shocked, „!“ = excited, „…“ = nervous).
+
+**Fertige Takes statt TTS (z. B. ElevenLabs):** `take` = Pfad zur Audiodatei (relativ zur story.json oder zum
+Projektordner). Liegt daneben `<take>.words.json` (`{"words": [[wort, start, ende], ...]}`), laufen die Untertitel
+wortgenau mit; sonst werden die Wörter gleichmäßig verteilt. Untertitel zeigen immer `text` – Audio-Tags wie
+`[whispers]` gehören nur in den Prompt. Gleiches für die Umfrage: `poll.take`. Beispiel:
+`examples/story_kasse_elevenlabs.json` (Takes in `assets/voice_takes/story_kasse/`).
 
 Mimik: neutral, happy, shocked, angry, sad, sly, worried. Mund bewegt sich automatisch zur Stimme, Blinzeln automatisch.
 

@@ -293,3 +293,19 @@ def test_story_chunks_mask_and_frame():
     for t in (0.3, 1.2, 1.9):
         f = r.frame(t)
         assert f.shape == (1920, 1080, 3) and f.std() > 5
+
+
+def test_story_load_take_uses_word_timings(tmp_path):
+    import wave
+    import numpy as np
+    from fcm.story import produce
+    tone = (np.sin(np.arange(44100) / 44100 * 2 * np.pi * 220) * 12000).astype(np.int16)
+    with wave.open(str(tmp_path / "l01.wav"), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(44100); w.writeframes(tone.tobytes())
+    (tmp_path / "l01.words.json").write_text(json.dumps({"words": [["HALLO", 0.1, 0.4], ["du!", 0.5, 0.9]]}))
+    audio, words = produce.load_take("l01.wav", "Hallo du!", tmp_path)
+    assert abs(len(audio) / produce.SR - 1.0) < 0.02
+    assert words == [("Hallo", 0.1, 0.4), ("du!", 0.5, 0.9)]
+    (tmp_path / "l01.words.json").unlink()
+    _, words = produce.load_take("l01.wav", "Hallo du da", tmp_path)
+    assert len(words) == 3 and words[-1][2] <= 1.01
