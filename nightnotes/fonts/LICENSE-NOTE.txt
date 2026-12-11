@@ -1,0 +1,2 @@
+Alle Schriften stehen unter der SIL Open Font License 1.1 (Quelle: github.com/google/fonts bzw. rsms/inter).
+Anton, Cardo, Cormorant Garamond, Lora, Inter.

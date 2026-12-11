@@ -30,3 +30,5 @@ promo/*/out/
 promo/*/music.wav
 promo/*/*.log
 promo/engine/models/
+nightnotes/night*/qa/
+__pycache__/
