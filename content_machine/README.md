@@ -43,7 +43,7 @@ pip install -r requirements.txt
 python tools/download_voice.py          # deutsche Offline-Stimme (Thorsten, CC0) – optional, edge braucht keine
 cp .env.example .env                    # optional: YOUTUBE_API_KEY (gratis) für YouTube-Trends
 python -m fcm doctor                    # prüft alles
-python -m pytest -q                     # 22 Tests
+python -m pytest -q                     # 24 Tests
 ```
 
 Eigene Einstellungen gehören in `config/local.yaml` (überschreibt `config/default.yaml`), z. B.:
@@ -122,7 +122,7 @@ Upload: Video in TikTok/YouTube hochladen, Caption aus `report.md` kopieren. Die
 | Voiceover | `fcm/agents/voice.py` | Szene für Szene → exakte Schnittpunkte; Wortzeiten exakt (edge/ElevenLabs) oder per Phonem-Länge (piper); automatischer Fallback |
 | Visuals | `fcm/agents/visuals.py` | Prozedurale Hintergründe (Verläufe, Licht, Muster, Icon) oder ComfyUI/OpenAI; 15 % Überformat für Kamerafahrten |
 | Animation | `fcm/render/frames.py` | Ken-Burns-Zoom/Pan, Shake bei Impact, 8 Layouts (Count-up, Listen synchron zur Sprache, Vergleich, Balken, Typewriter, Puls-CTA), 3 Übergänge, Karaoke-Untertitel, Fortschrittsbalken; Safe Zones für die TikTok-UI |
-| Sound | `fcm/agents/sound.py` | Musik (eigene Datei oder Synthesizer: Pad, Bass, Arpeggio, Drums, Sidechain), Whoosh auf Schnitten, Impact, Riser, Pops, Ticks beim Count-up, Ding; Ducking; Loudnorm -14 LUFS / -1,5 dBTP |
+| Sound | `fcm/agents/sound.py`, `fcm/agents/earshot_sfx.py` | Musik (eigene Datei oder Synthesizer: Pad, Bass, Arpeggio, Drums, Sidechain), Whoosh auf Schnitten, Impact, Riser, Pops, Ticks beim Count-up, Ding. Effekte kommen aus [earshot](https://github.com/Leonxlnx/earshot) (realistisch, lokal, MIT; Spitze und Pegel werden auf den Schnitt ausgerichtet), ohne earshot aus dem eigenen Synthesizer. Wählbar mit `audio.sfx_provider`, einzelne Sounds per `audio.earshot_map` (IDs: `earshot sounds`); Ducking; Loudnorm -14 LUFS / -1,5 dBTP |
 | Schnitt/Export | `fcm/render/encode.py`, `fcm/pipeline.py` | Paralleles Rendering auf allen Kernen, verlustfreies Zusammenfügen, Cover, SRT, Upload-Paket |
 | SEO | `fcm/agents/seo.py` | Keywords, 3-5 Hashtags, Shorts-Titel mit #shorts, Beschreibung mit Quellen, Posting-Zeit aus dem Playbook |
 

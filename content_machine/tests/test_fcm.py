@@ -242,3 +242,25 @@ def test_list_items_appear_in_order(cfg):
             "captions": dict(cfg.captions), "scenes": scenes, "words": words}
     times = Renderer(plan)._item_times(0, scenes[0]["items"])
     assert times == sorted(times) and times[1] >= 3.8
+
+
+# ------------------------------------------------------------------ earshot
+def test_earshot_sfx_aligned_or_fallback():
+    """earshot-Effekte haben Spitze und Pegel wie der eingebaute Effekt; ohne earshot greift builtin."""
+    import numpy as np
+    from fcm.agents import earshot_sfx, sound
+    from fcm.config import load_config
+    cfg = load_config()
+    cfg["audio"]["earshot_cache"] = None
+    get = sound.sfx_source(cfg)
+    for kind in ("whoosh", "pop", "impact", "riser", "ding", "tick"):
+        ref = sound.sfx(kind, 1)
+        x = get(kind, 1)
+        assert x.dtype == np.float32 and len(x) > 0
+        if get.provider == "earshot":
+            assert abs(int(np.abs(x).argmax()) - int(np.abs(ref).argmax())) <= 1
+            assert abs(float(np.abs(x).max()) - float(np.abs(ref).max())) < 1e-3
+    cfg["audio"]["sfx_provider"] = "builtin"
+    assert sound.sfx_source(cfg).provider == "builtin"
+    # unbekannte ID -> None -> builtin
+    assert earshot_sfx.matched("whoosh", 0, sound.sfx("whoosh"), 44100, {"whoosh": "gibt/esnicht"}) is None

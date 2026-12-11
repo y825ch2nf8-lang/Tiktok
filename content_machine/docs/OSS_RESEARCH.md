@@ -17,7 +17,9 @@ Neu ausführen: `python tools/oss_scout.py`.
 | TTS (Premium) | ElevenLabs-API | Beste Qualität, Zeichen-Zeitstempel | kostenpflichtig → nur mit `allow_paid_services` | – (nicht ohne Zustimmung) |
 | Bilder | eigener prozeduraler Generator + Adapter für [ComfyUI](https://github.com/comfyanonymous/ComfyUI) | Offline/gratis; ComfyUI = lokales SDXL/Flux auf eigener GPU | GPL-3.0 (ComfyUI, separater Prozess) | prozedural ✔, ComfyUI-Adapter ohne GPU nicht testbar |
 | Animation/Schnitt | eigener Renderer (Pillow + NumPy) → FFmpeg (libx264) | Volle Kontrolle über Layouts/Untertitel, parallel, keine schwere Abhängigkeit | Pillow HPND, NumPy BSD, FFmpeg LGPL/GPL | ✔ |
-| Musik/SFX | eigener Synthesizer (NumPy) + eigene Dateien in `assets/music/` | Keine Lizenzrisiken | – | ✔ |
+| Soundeffekte | [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) (6,9k ★, Push 11/2026) | Realistische SFX aus Text-Katalog (922 Designs, viele aus gemeinfreien Aufnahmen gelernt), CPU-only, kein Modell, kein Download beim Rendern; Sounds frei nutzbar. Fallback: eigener Synthesizer | MIT | ✔ Testvideo, Spitzen-/Pegelabgleich per Test |
+| Musik | eigener Synthesizer (NumPy) + eigene Dateien in `assets/music/` | Keine Lizenzrisiken | – | ✔ |
+| (geprüft, nicht eingebaut) | RealSFX (clipwing.pro), Openverse-API | RealSFX nicht auf GitHub, Lizenz/Kosten nicht prüfbar; beide Hosts hier gesperrt. Framegenaue Platzierung macht der eigene Renderer bereits | – | – |
 | Automatisierung | [n8n](https://github.com/n8n-io/n8n) (213k ★, Push 12/2026) | Visuelle Workflows, Cron, Webhooks, selbst gehostet | Sustainable Use License (fair-code) | JSON-Struktur ✔ (n8n selbst hier nicht gestartet) |
 | Trends | Google-Trends-RSS, YouTube Data API v3, Wikimedia-Pageviews, Reddit-JSON, HN-Algolia | offizielle/öffentliche Endpunkte, kostenlos | – | Parser ✔ (Fixtures); Live-Abruf hier durch Netzwerk-Policy blockiert |
 

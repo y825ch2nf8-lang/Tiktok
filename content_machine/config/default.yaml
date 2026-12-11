@@ -100,6 +100,9 @@ audio:
   duck_amount: 0.45            # Musik wird beim Sprechen auf diesen Anteil gesenkt
   sfx: true
   sfx_volume: 0.55
+  sfx_provider: "earshot"      # earshot (realistische Effekte, lokal, MIT) | builtin – fällt automatisch auf builtin zurück
+  earshot_map: {}              # z. B. {whoosh: "swoosh/in", pop: "pop/bubble"} – IDs: earshot sounds
+  earshot_cache: "data/cache/earshot"
   target_lufs: -14
   true_peak: -1.5
 

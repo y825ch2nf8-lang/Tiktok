@@ -23,7 +23,7 @@ def cmd_doctor(cfg, args) -> int:
         ok &= bool(found)
     for mod, why in [("numpy", "Pflicht"), ("PIL", "Pflicht (Pillow)"), ("yaml", "Pflicht (PyYAML)"),
                      ("requests", "Pflicht"), ("edge_tts", "Stimme edge (gratis, online)"),
-                     ("piper", "Stimme piper (offline)")]:
+                     ("piper", "Stimme piper (offline)"), ("earshot", "realistische Soundeffekte (lokal, MIT)")]:
         try:
             importlib.import_module(mod)
             print(f"  OK     {mod:10s} {why}")

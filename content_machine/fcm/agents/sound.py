@@ -16,6 +16,7 @@ import numpy as np
 from ..config import Cfg, resolve
 from ..models import Script, VoiceTrack
 from ..util import FcmError, log, run
+from . import earshot_sfx
 from .voice import SR, _decode_to_array, write_wav
 
 NOTE = {"C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8, "A": 9, "A#": 10, "B": 11}
@@ -182,7 +183,26 @@ def _add(buf: np.ndarray, x: np.ndarray, at: float, gain: float) -> None:
     buf[a:a + len(x)] += x * gain
 
 
-def sfx_track(script: Script, duration: float, words: List[dict]) -> np.ndarray:
+def sfx_source(cfg: Optional[Cfg] = None):
+    """Liefert get(kind, seed) -> Effekt. earshot, wenn konfiguriert und installiert, sonst eingebaut."""
+    a = dict(cfg.get("audio", {})) if cfg else {}
+    use_es = a.get("sfx_provider", "builtin") == "earshot" and earshot_sfx.available()
+    mapping = dict(a.get("earshot_map") or {})
+    cache = str(resolve(a["earshot_cache"])) if a.get("earshot_cache") else None
+
+    def get(kind: str, seed: int = 0) -> np.ndarray:
+        ref = sfx(kind, seed)
+        if use_es:
+            es = earshot_sfx.matched(kind, seed, ref, SR, mapping, cache)
+            if es is not None:
+                return es
+        return ref
+    get.provider = "earshot" if use_es else "builtin"
+    return get
+
+
+def sfx_track(script: Script, duration: float, words: List[dict], cfg: Optional[Cfg] = None) -> np.ndarray:
+    sfx = sfx_source(cfg)
     buf = np.zeros(int(duration * SR) + SR, np.float32)
     for i, s in enumerate(script.scenes):
         kind = s.sfx
@@ -244,7 +264,7 @@ def mix(script: Script, voice: VoiceTrack, cfg: Cfg, out_dir: Path, seed: int = 
         fade[-fo:] = np.linspace(1, 0, fo)
         music = music * (duck_curve(vo, float(a.duck_amount)) * fade * float(a.music_volume))[:, None]
     words = [w.__dict__ for w in voice.words]
-    fx = sfx_track(script, dur, words) * float(a.sfx_volume) if a.sfx else np.zeros(len(vo), np.float32)
+    fx = sfx_track(script, dur, words, cfg) * float(a.sfx_volume) if a.sfx else np.zeros(len(vo), np.float32)
     fx = np.pad(fx, (0, max(0, len(vo) - len(fx))))[: len(vo)]
     mono = vo + fx
     st = np.stack([mono, mono], axis=1)
@@ -262,6 +282,7 @@ def mix(script: Script, voice: VoiceTrack, cfg: Cfg, out_dir: Path, seed: int = 
     final = out_dir / "mix.wav"
     run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-af",
          f"loudnorm=I={a.target_lufs}:TP={a.true_peak}:LRA=9", "-ar", "48000", final])
+    provider = sfx_source(cfg).provider if a.sfx else "aus"
     log.info("Sounddesign: Musik=%s (%s), SFX=%s, Ziel %s LUFS", "an" if music is not None else "aus", mood,
-             "an" if a.sfx else "aus", a.target_lufs)
-    return {"path": str(final), "music_mood": mood}
+             provider, a.target_lufs)
+    return {"path": str(final), "music_mood": mood, "sfx_provider": provider}
