@@ -309,3 +309,27 @@ def test_story_load_take_uses_word_timings(tmp_path):
     (tmp_path / "l01.words.json").unlink()
     _, words = produce.load_take("l01.wav", "Hallo du da", tmp_path)
     assert len(words) == 3 and words[-1][2] <= 1.01
+
+
+def test_story_mix_levels_and_punch_stops():
+    """Pegel aus Messung (Skill editing-videos) und Musik-Stopp vor Pointen."""
+    import numpy as np
+    from fcm.story import produce
+    sr = produce.SR
+    t = np.arange(sr * 2) / sr
+    voice = (0.3 * np.sin(2 * np.pi * 220 * t)).astype(np.float32)
+    music = (0.3 * np.sin(2 * np.pi * 110 * t)).astype(np.float32)
+    v, m = produce._lufs(voice), produce._lufs(music)
+    g = produce._gain_for(v, 20.0, m)
+    assert abs(produce._lufs(music * g) - (v - 20.0)) < 0.6
+    assert produce._gain_for(v, 20.0, -120.0) == 0.0
+    curve = produce.punch_stops(sr * 3, [(1.0, 1.5)])
+    assert curve[int(0.5 * sr)] == 1.0 and curve[int(1.2 * sr)] < 0.2 and curve[int(2.5 * sr)] == 1.0
+    sil = np.concatenate([np.zeros(sr // 2, np.float32), voice[: sr // 2]])
+    assert len(produce._trim_head(sil)) < sr * 0.52
+
+
+def test_story_chunks_carry_word_timings_for_karaoke():
+    from fcm.story import produce
+    ch = produce.chunks([("Rein", 0.0, 0.3), ("damit,", 0.3, 0.7), ("Hohlbirne.", 0.8, 1.4)])
+    assert ch[0]["words"][0][0] == "Rein" and all(len(w) == 3 for c in ch for w in c["words"])

@@ -14,5 +14,13 @@ Export immer 1080×1920, 30 fps, H.264 yuv420p, AAC 48 kHz, -14 LUFS, faststart.
 3. Tempo: alle 2–4 s eine sichtbare Veränderung; Schnitt-Tempo folgt `strategy.json → editing.pacing`.
 4. Musik: nur eingebauter Synthesizer oder eigene Tracks in `assets/music/` MIT Lizenznachweis
    (`<datei>.license.txt` oder `assets/music/LICENSES.txt`) – sonst blockiert die QA (Urheberrecht).
-5. Nach jeder Änderung: `python -m fcm qa <video-ordner>`; Kontaktbogen ansehen.
+5. Handwerk aus `.claude/skills/editing-videos/` (SKILL.md + `references/`): Schnitt-Tempo für Shorts (alle 2–3 s
+   etwas Neues, Pausen 200–300 ms), Pegel gemessen statt geraten (Musik ~20 dB unter der Stimme + 6–12 dB Ducking,
+   Effekte 12–24 dB darunter, Atmo ~30 dB; im Story-Renderer `MIX_DEFAULTS` in `fcm/story/produce.py`, pro Story
+   über `"mix"` änderbar), Effekt-Transient 2–4 Frames vor dem Bildwechsel, Untertitel ≤ 42 Zeichen/Zeile.
+   CC0-Sounds/Musik: `library/search.mjs`. Vor dem Zeigen `review-checklist.md` durchgehen.
+   Musik mit echten Instrumenten: `real-music`-Skill (Samples: `REAL_MUSIC_SAMPLES=content_machine/models/real_music`,
+   laden mit `tools/fetch.py --skip-musicbox`); fertige Stücke nach `assets/scores/` (Lizenz: `assets/scores/LICENSES.txt`).
+   Karaoke-Untertitel (`caption-animation`-Skill): aktives Wort ploppt auf, kommende Wörter blass.
+6. Nach jeder Änderung: `python -m fcm qa <video-ordner>`; Kontaktbogen ansehen.
 Du veröffentlichst nichts.

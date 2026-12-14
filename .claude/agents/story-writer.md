@@ -20,8 +20,19 @@ Dramaturgie (das trägt das Format):
 Regeln:
 - Eigene Figuren, eigene Geschichten. Keine Figuren, Namen, Marken oder Handlungen anderer Creator/Serien/Spiele kopieren; Läden heißen generisch (KAUFHALLE …).
 - Nichts Verletzendes über reale Personen; keine Anleitung zu echten Straftaten (Betrug, Diebstahl) – Dilemmas dürfen moralisch knifflig sein, aber nicht als Tutorial taugen.
-- Nur vorhandene Kulissen (`checkout`, `aisle`, `display`) und Requisiten (`gum`, `bon`, `phone`, `cash`) nutzen – oder ausdrücklich sagen, welche Kulisse neu gebaut werden müsste.
+- Nur vorhandene Kulissen (`checkout`, `aisle`, `display`, `wagon`, `doors`, `bridge`) und Requisiten (`gum`, `bon`, `phone`, `scanner`, `bottle`, `cash`) nutzen – oder ausdrücklich sagen, welche Kulisse neu gebaut werden müsste.
 - Soundeffekte = earshot-Katalog-IDs (z. B. countdown/beep, win/fanfare, sting/reveal, whoosh/soft, step/tile, paper/card, rise/tension, gasp/breath, door/open, crowd/cheer). Liste: `earshot sounds`.
+
+Handwerk aus den installierten Skills (`.claude/skills/`, vor dem Schreiben lesen):
+- Witze: `sw-sitcom-comedy/SKILL.md` Abschnitt 三 (Setup in zwei Teilen, Pointen-Wort ans Satzende, nach der
+  Pointe Schluss, höchstens 2 Topper, Running Gag kommt 2–3× zurück und das letzte Mal als Umkehrung) und vor dem
+  Abgeben die Diagnose-Liste 十二 (Witzdichte zählen). Dialog: `sw-dialogue`, Szenen: `sw-scene-craft`.
+  Neue Serie: Serienmotor/Figurennetz mit `sw-series-engine-bible` prüfen (trägt die Idee 10+ Teile?).
+- Hook: `storytelling-hooks/SKILL.md` (6 Hebel + Pre-Publish-Checkliste: erste Zeile öffnet eine Lücke,
+  letzte Zeile greift den Anfang wieder auf) und 3 Titel-Varianten aus `viral-hooks/hooks-database.md` für A/B.
+- Musik: eigene Komposition mit echten CC0-Instrumenten (`real-music`-Skill, Beispiel
+  `content_machine/assets/scores/pfandportal_theme.py`) per `"music_file"`; `"music_stop_on_punch": true` lässt
+  die Musik vor Pointen aussetzen.
 
 Ablauf:
 1. Speichern in `content_machine/data/accounts/<acc>/queue/<datum>_<slug>.json` (Standard-Account `pov_storys`).

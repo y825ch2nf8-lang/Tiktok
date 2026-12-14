@@ -208,7 +208,8 @@ def chunks(words, max_words=3, max_chars=18) -> List[Dict]:
     res = []
     for i, c in enumerate(out):
         end = out[i + 1][0][1] if i + 1 < len(out) else c[-1][2] + 0.25
-        res.append({"text": " ".join(x[0] for x in c), "start": c[0][1], "end": max(end, c[-1][2])})
+        res.append({"text": " ".join(x[0] for x in c), "start": c[0][1], "end": max(end, c[-1][2]),
+                    "words": [[x[0], round(x[1], 3), round(x[2], 3)] for x in c]})
     return res
 
 
@@ -250,6 +251,103 @@ def sfx_audio(sid: str, take: int, cache: Optional[str]) -> np.ndarray:
     return y
 
 
+# ------------------------------------------------------------------ Pegel (Skill editing-videos)
+# Musik ~20 dB unter der Stimme (beim Sprechen, nach Ducking), Ducking 8 dB, Effekte 15 dB darunter,
+# Atmo/Raumton 30 dB darunter. Gain wird aus gemessenen Lautheiten berechnet, nicht geraten:
+#     gain = 10 ** ((voice_lufs - under - sound_lufs) / 20)
+MIX_DEFAULTS = {"music_under": 20.0, "duck_db": 8.0, "sfx_under": 15.0, "amb_under": 30.0,
+                "burp_under": 6.0, "sfx_on_voice_db": 3.0}
+
+
+def _lufs(x: np.ndarray) -> float:
+    """Integrierte Lautheit (EBU R128 via pyloudnorm, sonst gegatete RMS-Näherung)."""
+    x = np.asarray(x, np.float64)
+    if len(x) < int(0.45 * SR):
+        x = np.pad(x, (0, int(0.45 * SR) - len(x)))
+    try:
+        import pyloudnorm  # optional
+        v = float(pyloudnorm.Meter(SR).integrated_loudness(x))
+        if np.isfinite(v):
+            return v
+    except Exception:
+        pass
+    w, h = int(0.4 * SR), int(0.1 * SR)
+    blocks = np.array([np.mean(x[i:i + w] ** 2) for i in range(0, len(x) - w + 1, h)]) + 1e-12
+    ld = -0.691 + 10 * np.log10(blocks)
+    ld = ld[ld > -70]
+    if not len(ld):
+        return -120.0
+    rel = -0.691 + 10 * np.log10(np.mean(10 ** ((ld + 0.691) / 10))) - 10
+    ld = ld[ld > rel]
+    return float(-0.691 + 10 * np.log10(np.mean(10 ** ((ld + 0.691) / 10))))
+
+
+def _playing_lufs(y: np.ndarray) -> float:
+    """Lautheit eines kurzen Effekts dort, wo er klingt (lautestes 400-ms-Fenster), nicht über die Stille gemittelt."""
+    w = int(0.4 * SR)
+    if len(y) <= w:
+        return _lufs(y[: max(1, len(y))])
+    e = np.convolve(y.astype(np.float64) ** 2, np.ones(w) / w, mode="valid")
+    i = int(np.argmax(e))
+    return _lufs(y[i:i + w])
+
+
+def _trim_head(y: np.ndarray, rel_db: float = -40.0) -> np.ndarray:
+    """Stille am Anfang eines Effekts entfernen, damit der Transient da sitzt, wo er geplant ist."""
+    pk = float(np.max(np.abs(y))) if len(y) else 0.0
+    if pk <= 0:
+        return y
+    idx = np.nonzero(np.abs(y) > pk * 10 ** (rel_db / 20))[0]
+    return y[max(0, int(idx[0]) - int(0.004 * SR)):] if len(idx) else y
+
+
+def _gain_for(voice_lufs: float, under: float, sound_lufs: float, cap: float = 4.0) -> float:
+    if not np.isfinite(sound_lufs) or sound_lufs < -90:
+        return 0.0
+    return float(min(cap, 10 ** ((voice_lufs - under - sound_lufs) / 20)))
+
+
+def load_music(story: Dict, story_path: Path, n: int, duration: float) -> Tuple[np.ndarray, str]:
+    """Musikbett: eigene Datei (z. B. real-music-Komposition) oder prozedurale Synth-Musik als Rückfall."""
+    mf = story.get("music_file")
+    if mf:
+        p = Path(mf)
+        cands = [p] if p.is_absolute() else [story_path.parent / p, resolve(mf)]
+        f = next((c for c in cands if c.exists()), None)
+        if f is not None:
+            y = _decode_to_array(f.read_bytes())
+            y = y[int(float(story.get("music_offset", 0.0)) * SR):]
+            if len(y) < n:
+                y = _loop(y, n, int(0.5 * SR))
+            y = y[:n].copy()
+            fade = int(min(1.6, duration / 4) * SR)
+            end = int(duration * SR)
+            if 0 < fade < end:
+                y[end - fade:end] *= np.linspace(1, 0, fade, dtype=np.float32)
+                y[end:] = 0
+            lic = f.with_name(f.name + ".license.txt").exists() or (f.parent / "LICENSES.txt").exists()
+            return y.astype(np.float32), ("own:" if lic else "unlicensed:") + f.name
+        log.warning("music_file %s nicht gefunden – nehme Synth-Musik", mf)
+    y = sound.synth_music(duration + 1, story.get("music", "curious"), 3).mean(axis=1)[:n]
+    return np.pad(y, (0, max(0, n - len(y)))).astype(np.float32), f"synth:{story.get('music', 'curious')}"
+
+
+def punch_stops(n: int, times: List[Tuple[float, float]], depth: float = 0.12, ramp: float = 0.06) -> np.ndarray:
+    """Comedy-Timing: Musik setzt kurz vor der Pointe aus und kommt danach wieder (Kurve 0..1)."""
+    g = np.ones(n, np.float32)
+    r = max(1, int(ramp * SR))
+    for a, b in times:
+        i, j = int(max(0, a) * SR), int(b * SR)
+        if j <= i:
+            continue
+        g[i:j] = np.minimum(g[i:j], depth)
+        k0 = max(0, i - r)
+        g[k0:i] = np.minimum(g[k0:i], np.linspace(1, depth, i - k0, dtype=np.float32))
+        k1 = min(n, j + r)
+        g[j:k1] = np.minimum(g[j:k1], np.linspace(depth, 1, k1 - j, dtype=np.float32))
+    return g
+
+
 def normalize(src: Path, dst: Path, target: float, tp: float) -> None:
     """Zweistufig: messen, dann linear verstärken + Limiter (genauer als einstufiges loudnorm)."""
     import json as _json
@@ -260,7 +358,7 @@ def normalize(src: Path, dst: Path, target: float, tp: float) -> None:
                         "-f", "null", "-"], capture_output=True, text=True)
     m = _json.loads(p.stderr[p.stderr.rindex("{"):])
     gain = target - float(m["input_i"])
-    lim = 10 ** (tp / 20)
+    lim = 10 ** ((tp - 0.7) / 20)          # Reserve: AAC-Kodierung hebt Inter-Sample-Peaks an (Ziel ≤ -1 dBTP)
     run(["ffmpeg", "-y", "-v", "error", "-i", src, "-af", f"volume={gain:.2f}dB,alimiter=limit={lim:.3f}:level=false",
          "-ac", "2", "-ar", "48000", dst])
 
@@ -281,6 +379,7 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
     cache = str(resolve(cfg.audio.get("earshot_cache", "data/cache/earshot")))
 
     plan_shots, events, providers = [], [], set()
+    punch_windows: List[Tuple[float, float]] = []
     voice_parts: List[Tuple[float, np.ndarray]] = []
     t = 0.35
     for si, sh in enumerate(story["shots"]):
@@ -305,6 +404,7 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
                           "chunks": chunks(wabs), "expr": ln.get("expr", {})})
             if ln.get("punch"):
                 s.setdefault("punches", []).append(st)
+                punch_windows.append((st - 0.22, st + min(dur, 1.6) + 0.1))
             t = st + dur + float(ln.get("gap", 0.18))
             if ln.get("burp"):                             # Rülpser nach der Zeile (z. B. mitten im Satz geteilt)
                 events.append((t, "burp/person", float(ln.get("burp_gain", 0.85)), si * 10 + 7 + len(lines)))
@@ -316,6 +416,8 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
         for k, e in enumerate(sh.get("sfx", [])):
             base = lines[e["line"]]["start"] if "line" in e and e["line"] < len(lines) else s["start"]
             at = base + float(e.get("at", 0))
+            if "line" not in e and float(e.get("at", 0)) < 0.05:
+                at = max(0.0, at - 0.08)            # Transient 2–4 Frames vor dem Bildwechsel (editing-videos)
             events.append((at, e["id"], float(e.get("gain", 0.7)), si * 10 + k))
             if e.get("shake"):
                 s.setdefault("shakes", []).append(at)
@@ -350,22 +452,34 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
     for st, a in voice_parts:
         i = int(st * SR)
         vo[i:i + len(a)] += a[: max(0, n - i)]
+    mx = {**MIX_DEFAULTS, **story.get("mix", {})}
+    voice_lufs = _lufs(vo[np.abs(vo) > 0] if np.any(vo) else vo)
+    vact = sound.duck_curve(vo, 0.0)                     # 0 wo gesprochen wird, 1 in Pausen
     fx = np.zeros(n, np.float32)
     for i, (at, sid, gain, take) in enumerate(events):
-        y = sfx_audio(sid, take, cache)
-        y = y / (float(np.max(np.abs(y))) or 1) * 0.6
+        y = _trim_head(sfx_audio(sid, take, cache))
+        under = mx["burp_under"] if sid.startswith("burp") else mx["sfx_under"]
         a = int(max(0, at) * SR)
-        fx[a:a + len(y)] += y[: max(0, n - a)] * gain
+        if a < n and float(np.min(vact[a:a + int(0.5 * SR)] if a + 1 < n else [1])) < 0.5:
+            under += mx["sfx_on_voice_db"]                  # nie gegen die Stimme kämpfen
+        g = _gain_for(voice_lufs, under, _playing_lufs(y)) * (gain / 0.7)
+        fx[a:a + len(y)] += y[: max(0, n - a)] * g
     amb_ids = story.get("ambience", ["room_tone/quiet", "fridge/hum"])
     amb = np.zeros(n, np.float32)
     for k, aid in enumerate(amb_ids):
-        y = sfx_audio(aid, k, cache)
-        y = y / (float(np.sqrt(np.mean(y ** 2))) or 1) * 0.02
-        amb += _loop(y, n)
-    music = sound.synth_music(duration + 1, story.get("music", "curious"), 3).mean(axis=1)[:n]
-    music = np.pad(music, (0, max(0, n - len(music))))
-    music *= sound.duck_curve(vo, 0.35) * float(story.get("music_volume", 0.06))
-    mix = vo + fx * float(cfg.audio.sfx_volume) * 1.3 + amb + music
+        y = _loop(sfx_audio(aid, k, cache), n)
+        amb += y * _gain_for(voice_lufs, mx["amb_under"] + 3.0 * (len(amb_ids) > 1), _lufs(y))
+    music, music_src = load_music(story, story_path, n, duration)
+    duck = 10 ** (-mx["duck_db"] / 20)
+    music *= _gain_for(voice_lufs, mx["music_under"] - mx["duck_db"], _lufs(music[: int(duration * SR)]))
+    music *= sound.duck_curve(vo, duck) * float(story.get("music_volume", 1.0))
+    if story.get("music_stop_on_punch") and punch_windows:
+        music *= punch_stops(n, punch_windows)
+    mix = vo + fx + amb + music
+    levels = {"voice_lufs": round(voice_lufs, 1), "music": music_src,
+              "music_under_voice_db": round(voice_lufs - _lufs(music[vact < 0.5]) if np.any(vact < 0.5) else 0, 1),
+              "amb_under_voice_db": round(voice_lufs - _lufs(amb), 1), "sfx_events": len(events)}
+    log.info("Mix-Pegel: %s", levels)
     mix = mix[: int(duration * SR)]
     mix /= max(1.0, float(np.max(np.abs(mix))) / 0.97)
     raw = work / "mix_raw.wav"
@@ -387,7 +501,7 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
             tl.append(word)
     plan = {"renderer": "story", "w": 1080, "h": 1920, "fps": FPS, "duration": duration,
             "characters": chars, "pov": story.get("pov_look", {}), "shots": plan_shots, "poll": poll,
-            "caption_y": story.get("caption_y", 0.63),
+            "caption_y": story.get("caption_y", 0.63), "karaoke": story.get("karaoke", True),
             "title_card": {"lines": tl, "chip": f"TEIL {story['part']}" if story.get("part") else "", "until": 3.2}
             if title else None}
     plan_path = write_json(work / "plan.json", plan)
@@ -402,7 +516,10 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
         shutil.rmtree(out / "segments", ignore_errors=True)
         shutil.rmtree(work, ignore_errors=True)
     info = {"video": str(video), "duration": round(duration, 2), "voices": sorted(providers),
-            "sfx": "earshot" if earshot_sfx.available() else "builtin", "seconds": round(time.time() - t0, 1)}
+            "sfx": "earshot" if earshot_sfx.available() else "builtin", "levels": levels,
+            "music_source": "own" if music_src.startswith("own:") else ("synth" if music_src.startswith("synth")
+                                                                        else music_src),
+            "seconds": round(time.time() - t0, 1)}
     write_json(out / "info.json", info)
     log.info("STORY FERTIG in %.0fs: %s (%.1fs, Stimmen: %s)", info["seconds"], video, duration, ", ".join(info["voices"]))
     return info

@@ -29,3 +29,7 @@ data/accounts/*/metrics_import/
 data/accounts/*/facts/
 data/accounts/*/playbook.json
 data/accounts/*/strategy.json
+# CC0-Instrumenten-Samples für den real-music-Skill (werden per tools/fetch.py geladen)
+models/real_music/
+assets/scores/*.wav
+assets/scores/*-stems/

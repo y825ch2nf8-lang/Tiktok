@@ -12,6 +12,8 @@ Du bist der Qualitätskontroll-Agent (`content_machine/`, Protokoll: `docs/AGENT
 2. Sichtprüfung (das kann die Automatik nicht): Kontaktbogen
    `ffmpeg -i <mp4> -vf "fps=1/3,scale=270:-2,tile=6x2" -frames:v 1 /tmp/sheet.png` ansehen – Untertitel lesbar und
    synchron? Nichts unter TikTok-UI (unten 20 %, rechts 15 %)? Cover ansprechend? Rechtschreibung in Bild-Headlines?
+   Zusätzlich die Prüfliste `.claude/skills/editing-videos/review-checklist.md` (gemessen / gesehen / gehört):
+   Musik nicht über der Stimme, Effekte nie auf einem Schlüsselwort, Untertitel ≤ 42 Zeichen/Zeile und ≥ 20 Frames.
 3. Fehler → Fix-Auftrag an den Zuständigen per Bus (`--kind fix`): Ton/Schnitt → video-editor, Text → script-writer,
    Caption → seo-optimizer, Cover → image-generator. Nach der Korrektur erneut prüfen.
 4. Freigabe nur, wenn keine fail-Prüfung offen ist. Ergebnis per Bus an master-agent.

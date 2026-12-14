@@ -12,6 +12,10 @@ Beispiel: `examples/story_kasse.json`.
 | `hashtags` | Liste für die Caption |
 | `music` | `curious` / `dark` / `upbeat` (leise, unter der Stimme abgesenkt) |
 | `ambience` | earshot-IDs für den Raumklang (Standard: `room_tone/quiet`, `fridge/hum`) |
+| `music_file` | eigene Musik (z. B. `assets/scores/pfandportal_theme.mp3`, real-music-Skill) statt Synth; wird auf Videolänge gekürzt/geschleift |
+| `music_stop_on_punch` | `true` = Musik setzt kurz vor Zeilen mit `punch` aus (Comedy-Timing) |
+| `mix` | Pegel in dB unter der Stimme, gemessen (Skill editing-videos): `music_under` 20, `duck_db` 8, `sfx_under` 15, `amb_under` 30, `burp_under` 6 |
+| `karaoke` | `false` schaltet die Wort-für-Wort-Untertitel ab (Standard: an) |
 | `pov_look` | `skin`, `sleeve` der POV-Hand |
 | `characters` | Figuren (siehe unten), genau eine mit `"pov": true` |
 | `shots` | Szenen in Reihenfolge |

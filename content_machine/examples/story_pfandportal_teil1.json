@@ -404,13 +404,18 @@
       "cast": [
         {
           "id": "kalle",
-          "x": 0.14,
+          "x": 0.16,
           "expr": "happy"
         },
         {
           "id": "benni",
-          "x": 0.55,
+          "x": 0.5,
           "expr": "shocked"
+        },
+        {
+          "id": "personal",
+          "x": 0.84,
+          "expr": "neutral"
         }
       ],
       "sfx": [
@@ -435,8 +440,45 @@
             "benni": "worried",
             "kalle": "drink"
           }
+        },
+        {
+          "who": "personal",
+          "text": "Ihr Pfandbon.",
+          "emotion": "calm",
+          "burp": true,
+          "expr": {
+            "personal": "neutral",
+            "kalle": "shocked",
+            "benni": "shocked"
+          }
+        },
+        {
+          "who": "personal",
+          "text": "Pardon.",
+          "emotion": "whisper",
+          "punch": true,
+          "expr": {
+            "personal": "sly",
+            "kalle": "happy",
+            "benni": "worried"
+          }
         }
-      ]
+      ],
+      "hand": {
+        "prop": "bon",
+        "data": {
+          "lines": [
+            "PFANDPORTAL",
+            "Dimension 0815",
+            "1x Portal geöffnet",
+            "1x Person: ???",
+            "PFAND",
+            "0,25 €"
+          ]
+        },
+        "dy": 120
+      },
+      "caption_y": 0.52
     }
   ],
   "poll": {
@@ -447,5 +489,7 @@
     "cta": "Teil 2: Ist er wirklich Mehrweg?",
     "say": "Kalle oder Benni? Schreib's in die Kommentare!",
     "emotion": "excited"
-  }
+  },
+  "music_file": "assets/scores/pfandportal_theme.mp3",
+  "music_stop_on_punch": true
 }

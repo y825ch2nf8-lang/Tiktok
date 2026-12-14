@@ -15,6 +15,9 @@ Protokoll: `docs/AGENT_SYSTEM.md`).
    - `hook_variants`: 3 alternative Hooks in anderen Stilen (Frage / Schock / du / Mythos / Zahl) – für A/B-Tests.
    - Layout-Abwechslung (hook, fact, number, list, compare, chart, quote, cta), `headline` max. 4 Wörter.
    - NUR belegbare Fakten, jede Zahl mit Quelle in `sources`. Im Zweifel weglassen.
+Hook-Werkzeuge (`.claude/skills/`): `viral-hooks/hooks-database.md` (100 Formeln – immer 3 Varianten aus
+   verschiedenen Kategorien für A/B), `storytelling-hooks/SKILL.md` (6 Hebel + Pre-Publish-Checkliste),
+   `short-form-video/SKILL.md` (Hook → Setup → Body → Payoff, Hook-Text ab Frame 1 im Bild, eine Idee pro Video).
 4. Speichern: `data/accounts/<acc>/queue/<datum>_<slug>.json`. Prüfen: `python -m fcm analyze <datei>` –
    unter 75 selbst überarbeiten (max. 2 Runden), dann virality-analyst.
 5. Melden: `python -m fcm bus send --sender script-writer --to master-agent --kind result --subject "Skript fertig" --payload '{"file": "<pfad>"}' --acc <acc>`

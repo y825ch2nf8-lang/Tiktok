@@ -1,0 +1,9 @@
+Musik in diesem Ordner: eigene Kompositionen (Code-Partitur *.py), gerendert mit dem real-music-Skill
+(.claude/skills/real-music, MIT) aus Public-Domain-Samples (CC0 1.0, kommerziell nutzbar, keine Namensnennung nötig):
+
+- Versilian Community Sample Library (VCSL), CC0-1.0 – https://github.com/sgossner/VCSL
+- Versilian Studios Chamber Orchestra 2 Community Edition (VSCO-2-CE), CC0-1.0 – https://github.com/sgossner/VSCO-2-CE
+
+pfandportal_theme.mp3 – Partitur pfandportal_theme.py (d-Moll, 104 BPM, 24 Takte), Dez. 2026.
+Neu rendern: REAL_MUSIC_SAMPLES=content_machine/models/real_music python3 content_machine/assets/scores/<name>.py
+(Samples laden: python3 .claude/skills/real-music/tools/fetch.py --skip-musicbox)

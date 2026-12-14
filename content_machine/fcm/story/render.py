@@ -80,6 +80,57 @@ class StoryRenderer:
             self._text[key] = im
         return self._text[key]
 
+    def word_img(self, s: str, size: int, color, stroke: int, alpha: int = 255) -> Image.Image:
+        """Ein Wort mit fester Grundlinie (für Karaoke-Untertitel, alle Wörter gleich hoch)."""
+        key = ("w", s, size, tuple(color), stroke, alpha)
+        if key not in self._text:
+            f = font("black", size)
+            asc, desc = f.getmetrics()
+            w = int(f.getlength(s)) + 2 * stroke + 16
+            h = asc + desc + 2 * stroke + 24
+            base = 8 + stroke + asc
+            im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            d = ImageDraw.Draw(im)
+            d.text((8 + stroke, base + 8), s, font=f, anchor="ls", fill=(0, 0, 0, int(150 * alpha / 255)),
+                   stroke_width=stroke, stroke_fill=(0, 0, 0, int(150 * alpha / 255)))
+            im = im.filter(ImageFilter.GaussianBlur(3))
+            d = ImageDraw.Draw(im)
+            d.text((8 + stroke, base), s, font=f, anchor="ls", fill=tuple(color[:3]) + (alpha,),
+                   stroke_width=stroke, stroke_fill=(16, 14, 20, alpha))
+            if len(self._text) > 300:
+                self._text.clear()
+            self._text[key] = im
+        return self._text[key]
+
+    def karaoke(self, frame: Image.Image, ch, col, t: float, cy_rel: float = 0.63) -> None:
+        """Wort-für-Wort (Skill caption-animation): gesprochenes Wort ploppt auf, kommende Wörter blass."""
+        size, stroke = 92, 10
+        words = ch["words"]
+        act = max((i for i, (_, a, _b) in enumerate(words) if a <= t), default=0)
+        # Kommende Wörter: voll deckend (Lesbarkeit vor Stil), aber entsättigt statt transparent
+        bright = sum(col[:3]) / 3 > 225
+        upcoming = (165, 165, 172, 255) if bright else tuple(int(c * 0.45 + 232 * 0.55) for c in col[:3]) + (255,)
+        ims, scales = [], []
+        for i, (w, a, _b) in enumerate(words):
+            im = self.word_img(w, size, col if i <= act else upcoming, stroke)
+            k = 1.0
+            if i == act:
+                k = 1.0 + 0.12 * back(min(1.0, (t - a) / 0.12)) if t >= a else 1.0
+            ims.append(im)
+            scales.append(k)
+        gap = int(size * 0.22)
+        total = sum(im.width for im in ims) - 16 * (len(ims) - 1) + gap * (len(ims) - 1)
+        fit = min(1.0, (W - 80) / max(1, total))
+        cy = int(H * cy_rel)
+        x = W / 2 - total * fit / 2
+        pop = 0.82 + 0.18 * back((t - ch["start"]) / 0.12)
+        for im, k in zip(ims, scales):
+            f = fit * k * (pop if pop < 1 else 1)
+            wim = im if f == 1 else im.resize((max(1, int(im.width * f)), max(1, int(im.height * f))), Image.BILINEAR)
+            slot = (im.width - 16) * fit
+            frame.alpha_composite(wim, (int(x + slot / 2 - wim.width / 2 + 8 * fit), int(cy - wim.height / 2)))
+            x += slot + gap * fit
+
     # ------------------------------------------------------------ Hilfen
     def shot_at(self, t: float):
         shots = self.p["shots"]
@@ -263,6 +314,10 @@ class StoryRenderer:
                 if ch["start"] <= t < ch["end"]:
                     col = self.chars.get(ln["who"], {}).get("color", "#FFFFFF")
                     col = C.hexc(col) + (255,)
+                    cy_rel = float(shot.get("caption_y", self.p.get("caption_y", 0.63)))
+                    if ch.get("words") and self.p.get("karaoke", True):
+                        self.karaoke(frame, ch, col, t, cy_rel)
+                        return
                     im = self.text_img(ch["text"], 92, col, 10)
                     k = 0.82 + 0.18 * back((t - ch["start"]) / 0.12)
                     if k != 1:
@@ -270,7 +325,7 @@ class StoryRenderer:
                     if im.width > W - 80:
                         f = (W - 80) / im.width
                         im = im.resize((int(im.width * f), int(im.height * f)), Image.BILINEAR)
-                    frame.alpha_composite(im, (int(W / 2 - im.width / 2), int(H * self.p.get("caption_y", 0.63) - im.height / 2)))
+                    frame.alpha_composite(im, (int(W / 2 - im.width / 2), int(H * cy_rel - im.height / 2)))
                     return
 
     def title(self, frame: Image.Image, t: float):

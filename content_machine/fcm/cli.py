@@ -263,6 +263,8 @@ def cmd_qa(cfg, args) -> int:
     if not pkg and (d / "caption.txt").exists():
         cap = (d / "caption.txt").read_text(encoding="utf-8")
         pkg = {"tiktok": {"caption": cap}}
+        if (d / "info.json").exists():                      # Story-Ausgaben: Musikquelle steht in info.json
+            pkg["music_source"] = read_json(d / "info.json").get("music_source", "synth")
     rep = qa.inspect(video, pkg, text, cover=d / "cover.jpg") if args.no_fix else \
         qa.check_and_fix(video, pkg, text, cover=d / "cover.jpg", out=d / "qa_report.json")
     for c in rep.checks:
