@@ -189,8 +189,58 @@ def _trim_take(audio: np.ndarray, words: List[Tuple[str, float, float]], pre: fl
     return y, [(w, min(max(0.0, s - off), end), min(max(0.0, t - off), end)) for w, s, t in words]
 
 
+def _squeeze_pauses(audio: np.ndarray, words: List[Tuple[str, float, float]], max_pause: float = 0.28,
+                    rel_db: float = -40.0) -> Tuple[np.ndarray, List[Tuple[str, float, float]]]:
+    """Lange Sprechpausen INNERHALB eines Takes auf `max_pause` kürzen (Erzählstimmen dehnen gern).
+
+    Stille = 10-ms-Fenster unter `rel_db` relativ zur lautesten Stelle; Ränder bleiben (macht _trim_take).
+    Die Mitte jeder zu langen Pause fällt weg, 5-ms-Blenden an den Schnitten; Wort-Timings rücken nach."""
+    fr = int(0.01 * SR)
+    n = len(audio) // fr
+    if n < 10 or max_pause <= 0:
+        return audio, words
+    e = np.sqrt((audio[:n * fr].reshape(n, fr) ** 2).mean(1) + 1e-12)
+    quiet = 20 * np.log10(e / e.max()) < rel_db
+    cuts: List[Tuple[float, float]] = []
+    i = 0
+    while i < n:
+        if not quiet[i]:
+            i += 1
+            continue
+        j = i
+        while j < n and quiet[j]:
+            j += 1
+        if i > 0 and j < n and (j - i) * 0.01 > max_pause:
+            cuts.append((i * 0.01 + max_pause / 2, j * 0.01 - max_pause / 2))
+        i = j
+    if not cuts:
+        return audio, words
+    fade = int(0.005 * SR)
+    parts, pos = [], 0
+    for a, b in cuts + [(len(audio) / SR, None)]:
+        seg = audio[pos:int(a * SR)].astype(np.float32).copy()
+        if len(seg) > 2 * fade:
+            if pos:
+                seg[:fade] *= np.linspace(0, 1, fade, dtype=np.float32)
+            if b is not None:
+                seg[-fade:] *= np.linspace(1, 0, fade, dtype=np.float32)
+        parts.append(seg)
+        pos = int(b * SR) if b is not None else len(audio)
+
+    def mp(t: float) -> float:
+        shift = 0.0
+        for a, b in cuts:
+            if t >= b:
+                shift += b - a
+            elif t > a:
+                return a - shift
+        return t - shift
+
+    return np.concatenate(parts), [(w, mp(s), mp(t)) for w, s, t in words]
+
+
 def load_take(ref: str, text: str, story_dir: Path, tempo: float = 1.0,
-              trim: bool = True) -> Tuple[np.ndarray, List[Tuple[str, float, float]]]:
+              trim: bool = True, max_pause: float = 0.0) -> Tuple[np.ndarray, List[Tuple[str, float, float]]]:
     """Fertig eingesprochene Zeile (z. B. ElevenLabs-Take) statt TTS.
 
     Wort-Timings aus `<take>.words.json` ({"words": [[wort, start, ende], ...]}), sonst gleichmäßig verteilt.
@@ -215,6 +265,8 @@ def load_take(ref: str, text: str, story_dir: Path, tempo: float = 1.0,
         words = distribute(toks, 0.0, len(audio) / SR)
     if trim:
         audio, words = _trim_take(audio, words)
+    if max_pause > 0:
+        audio, words = _squeeze_pauses(audio, words, max_pause)
     if abs(tempo - 1.0) > 0.005:
         audio = Voices._shift(audio, 0.0, tempo)
         words = [(w, s / tempo, e / tempo) for w, s, e in words]
@@ -437,7 +489,8 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
             v = chars[who].get("voice", {})
             if ln.get("take"):
                 audio, words = load_take(ln["take"], ln["text"], story_path.parent,
-                                         float(ln.get("tempo", story.get("take_tempo", 1.0))))
+                                         float(ln.get("tempo", story.get("take_tempo", 1.0))),
+                                         max_pause=float(story.get("take_max_pause", 0.0)))
                 if level:
                     audio = _level_take(audio, ln.get("emotion"), mx)
                 audio = audio * float(v.get("gain", 1.0)) * float(ln.get("gain", 1.0))
@@ -489,7 +542,8 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
         if pv:
             who = poll.get("voice", pov_id) or next(iter(chars))
             if poll.get("take"):
-                audio, _ = load_take(poll["take"], pv, story_path.parent, float(story.get("take_tempo", 1.0)))
+                audio, _ = load_take(poll["take"], pv, story_path.parent, float(story.get("take_tempo", 1.0)),
+                                     max_pause=float(story.get("take_max_pause", 0.0)))
                 if level:
                     audio = _level_take(audio, poll.get("emotion"), mx)
             else:

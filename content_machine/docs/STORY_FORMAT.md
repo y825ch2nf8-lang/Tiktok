@@ -59,7 +59,9 @@ wortgenau mit; sonst werden die Wörter gleichmäßig verteilt. Untertitel zeige
 `examples/story_kasse_elevenlabs.json` (Takes in `assets/voice_takes/story_kasse/`).
 Stille am Anfang/Ende eines Takes wird automatisch abgeschnitten (ElevenLabs lässt ~0,1 s vorn und ~0,3 s hinten
 frei). `take_tempo` (oben, z. B. `1.07`) bzw. `tempo` pro Zeile strafft die Takes tonhöhenneutral (rubberband) –
-gut, wenn die Folge sonst über 55 s läuft. Mehr als ~1,10 klingt gehetzt.
+gut, wenn die Folge sonst über 55 s läuft. Mehr als ~1,10 klingt gehetzt. `take_max_pause` (oben, z. B. `0.18`)
+kürzt lange Sprechpausen INNERHALB eines Takes auf diese Länge (Erzählstimmen machen gern 0,5 s Pause nach „…“).
+Bringt meist nur 1–2 s; wenn eine Folge deutlich zu lang ist, Füllsätze streichen und `pause`/`gap`/`hold` straffen.
 
 Mimik: neutral, happy, shocked, angry, sad, sly, worried. Mund bewegt sich automatisch zur Stimme, Blinzeln automatisch.
 

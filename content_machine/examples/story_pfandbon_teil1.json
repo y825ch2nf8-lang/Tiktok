@@ -172,9 +172,13 @@
           "emotion": "calm",
           "keywords": [
             "Spätschicht"
-          ]
+          ],
+          "take": "assets/voice_takes/story_pfandbon1/l01_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         }
-      ]
+      ],
+      "hold": 0.15
     },
     {
       "set": "bon",
@@ -195,10 +199,14 @@
             "Pfandbon",
             "fünfundzwanzig",
             "Cent."
-          ]
+          ],
+          "take": "assets/voice_takes/story_pfandbon1/l02_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         }
       ],
-      "tracker": false
+      "tracker": false,
+      "hold": 0.15
     },
     {
       "set": "parking",
@@ -248,7 +256,10 @@
           "emotion": "nervous",
           "keywords": [
             "Plötzlich"
-          ]
+          ],
+          "take": "assets/voice_takes/story_pfandbon1/l03_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         },
         {
           "who": "erzaehler",
@@ -262,44 +273,13 @@
           ],
           "bid": {
             "amount": "1.000 €"
-          }
-        }
-      ]
-    },
-    {
-      "set": "parking",
-      "camera": "push",
-      "cast": [
-        {
-          "id": "du",
-          "x": 0.5,
-          "y": 2950,
-          "scale": 3.0,
-          "expr": "happy",
-          "pose": {
-            "r": "offer"
           },
-          "prop": "bon"
+          "take": "assets/voice_takes/story_pfandbon1/l04_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         }
       ],
-      "sfx": [
-        {
-          "id": "laugh/crowd",
-          "at": 0.1,
-          "gain": 0.25
-        }
-      ],
-      "lines": [
-        {
-          "who": "erzaehler",
-          "text": "Du lachst. Der Bon ist fünfundzwanzig Cent wert.",
-          "emotion": "excited",
-          "keywords": [
-            "fünfundzwanzig",
-            "Cent"
-          ]
-        }
-      ]
+      "hold": 0.15
     },
     {
       "set": "parking",
@@ -335,7 +315,10 @@
         {
           "who": "erzaehler",
           "text": "Aber er lacht nicht. Er klappt seinen Koffer auf.",
-          "emotion": "nervous"
+          "emotion": "nervous",
+          "take": "assets/voice_takes/story_pfandbon1/l06_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         },
         {
           "who": "erzaehler",
@@ -359,9 +342,13 @@
               },
               "prop": "cash"
             }
-          }
+          },
+          "take": "assets/voice_takes/story_pfandbon1/l07_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         }
-      ]
+      ],
+      "hold": 0.15
     },
     {
       "set": "parking",
@@ -408,7 +395,10 @@
           "emotion": "shocked",
           "keywords": [
             "Jana"
-          ]
+          ],
+          "take": "assets/voice_takes/story_pfandbon1/l08_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         },
         {
           "who": "erzaehler",
@@ -423,9 +413,13 @@
           "bid": {
             "amount": "100.000 €",
             "add": "DEN EINKAUFSWAGEN"
-          }
+          },
+          "take": "assets/voice_takes/story_pfandbon1/l09_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         }
-      ]
+      ],
+      "hold": 0.15
     },
     {
       "set": "parking",
@@ -465,7 +459,10 @@
           "emotion": "sly",
           "keywords": [
             "Gerda"
-          ]
+          ],
+          "take": "assets/voice_takes/story_pfandbon1/l10_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         },
         {
           "who": "erzaehler",
@@ -479,9 +476,13 @@
           "bid": {
             "amount": "250.000 €",
             "add": "OMAS PLATZ AN KASSE 1"
-          }
+          },
+          "take": "assets/voice_takes/story_pfandbon1/l11_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         }
-      ]
+      ],
+      "hold": 0.15
     },
     {
       "set": "parking",
@@ -522,17 +523,13 @@
           "keywords": [
             "Reisebus.",
             "Fünfzig"
-          ]
-        },
-        {
-          "who": "erzaehler",
-          "text": "Und alle starren nur auf eins: deinen Bon.",
-          "emotion": "whisper",
-          "keywords": [
-            "Bon."
-          ]
+          ],
+          "take": "assets/voice_takes/story_pfandbon1/l12_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         }
-      ]
+      ],
+      "hold": 0.15
     },
     {
       "set": "parking",
@@ -581,7 +578,10 @@
           "emotion": "shocked",
           "keywords": [
             "Chef"
-          ]
+          ],
+          "take": "assets/voice_takes/story_pfandbon1/l14_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         },
         {
           "who": "erzaehler",
@@ -599,9 +599,13 @@
           "bid": {
             "amount": "1.000.000 €",
             "add": "DIE GANZE FILIALE"
-          }
+          },
+          "take": "assets/voice_takes/story_pfandbon1/l15_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         }
-      ]
+      ],
+      "hold": 0.15
     },
     {
       "set": "bon",
@@ -629,10 +633,14 @@
           "emotion": "whisper",
           "keywords": [
             "rot."
-          ]
+          ],
+          "take": "assets/voice_takes/story_pfandbon1/l16_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         }
       ],
-      "tracker": false
+      "tracker": false,
+      "hold": 0.15
     },
     {
       "set": "parking",
@@ -657,7 +665,10 @@
         {
           "who": "erzaehler",
           "text": "Der Mann im Anzug wird nervös.",
-          "emotion": "nervous"
+          "emotion": "nervous",
+          "take": "assets/voice_takes/story_pfandbon1/l17_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         },
         {
           "who": "erzaehler",
@@ -669,9 +680,13 @@
           ],
           "expr": {
             "fremder": "angry"
-          }
+          },
+          "take": "assets/voice_takes/story_pfandbon1/l18_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         }
-      ]
+      ],
+      "hold": 0.15
     },
     {
       "set": "parking",
@@ -706,14 +721,10 @@
           "emotion": "calm",
           "keywords": [
             "Kalle."
-          ]
-        },
-        {
-          "who": "erzaehler",
-          "text": "Er rülpst leise und flüstert:",
-          "emotion": "sly",
-          "burp": true,
-          "burp_gain": 0.6
+          ],
+          "take": "assets/voice_takes/story_pfandbon1/l19_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         },
         {
           "who": "erzaehler",
@@ -727,14 +738,18 @@
           ],
           "expr": {
             "kalle": "neutral"
-          }
+          },
+          "take": "assets/voice_takes/story_pfandbon1/l21_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         }
-      ]
+      ],
+      "hold": 0.15
     },
     {
       "set": "parking",
       "camera": "push",
-      "hold": 0.6,
+      "hold": 0.3,
       "cast": [
         {
           "id": "du",
@@ -763,7 +778,10 @@
           "keywords": [
             "Million",
             "Rückseite."
-          ]
+          ],
+          "take": "assets/voice_takes/story_pfandbon1/l22_erzaehler.mp3",
+          "pause": 0.06,
+          "gap": 0.12
         }
       ]
     }
@@ -776,6 +794,10 @@
     "cta": "Teil 2: Was steht auf der Rückseite?",
     "voice": "erzaehler",
     "say": "A: Nimm die Million. B: Dreh den Bon um. Schreib's in die Kommentare!",
-    "emotion": "excited"
-  }
+    "emotion": "excited",
+    "take": "assets/voice_takes/story_pfandbon1/l23_poll_erzaehler.mp3"
+  },
+  "take_source": "elevenlabs",
+  "take_tempo": 1.1,
+  "take_max_pause": 0.18
 }

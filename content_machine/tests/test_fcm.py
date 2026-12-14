@@ -329,6 +329,24 @@ def test_story_load_take_trims_silence_and_shifts_words(tmp_path):
     assert abs(len(raw) / produce.SR - 1.8) < 0.02
 
 
+def test_story_take_squeezes_long_inner_pauses(tmp_path):
+    """take_max_pause: 0,8 s Pause mitten im Take wird auf ~0,2 s gekürzt, das zweite Wort rückt nach vorn."""
+    import wave
+    import numpy as np
+    from fcm.story import produce
+    sr = 44100
+    tone = np.sin(np.arange(int(0.5 * sr)) / sr * 2 * np.pi * 220) * 12000
+    pcm = np.concatenate([tone, np.zeros(int(0.8 * sr)), tone]).astype(np.int16)
+    with wave.open(str(tmp_path / "l03.wav"), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(pcm.tobytes())
+    (tmp_path / "l03.words.json").write_text(json.dumps({"words": [["Tausend.", 0.0, 0.5], ["Bar.", 1.3, 1.8]]}))
+    full, _ = produce.load_take("l03.wav", "Tausend. Bar.", tmp_path, trim=False)
+    audio, words = produce.load_take("l03.wav", "Tausend. Bar.", tmp_path, trim=False, max_pause=0.2)
+    assert abs((len(full) - len(audio)) / produce.SR - 0.6) < 0.03
+    assert words[0] == ("Tausend.", 0.0, 0.5)
+    assert abs(words[1][1] - 0.7) < 0.03 and words[1][2] <= len(audio) / produce.SR + 1e-6
+
+
 def test_story_mix_levels_and_punch_stops():
     """Pegel aus Messung (Skill editing-videos) und Musik-Stopp vor Pointen."""
     import numpy as np
