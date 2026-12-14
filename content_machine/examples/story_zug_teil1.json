@@ -1,0 +1,405 @@
+{
+  "title": "POV: Erster Tag als Kontrolleur – er bietet dir 500 €",
+  "series": "Kontrolleur",
+  "part": 1,
+  "hashtags": [
+    "#pov",
+    "#storytime",
+    "#zug",
+    "#kontrolleur",
+    "#waswürdestdutun"
+  ],
+  "music": "curious",
+  "pov_look": {
+    "skin": "#F2C29B",
+    "sleeve": "#2B3A55"
+  },
+  "characters": {
+    "ich": {
+      "name": "Du",
+      "pov": true,
+      "color": "#FFFFFF",
+      "voice": {
+        "edge": "de-DE-KillianNeural",
+        "piper_model": "models/voices/de-thorsten-low.onnx",
+        "pitch": 0.5,
+        "tempo": 1.04,
+        "elevenlabs": {
+          "voice_id": "Fftx7E5hQ0N8c7dfdNpd",
+          "name": "Erik Johannsen",
+          "model": "eleven_v4"
+        }
+      }
+    },
+    "bettina": {
+      "name": "Bettina",
+      "color": "#7CE0A0",
+      "look": {
+        "hair": "cap",
+        "hair_color": "#2B3A55",
+        "top": "uniform",
+        "top_color": "#2B3A55",
+        "accent": "#D8413A",
+        "name_tag": "BETTINA",
+        "skin": "#F2C7A8",
+        "build": 1.1
+      },
+      "voice": {
+        "edge": "de-DE-KatjaNeural",
+        "piper_model": "models/voices/de-ramona-low.onnx",
+        "pitch": -0.5,
+        "tempo": 1.0,
+        "elevenlabs": {
+          "voice_id": "4FAKwoQRvqLfJJP6W6Qp",
+          "name": "DeMandy - Saxonian plain, no-nonsense",
+          "model": "eleven_v4"
+        }
+      }
+    },
+    "mohammed": {
+      "name": "Mohammed",
+      "color": "#FFD43B",
+      "look": {
+        "hair": "fade",
+        "hair_color": "#2A1D16",
+        "top": "tracksuit",
+        "top_color": "#B4B8BE",
+        "pants": "#B4B8BE",
+        "shoes": "#F6F6F6",
+        "skin": "#D9A27A",
+        "build": 0.95
+      },
+      "voice": {
+        "edge": "de-DE-KillianNeural",
+        "piper_model": "models/voices/de-karlsson-low.onnx",
+        "pitch": 0.8,
+        "tempo": 1.08,
+        "elevenlabs": {
+          "voice_id": "JuAR5aASfomx0YTiNRiF",
+          "name": "Alexandro - young, warm, powerful voice",
+          "model": "eleven_v4"
+        }
+      }
+    },
+    "fatima": {
+      "name": "Fatima",
+      "color": "#C9A7FF",
+      "look": {
+        "hair": "bun",
+        "hair_color": "#1F1612",
+        "top": "tracksuit",
+        "top_color": "#4A4C55",
+        "pants": "#4A4C55",
+        "shoes": "#F6F6F6",
+        "skin": "#C98E6A",
+        "earrings": true,
+        "build": 0.88
+      },
+      "voice": {
+        "edge": "de-DE-AmalaNeural",
+        "piper_model": "models/voices/de-kerstin-low.onnx",
+        "pitch": 0.5,
+        "tempo": 1.05,
+        "elevenlabs": {
+          "voice_id": "krYs4UGlOJ9RA8enVbqQ",
+          "name": "Laura - Friendly and calming",
+          "model": "eleven_v4"
+        }
+      }
+    }
+  },
+  "take_source": "elevenlabs",
+  "shots": [
+    {
+      "set": "wagon",
+      "camera": "push",
+      "hand": {
+        "prop": "scanner",
+        "data": {
+          "label": "KEIN\nTICKET",
+          "screen": "#D8413A"
+        }
+      },
+      "cast": [
+        {
+          "id": "mohammed",
+          "X": 0.0,
+          "z": 0.9,
+          "expr": "sly"
+        }
+      ],
+      "screen": [
+        {
+          "at": 0,
+          "text": "EXPRESS 404\n→ Berlin Hbf"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "countdown/beep",
+          "at": 1.6,
+          "gain": 0.6
+        }
+      ],
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Mein erster Tag als Kontrolleur. Und der erste Fahrgast hat … kein Ticket?!",
+          "emotion": "nervous",
+          "punch": true,
+          "take": "assets/voice_takes/story_zug1/l01_ich.mp3"
+        },
+        {
+          "who": "mohammed",
+          "text": "Ticket? Bruder, ich hab was Besseres für dich.",
+          "emotion": "sly",
+          "take": "assets/voice_takes/story_zug1/l02_falk.mp3"
+        }
+      ]
+    },
+    {
+      "set": "wagon",
+      "camera": "crash",
+      "hand": {
+        "prop": "cash",
+        "data": {
+          "label": "500"
+        }
+      },
+      "cast": [
+        {
+          "id": "mohammed",
+          "X": 0.0,
+          "z": 0.72,
+          "expr": "sly"
+        }
+      ],
+      "screen": [
+        {
+          "at": 0,
+          "text": "EXPRESS 404\n→ Berlin Hbf"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "paper/card",
+          "at": 0.2,
+          "gain": 0.6
+        },
+        {
+          "id": "sting/reveal",
+          "line": 0,
+          "at": 0.0,
+          "gain": 0.7,
+          "shake": true
+        }
+      ],
+      "lines": [
+        {
+          "who": "mohammed",
+          "text": "Fünfhundert Euro. Bar. Und du hast mich nie gesehen, Digga.",
+          "emotion": "whisper",
+          "punch": true,
+          "take": "assets/voice_takes/story_zug1/l03_falk.mp3"
+        },
+        {
+          "who": "ich",
+          "text": "Das ist mehr, als ich in einer Woche verdiene …",
+          "emotion": "whisper",
+          "expr": {
+            "mohammed": "happy"
+          },
+          "take": "assets/voice_takes/story_zug1/l04_ich.mp3"
+        }
+      ]
+    },
+    {
+      "set": "doors",
+      "camera": "pull",
+      "hand": {
+        "prop": "scanner",
+        "data": {
+          "label": "KEIN\nTICKET",
+          "screen": "#D8413A"
+        }
+      },
+      "cast": [
+        {
+          "id": "fatima",
+          "x": 0.5,
+          "expr": "worried"
+        }
+      ],
+      "screen": [
+        {
+          "at": 0,
+          "text": "Nächster Halt:\nLeipzig Hbf"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "whoosh/soft",
+          "at": 0.0,
+          "gain": 0.6
+        }
+      ],
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Zwei Reihen weiter: das nächste Problem.",
+          "emotion": "nervous",
+          "take": "assets/voice_takes/story_zug1/l05_ich.mp3"
+        },
+        {
+          "who": "fatima",
+          "text": "Bitte nicht! Meine Karte ging nicht durch … meine Mama liegt im Krankenhaus.",
+          "emotion": "sad",
+          "expr": {
+            "fatima": "sad"
+          },
+          "take": "assets/voice_takes/story_zug1/l06_mia.mp3"
+        },
+        {
+          "who": "fatima",
+          "text": "Ich hab nur noch drei Euro. Ehrlich!",
+          "emotion": "desperate",
+          "take": "assets/voice_takes/story_zug1/l07_mia.mp3"
+        }
+      ]
+    },
+    {
+      "set": "doors",
+      "camera": "push",
+      "hand": {
+        "prop": "scanner",
+        "data": {
+          "label": "60 €\nSTRAFE",
+          "screen": "#D8413A"
+        }
+      },
+      "cast": [
+        {
+          "id": "bettina",
+          "x": 0.3,
+          "scale": 0.72,
+          "expr": "angry"
+        },
+        {
+          "id": "fatima",
+          "x": 0.74,
+          "scale": 0.66,
+          "expr": "sad",
+          "flip": true
+        }
+      ],
+      "screen": [
+        {
+          "at": 0,
+          "text": "Nächster Halt:\nLeipzig Hbf"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "step/tile",
+          "at": 0.0,
+          "gain": 0.5
+        },
+        {
+          "id": "step/tile",
+          "at": 0.35,
+          "gain": 0.5
+        }
+      ],
+      "lines": [
+        {
+          "who": "bettina",
+          "text": "Zwei ohne Ticket? Sechzig Euro. Jeder! Regeln sind Regeln.",
+          "emotion": "angry",
+          "punch": true,
+          "take": "assets/voice_takes/story_zug1/l08_bettina.mp3"
+        },
+        {
+          "who": "bettina",
+          "text": "Und pass auf, Neuer: Heute fährt ein Prüfer verdeckt mit.",
+          "emotion": "whisper",
+          "expr": {
+            "bettina": "sly",
+            "fatima": "worried"
+          },
+          "take": "assets/voice_takes/story_zug1/l09_bettina.mp3"
+        }
+      ]
+    },
+    {
+      "set": "wagon",
+      "camera": "crash",
+      "hand": {
+        "prop": "scanner",
+        "data": {
+          "label": "PRÜFER?",
+          "screen": "#F6C440"
+        }
+      },
+      "cast": [
+        {
+          "id": "mohammed",
+          "X": -0.36,
+          "z": 1.05,
+          "expr": "sly"
+        },
+        {
+          "id": "fatima",
+          "X": 0.36,
+          "z": 1.05,
+          "expr": "worried",
+          "flip": true
+        }
+      ],
+      "screen": [
+        {
+          "at": 0,
+          "text": "Nächster Halt:\nLeipzig Hbf"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "sting/reveal",
+          "at": 0.0,
+          "gain": 0.8,
+          "shake": true
+        },
+        {
+          "id": "rise/tension",
+          "line": 1,
+          "at": 0.2,
+          "gain": 0.5
+        }
+      ],
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Moment … einer von den beiden ist der Prüfer?!",
+          "emotion": "shocked",
+          "punch": true,
+          "take": "assets/voice_takes/story_zug1/l10_ich.mp3"
+        },
+        {
+          "who": "mohammed",
+          "text": "Fünfhundert. Letztes Angebot, Bruder. Leipzig ist gleich da.",
+          "emotion": "sly",
+          "take": "assets/voice_takes/story_zug1/l11_falk.mp3"
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "question": "WEN LÄSST DU LAUFEN?",
+    "a": "MOHAMMED",
+    "b": "FATIMA",
+    "or": "ODER",
+    "cta": "Teil 2: Wer ist der Prüfer?",
+    "say": "Wen lässt du laufen? A oder B? Schreib's in die Kommentare!",
+    "emotion": "excited",
+    "take": "assets/voice_takes/story_zug1/l12_poll_ich.mp3"
+  }
+}

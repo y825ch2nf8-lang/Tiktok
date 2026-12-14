@@ -114,6 +114,8 @@ class StoryRenderer:
         im = bg.copy()
         lt = t - shot["start"]
         dur = max(0.01, shot["end"] - shot["start"])
+        if meta.get("screen_behind"):                      # Anzeige an der Rückwand: hinter den Figuren
+            self._draw_screen(im, meta, shot, lt)
         cast = sorted(shot.get("cast", []), key=lambda c: -c.get("z", 1.0) if "z" in c or "z_from" in c else 0)
         for c in cast:
             cid = c["id"]
@@ -142,6 +144,11 @@ class StoryRenderer:
             if crop_w > 0 and crop_h > 0:
                 im.alpha_composite(sp.crop((src[0], src[1], src[0] + crop_w, src[1] + crop_h)), (max(0, x), max(0, y)))
         im.alpha_composite(fg)
+        if not meta.get("screen_behind"):
+            self._draw_screen(im, meta, shot, lt)
+        return im
+
+    def _draw_screen(self, im, meta, shot, lt):
         if "screen" in meta and shot.get("screen"):
             st = None
             for s in shot["screen"]:
@@ -152,9 +159,10 @@ class StoryRenderer:
                 on = int(lt * 6) % 2 == 0
                 key = (st["text"], bool(st.get("flash")), on, x1 - x0, y1 - y0)
                 if key not in self._screens:
-                    self._screens[key] = C.draw_screen((int(x1 - x0), int(y1 - y0)), st["text"], bool(st.get("flash")), on)
+                    sty = meta.get("screen_style", {})
+                    self._screens[key] = C.draw_screen((int(x1 - x0), int(y1 - y0)), st["text"], bool(st.get("flash")),
+                                                       on, sty.get("color", "#7CFFB2"), sty.get("bg", (22, 64, 44)))
                 im.alpha_composite(self._screens[key], (int(x0), int(y0)))
-        return im
 
     def camera(self, shot, t: float) -> tuple:
         lt = t - shot["start"]

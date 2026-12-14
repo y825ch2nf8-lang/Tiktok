@@ -15,8 +15,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 from . import cartoon
 
-HAIR = ("short", "ponytail", "long", "bun", "curly", "bald", "cap")
-TOPS = ("tshirt", "uniform", "cardigan", "shirt_tie", "hoodie")
+HAIR = ("short", "ponytail", "long", "bun", "curly", "bald", "cap", "fade")
+TOPS = ("tshirt", "uniform", "cardigan", "shirt_tie", "hoodie", "tracksuit")
 GLASSES = (None, "round", "square")
 SHOW = ("neutral", "happy", "shocked", "angry")
 
