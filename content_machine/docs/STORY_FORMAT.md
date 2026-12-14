@@ -56,6 +56,9 @@ Projektordner). Liegt daneben `<take>.words.json` (`{"words": [[wort, start, end
 wortgenau mit; sonst werden die Wörter gleichmäßig verteilt. Untertitel zeigen immer `text` – Audio-Tags wie
 `[whispers]` gehören nur in den Prompt. Gleiches für die Umfrage: `poll.take`. Beispiel:
 `examples/story_kasse_elevenlabs.json` (Takes in `assets/voice_takes/story_kasse/`).
+Stille am Anfang/Ende eines Takes wird automatisch abgeschnitten (ElevenLabs lässt ~0,1 s vorn und ~0,3 s hinten
+frei). `take_tempo` (oben, z. B. `1.07`) bzw. `tempo` pro Zeile strafft die Takes tonhöhenneutral (rubberband) –
+gut, wenn die Folge sonst über 55 s läuft. Mehr als ~1,10 klingt gehetzt.
 
 Mimik: neutral, happy, shocked, angry, sad, sly, worried. Mund bewegt sich automatisch zur Stimme, Blinzeln automatisch.
 

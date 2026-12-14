@@ -311,6 +311,24 @@ def test_story_load_take_uses_word_timings(tmp_path):
     assert len(words) == 3 and words[-1][2] <= 1.01
 
 
+def test_story_load_take_trims_silence_and_shifts_words(tmp_path):
+    """ElevenLabs-Takes haben Stille an den Rändern – sie wird abgeschnitten, Wort-Timings wandern mit."""
+    import wave
+    import numpy as np
+    from fcm.story import produce
+    sr = 44100
+    tone = np.sin(np.arange(sr) / sr * 2 * np.pi * 220) * 12000
+    pcm = np.concatenate([np.zeros(int(0.3 * sr)), tone, np.zeros(int(0.5 * sr))]).astype(np.int16)
+    with wave.open(str(tmp_path / "l02.wav"), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(pcm.tobytes())
+    (tmp_path / "l02.words.json").write_text(json.dumps({"words": [["[calm]", 0, 0.1], ["Hallo", 0.3, 0.8], ["du!", 0.9, 1.3]][1:]}))
+    audio, words = produce.load_take("l02.wav", "Hallo du!", tmp_path)
+    assert abs(len(audio) / produce.SR - 1.12) < 0.04          # 1 s Ton + 0,03 vorn + 0,09 hinten
+    assert abs(words[0][1] - 0.03) < 0.02 and words[-1][2] <= len(audio) / produce.SR + 1e-6
+    raw, _ = produce.load_take("l02.wav", "Hallo du!", tmp_path, trim=False)
+    assert abs(len(raw) / produce.SR - 1.8) < 0.02
+
+
 def test_story_mix_levels_and_punch_stops():
     """Pegel aus Messung (Skill editing-videos) und Musik-Stopp vor Pointen."""
     import numpy as np
@@ -333,3 +351,19 @@ def test_story_chunks_carry_word_timings_for_karaoke():
     from fcm.story import produce
     ch = produce.chunks([("Rein", 0.0, 0.3), ("damit,", 0.3, 0.7), ("Hohlbirne.", 0.8, 1.4)])
     assert ch[0]["words"][0][0] == "Rein" and all(len(w) == 3 for c in ch for w in c["words"])
+
+
+def test_story_takes_are_level_matched_whisper_stays_quieter():
+    """Takes: gleiche Dialog-Lautheit, Flüstern bewusst 4,5 dB darunter (editing-videos)."""
+    import numpy as np
+    from fcm.story import produce
+    sr = produce.SR
+    t = np.arange(sr) / sr
+    loud = (np.sin(2 * np.pi * 220 * t) * 0.5).astype(np.float32)
+    quiet = loud * np.float32(0.05)
+    mx = produce.MIX_DEFAULTS
+    a = produce._lufs(produce._level_take(loud, "angry", mx))
+    b = produce._lufs(produce._level_take(quiet * 4, "calm", mx))
+    w = produce._lufs(produce._level_take(quiet * 2, "whisper", mx))   # innerhalb der ±9-dB-Grenze
+    assert abs(a - mx["take_lufs"]) < 0.5 and abs(b - mx["take_lufs"]) < 0.5
+    assert abs((a - w) - mx["whisper_under"]) < 0.5

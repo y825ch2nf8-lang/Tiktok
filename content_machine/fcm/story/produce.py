@@ -166,11 +166,36 @@ class Voices:
         return audio * gain, words, "piper"
 
 
-def load_take(ref: str, text: str, story_dir: Path) -> Tuple[np.ndarray, List[Tuple[str, float, float]]]:
+def _trim_take(audio: np.ndarray, words: List[Tuple[str, float, float]], pre: float = 0.03, post: float = 0.09,
+               rel_db: float = -38.0) -> Tuple[np.ndarray, List[Tuple[str, float, float]]]:
+    """Stille vor/nach einem Take abschneiden (ElevenLabs lässt ~0,1 s vorn und ~0,3 s hinten frei).
+
+    Gemessen in 10-ms-Fenstern relativ zur lautesten Stelle; Wort-Timings werden mitverschoben."""
+    fr = int(0.01 * SR)
+    n = len(audio) // fr
+    if n < 3:
+        return audio, words
+    e = np.sqrt((audio[:n * fr].reshape(n, fr) ** 2).mean(1) + 1e-12)
+    act = np.where(20 * np.log10(e / e.max()) > rel_db)[0]
+    if not len(act):
+        return audio, words
+    a = max(0, int((act[0] * 0.01 - pre) * SR))
+    b = min(len(audio), int(((act[-1] + 1) * 0.01 + post) * SR))
+    y = audio[a:b].astype(np.float32).copy()
+    fi, fo = min(len(y), int(0.005 * SR)), min(len(y), int(0.02 * SR))
+    y[:fi] *= np.linspace(0, 1, fi, dtype=np.float32)
+    y[len(y) - fo:] *= np.linspace(1, 0, fo, dtype=np.float32)
+    off, end = a / SR, len(y) / SR
+    return y, [(w, min(max(0.0, s - off), end), min(max(0.0, t - off), end)) for w, s, t in words]
+
+
+def load_take(ref: str, text: str, story_dir: Path, tempo: float = 1.0,
+              trim: bool = True) -> Tuple[np.ndarray, List[Tuple[str, float, float]]]:
     """Fertig eingesprochene Zeile (z. B. ElevenLabs-Take) statt TTS.
 
     Wort-Timings aus `<take>.words.json` ({"words": [[wort, start, ende], ...]}), sonst gleichmäßig verteilt.
-    Untertitel zeigen immer den Text aus der story.json (Audio-Tags wie [whispers] stehen nur im Prompt)."""
+    Untertitel zeigen immer den Text aus der story.json (Audio-Tags wie [whispers] stehen nur im Prompt).
+    Stille an den Rändern wird abgeschnitten; `tempo` != 1 strafft tonhöhenneutral (rubberband)."""
     path = Path(ref)
     if not path.is_absolute():
         path = story_dir / ref if (story_dir / ref).exists() else resolve(ref)
@@ -188,6 +213,11 @@ def load_take(ref: str, text: str, story_dir: Path) -> Tuple[np.ndarray, List[Tu
         words = distribute(toks, words[0][1], words[-1][2])
     else:
         words = distribute(toks, 0.0, len(audio) / SR)
+    if trim:
+        audio, words = _trim_take(audio, words)
+    if abs(tempo - 1.0) > 0.005:
+        audio = Voices._shift(audio, 0.0, tempo)
+        words = [(w, s / tempo, e / tempo) for w, s, e in words]
     return audio, words
 
 
@@ -256,7 +286,20 @@ def sfx_audio(sid: str, take: int, cache: Optional[str]) -> np.ndarray:
 # Atmo/Raumton 30 dB darunter. Gain wird aus gemessenen Lautheiten berechnet, nicht geraten:
 #     gain = 10 ** ((voice_lufs - under - sound_lufs) / 20)
 MIX_DEFAULTS = {"music_under": 20.0, "duck_db": 8.0, "sfx_under": 15.0, "amb_under": 30.0,
-                "burp_under": 6.0, "sfx_on_voice_db": 3.0}
+                "burp_under": 6.0, "sfx_on_voice_db": 3.0,
+                "take_lufs": -19.0, "whisper_under": 4.5, "take_max_gain_db": 9.0}
+
+
+def _level_take(audio: np.ndarray, emotion: Optional[str], mx: Dict) -> np.ndarray:
+    """Takes auf gleiche Dialog-Lautheit bringen (editing-videos: Stimmen angleichen).
+
+    Flüstern bleibt `whisper_under` dB leiser, sonst würde es unter Musik und SFX verschwinden – oder
+    unnatürlich laut wirken. Verstärkung ist auf ±`take_max_gain_db` begrenzt."""
+    if not np.any(audio):
+        return audio
+    target = float(mx["take_lufs"]) - (float(mx["whisper_under"]) if emotion == "whisper" else 0.0)
+    g = float(np.clip(target - _lufs(audio), -mx["take_max_gain_db"], mx["take_max_gain_db"]))
+    return audio * np.float32(10 ** (g / 20))
 
 
 def _lufs(x: np.ndarray) -> float:
@@ -379,6 +422,8 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
     cache = str(resolve(cfg.audio.get("earshot_cache", "data/cache/earshot")))
 
     plan_shots, events, providers = [], [], set()
+    mx = {**MIX_DEFAULTS, **story.get("mix", {})}
+    level = bool(story.get("take_level", True))
     punch_windows: List[Tuple[float, float]] = []
     voice_parts: List[Tuple[float, np.ndarray]] = []
     t = 0.35
@@ -390,7 +435,10 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
             who = ln["who"]
             v = chars[who].get("voice", {})
             if ln.get("take"):
-                audio, words = load_take(ln["take"], ln["text"], story_path.parent)
+                audio, words = load_take(ln["take"], ln["text"], story_path.parent,
+                                         float(ln.get("tempo", story.get("take_tempo", 1.0))))
+                if level:
+                    audio = _level_take(audio, ln.get("emotion"), mx)
                 audio = audio * float(v.get("gain", 1.0)) * float(ln.get("gain", 1.0))
                 prov = story.get("take_source", "take")
             else:
@@ -435,7 +483,9 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
         if pv:
             who = poll.get("voice", pov_id) or next(iter(chars))
             if poll.get("take"):
-                audio, _ = load_take(poll["take"], pv, story_path.parent)
+                audio, _ = load_take(poll["take"], pv, story_path.parent, float(story.get("take_tempo", 1.0)))
+                if level:
+                    audio = _level_take(audio, poll.get("emotion"), mx)
             else:
                 audio, _, _ = voices.speak(pv, chars[who].get("voice", {}), poll.get("emotion", "excited"))
             voice_parts.append((t + 0.4, audio))
