@@ -45,6 +45,10 @@ class StoryRenderer:
         if self.style == "E":
             from . import illus
             self._illus = illus
+        elif self.style == "R":                               # Klötzchen-3D (Blender-Körper + 2D-Gesicht)
+            from . import blocky
+            self._illus = blocky
+            blocky.prepare(plan)
 
     # ------------------------------------------------------------ Caches
     def set_layers(self, shot):

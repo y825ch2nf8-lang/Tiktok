@@ -96,3 +96,20 @@ Mechanik – Figuren, Kulissen und Tracker sind eigenes Design (`fcm/story/figst
 `back` (Rückansicht, z. B. „Du“ über die Schulter), `walk`/`run` mit `x_from` (läuft ins Bild), `pose`
 `{"l"/"r": down/hold/offer/point/wave/flex/up/cheek/hips}`, `prop` (bon/cash/case/flask/keys), `expr`.
 Einstellungsgrößen abwechseln: total → Großaufnahme → über die Schulter → Insert (Bon).
+
+## Stil R – Klötzchen-3D
+
+Eigener 3D-Spielzeug-Look: Würfel-Köpfe, Klötzchen-Körper, weiches Licht – gerendert mit **Blender** (Cycles,
+CPU), Gesicht (Augen, Brauen, Mund, Schnurrbart, Brille) als 2D-Aufdruck auf der Kopf-Vorderseite, damit Mimik,
+Lippen und Blinzeln wie gewohnt in Echtzeit laufen. Kein Nachbau einer fremden Spielfigur oder Marke: keine
+fremden Avatare, Logos oder Plattform-Hashtags (#roblox o. Ä. wäre irreführend).
+
+| Feld | Bedeutung |
+|---|---|
+| `"style": "R"` | Figuren/Kulissen im Klötzchen-3D-Look (`fcm/story/blocky.py`, Blender-Skript `fcm/story/blocky_blender.py`) |
+| `characters.<id>.figure` | wie Stil E: `skin, hair (short/bald/ponytail/bun/hat/beanie/slick/wild), hair_c, hat_c, top (hoodie/uniform/cardigan/coat/suit/shirt_tie/vest), top_c, top2, pants_c, shoe_c, tag, scarf, mustache, mustache_c, glasses, old` |
+| Kulissen | `street` (Wohnstraße mit Häusern, Zaun, Klötzchen-Bäumen/-Wolken; `seed`, `cam_x`, `lens`), `busstop` (Bus an der Haltestelle) |
+| Cast | wie Stil E (`x`, `y`, `scale`, `back`, `walk`, `pose` down/wave/point/hold/cheek, `prop: "case"` = Paket) |
+
+Blender: `apt-get install blender`. Renders werden in `assets/blocky_cache/` zwischengespeichert (eine Figur ≈
+20–30 s pro Pose, eine Kulisse ≈ 1 min) und nur neu erzeugt, wenn Look oder Pose neu sind.

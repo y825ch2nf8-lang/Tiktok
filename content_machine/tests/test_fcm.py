@@ -439,3 +439,17 @@ def test_story_check_scores_loop_format_without_poll():
     assert analyze_story(story)["points"]["dilemma"] == 15
     story["shots"][-1]["lines"][0]["text"] = "Tschüss!"
     assert analyze_story(story)["points"]["dilemma"] == 5
+
+
+def test_blocky_face_lands_on_head_quad():
+    """Stil R: das 2D-Gesicht wird perspektivisch genau in das Kopf-Viereck gelegt (ohne Blender testbar)."""
+    from PIL import Image
+    from fcm.story import blocky
+    body = Image.new("RGBA", (400, 400), (0, 0, 0, 0))
+    quad = [[100, 120], [300, 110], [300, 260], [100, 270]]
+    out = blocky.apply_face(body, quad, {"hair_c": "#3A2A20"}, "shocked", True, False)
+    a = out.getchannel("A")
+    assert a.getbbox() is not None
+    l, t, r, b = a.getbbox()
+    assert l >= 95 and r <= 305 and t >= 105 and b <= 275
+    assert blocky._variant({"r": "wave"}, 4, False, None)["name"] == "front_down-wave_1_none"

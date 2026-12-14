@@ -1,7 +1,7 @@
 {
   "title": "POV: In dieser Stadt sagt jeder dasselbe – außer dir",
   "format": "dialog",
-  "style": "E",
+  "style": "R",
   "series": "In dieser Stadt",
   "part": 1,
   "loop": true,
@@ -142,12 +142,17 @@
             "dasselbe"
           ]
         }
-      ]
+      ],
+      "set_args": {
+        "seed": 0,
+        "cam_x": 0
+      }
     },
     {
       "set": "street",
       "set_args": {
-        "seed": 1
+        "seed": 1,
+        "cam_x": -2.5
       },
       "camera": "crash",
       "cast": [
@@ -194,7 +199,8 @@
     {
       "set": "street",
       "set_args": {
-        "seed": 1
+        "seed": 1,
+        "cam_x": -2.5
       },
       "camera": "push",
       "cast": [
@@ -237,7 +243,8 @@
     {
       "set": "street",
       "set_args": {
-        "seed": 1
+        "seed": 1,
+        "cam_x": -2.5
       },
       "camera": "crash",
       "cast": [
@@ -269,7 +276,8 @@
     {
       "set": "street",
       "set_args": {
-        "seed": 3
+        "seed": 3,
+        "cam_x": 3
       },
       "camera": "push",
       "cast": [
@@ -310,11 +318,9 @@
       ]
     },
     {
-      "set": "parking",
+      "set": "busstop",
       "set_args": {
-        "bus": true,
-        "carts": false,
-        "kind": "day"
+        "cam_x": 0.0
       },
       "camera": "crash",
       "cast": [
@@ -358,7 +364,8 @@
     {
       "set": "street",
       "set_args": {
-        "seed": 2
+        "seed": 2,
+        "cam_x": 1.5
       },
       "camera": "push",
       "cast": [
@@ -386,7 +393,8 @@
     {
       "set": "street",
       "set_args": {
-        "seed": 1
+        "seed": 1,
+        "cam_x": -2.5
       },
       "camera": "crash",
       "cast": [
@@ -439,7 +447,8 @@
     {
       "set": "street",
       "set_args": {
-        "seed": 4
+        "seed": 4,
+        "cam_x": -1
       },
       "camera": "push",
       "cast": [
@@ -510,7 +519,11 @@
           ]
         }
       ],
-      "hold": 0.0
+      "hold": 0.0,
+      "set_args": {
+        "seed": 0,
+        "cam_x": 0
+      }
     }
   ]
 }

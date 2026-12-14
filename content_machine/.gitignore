@@ -33,3 +33,4 @@ data/accounts/*/strategy.json
 models/real_music/
 assets/scores/*.wav
 assets/scores/*-stems/
+assets/blocky_cache/
