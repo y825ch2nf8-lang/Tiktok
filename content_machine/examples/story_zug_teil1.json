@@ -153,7 +153,7 @@
           "who": "mohammed",
           "text": "Ticket? Bruder, ich hab was Besseres für dich.",
           "emotion": "sly",
-          "take": "assets/voice_takes/story_zug1/l02_falk.mp3"
+          "take": "assets/voice_takes/story_zug1/l02_mohammed.mp3"
         }
       ]
     },
@@ -200,7 +200,7 @@
           "text": "Fünfhundert Euro. Bar. Und du hast mich nie gesehen, Digga.",
           "emotion": "whisper",
           "punch": true,
-          "take": "assets/voice_takes/story_zug1/l03_falk.mp3"
+          "take": "assets/voice_takes/story_zug1/l03_mohammed.mp3"
         },
         {
           "who": "ich",
@@ -257,13 +257,13 @@
           "expr": {
             "fatima": "sad"
           },
-          "take": "assets/voice_takes/story_zug1/l06_mia.mp3"
+          "take": "assets/voice_takes/story_zug1/l06_fatima.mp3"
         },
         {
           "who": "fatima",
           "text": "Ich hab nur noch drei Euro. Ehrlich!",
           "emotion": "desperate",
-          "take": "assets/voice_takes/story_zug1/l07_mia.mp3"
+          "take": "assets/voice_takes/story_zug1/l07_fatima.mp3"
         }
       ]
     },
@@ -387,7 +387,7 @@
           "who": "mohammed",
           "text": "Fünfhundert. Letztes Angebot, Bruder. Leipzig ist gleich da.",
           "emotion": "sly",
-          "take": "assets/voice_takes/story_zug1/l11_falk.mp3"
+          "take": "assets/voice_takes/story_zug1/l11_mohammed.mp3"
         }
       ]
     }
