@@ -1,0 +1,411 @@
+{
+  "title": "POV: Du behältst die 10.000 € der Oma",
+  "part": 2,
+  "hashtags": [
+    "#pov",
+    "#storytime",
+    "#supermarkt",
+    "#teil2",
+    "#waswürdestdutun"
+  ],
+  "music": "curious",
+  "pov_look": {
+    "skin": "#F2C29B",
+    "sleeve": "#3C6E9E"
+  },
+  "characters": {
+    "ich": {
+      "name": "Du",
+      "pov": true,
+      "color": "#FFFFFF",
+      "voice": {
+        "edge": "de-DE-KillianNeural",
+        "piper_model": "models/voices/de-thorsten-low.onnx",
+        "pitch": 0.5,
+        "tempo": 1.04,
+        "elevenlabs": {
+          "voice_id": "Fftx7E5hQ0N8c7dfdNpd",
+          "name": "Erik Johannsen",
+          "model": "eleven_v4"
+        }
+      }
+    },
+    "jana": {
+      "name": "Jana",
+      "color": "#FFD43B",
+      "look": {
+        "hair": "ponytail",
+        "hair_color": "#8A4B2A",
+        "top": "uniform",
+        "top_color": "#D8413A",
+        "accent": "#F6C440",
+        "name_tag": "JANA",
+        "skin": "#F4C7A1"
+      },
+      "voice": {
+        "edge": "de-DE-KatjaNeural",
+        "piper_model": "models/voices/de-kerstin-low.onnx",
+        "pitch": 0,
+        "tempo": 1.06,
+        "elevenlabs": {
+          "voice_id": "Hd5gIq4mVkoFXV4qmsRZ",
+          "name": "Lotte - Cheeky and Spirited",
+          "model": "eleven_v4"
+        }
+      }
+    },
+    "gerda": {
+      "name": "Oma Gerda",
+      "color": "#9EE6FF",
+      "look": {
+        "hair": "bun",
+        "hair_color": "#C9C9CF",
+        "top": "cardigan",
+        "top_color": "#7C9A6A",
+        "accent": "#E9DCC4",
+        "glasses": "round",
+        "glasses_color": "#8A5A2A",
+        "skin": "#F2C7A8",
+        "build": 0.9
+      },
+      "voice": {
+        "edge": "de-DE-SeraphinaMultilingualNeural",
+        "edge_rate": "-6%",
+        "piper_model": "models/voices/de-ramona-low.onnx",
+        "pitch": -1.0,
+        "tempo": 0.93,
+        "elevenlabs": {
+          "voice_id": "lJsTszeSyrYhIQNECkbn",
+          "name": "Noergel / Grumpy Greta",
+          "model": "eleven_v4"
+        }
+      }
+    },
+    "brandt": {
+      "name": "Herr Brandt",
+      "color": "#FF7A6B",
+      "look": {
+        "hair": "bald",
+        "hair_color": "#5A4030",
+        "top": "shirt_tie",
+        "top_color": "#F4F4F6",
+        "accent": "#2D5BA8",
+        "mustache": true,
+        "skin": "#E8B48C",
+        "build": 1.15
+      },
+      "voice": {
+        "edge": "de-DE-ConradNeural",
+        "piper_model": "models/voices/de-karlsson-low.onnx",
+        "pitch": -1.0,
+        "tempo": 1.05,
+        "elevenlabs": {
+          "voice_id": "1R5QO3JCMyxptmE5d2S1",
+          "name": "Rainer Dubois",
+          "model": "eleven_v4"
+        }
+      }
+    }
+  },
+  "take_source": "elevenlabs",
+  "shots": [
+    {
+      "set": "checkout",
+      "camera": "push",
+      "hand": {
+        "prop": "bon",
+        "data": {
+          "lines": [
+            "KAUFHALLE",
+            "Kasse 3",
+            "1x Kaugummi  0,99",
+            "",
+            "GEWINN",
+            "10.000,00 €"
+          ]
+        }
+      },
+      "cast": [
+        {
+          "id": "jana",
+          "expr": "sly"
+        }
+      ],
+      "screen": [
+        {
+          "at": 0,
+          "text": "10.000,00 €"
+        }
+      ],
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Ihr habt entschieden: Ich behalte die zehntausend Euro!",
+          "emotion": "excited",
+          "punch": true,
+          "take": "assets/voice_takes/story_kasse2/l01_ich.mp3"
+        },
+        {
+          "who": "jana",
+          "text": "Gute Wahl. Steck den Bon ein, bevor's jemand sieht.",
+          "emotion": "whisper",
+          "take": "assets/voice_takes/story_kasse2/l02_jana.mp3"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "win/fanfare",
+          "at": 0.2,
+          "gain": 0.7,
+          "confetti": true
+        },
+        {
+          "id": "paper/card",
+          "line": 1,
+          "at": 0.2,
+          "gain": 0.6
+        }
+      ]
+    },
+    {
+      "set": "aisle",
+      "camera": "push",
+      "cast": [
+        {
+          "id": "gerda",
+          "X": 0.05,
+          "z": 0.72,
+          "expr": "angry"
+        }
+      ],
+      "lines": [
+        {
+          "who": "gerda",
+          "text": "Na schön. Dann viel Spaß mit MEINEM Geld, Junge.",
+          "emotion": "angry",
+          "take": "assets/voice_takes/story_kasse2/l03_gerda.mp3"
+        },
+        {
+          "who": "ich",
+          "text": "Okay … das war jetzt richtig unangenehm.",
+          "emotion": "nervous",
+          "take": "assets/voice_takes/story_kasse2/l04_ich.mp3"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "whoosh/soft",
+          "at": 0.0,
+          "gain": 0.6
+        }
+      ]
+    },
+    {
+      "set": "aisle",
+      "camera": "static",
+      "cast": [
+        {
+          "id": "brandt",
+          "X": -0.35,
+          "z_from": 3.6,
+          "z_to": 1.0,
+          "walk": true,
+          "expr": "happy"
+        },
+        {
+          "id": "gerda",
+          "X": 0.4,
+          "z": 0.85,
+          "expr": "angry"
+        }
+      ],
+      "lines": [
+        {
+          "who": "brandt",
+          "text": "Da ist ja unser Gewinner! Gleich kommt die Kamera …",
+          "emotion": "excited",
+          "take": "assets/voice_takes/story_kasse2/l05_brandt.mp3"
+        },
+        {
+          "who": "brandt",
+          "text": "Frau Gerda?! Chefin! Sie … Sie sind heute hier?!",
+          "emotion": "shocked",
+          "expr": {
+            "brandt": "shocked",
+            "gerda": "sly"
+          },
+          "punch": true,
+          "take": "assets/voice_takes/story_kasse2/l06_brandt.mp3"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "step/tile",
+          "at": 0.1,
+          "gain": 0.4
+        },
+        {
+          "id": "step/tile",
+          "at": 0.55,
+          "gain": 0.45
+        },
+        {
+          "id": "step/tile",
+          "at": 1.0,
+          "gain": 0.5
+        },
+        {
+          "id": "sting/reveal",
+          "line": 1,
+          "at": 0.0,
+          "gain": 0.8,
+          "shake": true
+        }
+      ]
+    },
+    {
+      "set": "aisle",
+      "camera": "crash",
+      "cast": [
+        {
+          "id": "gerda",
+          "X": 0.0,
+          "z": 0.7,
+          "expr": "sly"
+        }
+      ],
+      "lines": [
+        {
+          "who": "gerda",
+          "text": "Mir gehört die ganze Kaufhalle. Und die Gewinn-Aktion war meine Idee.",
+          "emotion": "sly",
+          "take": "assets/voice_takes/story_kasse2/l07_gerda.mp3"
+        },
+        {
+          "who": "ich",
+          "text": "Moment … die Oma ist die Chefin?!",
+          "emotion": "shocked",
+          "take": "assets/voice_takes/story_kasse2/l08_ich.mp3"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "gasp/breath",
+          "line": 1,
+          "at": 0.0,
+          "gain": 0.9
+        }
+      ]
+    },
+    {
+      "set": "aisle",
+      "camera": "push",
+      "hand": {
+        "prop": "bon",
+        "data": {
+          "lines": [
+            "KAUFHALLE",
+            "Bon von Gerda",
+            "",
+            "???",
+            "",
+            "?????,?? €"
+          ]
+        }
+      },
+      "cast": [
+        {
+          "id": "gerda",
+          "X": 0.05,
+          "z": 0.72,
+          "expr": "happy"
+        }
+      ],
+      "lines": [
+        {
+          "who": "gerda",
+          "text": "Ich wollte sehen, wer ehrlich ist. Du darfst die zehntausend behalten …",
+          "emotion": "calm",
+          "take": "assets/voice_takes/story_kasse2/l09_gerda.mp3"
+        },
+        {
+          "who": "gerda",
+          "text": "… oder du tauschst deinen Bon gegen meinen. Was draufsteht, verrate ich nicht.",
+          "emotion": "whisper",
+          "expr": {
+            "gerda": "sly"
+          },
+          "take": "assets/voice_takes/story_kasse2/l10_gerda.mp3"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "paper/card",
+          "line": 1,
+          "at": 0.3,
+          "gain": 0.6
+        },
+        {
+          "id": "rise/tension",
+          "line": 1,
+          "at": 0.6,
+          "gain": 0.5
+        }
+      ]
+    },
+    {
+      "set": "checkout",
+      "camera": "push",
+      "hand": {
+        "prop": "bon",
+        "data": {
+          "lines": [
+            "KAUFHALLE",
+            "Bon von Gerda",
+            "",
+            "???",
+            "",
+            "?????,?? €"
+          ]
+        }
+      },
+      "cast": [
+        {
+          "id": "jana",
+          "expr": "worried"
+        }
+      ],
+      "screen": [
+        {
+          "at": 0,
+          "text": "10.000,00 €\n??? €"
+        }
+      ],
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Zehntausend sicher … oder ein Bon, auf dem alles stehen kann.",
+          "emotion": "nervous",
+          "take": "assets/voice_takes/story_kasse2/l11_ich.mp3"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "countdown/beep",
+          "at": 0.3,
+          "gain": 0.4
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "question": "WAS WÜRDEST DU TUN?",
+    "a": "GELD BEHALTEN",
+    "b": "BON TAUSCHEN",
+    "or": "ODER",
+    "cta": "Schreib es in die Kommentare",
+    "say": "Und? Behalten oder tauschen? Schreib's in die Kommentare!",
+    "emotion": "excited",
+    "take": "assets/voice_takes/story_kasse2/l12_poll_ich.mp3"
+  }
+}
