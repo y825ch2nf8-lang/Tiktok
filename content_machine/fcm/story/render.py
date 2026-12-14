@@ -40,13 +40,34 @@ class StoryRenderer:
         self._screens: Dict[tuple, Image.Image] = {}
         self._text: Dict[tuple, Image.Image] = {}
         self._poll_base: Optional[Image.Image] = None
+        self.style = plan.get("style")
+        self._illus = None
+        if self.style == "E":
+            from . import illus
+            self._illus = illus
 
     # ------------------------------------------------------------ Caches
     def set_layers(self, shot):
         key = shot["set"] + json.dumps(shot.get("set_args", {}), sort_keys=True)
         if key not in self._sets:
-            self._sets[key] = C.SETS[shot["set"]](**shot.get("set_args", {}))
+            if self._illus and shot["set"] in self._illus.SETS:
+                self._sets[key] = self._illus.SETS[shot["set"]](**shot.get("set_args", {}))
+            else:
+                self._sets[key] = C.SETS[shot["set"]](**shot.get("set_args", {}))
         return self._sets[key]
+
+    def sprite_e(self, cid: str, c: Dict, expr: str, talk: bool, blink: bool, step: int, k: float):
+        """Stil-E-Figur (skia, vektorbasiert – direkt in der Zielgröße gezeichnet)."""
+        pose = c.get("pose")
+        key = ("E", cid, expr, talk, blink, step, round(k, 3), bool(c.get("flip")), bool(c.get("back")),
+               json.dumps(pose, sort_keys=True), c.get("prop"), json.dumps(c.get("extra", {}), sort_keys=True))
+        if key not in self._sprites:
+            if len(self._sprites) > 300:
+                self._sprites.clear()
+            fig = self.chars[cid].get("figure", {})
+            self._sprites[key] = self._illus.sprite(fig, cid, k, expr, talk, blink, step, bool(c.get("back")), pose,
+                                                    c.get("prop"), bool(c.get("flip")), c.get("extra"))
+        return self._sprites[key]
 
     def sprite(self, cid: str, expr: str, mouth: str, blink: bool, step: int, scale: float, flip: bool):
         sc = round(scale, 3)
@@ -102,17 +123,30 @@ class StoryRenderer:
             self._text[key] = im
         return self._text[key]
 
-    def karaoke(self, frame: Image.Image, ch, col, t: float, cy_rel: float = 0.63) -> None:
+    @staticmethod
+    def _norm(w: str) -> str:
+        return "".join(ch for ch in w.lower() if ch.isalnum() or ch in "€.,")
+
+    def karaoke(self, frame: Image.Image, ch, col, t: float, cy_rel: float = 0.63, keys=()) -> None:
         """Wort-für-Wort (Skill caption-animation): gesprochenes Wort ploppt auf, kommende Wörter blass."""
         size, stroke = 92, 10
         words = ch["words"]
+        if self.p.get("caption_upper"):
+            words = [(w.upper(), a, b) for w, a, b in words]
+        keyset = {self._norm(k) for k in keys}
         act = max((i for i, (_, a, _b) in enumerate(words) if a <= t), default=0)
         # Kommende Wörter: voll deckend (Lesbarkeit vor Stil), aber entsättigt statt transparent
         bright = sum(col[:3]) / 3 > 225
         upcoming = (165, 165, 172, 255) if bright else tuple(int(c * 0.45 + 232 * 0.55) for c in col[:3]) + (255,)
         ims, scales = [], []
+        hl = (255, 212, 0, 255)
+        hl_up = (232, 210, 120, 255)
         for i, (w, a, _b) in enumerate(words):
-            im = self.word_img(w, size, col if i <= act else upcoming, stroke)
+            key = self._norm(w).strip(".,")
+            if key and key in keyset:
+                im = self.word_img(w, size, hl if i <= act else hl_up, stroke)
+            else:
+                im = self.word_img(w, size, col if i <= act else upcoming, stroke)
             k = 1.0
             if i == act:
                 k = 1.0 + 0.12 * back(min(1.0, (t - a) / 0.12)) if t >= a else 1.0
@@ -134,6 +168,8 @@ class StoryRenderer:
     # ------------------------------------------------------------ Hilfen
     def shot_at(self, t: float):
         shots = self.p["shots"]
+        if t < shots[0]["start"]:              # Vorlauf: erstes Bild gehört zum ersten Shot, nicht zum letzten
+            return shots[0]
         for s in shots:
             if s["start"] <= t < s["end"]:
                 return s
@@ -153,7 +189,7 @@ class StoryRenderer:
 
     def talking(self, shot, cid: str, t: float) -> bool:
         for ln in shot["lines"]:
-            if ln["who"] == cid and ln["start"] <= t < ln["end"]:
+            if (ln["who"] == cid or ln.get("lip") == cid) and ln["start"] <= t < ln["end"]:
                 i = int((t - ln["start"]) * self.fps)
                 m = ln["talk"]
                 return i < len(m) and m[i] == "1"
@@ -172,6 +208,10 @@ class StoryRenderer:
         cast = sorted(shot.get("cast", []), key=lambda c: -c.get("z", 1.0) if "z" in c or "z_from" in c else 0)
         for c in cast:
             cid = c["id"]
+            for ln in shot["lines"]:                      # Änderungen ab einer Zeile (Pose, Requisite, Rückansicht …)
+                ch_ = (ln.get("change") or {}).get(cid)
+                if ch_ and ln["start"] - 0.05 <= t:
+                    c = {**c, **ch_}
             u = ease(lt / dur) if c.get("walk") else 0.0
             walking = bool(c.get("walk")) and lt < dur * 0.98
             if "z_from" in c or "z" in c:                     # Perspektive (Gang)
@@ -182,9 +222,23 @@ class StoryRenderer:
                 scale = 0.586 / z * c.get("size", 1.0)
             else:
                 d = meta.get("cast_default", {"x": 0.5, "y": 1900, "scale": 0.7})
-                fx = c.get("x", d["x"]) * C.SW
+                x1 = c.get("x", d["x"])
+                x0 = c.get("x_from", x1)
+                fx = (x0 + (x1 - x0) * u) * C.SW
                 fy = c.get("y", d["y"])
                 scale = c.get("scale", d["scale"])
+            if self._illus:
+                run = bool(c.get("run"))
+                step = (int(lt * (9 if run else 5)) % 2) + 1 if walking else 0
+                bob = (abs(math.sin(lt * math.pi * (4.5 if run else 2.5))) * (26 if run else 12) * scale if walking
+                       else math.sin(lt * 1.8 + len(cid)) * 3 * scale)
+                talk = self.talking(shot, cid, t)
+                expr = self.expr_at(shot, cid, t, c.get("expr", "neutral"))
+                sp = self.sprite_e(cid, c, expr, talk, self.blink(cid, t) and not c.get("back"), step, scale)
+                x = int(fx - sp.width / 2)
+                y = int(fy - self._illus.FOOT * scale - bob)
+                self._paste(im, sp, x, y)
+                continue
             step = int(lt * 4) % 3 if walking else 0
             bob = abs(math.sin(lt * math.pi * 4)) * 14 * scale if walking else math.sin(lt * 2.2 + len(cid)) * 4 * scale
             mouth = "open" if self.talking(shot, cid, t) else "closed"
@@ -200,6 +254,13 @@ class StoryRenderer:
         if not meta.get("screen_behind"):
             self._draw_screen(im, meta, shot, lt)
         return im
+
+    @staticmethod
+    def _paste(im, sp, x, y):
+        src = (max(0, -x), max(0, -y))
+        cw_, ch_ = min(sp.width - src[0], C.SW - max(0, x)), min(sp.height - src[1], C.SH - max(0, y))
+        if cw_ > 0 and ch_ > 0:
+            im.alpha_composite(sp.crop((src[0], src[1], src[0] + cw_, src[1] + ch_)), (max(0, x), max(0, y)))
 
     def _draw_anim(self, im, a, lt):
         """Spielt ein Sprite-Sheet (Aseprite-Raster) in einer Schleife ab, pixelig hochskaliert (NEAREST)."""
@@ -270,6 +331,9 @@ class StoryRenderer:
         z, dx, dy = self.camera(shot, t)
         cw, ch = C.SW / z, C.SH / z
         cx, cy = C.SW / 2 + dx, C.SH / 2 + dy + shot.get("cam_y", 0)
+        # Ausschnitt im Bild halten (Wackler + Schwenk bei z≈1.05 ragten sonst über den Rand)
+        cx = min(max(cx, cw / 2), world.width - cw / 2)
+        cy = min(max(cy, ch / 2), world.height - ch / 2)
         box = (cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2)
         frame = world.resize((W, H), Image.BILINEAR, box=box)
         hand = shot.get("hand")
@@ -316,7 +380,7 @@ class StoryRenderer:
                     col = C.hexc(col) + (255,)
                     cy_rel = float(shot.get("caption_y", self.p.get("caption_y", 0.63)))
                     if ch.get("words") and self.p.get("karaoke", True):
-                        self.karaoke(frame, ch, col, t, cy_rel)
+                        self.karaoke(frame, ch, col, t, cy_rel, ln.get("keywords", ()))
                         return
                     im = self.text_img(ch["text"], 92, col, 10)
                     k = 0.82 + 0.18 * back((t - ch["start"]) / 0.12)
@@ -327,6 +391,40 @@ class StoryRenderer:
                         im = im.resize((int(im.width * f), int(im.height * f)), Image.BILINEAR)
                     frame.alpha_composite(im, (int(W / 2 - im.width / 2), int(H * cy_rel - im.height / 2)))
                     return
+
+    def tracker(self, frame: Image.Image, t: float):
+        """Gebots-Tracker (Kassenbon) oben links: Stand je Zeitpunkt, Pop beim neuen Gebot, Countdown läuft."""
+        tr = self.p.get("tracker")
+        if not tr or not self._illus or not tr.get("steps"):
+            return
+        steps = [s_ for s_ in tr["steps"] if s_["at"] <= t]
+        if not steps:
+            return
+        cur = steps[-1]
+        items = []
+        for s_ in steps:
+            if s_.get("add"):
+                items.append(s_["add"])
+        t0 = tr["steps"][0]["at"]
+        rest = max(0, int(tr.get("clock_start", 599) - (t - t0) * float(tr.get("clock_rate", 4))))
+        clock = f"00:{rest // 60:02d}:{rest % 60:02d}"
+        key = ("tracker", cur["amount"], tuple(items), clock)
+        if key not in self._screens:
+            if len([k for k in self._screens if k and k[0] == "tracker"]) > 40:
+                self._screens = {k: v for k, v in self._screens.items() if not (k and k[0] == "tracker")}
+            self._screens[key] = self._illus.tracker(cur["amount"], items, clock, int(tr.get("w", 360)),
+                                                     tr.get("label", "LADENSCHLUSS IN"), tr.get("head", "HÖCHSTGEBOT"))
+        im = self._screens[key]
+        age = t - cur["at"]
+        k = 1.0
+        if age < 0.45:
+            k = 1.0 + 0.22 * math.exp(-age * 9) * math.cos(age * 22)
+        if cur is tr["steps"][0] and age < 0.35:
+            k *= back(age / 0.35)
+        x, y = int(tr.get("x", 40)), int(tr.get("y", 190))
+        if abs(k - 1.0) > 0.01:
+            im = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.BILINEAR)
+        frame.alpha_composite(im, (x, y))
 
     def title(self, frame: Image.Image, t: float):
         ti = self.p.get("title_card")
@@ -352,7 +450,7 @@ class StoryRenderer:
             d.text((bw / 2, 46), ti["chip"], font=fc, fill=(255, 255, 255), anchor="mm")
         if a < 1:
             box.putalpha(box.getchannel("A").point(lambda v: int(v * a)))
-        frame.alpha_composite(box, (int(W / 2 - bw / 2), int(H * 0.17)))
+        frame.alpha_composite(box, (int(W / 2 - bw / 2), int(H * ti.get("y", 0.17))))
 
     def poll(self, t: float) -> Image.Image:
         po = self.p["poll"]
@@ -408,6 +506,8 @@ class StoryRenderer:
             shot = self.shot_at(t)
             fr = self.render_shot(shot, t)
             self.confetti(fr, shot, t)
+            if shot.get("tracker", True):
+                self.tracker(fr, t)
             self.captions(fr, shot, t)
             self.title(fr, t)
         return np.asarray(fr.convert("RGB"))

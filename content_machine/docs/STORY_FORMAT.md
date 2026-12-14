@@ -8,6 +8,7 @@ Beispiel: `examples/story_kasse.json`.
 | Feld | Bedeutung |
 |---|---|
 | `title` | Hook, erscheint 3 s als Titelkarte, auch in `caption.txt` |
+| `title_y` | Höhe der Titelkarte als Anteil der Bildhöhe (Standard 0.17); tiefer setzen (z. B. 0.40), wenn sie im ersten Bild ein Gesicht verdeckt |
 | `part` | Teil-Nummer (Chip „TEIL N“ + Caption) |
 | `hashtags` | Liste für die Caption |
 | `music` | `curious` / `dark` / `upbeat` (leise, unter der Stimme abgesenkt) |
@@ -65,3 +66,30 @@ Mimik: neutral, happy, shocked, angry, sad, sly, worried. Mund bewegt sich autom
 ## Ausgabe
 `output/story_<datum>_<titel>/`: Video (1080×1920, 30 fps, -14 LUFS), `cover.jpg`, `caption.txt`, `story.json`, `info.json`.
 Nichts wird veröffentlicht. Tipp: In TikTok eine Playlist/Serie anlegen, damit „Teil 2“ verlinkt ist, und KI-Inhalte kennzeichnen.
+
+## Stil E – „Stell dir vor“-Erzählformat (Story-Illustration)
+
+Vorbild ist das Format großer Cartoon-Storytime-Kanäle: **eine Erzählstimme in der Du-Form**, alle 2–5 s eine neue
+Einstellung, Gebote/Einsätze steigen sichtbar, ein Rätsel bleibt offen, am Ende A/B-Frage. Wir übernehmen nur die
+Mechanik – Figuren, Kulissen und Tracker sind eigenes Design (`fcm/story/figstyle.py`, Vorschau:
+`python3 tools/figure_styles.py --only E`). Beispiel: `examples/story_pfandbon_teil1.json`.
+
+| Feld | Bedeutung |
+|---|---|
+| `"style": "E"` | Figuren/Kulissen im Illustrations-Stil (skia) statt Comic-Stil |
+| `"format": "narrator"` | story-check bewertet als Erzählformat (8–17 Shots, 60–78 s, Titel mit „du/dir/dein“) |
+| `characters.<id>.narrator` | Erzähler: spricht alle Zeilen, ist nie im Bild |
+| `characters.<id>.figure` | Look wie in `figstyle.CHARS`: `skin, hair (short/slick/hat/bald/wild/beanie/ponytail/bun), hair_c, hat_c, iris, top (vest/suit/shirt_tie/hoodie/coat/uniform/cardigan), top_c, top2, pants_c, shoe_c, mustache, beard, glasses, skirt, tag, back_text` |
+| `tracker` | Kassenbon-Tracker oben links: `{"x","y","w","clock_start" (s),"clock_rate","label","head"}` |
+| Zeile `bid` | neuer Tracker-Stand ab dieser Zeile: `{"amount": "40.000 €", "add": "DEN EINKAUFSWAGEN"}` (Pop + Zeile auf dem Bon) |
+| Zeile `lip` | Figur, deren Mund sich bewegt, während der Erzähler sie zitiert |
+| Zeile `keywords` | Wörter, die im Untertitel gelb leuchten (Beträge, Namen) |
+| Zeile `change` | ab dieser Zeile Figur ändern: `{"fremder": {"pose": {"r": "offer"}, "prop": "cash"}}` |
+| Shot `tracker: false` | Tracker in dieser Einstellung ausblenden (z. B. Bon-Großaufnahme) |
+
+**Kulissen:** `parking` (`kind` dusk/day/night, `bike` [x, y, k], `bus`, `crowd` n, `seed`), `street`, `bon`
+(`glow`, `flipped`: Rückseite mit „?“).
+**Cast:** `x`, `y` (Fußlinie), `scale` (≈1,2 total · 1,8–2,0 halbnah · 3,0 Großaufnahme mit `y`≈2950–3100),
+`back` (Rückansicht, z. B. „Du“ über die Schulter), `walk`/`run` mit `x_from` (läuft ins Bild), `pose`
+`{"l"/"r": down/hold/offer/point/wave/flex/up/cheek/hips}`, `prop` (bon/cash/case/flask/keys), `expr`.
+Einstellungsgrößen abwechseln: total → Großaufnahme → über die Schulter → Insert (Bon).

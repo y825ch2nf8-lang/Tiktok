@@ -426,6 +426,7 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
     level = bool(story.get("take_level", True))
     punch_windows: List[Tuple[float, float]] = []
     voice_parts: List[Tuple[float, np.ndarray]] = []
+    tracker_steps: List[Dict] = []
     t = 0.35
     for si, sh in enumerate(story["shots"]):
         s = copy.deepcopy(sh)
@@ -449,7 +450,12 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
             voice_parts.append((st, audio))
             wabs = [(w, st + a, st + b) for w, a, b in words]
             lines.append({"who": who, "text": ln["text"], "start": st, "end": st + dur, "talk": talk_mask(audio),
-                          "chunks": chunks(wabs), "expr": ln.get("expr", {})})
+                          "chunks": chunks(wabs), "expr": ln.get("expr", {}), "lip": ln.get("lip"),
+                          "keywords": ln.get("keywords", []), "change": ln.get("change")})
+            if ln.get("bid"):                              # Gebots-Tracker: neuer Stand ab dieser Zeile
+                bid = dict(ln["bid"])
+                bid["at"] = st + float(bid.pop("delay", 0.0))
+                tracker_steps.append(bid)
             if ln.get("punch"):
                 s.setdefault("punches", []).append(st)
                 punch_windows.append((st - 0.22, st + min(dur, 1.6) + 0.1))
@@ -552,7 +558,10 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
     plan = {"renderer": "story", "w": 1080, "h": 1920, "fps": FPS, "duration": duration,
             "characters": chars, "pov": story.get("pov_look", {}), "shots": plan_shots, "poll": poll,
             "caption_y": story.get("caption_y", 0.63), "karaoke": story.get("karaoke", True),
-            "title_card": {"lines": tl, "chip": f"TEIL {story['part']}" if story.get("part") else "", "until": 3.2}
+            "style": story.get("style"), "caption_upper": story.get("caption_upper", story.get("style") == "E"),
+            "tracker": {**story.get("tracker", {}), "steps": tracker_steps} if tracker_steps else None,
+            "title_card": {"lines": tl, "chip": f"TEIL {story['part']}" if story.get("part") else "", "until": 3.2,
+                           "y": float(story.get("title_y", 0.17))}
             if title else None}
     plan_path = write_json(work / "plan.json", plan)
     video = out / f"{slug}.mp4"

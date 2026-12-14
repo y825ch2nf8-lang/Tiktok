@@ -367,3 +367,43 @@ def test_story_takes_are_level_matched_whisper_stays_quieter():
     w = produce._lufs(produce._level_take(quiet * 2, "whisper", mx))   # innerhalb der ±9-dB-Grenze
     assert abs(a - mx["take_lufs"]) < 0.5 and abs(b - mx["take_lufs"]) < 0.5
     assert abs((a - w) - mx["whisper_under"]) < 0.5
+
+
+def test_story_style_e_sprites_states_differ():
+    import numpy as np
+    from fcm.story import illus
+    fig = {"hair": "short", "top": "vest", "top2": "#C8322B", "back_text": "KAUFHALLE"}
+    a = illus.sprite(fig, "du", 0.5, "neutral")
+    assert a.size == (300, 500)
+    alpha = np.asarray(a)[:, :, 3]
+    assert alpha[int(illus.FOOT * 0.5) - 20].max() > 0          # Füße stehen auf der Fußlinie
+    assert alpha[: int(60 * 0.5)].max() == 0                      # über dem Kopf ist frei
+    talk = illus.sprite(fig, "du", 0.5, "neutral", talk=True)
+    back = illus.sprite(fig, "du", 0.5, "neutral", back=True)
+    run = illus.sprite(fig, "du", 0.5, "neutral", step=1)
+    for other in (talk, back, run):
+        assert np.abs(np.asarray(other, np.int16) - np.asarray(a, np.int16)).sum() > 0
+    for e in ("happy", "shocked", "angry", "sad", "sly", "worried", "smug"):
+        assert illus.sprite(fig, "du", 0.3, e).size == (180, 300)
+
+
+def test_story_style_e_frame_tracker_and_line_changes():
+    import numpy as np
+    from fcm.story.render import StoryRenderer
+    fig = {"hair": "hat", "top": "suit", "top_c": "#6E737B", "top2": "#7A1F2B"}
+    plan = {"fps": 30, "w": 1080, "h": 1920, "duration": 2.0, "pov": {}, "caption_y": 0.63, "style": "E",
+            "caption_upper": True,
+            "characters": {"n": {"color": "#FFFFFF", "narrator": True}, "f": {"figure": fig}},
+            "tracker": {"x": 40, "y": 200, "w": 360, "steps": [{"at": 0.5, "amount": "1.000 €"},
+                                                              {"at": 1.0, "amount": "40.000 €", "add": "DEN WAGEN"}]},
+            "shots": [{"set": "parking", "start": 0, "end": 2, "camera": "push", "cast": [{"id": "f", "prop": "case"}],
+                       "lines": [{"who": "n", "lip": "f", "start": 0.1, "end": 1.9, "talk": "1" * 60, "expr": {},
+                                  "keywords": ["Euro."], "change": {"f": {"pose": {"r": "offer"}, "prop": "cash"}},
+                                  "chunks": [{"text": "Tausend Euro.", "start": 0.1, "end": 1.9,
+                                              "words": [["Tausend", 0.1, 0.6], ["Euro.", 0.6, 1.9]]}]}]}]}
+    r = StoryRenderer(plan)
+    f0, f1 = r.frame(0.3), r.frame(1.2)
+    assert f0.shape == (1920, 1080, 3)
+    box = (slice(220, 420), slice(60, 380))                     # Tracker-Ecke: erst leer, dann Kassenbon (hell)
+    assert f1[box].mean() > f0[box].mean() + 40
+    assert r.talking(plan["shots"][0], "f", 0.5)                # Lippen der zitierten Figur bewegen sich

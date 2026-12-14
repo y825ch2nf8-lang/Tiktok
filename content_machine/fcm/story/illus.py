@@ -1,0 +1,102 @@
+"""Stil E „Story-Illustration“ für den Story-Renderer: Figuren und Kulissen mit skia (figstyle), Ausgabe als PIL-RGBA.
+
+Aktiv, wenn die story.json `"style": "E"` setzt. Figuren tragen dann ein `figure`-Dict (Felder wie in
+figstyle.CHARS), Kulissen heißen `parking`, `street`, `bon` (siehe docs/STORY_FORMAT.md).
+"""
+from __future__ import annotations
+
+from typing import Dict, Optional, Tuple
+
+import numpy as np
+import skia
+from PIL import Image
+
+from . import figstyle as F
+from .cartoon import SH, SW
+
+STYLE = F.STYLES["E"]
+FOOT = 905                                    # Fußlinie in der Figuren-Zelle (CW×CH)
+CAST_DEFAULT = {"x": 0.5, "y": 1900, "scale": 1.15}
+
+LOOK_DEFAULT = {"skin": "#EDC09A", "hair": "short", "hair_c": "#4A3426", "iris": "#4A5A6A", "top": "hoodie",
+                "top_c": "#5E7FA0", "top2": "#F1E6CF", "pants_c": "#33415C", "shoe_c": "#2A2A2A"}
+
+
+def to_pil(surface: skia.Surface) -> Image.Image:
+    arr = surface.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType, alphaType=skia.kUnpremul_AlphaType)
+    return Image.fromarray(np.ascontiguousarray(arr), "RGBA")
+
+
+def look(fig: Optional[Dict], cid: str = "x") -> Dict:
+    return {**LOOK_DEFAULT, "id": cid, **(fig or {})}
+
+
+def sprite(fig: Dict, cid: str, k: float, expr: str = "neutral", talk: bool = False, blink: bool = False, step: int = 0,
+           back: bool = False, pose: Optional[Dict] = None, prop: Optional[str] = None, flip: bool = False,
+           extra: Optional[Dict] = None) -> Image.Image:
+    """Figur als RGBA-Bild (Größe CW·k × CH·k, Füße bei y = 905·k)."""
+    c = look(fig, cid)
+    c.update(expr=expr, talk=talk, blink=blink, step=step, back=back)
+    if pose is not None:
+        c["pose"] = pose
+    if prop is not None:
+        c["prop"] = prop or None
+    c.update(extra or {})
+    w, h = max(1, int(F.CW * k)), max(1, int(F.CH * k))
+    surf = skia.Surface(w, h)
+    with surf as cv:
+        cv.clear(skia.ColorTRANSPARENT)
+        cv.scale(k, k)
+        F.figure(F.Painter(cv, STYLE), c, STYLE)
+    im = to_pil(surf)
+    return im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im
+
+
+# ------------------------------------------------------------------ Kulissen (bg, fg, meta) wie cartoon.SETS
+def _meta(**kw) -> Dict:
+    return {"cast_default": dict(CAST_DEFAULT), **kw}
+
+
+def _empty() -> Image.Image:
+    return Image.new("RGBA", (SW, SH), (0, 0, 0, 0))
+
+
+def parking(kind: str = "dusk", bike=None, bus: bool = False, crowd: int = 0, carts: bool = True, seed: int = 0,
+            floor: float = 1900, k: float = 1.0) -> Tuple[Image.Image, Image.Image, Dict]:
+    surf = skia.Surface(SW, SH)
+    with surf as cv:
+        F.parking(cv, SW, SH, floor, k, kind, bike, bus, crowd, carts, seed)
+    return to_pil(surf), _empty(), _meta(floor=floor)
+
+
+def street(kind: str = "day", seed: int = 0, floor: float = 1900, k: float = 1.25) -> Tuple[Image.Image, Image.Image, Dict]:
+    surf = skia.Surface(SW, SH)
+    with surf as cv:
+        F.street(cv, SW, SH, floor, k, seed)
+    return to_pil(surf), _empty(), _meta(floor=floor)
+
+
+def bon(glow: bool = False, flipped: bool = False, kind: str = "dusk", seed: int = 0) -> Tuple[Image.Image, Image.Image, Dict]:
+    """Insert-Einstellung: der Pfandbon groß in der Hand, Parkplatz unscharf dahinter."""
+    base = skia.Surface(SW, SH)
+    with base as cv:
+        F.parking(cv, SW, SH, 1900, 1.0, kind, None, False, 0, True, seed)
+    bgimg = base.makeImageSnapshot()
+    surf = skia.Surface(SW, SH)
+    with surf as cv:
+        F.receipt_closeup(cv, SW, SH, glow, flipped, seed, bgimg)
+    return to_pil(surf), _empty(), _meta(floor=1900)
+
+
+SETS = {"parking": parking, "street": street, "bon": bon}
+
+
+# ------------------------------------------------------------------ Gebots-Tracker (Kassenbon)
+def tracker(amount: str, items, clock: str, w: int = 360, label: str = "LADENSCHLUSS IN",
+            head: str = "HÖCHSTGEBOT") -> Image.Image:
+    h = 150 + 46 * len(items) + 120 + 40
+    surf = skia.Surface(w + 40, h + 40)
+    with surf as cv:
+        cv.clear(skia.ColorTRANSPARENT)
+        F.bon_tracker(cv, 10, 10, w, amount, list(items), clock, label=label, head=head)
+    return to_pil(surf)

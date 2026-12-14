@@ -1,0 +1,485 @@
+{
+ "title": "POV: Du siehst, was auf Omas Bon stand",
+ "part": 3,
+ "series": "Die Oma an der Kasse",
+ "hashtags": [
+  "#pov",
+  "#storytime",
+  "#supermarkt",
+  "#teil3",
+  "#waswürdestdutun"
+ ],
+ "music": "curious",
+ "music_stop_on_punch": true,
+ "pov_look": {
+  "skin": "#F2C29B",
+  "sleeve": "#3C6E9E"
+ },
+ "characters": {
+  "ich": {
+   "name": "Du",
+   "pov": true,
+   "color": "#FFFFFF",
+   "voice": {
+    "edge": "de-DE-KillianNeural",
+    "piper_model": "models/voices/de-thorsten-low.onnx",
+    "pitch": 0.5,
+    "tempo": 1.04,
+    "elevenlabs": {
+     "voice_id": "Fftx7E5hQ0N8c7dfdNpd",
+     "name": "Erik Johannsen",
+     "model": "eleven_v4"
+    }
+   }
+  },
+  "jana": {
+   "name": "Jana",
+   "color": "#FFD43B",
+   "look": {
+    "hair": "ponytail",
+    "hair_color": "#8A4B2A",
+    "top": "uniform",
+    "top_color": "#D8413A",
+    "accent": "#F6C440",
+    "name_tag": "JANA",
+    "skin": "#F4C7A1"
+   },
+   "voice": {
+    "edge": "de-DE-KatjaNeural",
+    "piper_model": "models/voices/de-kerstin-low.onnx",
+    "pitch": 0,
+    "tempo": 1.06,
+    "elevenlabs": {
+     "voice_id": "Hd5gIq4mVkoFXV4qmsRZ",
+     "name": "Lotte - Cheeky and Spirited",
+     "model": "eleven_v4"
+    }
+   }
+  },
+  "gerda": {
+   "name": "Oma Gerda",
+   "color": "#9EE6FF",
+   "look": {
+    "hair": "bun",
+    "hair_color": "#C9C9CF",
+    "top": "cardigan",
+    "top_color": "#7C9A6A",
+    "accent": "#E9DCC4",
+    "glasses": "round",
+    "glasses_color": "#8A5A2A",
+    "skin": "#F2C7A8",
+    "build": 0.9
+   },
+   "voice": {
+    "edge": "de-DE-SeraphinaMultilingualNeural",
+    "edge_rate": "-6%",
+    "piper_model": "models/voices/de-ramona-low.onnx",
+    "pitch": -1.0,
+    "tempo": 0.93,
+    "elevenlabs": {
+     "voice_id": "lJsTszeSyrYhIQNECkbn",
+     "name": "Noergel / Grumpy Greta",
+     "model": "eleven_v4"
+    }
+   }
+  },
+  "brandt": {
+   "name": "Herr Brandt",
+   "color": "#FF7A6B",
+   "look": {
+    "hair": "bald",
+    "hair_color": "#5A4030",
+    "top": "shirt_tie",
+    "top_color": "#F4F4F6",
+    "accent": "#2D5BA8",
+    "mustache": true,
+    "skin": "#E8B48C",
+    "build": 1.15
+   },
+   "voice": {
+    "edge": "de-DE-ConradNeural",
+    "piper_model": "models/voices/de-karlsson-low.onnx",
+    "pitch": -1.0,
+    "tempo": 1.05,
+    "elevenlabs": {
+     "voice_id": "1R5QO3JCMyxptmE5d2S1",
+     "name": "Rainer Dubois",
+     "model": "eleven_v4"
+    }
+   }
+  }
+ },
+ "take_source": "elevenlabs",
+ "shots": [
+  {
+   "set": "aisle",
+   "camera": "push",
+   "hand": {
+    "prop": "bon",
+    "data": {
+     "lines": [
+      "KAUFHALLE",
+      "Kasse 3",
+      "1x Kaugummi  0,99",
+      "",
+      "GEWINN",
+      "10.000,00 €"
+     ]
+    }
+   },
+   "cast": [
+    {
+     "id": "gerda",
+     "X": 0.02,
+     "z": 0.72,
+     "expr": "sly"
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Ihr wolltet das Geld. Also: KEIN Tausch!",
+     "emotion": "excited",
+     "take": "assets/voice_takes/story_kasse3/l01_ich.mp3"
+    },
+    {
+     "who": "gerda",
+     "text": "Schade. Guck mal, was auf meinem Bon steht.",
+     "emotion": "sly",
+     "take": "assets/voice_takes/story_kasse3/l02_gerda.mp3"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "whoosh/soft",
+     "at": 0.0,
+     "gain": 0.6
+    },
+    {
+     "id": "paper/card",
+     "line": 1,
+     "at": 1.1,
+     "gain": 0.7
+    }
+   ]
+  },
+  {
+   "set": "display",
+   "camera": "crash",
+   "min": 2.2,
+   "screen": [
+    {
+     "at": 0,
+     "text": "BON VON GERDA\n???"
+    },
+    {
+     "at": 0.3,
+     "text": "GEWINN:\nDIE GANZE\nKAUFHALLE",
+     "flash": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Da steht … die GANZE Kaufhalle?!",
+     "emotion": "shocked",
+     "punch": true,
+     "pause": 0.3,
+     "take": "assets/voice_takes/story_kasse3/l03_ich.mp3"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "sting/reveal",
+     "at": 0.3,
+     "gain": 0.85,
+     "shake": true
+    },
+    {
+     "id": "gasp/breath",
+     "line": 0,
+     "at": 0.0,
+     "gain": 0.8
+    }
+   ]
+  },
+  {
+   "set": "checkout",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "jana",
+     "expr": "happy"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "10.000,00 €"
+    },
+    {
+     "at": 1.6,
+     "text": "PFAND 0,25 €",
+     "flash": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "jana",
+     "text": "Dann tausch ICH! Hier, mein Pfandbon. Fünfundzwanzig Cent!",
+     "emotion": "excited",
+     "take": "assets/voice_takes/story_kasse3/l04_jana.mp3"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "cash_register/open",
+     "at": 1.5,
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "gerda",
+     "X": -0.32,
+     "z": 0.82,
+     "expr": "happy"
+    },
+    {
+     "id": "jana",
+     "X": 0.34,
+     "z": 0.82,
+     "expr": "happy"
+    }
+   ],
+   "lines": [
+    {
+     "who": "gerda",
+     "text": "Abgemacht, Kindchen. Die Kaufhalle gehört dir.",
+     "emotion": "happy",
+     "take": "assets/voice_takes/story_kasse3/l05_gerda.mp3"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "win/fanfare",
+     "line": 0,
+     "at": 1.0,
+     "gain": 0.6,
+     "confetti": true
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "static",
+   "cast": [
+    {
+     "id": "brandt",
+     "X": -0.35,
+     "z_from": 3.4,
+     "z_to": 1.0,
+     "walk": true,
+     "expr": "happy"
+    },
+    {
+     "id": "jana",
+     "X": 0.38,
+     "z": 0.85,
+     "expr": "sly"
+    }
+   ],
+   "lines": [
+    {
+     "who": "jana",
+     "text": "Herr Brandt? Sie sind gefeuert.",
+     "emotion": "sly",
+     "punch": true,
+     "pause": 0.2,
+     "expr": {
+      "brandt": "shocked"
+     },
+     "take": "assets/voice_takes/story_kasse3/l06_jana.mp3"
+    },
+    {
+     "who": "brandt",
+     "text": "Ich bin seit dreißig Jahren hier!",
+     "emotion": "shocked",
+     "take": "assets/voice_takes/story_kasse3/l07_brandt.mp3"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "step/tile",
+     "at": 0.1,
+     "gain": 0.4
+    },
+    {
+     "id": "step/tile",
+     "at": 0.55,
+     "gain": 0.45
+    },
+    {
+     "id": "step/tile",
+     "at": 1.0,
+     "gain": 0.5
+    },
+    {
+     "id": "sting/soft",
+     "line": 0,
+     "at": 1.2,
+     "gain": 0.6,
+     "shake": true
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "crash",
+   "cast": [
+    {
+     "id": "gerda",
+     "X": 0.0,
+     "z": 0.62,
+     "expr": "sly"
+    }
+   ],
+   "lines": [
+    {
+     "who": "gerda",
+     "text": "Psst. Gut, dass DU nicht getauscht hast.",
+     "emotion": "whisper",
+     "take": "assets/voice_takes/story_kasse3/l08_gerda.mp3"
+    },
+    {
+     "who": "gerda",
+     "text": "Der Laden hat zwei Millionen Schulden.",
+     "emotion": "sly",
+     "punch": true,
+     "take": "assets/voice_takes/story_kasse3/l09_gerda.mp3"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "heartbeat/pulse",
+     "at": 0.0,
+     "gain": 0.4
+    },
+    {
+     "id": "sting/reveal",
+     "line": 1,
+     "at": 1.3,
+     "gain": 0.85,
+     "shake": true
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "crash",
+   "cast": [
+    {
+     "id": "jana",
+     "X": -0.3,
+     "z": 0.8,
+     "expr": "shocked"
+    },
+    {
+     "id": "brandt",
+     "X": 0.36,
+     "z": 0.86,
+     "expr": "happy"
+    }
+   ],
+   "lines": [
+    {
+     "who": "jana",
+     "text": "ZWEI MILLIONEN?!",
+     "emotion": "shocked",
+     "take": "assets/voice_takes/story_kasse3/l10_jana.mp3"
+    },
+    {
+     "who": "brandt",
+     "text": "Tja. Bin ja gefeuert. Schönen Tag noch!",
+     "emotion": "happy",
+     "take": "assets/voice_takes/story_kasse3/l11_brandt.mp3"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "gasp/breath",
+     "at": 0.0,
+     "gain": 0.7
+    },
+    {
+     "id": "laugh/crowd",
+     "line": 1,
+     "at": 1.6,
+     "gain": 0.35
+    }
+   ]
+  },
+  {
+   "set": "checkout",
+   "camera": "push",
+   "hand": {
+    "prop": "bon",
+    "data": {
+     "lines": [
+      "KAUFHALLE",
+      "Kasse 3",
+      "1x Kaugummi  0,99",
+      "",
+      "GEWINN",
+      "10.000,00 €"
+     ]
+    }
+   },
+   "hold": 0.4,
+   "cast": [
+    {
+     "id": "jana",
+     "expr": "sad"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "-2.000.000 €",
+     "flash": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "jana",
+     "text": "Du … hast doch zehntausend Euro, oder?",
+     "emotion": "sad",
+     "take": "assets/voice_takes/story_kasse3/l12_jana.mp3"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "countdown/beep",
+     "at": 0.3,
+     "gain": 0.35
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "WAS MACHST DU?",
+  "a": "JANA HELFEN",
+  "b": "GELD BEHALTEN",
+  "or": "ODER",
+  "cta": "Teil 4 entscheidet ihr",
+  "say": "Hilfst du Jana – oder behältst du schon wieder das Geld? Schreib's in die Kommentare!",
+  "emotion": "excited",
+  "take": "assets/voice_takes/story_kasse3/l13_poll_ich.mp3"
+ },
+ "music_file": "assets/scores/kasse_theme.mp3",
+ "title_y": 0.4
+}

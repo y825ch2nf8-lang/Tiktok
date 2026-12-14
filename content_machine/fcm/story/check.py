@@ -50,11 +50,12 @@ def analyze_story(story: Dict) -> Dict:
     rows, dur = timeline(story)
     lines = [r for r in rows if "text" in r]
     chars = story.get("characters", {})
+    narr = story.get("format") == "narrator"           # „Stell dir vor …“: eine Erzählstimme, viele kurze Einstellungen
 
     # 1 Titel-Hook (15)
     title = story.get("title", "")
     p = 0
-    if title.lower().startswith("pov"):
+    if title.lower().startswith("pov") or (narr and re.search(r"\b(du|dir|dein|deinen|deine)\b|stell dir vor", title.lower())):
         p += 6
     else:
         issues.append("Titel beginnt nicht mit „POV:“ – das Format lebt davon, dass man sich selbst in der Szene sieht.")
@@ -135,9 +136,10 @@ def analyze_story(story: Dict) -> Dict:
     p = 10 - min(10, 4 * len(dead))
     if dead:
         issues.append(f"Shot {', '.join(map(str, dead))}: keine Mimik-Änderung, kein Sound, statische Kamera – hier wird weggewischt.")
-    if not 4 <= len(shots) <= 8:
+    lo, hi = (8, 18) if narr else (4, 8)
+    if not lo <= len(shots) <= hi:
         p = max(0, p - 3)
-        issues.append(f"{len(shots)} Shots – ideal 4–7.")
+        issues.append(f"{len(shots)} Shots – ideal {lo}–{hi - 1}.")
     pts["bewegung"] = p
 
     # 7 Dilemma & Umfrage (15)
@@ -167,10 +169,11 @@ def analyze_story(story: Dict) -> Dict:
 
     # 8 Länge & Serie (5)
     p = 0
-    if 25 <= dur <= 55:
+    lo, hi = (60, 78) if narr else (25, 55)              # Erzähl-Format: ≥ 1 min (Creator Rewards)
+    if lo <= dur <= hi:
         p += 3
     else:
-        issues.append(f"Geschätzte Länge {dur:.0f} s – ideal 25–55 s.")
+        issues.append(f"Geschätzte Länge {dur:.0f} s – ideal {lo}–{hi} s.")
     if story.get("part"):
         p += 2
     else:
@@ -184,7 +187,7 @@ def analyze_story(story: Dict) -> Dict:
             seen = any(cid == m.get("id") for sh in shots for m in sh.get("cast", []))
             if not seen:
                 issues.append(f"Figur „{cid}“ kommt nie vor – streichen.")
-    if len(chars) > 5:
+    if len(chars) > (8 if narr else 5):
         issues.append(f"{len(chars)} Figuren – mehr als 4–5 kann man in 40 s nicht auseinanderhalten.")
 
     score = round(sum(pts.values()))
