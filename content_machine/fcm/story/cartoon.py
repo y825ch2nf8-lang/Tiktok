@@ -80,7 +80,7 @@ class Pen:
 
 # ====================================================================== Figuren
 CW, CH = 760, 2000     # Figur-Sprite (1×): Kopf oben, Füße unten bei y≈1960
-EXPRS = ("neutral", "happy", "shocked", "angry", "sad", "sly", "worried")
+EXPRS = ("neutral", "happy", "shocked", "angry", "sad", "sly", "worried", "drink")
 
 DEFAULT_LOOK = {
     "skin": "#F2C29B", "hair": "short", "hair_color": "#3B2A20", "top": "tshirt", "top_color": "#4A7BD0",
@@ -120,6 +120,8 @@ def draw_character(look: Dict, expr: str = "neutral", mouth: str = "closed", bli
     # --- Arme
     for sx in (-1, 1):
         ax = cx + sx * (sw - 10)
+        if sx == 1 and expr == "drink" and L.get("flask"):
+            continue                                     # rechter Arm ist zum Trinken gehoben (unten gezeichnet)
         p.rrect((ax - 70, 760, ax + 70, 1420), 65, top)
         if L["top"] == "tracksuit":                      # dunkle Ärmelbündchen
             p.rrect((ax - 66, 1318, ax + 66, 1372), 16, shade(top, 0.6), ol=5)
@@ -248,7 +250,7 @@ def draw_character(look: Dict, expr: str = "neutral", mouth: str = "closed", bli
     by = _brow_y(expr)
     for i, (x, y) in enumerate(eyes):
         s = -1 if i == 0 else 1
-        if blink or expr == "happy":
+        if blink or expr in ("happy", "drink"):
             p.arc((x - 40, y - 26, x + 40, y + 30), 200 if expr == "happy" else 10, 340 if expr == "happy" else 170,
                   OUT, 9)
         else:
@@ -316,6 +318,29 @@ def draw_character(look: Dict, expr: str = "neutral", mouth: str = "closed", bli
             p.arc((cx - 60, my - 50, cx + 50, my + 20), 20, 120, OUT, 9)
         else:
             p.arc((cx - 50, my - 40, cx + 50, my + 15), 30, 150, OUT, 9)
+    if L.get("flask"):                                   # Flachmann: in der Hand oder beim Schluck am Mund
+        fc = hexc(L.get("flask_color", "#B8BEC8"))
+        if expr == "drink":
+            sx0, sy0 = cx + 6, 556                          # Ausguss am Mund, Flasche schräg nach oben rechts
+            ang = math.radians(-38)
+            ux, uy = math.cos(ang), math.sin(ang)           # Längsachse
+            vx, vy = -uy, ux
+            def R(a, b):
+                return (sx0 + ux * a + vx * b, sy0 + uy * a + vy * b)
+            shoulder, elbow, hand = (cx + sw - 20, 800), (cx + sw + 70, 640), R(150, 40)
+            for w, c in ((150, OUT), (134, top)):
+                p.line([shoulder, elbow, hand], c, w)
+            p.poly([R(30, -55), R(250, -55), R(250, 55), R(30, 55)], fc)
+            p.poly([R(0, -22), R(32, -22), R(32, 22), R(0, 22)], (60, 60, 66))
+            p.line([R(60, -30), R(230, -30)], (240, 244, 250), 9)
+            hx, hy = R(150, 40)
+            p.ell((hx - 70, hy - 60, hx + 70, hy + 70), skin)
+        else:
+            hx, hy = cx + sw - 10, 1400
+            p.rrect((hx - 60, hy - 170, hx + 60, hy + 40), 22, fc)
+            p.rrect((hx - 22, hy - 205, hx + 22, hy - 168), 6, (60, 60, 66))
+            p.line([(hx - 30, hy - 140), (hx - 30, hy + 10)], (240, 244, 250), 9)
+            p.ell((hx - 62, hy - 40, hx + 62, hy + 80), skin)            # Finger davor
     return p.done()
 
 

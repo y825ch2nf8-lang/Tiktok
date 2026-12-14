@@ -304,6 +304,10 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
             if ln.get("punch"):
                 s.setdefault("punches", []).append(st)
             t = st + dur + float(ln.get("gap", 0.18))
+            if ln.get("burp"):                             # Rülpser nach der Zeile (z. B. mitten im Satz geteilt)
+                events.append((t, "burp/person", float(ln.get("burp_gain", 0.85)), si * 10 + 7 + len(lines)))
+                s.setdefault("shakes", []).append(t + 0.05)
+                t += float(ln.get("burp_len", 0.75))
         t = max(t + float(sh.get("hold", 0.25)), s["start"] + float(sh.get("min", 0)))
         s["end"] = t
         s["lines"] = lines
