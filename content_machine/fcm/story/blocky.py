@@ -242,12 +242,24 @@ def sprite(fig: Dict, cid: str, k: float, expr: str = "neutral", talk: bool = Fa
     return im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im
 
 
+def ringing_args(set_args: Dict) -> Dict:
+    """Kulissen-Argumente der klingelnden Variante eines Shots mit `klingelt_ab` (Wechsel mitten im Shot)."""
+    return {**{k: v for k, v in set_args.items() if k != "klingelt_ab"}, "klingelt": True}
+
+
 def prepare(plan: Dict, sets: bool = False) -> None:
     """Vorab alle benötigten Körper-Varianten (und mit sets=True die Kulissen) rendern."""
+    for sh in plan.get("shots", []):           # Schläfer im Traumbett = Look der Figur "schlaefer" (Standard: ich)
+        if sh.get("set") == "traumbett":
+            sa = sh.setdefault("set_args", {})
+            if "fig" not in sa:
+                sa["fig"] = plan.get("characters", {}).get(sa.get("schlaefer", "ich"), {}).get("figure", {})
     if sets:
         for sh in plan.get("shots", []):
             if sh.get("set") in SETS:
                 SETS[sh["set"]](**sh.get("set_args", {}))
+                if sh.get("set_args", {}).get("klingelt_ab") is not None:      # zweites Bild: ab dann klingelt's
+                    SETS[sh["set"]](**ringing_args(sh["set_args"]))
     need: Dict[str, List[Dict]] = {}
     for sh in plan.get("shots", []):
         for c in sh.get("cast", []):
@@ -259,16 +271,29 @@ def prepare(plan: Dict, sets: bool = False) -> None:
 
 
 # ------------------------------------------------------------------ Kulissen
-def _set(name: str, seed: int = 0, cam_x: float = 0.0, lens: float = 30.0, floor: float = 1950, **_):
-    key = hashlib.sha1(json.dumps([name, seed, cam_x, lens, SW, SH, 3], sort_keys=True).encode()).hexdigest()[:12]
+_SET_EXTRA = ("uhr", "klingelt", "decke", "hand", "bett_x", "blick")
+
+
+def _set(name: str, seed: int = 0, cam_x: float = 0.0, lens: float = 30.0, floor: float = 1950, fig: Dict = None, **kw):
+    extra = {k: kw[k] for k in _SET_EXTRA if k in kw}
+    if name == "traumbett":                    # schlafende Hauptfigur im Bett: ihr Look gehört in den Cache-Schlüssel
+        fig = fig or {}
+        extra["fig"] = hashlib.sha1(json.dumps(fig, sort_keys=True).encode()).hexdigest()[:10]
+    base = [name, seed, cam_x, lens, SW, SH, 3] + ([extra] if extra else [])
+    key = hashlib.sha1(json.dumps(base, sort_keys=True).encode()).hexdigest()[:12]
     p = CACHE / "sets" / f"{name}_{key}.png"
     p.parent.mkdir(parents=True, exist_ok=True)
     with open(p.with_suffix(".lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         if not p.exists():
             tmp = p.with_name(p.stem + ".tmp.png")
-            _run({"kind": "set", "name": name, "seed": seed, "cam_x": cam_x, "lens": lens, "out": str(tmp),
-                  "res": [SW, SH], "samples": 64})
+            job = {"kind": "set", "name": name, "seed": seed, "cam_x": cam_x, "lens": lens, "out": str(tmp),
+                   "res": [SW, SH], "samples": 64, **{k: v for k, v in extra.items() if k != "fig"}}
+            if name == "traumbett":
+                face = p.with_name(p.stem + "_face.png")
+                _face_img(fig, "neutral", False, True).save(face)        # Augen zu
+                job.update(fig=fig, face_png=str(face))
+            _run(job)
             tmp.replace(p)
     bg = Image.open(p).convert("RGBA")
     return bg, Image.new("RGBA", (SW, SH), (0, 0, 0, 0)), {"cast_default": dict(CAST_DEFAULT), "floor": floor}
@@ -282,4 +307,14 @@ def busstop(**kw):
     return _set("busstop", **kw)
 
 
-SETS = {"street": street, "busstop": busstop}
+def traumstrasse(**kw):
+    """Wohnstraße mit Riesenwecker am Himmel (uhr "7:00", klingelt); decke=True: Auflösung von oben auf dem Bett."""
+    return _set("traumstrasse", **kw)
+
+
+def traumbett(**kw):
+    """Bett auf dem Gehweg mit der schlafenden Hauptfigur (fig, kommt aus prepare), Nachttisch-Wecker; klingelt/hand."""
+    return _set("traumbett", **kw)
+
+
+SETS = {"street": street, "busstop": busstop, "traumstrasse": traumstrasse, "traumbett": traumbett}

@@ -5,7 +5,8 @@ Aufruf (macht fcm.story.blocky automatisch):
 
 job.json:
     {"kind": "char", "fig": {...}, "variants": [{"name", "pose", "step", "back"}], "out": dir, "res": [w, h]}
-    {"kind": "set", "name": "street"|"busstop", "seed": 0, "out": "bild.png", "res": [w, h]}
+    {"kind": "set", "name": "street"|"busstop"|"traumstrasse"|"traumbett", "seed": 0, "out": "bild.png", "res": [w, h],
+     "uhr": "7:00", "klingelt": false, "decke": false, "hand": false, "fig": {...}, "face_png": "gesicht.png"}
 
 Eigener Look: Kopf-Würfel mit abgerundeten Kanten, Gesicht kommt NICHT aus Blender, sondern wird später
 im Renderer als 2D-Aufdruck auf die Vorderseite gelegt (Ecken stehen in <variante>.json).
@@ -375,6 +376,145 @@ HOUSES = [("#F3E3C3", "#B4472F"), ("#CFE0EA", "#5A5F6E"), ("#F6D3B5", "#8A3B2A")
           ("#DCCDEB", "#5A5F6E"), ("#D9EBCF", "#7A3A2A")]
 
 
+def mat_metal(h, metallic=0.6, rough=0.3):
+    key = (h, "metal", metallic, rough)
+    if key not in _MATS:
+        m = mat(h, rough).copy()
+        m.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = metallic
+        _MATS[key] = m
+    return _MATS[key]
+
+
+def mat_check(a="#3F7FD0", b="#F2F2F2", scale=0.04):
+    """Karo-Bettdecke mit Weltkoordinaten: alle Deckenteile haben dasselbe Muster."""
+    key = ("check", a, b, scale)
+    if key not in _MATS:
+        m = bpy.data.materials.new("check")
+        m.use_nodes = True
+        nt = m.node_tree
+        geo = nt.nodes.new("ShaderNodeNewGeometry")
+        ch = nt.nodes.new("ShaderNodeTexChecker")
+        ch.inputs["Color1"].default_value = hexcol(a)
+        ch.inputs["Color2"].default_value = hexcol(b)
+        ch.inputs["Scale"].default_value = scale
+        bs = nt.nodes["Principled BSDF"]
+        bs.inputs["Roughness"].default_value = 0.85
+        nt.links.new(geo.outputs["Position"], ch.inputs["Vector"])
+        nt.links.new(ch.outputs["Color"], bs.inputs["Base Color"])
+        _MATS[key] = m
+    return _MATS[key]
+
+
+def sphere(r, loc, material, parent=None, name="s"):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=32, ring_count=16)
+    ob = bpy.context.active_object
+    ob.name = name
+    ob.data.materials.append(material)
+    if parent is not None:
+        ob.parent = parent
+        ob.location = loc
+    bpy.ops.object.shade_smooth()
+    return ob
+
+
+def img_plane(png, size, loc, parent=None, rot=(0, 0, 0)):
+    """Bild-Fläche in der XZ-Ebene (Blick von -Y), z. B. aufgedrucktes Gesicht."""
+    w, h = size
+    me = bpy.data.meshes.new("img")
+    me.from_pydata([(-w / 2, 0, -h / 2), (w / 2, 0, -h / 2), (w / 2, 0, h / 2), (-w / 2, 0, h / 2)], [], [(0, 1, 2, 3)])
+    uv = me.uv_layers.new()
+    for i, c in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))):
+        uv.data[i].uv = c
+    me.update()
+    ob = bpy.data.objects.new("img", me)
+    bpy.context.collection.objects.link(ob)
+    ob.location = loc
+    ob.rotation_euler = Euler(rot)
+    if parent is not None:
+        ob.parent = parent
+    m = bpy.data.materials.new("img")
+    m.use_nodes = True
+    nt = m.node_tree
+    t = nt.nodes.new("ShaderNodeTexImage")
+    t.image = bpy.data.images.load(png)
+    bs = nt.nodes["Principled BSDF"]
+    bs.inputs["Roughness"].default_value = 0.6
+    nt.links.new(t.outputs["Color"], bs.inputs["Base Color"])
+    nt.links.new(t.outputs["Alpha"], bs.inputs["Alpha"])
+    m.blend_method = "BLEND"
+    me.materials.append(m)
+    return ob
+
+
+def alarm_clock(c, R, hhmm="7:00", ringing=False):
+    """Klötzchen-Wecker (Zifferblatt Richtung -Y) mit zwei Glocken. Gibt das Wurzel-Objekt zurück."""
+    root = empty(c, name="clock")
+    if ringing:
+        root.rotation_euler = Euler((0, math.radians(-10), 0))
+    red = "#D8413A"
+    rx = (math.radians(90), 0, 0)
+    cyl(R, 0.4 * R, (0, 0, 0), red, root, rot=rx, verts=56, name="clockbody")
+    cyl(R * 1.03, 0.14 * R, (0, -0.2 * R, 0), _shade(red, 0.82), root, rot=rx, verts=56, name="clockrim")
+    face = cyl(0.86 * R, 0.06 * R, (0, -0.25 * R, 0), "#F7F3EA", root, rot=rx, verts=56, name="clockface")
+    face.data.materials[0] = mat("#F7F3EA", 0.5, 0.25)
+    y = -0.29 * R
+    for i in range(12):
+        a = math.radians(i * 30)
+        big = i % 3 == 0
+        rr = 0.7 * R
+        box(((0.11 if big else 0.07) * R, 0.04 * R, (0.2 if big else 0.12) * R), (math.sin(a) * rr, y, math.cos(a) * rr),
+            "#2A2A30", 0.01 * R, root, rot=(0, a, 0), name="tick")
+    h, m = (int(v) for v in hhmm.split(":"))
+    for ang, L, wdt in ((((h % 12) + m / 60) * 30, 0.42 * R, 0.1 * R), (m * 6, 0.62 * R, 0.07 * R)):
+        a = math.radians(ang)
+        box((wdt, 0.04 * R, L), (math.sin(a) * L * 0.42, y - 0.02 * R, math.cos(a) * L * 0.42), "#1E1E24", 0.01 * R,
+            root, rot=(0, a, 0), name="hand")
+    cyl(0.08 * R, 0.08 * R, (0, y - 0.05 * R, 0), red, root, rot=rx, verts=20, name="cap")
+    gold = mat_metal("#F2C230")
+    for s in (-1, 1):
+        a = math.radians(38 * s)
+        bx, bz = math.sin(a) * 1.0 * R, math.cos(a) * 1.0 * R
+        box((0.08 * R, 0.08 * R, 0.3 * R), (math.sin(a) * 0.88 * R, 0.02 * R, math.cos(a) * 0.88 * R), "#1E1E24",
+            0.01 * R, root, rot=(0, a, 0), name="stem")
+        sphere(0.36 * R, (bx * 1.05, 0.02 * R, bz * 1.05), gold, root, name="bell")
+        fa = math.radians(150 * s)                                        # Füße
+        box((0.2 * R, 0.2 * R, 0.26 * R), (math.sin(fa) * 0.98 * R, 0, math.cos(fa) * 0.98 * R), "#1E1E24", 0.03 * R,
+            root, rot=(0, fa, 0), name="foot")
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.42 * R, minor_radius=0.05 * R, location=(0, 0.06 * R, 1.08 * R),
+                                     rotation=rx)
+    hd = bpy.context.active_object
+    hd.data.materials.append(mat("#1E1E24", 0.4))
+    hd.parent = root
+    hd.location = (0, 0.06 * R, 1.08 * R)
+    kx = 0.22 * R if ringing else 0.0
+    box((0.05 * R, 0.05 * R, 0.24 * R), (kx * 0.5, 0.02 * R, 1.08 * R), "#1E1E24", 0.01 * R, root,
+        rot=(0, math.radians(30 if ringing else 0), 0), name="clapperarm")
+    sphere(0.09 * R, (kx, 0.02 * R, 1.0 * R), mat("#1E1E24", 0.4), root, name="clapper")
+    if ringing:                                                        # Vibrationsstriche
+        for s in (-1, 1):
+            for k in range(3):
+                a = math.radians((50 + k * 22) * s)
+                rr = 1.55 * R
+                box((0.07 * R, 0.07 * R, 0.34 * R), (math.sin(a) * rr, -0.1 * R, math.cos(a) * rr), "#FFFFFF",
+                    0.02 * R, root, rot=(0, a, 0), emit=1.2, name="vib")
+    return root
+
+
+def sleeper(fig, face_png, loc, tilt=28):
+    """Kopf + Hoodie-Kragen der schlafenden Hauptfigur im Bett (Gesicht kommt als Bild mit geschlossenen Augen)."""
+    root = empty(loc, name="sleeper")
+    root.rotation_euler = Euler((math.radians(-tilt), 0, 0))
+    skin = fig.get("skin", "#EDC09A")
+    box(HEAD, (0, 0, 0), skin, 0.16, root, name="head")
+    for s in (-1, 1):
+        box((0.1, 0.22, 0.26), ((HEAD[0] / 2 + 0.03) * s, 0.02, -0.02), _shade(skin, 0.93), 0.04, root, name="ear")
+    hair(fig, root, 0.0, fig.get("hair_c", "#4A3426"))
+    box((1.25, 0.55, 0.42), (0, 0.15, -0.66), fig.get("top_c", "#3F7FD0"), 0.12, root, name="collar")
+    if face_png:
+        img_plane(face_png, (0.94, 0.73), (0, -HEAD[1] / 2 - 0.012, -0.075), root)
+    return root
+
+
 def house(x, y, w, h, wall, roof, r):
     box((w, 4.0, h), (x, y, h / 2), wall, 0.08)
     # Dach als zwei schräge Platten
@@ -447,7 +587,11 @@ def render_set(job):
         i += 1
     for tx, c_ in ((-9.5, "#6DBE45"), (8.5, "#E2632B"), (-1.5, "#79C64F")):
         tree(tx + r.uniform(-1.5, 1.5), 5.5 + r.uniform(-1, 1), r.uniform(0.85, 1.05), c_, r)
-    for cx in (-12, 2, 14):
+    if name == "traumstrasse":                 # Wolken neben dem Riesenwecker (nicht davor); von oben gar keine
+        clouds = () if job.get("decke") else (-22, 21)
+    else:
+        clouds = (-12, 2, 14)
+    for cx in clouds:
         cloud(cx + r.uniform(-3, 3), 34 + r.uniform(-3, 5), r.uniform(1.4, 2.0), r)
     # Laterne
     box((0.22, 0.22, 5.5), (-6.8, -4.1, 2.75), "#4A4E58", 0.04)
@@ -469,10 +613,58 @@ def render_set(job):
         cyl(0.55, 0.08, (-5.2, -15.08, 3.75), "#2E9E4A", rot=(math.radians(90), 0, 0), verts=32)
         cyl(0.47, 0.09, (-5.2, -15.1, 3.75), "#F2D24A", rot=(math.radians(90), 0, 0), verts=32)
         text("H", (-5.2, -15.18, 3.75), 0.6, "#2E9E4A", None)
+    if name == "traumstrasse":
+        # Riesenwecker statt Sonne, weit hinter den Häusern (bleibt bei jedem cam_x im Bild)
+        alarm_clock((0.0, 140.0, 61.0), 17.0, job.get("uhr", "7:00"), bool(job.get("klingelt")))
+        if job.get("decke"):
+            # Auflösung: die Stadt steht auf einer riesigen Bettdecke, Kissen-Hügel am Horizont, Wecker auf dem Nachttisch
+            box((1400, 1400, 0.4), (0, 300, -0.5), "#FFFFFF", 0.0).data.materials[0] = mat_check()
+            for fx, fy, fw, rz in ((-150, 60, 70, 0.3), (140, 40, 60, -0.4), (-40, -120, 90, 0.1), (60, 230, 80, 0.6)):
+                b_ = box((fw * 3, fw, fw * 0.35), (fx, fy, 0), "#FFFFFF", fw * 0.15, rot=(0, 0, rz))
+                b_.data.materials[0] = mat_check()
+            for px, pw in ((-120, 170), (110, 190)):
+                box((pw, 70, 55), (px, 250, 20), "#F4F4F2", 22, rough=0.9)
+            box((70, 46, 42), (0, 140, 21.0), "#C9925A", 1.5)                       # Nachttisch
+            box((74, 50, 3), (0, 140, 42.5), _shade("#C9925A", 0.9), 1.0)
+    if name == "traumbett":
+        bx = 1.15 + job.get("bett_x", 0.0)
+        wood = "#B07A4A"
+        for lx in (-1.05, 1.05):                                                  # Beine
+            for ly in (-3.85, -0.45):
+                box((0.18, 0.18, 0.5), (bx + lx, ly, 0.41), _shade(wood, 0.8), 0.03)
+        box((2.4, 3.7, 0.3), (bx, -2.15, 0.75), wood, 0.06)                          # Rahmen
+        box((2.6, 0.28, 2.0), (bx, -0.2, 1.16), wood, 0.1)                           # Kopfteil
+        box((2.6, 0.24, 1.0), (bx, -4.05, 0.66), wood, 0.08)                         # Fußteil
+        box((2.25, 3.5, 0.3), (bx, -2.15, 1.04), "#F2F2F2", 0.1, rough=0.85)          # Matratze
+        box((1.6, 0.75, 0.46), (bx, -0.72, 1.4), "#FFFFFF", 0.2, rough=0.9, rot=(math.radians(-18), 0, 0))  # Kissen
+        sleeper(job.get("fig", {}), job.get("face_png"), (bx, -1.18, 1.86))
+        d_ = box((2.4, 2.55, 0.42), (bx, -2.55, 1.32), "#FFFFFF", 0.18)               # Decke
+        d_.data.materials[0] = mat_check(scale=1.1)
+        for sx in (-0.45, 0.45):                                                   # Hausschuhe
+            box((0.38, 0.72, 0.22), (bx - 1.95 + sx * 0.6, -4.3, 0.27), "#9ED2F2", 0.09, rough=0.9)
+        nx = bx - 1.95
+        box((0.95, 0.85, 1.1), (nx, -0.55, 0.71), "#C9925A", 0.06)                    # Nachttisch
+        box((1.02, 0.92, 0.08), (nx, -0.55, 1.3), _shade("#C9925A", 0.9), 0.03)
+        ringing = bool(job.get("klingelt")) and not job.get("hand")
+        alarm_clock((nx, -0.62, 1.68), 0.3, job.get("uhr", "7:09"), ringing)
+        if job.get("hand"):                                                       # Arm aus der Decke auf dem Wecker
+            box((0.3, 0.3, 1.05), (nx + 0.4, -0.85, 1.8), job.get("fig", {}).get("top_c", "#3F7FD0"), 0.08,
+                rot=(0, math.radians(-50), 0))
+            box((0.34, 0.34, 0.24), (nx + 0.02, -0.66, 2.1), job.get("fig", {}).get("skin", "#EDC09A"), 0.07)
+        if not ringing:                                                           # Schnarch-Zs
+            for k, (zx, zz, zs) in enumerate(((-0.25, 2.75, 0.32), (-0.05, 3.2, 0.42), (0.2, 3.72, 0.54))):
+                text("Z", (bx + zx, -1.4, zz), zs, "#FFFFFF").data.materials[0] = mat("#FFFFFF", 0.6, 0.8)
     # Kamera: auf Augenhöhe vom Gehweg in Richtung Häuser
     cx = job.get("cam_x", 0.0)
     cy = -24.0 if name == "busstop" else -6.8
-    camera((cx, cy, 2.9), (math.radians(85), 0, 0), lens=job.get("lens", 30))
+    if name == "traumstrasse" and job.get("decke"):                      # von oben: Stadt auf der Bettdecke
+        camera((cx, -90.0, 70.0), (math.radians(90 - 24.5), 0, 0), lens=26)
+    elif name == "traumstrasse" and job.get("blick") == "wecker":          # Tele-Blick hoch auf den Riesenwecker
+        camera((cx, cy, 5.0), (math.radians(90 + 19.0), 0, 0), lens=72)     # über die Dächer: Dachkante unten
+    elif name == "traumstrasse":                                           # Blick etwas höher: Wecker ganz am Himmel
+        camera((cx, cy, 2.9), (math.radians(90), 0, 0), lens=job.get("lens", 30))
+    else:
+        camera((cx, cy, 2.9), (math.radians(85), 0, 0), lens=job.get("lens", 30))
     bpy.context.scene.render.filepath = job["out"]
     bpy.ops.render.render(write_still=True)
 

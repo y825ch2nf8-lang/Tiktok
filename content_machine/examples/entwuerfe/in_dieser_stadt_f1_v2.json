@@ -1,5 +1,5 @@
 {
-  "title": "POV: Die ganze Stadt hat Angst vorm Wecker – außer dir",
+  "title": "POV: Du drückst zum 8. Mal auf Schlummern",
   "title_variants": [
     "POV: Die ganze Stadt hat Angst vorm Wecker – außer dir",
     "POV: Alle wissen, was hier los ist – nur du nicht",
@@ -10,7 +10,7 @@
   "series": "In dieser Stadt",
   "part": 1,
   "loop": true,
-  "comment_prompt": "Ehrlich: Hättest du dich geweckt – oder die Stadt gerettet?",
+  "comment_prompt": "Ehrlich: Wie oft hast du heute die Stadt gerettet? (1x Schlummern = 1x gerettet) 😴",
   "hashtags": [
     "#indieserstadt",
     "#inthistown",
@@ -25,7 +25,7 @@
     "city/distant"
   ],
   "title_y": 0.4,
-  "_notiz": "Neue Kulissen 'traumstrasse' (street + Riesenwecker am Himmel; Args seed, cam_x, lens, uhr, klingelt) und 'traumbett' (Bett mitten auf der Straße, darin schläft 'Du'; Args cam_x, lens, klingelt, hand) müssen in blocky.py/blocky_blender.py gebaut werden – Beschreibung im Bericht des story-writers. Alarm-Sound: bell/bike ist ein Platzhalter, ein echter Wecker-Klingelton fehlt im earshot-Katalog.",
+  "_notiz": "Neue Kulissen 'traumstrasse' (street + Riesenwecker groß oben mittig; Args seed, cam_x, lens, uhr, klingelt, klingelt_ab [s ab Shot-Start: Wechsel still->klingelnd], blick='wecker' [Nahaufnahme Wecker], decke [Kamera weit oben: Straße steht auf Riesen-Bettdecke, Wecker = Nachttisch-Wecker]) und 'traumbett' (Bett auf dem Gehweg, darin schläft 'Du'; Args cam_x, lens, klingelt, hand) müssen in blocky.py/blocky_blender.py gebaut werden – Beschreibung im Bericht des story-writers. Wecker-Sound: timer/done 2x (0 / +0,45 s) + phone/vibrate (beide im earshot-Katalog). Shot 1: Wecker-sfx 'at' 0.95 ist geschätzt – nach dem Take auf den Beginn von 'niemand' (words.json) setzen, ebenso klingelt_ab.",
   "characters": {
     "ich": {
       "name": "Du",
@@ -161,7 +161,8 @@
       "set_args": {
         "seed": 0,
         "cam_x": 0,
-        "uhr": "7:00"
+        "uhr": "7:00",
+        "klingelt_ab": 1.07
       },
       "camera": "push",
       "cast": [
@@ -199,17 +200,29 @@
           "gain": 0.35
         },
         {
-          "id": "bell/bike",
-          "line": 0,
-          "at": 0.85,
-          "gain": 0.95,
-          "shake": true
+          "id": "timer/done",
+          "at": 0.95,
+          "gain": 0.9,
+          "shake": true,
+          "line": 0
+        },
+        {
+          "id": "timer/done",
+          "at": 1.4,
+          "gain": 0.9,
+          "line": 0
+        },
+        {
+          "id": "phone/vibrate",
+          "at": 0.95,
+          "gain": 0.7,
+          "line": 0
         },
         {
           "id": "rumble/quake",
-          "line": 0,
-          "at": 0.85,
-          "gain": 0.5
+          "at": 0.95,
+          "gain": 0.4,
+          "line": 0
         }
       ],
       "lines": [
@@ -222,8 +235,45 @@
           ]
         }
       ],
-      "hold": 0.15,
+      "hold": 0.0,
       "caption_y": 0.76
+    },
+    {
+      "set": "traumstrasse",
+      "set_args": {
+        "seed": 0,
+        "cam_x": 0,
+        "uhr": "7:00",
+        "klingelt": true,
+        "blick": "wecker"
+      },
+      "camera": "crash",
+      "cast": [],
+      "sfx": [
+        {
+          "id": "timer/done",
+          "at": 0.0,
+          "gain": 0.9,
+          "shake": true
+        },
+        {
+          "id": "timer/done",
+          "at": 0.45,
+          "gain": 0.9
+        },
+        {
+          "id": "phone/vibrate",
+          "at": 0.0,
+          "gain": 0.7
+        },
+        {
+          "id": "rumble/quake",
+          "at": 0.0,
+          "gain": 0.4
+        }
+      ],
+      "lines": [],
+      "min": 0.8
     },
     {
       "set": "traumstrasse",
@@ -256,10 +306,14 @@
       ],
       "sfx": [
         {
-          "id": "bell/bike",
+          "id": "timer/done",
           "at": 0.0,
-          "gain": 0.9,
-          "shake": true
+          "gain": 0.8
+        },
+        {
+          "id": "phone/vibrate",
+          "at": 0.0,
+          "gain": 0.6
         },
         {
           "id": "hit/drop",
@@ -280,13 +334,13 @@
           "text": "Nicht schon WIEDER!",
           "emotion": "angry",
           "punch": true,
-          "pause": 0.2
+          "pause": 0.15
         },
         {
           "who": "durchsage",
           "text": "Achtung: Wecker. Schlummertaste gedrückt. Noch neun Minuten.",
           "emotion": "neutral",
-          "pause": 0.45,
+          "pause": 0.35,
           "keywords": [
             "neun"
           ],
@@ -302,7 +356,8 @@
             }
           }
         }
-      ]
+      ],
+      "hold": 0.15
     },
     {
       "set": "traumstrasse",
@@ -348,7 +403,8 @@
           "text": "Moment … Schlummertaste?! Wer pennt denn hier?!",
           "emotion": "nervous"
         }
-      ]
+      ],
+      "hold": 0.15
     },
     {
       "set": "traumstrasse",
@@ -370,14 +426,41 @@
       "lines": [
         {
           "who": "krueger",
-          "text": "Junge … die ganze Stadt ist ein Traum.",
+          "text": "Junge … die Stadt ist ein Traum. Wir sind die neun Minuten.",
           "emotion": "whisper",
           "punch": true,
           "keywords": [
-            "Traum"
+            "Traum",
+            "neun"
           ]
         }
-      ]
+      ],
+      "hold": 0.1
+    },
+    {
+      "set": "traumstrasse",
+      "set_args": {
+        "seed": 0,
+        "cam_x": 0,
+        "uhr": "7:00",
+        "decke": true
+      },
+      "camera": "pull",
+      "cast": [],
+      "sfx": [
+        {
+          "id": "sting/reveal",
+          "at": 0.0,
+          "gain": 0.7
+        },
+        {
+          "id": "whoosh/low",
+          "at": 0.0,
+          "gain": 0.5
+        }
+      ],
+      "lines": [],
+      "min": 1.6
     },
     {
       "set": "traumstrasse",
@@ -402,15 +485,10 @@
       ],
       "sfx": [
         {
-          "id": "sting/reveal",
+          "id": "gasp/breath",
           "at": 0.0,
           "gain": 0.6,
           "shake": true
-        },
-        {
-          "id": "gasp/breath",
-          "at": 0.05,
-          "gain": 0.6
         }
       ],
       "lines": [
@@ -423,7 +501,8 @@
             "HANDY"
           ]
         }
-      ]
+      ],
+      "hold": 0.15
     },
     {
       "set": "traumstrasse",
@@ -461,7 +540,7 @@
       "lines": [
         {
           "who": "krueger",
-          "text": "Tja. Alles draußen. Wir wohnen hier nur.",
+          "text": "Tja. Das liegt alles draußen. Wir wohnen hier nur.",
           "emotion": "happy",
           "punch": true
         },
@@ -488,23 +567,29 @@
       "cast": [
         {
           "id": "doris",
-          "x": 0.17,
+          "x": 0.15,
+          "x_from": -0.15,
           "y": 2050,
           "scale": 1.25,
+          "walk": true,
           "expr": "worried"
         },
         {
           "id": "krueger",
-          "x": 0.83,
+          "x": 0.86,
+          "x_from": 1.15,
           "y": 2050,
           "scale": 1.25,
+          "walk": true,
           "expr": "worried"
         },
         {
           "id": "ich",
-          "x": 0.5,
+          "x": 0.64,
+          "x_from": 0.4,
           "y": 2160,
           "scale": 1.6,
+          "walk": true,
           "expr": "sad"
         }
       ],
@@ -527,17 +612,17 @@
           "who": "durchsage",
           "text": "Hinweis: In drei Minuten ist alles vergessen.",
           "emotion": "neutral",
-          "pause": 0.4,
+          "pause": 0.3,
           "keywords": [
             "vergessen"
           ]
         },
         {
           "who": "ich",
-          "text": "Vergessen?! Nix da! Ich weck den Träumer – ich will nach HAUSE!",
+          "text": "Vergessen?! Nix da! Ich weck den Träumer!",
           "emotion": "angry",
           "keywords": [
-            "HAUSE"
+            "Träumer"
           ],
           "expr": {
             "ich": "angry",
@@ -552,7 +637,8 @@
             }
           }
         }
-      ]
+      ],
+      "hold": 0.15
     },
     {
       "set": "traumstrasse",
@@ -632,13 +718,14 @@
           "who": "krueger",
           "text": "NEIN, NEIN! Dann sind wir alle WEG!",
           "emotion": "angry",
-          "pause": 0.35,
+          "pause": 0.2,
           "keywords": [
             "WEG"
           ]
         }
       ],
-      "min": 4.0
+      "hold": 0.15,
+      "min": 3.2
     },
     {
       "set": "traumstrasse",
@@ -684,15 +771,15 @@
       "lines": [
         {
           "who": "sandra",
-          "text": "Halt, halt! Paket für dich! Erst unterschreiben!",
+          "text": "Paket für dich! Ach nee … du bist ja nicht zu Hause.",
           "emotion": "excited",
           "punch": true,
           "keywords": [
-            "unterschreiben"
+            "Hause"
           ]
         }
       ],
-      "hold": 0.5
+      "hold": 0.25
     },
     {
       "set": "traumbett",
@@ -742,12 +829,13 @@
           "text": "Der Träumer … das bin ICH?!",
           "emotion": "shocked",
           "punch": true,
-          "pause": 1.9,
+          "pause": 1.2,
           "keywords": [
             "ICH"
           ]
         }
-      ]
+      ],
+      "hold": 0.15
     },
     {
       "set": "traumbett",
@@ -792,14 +880,14 @@
           "who": "doris",
           "text": "Mach ruhig, Schätzchen. Wir sind ja nur ausgedacht.",
           "emotion": "sad",
-          "pause": 0.35
+          "pause": 0.3
         },
         {
           "who": "ich",
-          "text": "Sorry … aber meine Mama wartet.",
+          "text": "Sorry, Doris … mein Handy liegt da draußen.",
           "emotion": "nervous",
           "keywords": [
-            "Mama"
+            "Handy"
           ],
           "change": {
             "ich": {
@@ -810,7 +898,7 @@
           }
         }
       ],
-      "hold": 1.0
+      "hold": 0.4
     },
     {
       "set": "traumbett",
@@ -845,19 +933,29 @@
       ],
       "sfx": [
         {
-          "id": "bell/bike",
+          "id": "timer/done",
           "at": 0.0,
-          "gain": 0.95,
+          "gain": 0.9,
           "shake": true
+        },
+        {
+          "id": "timer/done",
+          "at": 0.45,
+          "gain": 0.9
+        },
+        {
+          "id": "phone/vibrate",
+          "at": 0.0,
+          "gain": 0.7
         },
         {
           "id": "rumble/quake",
           "at": 0.0,
-          "gain": 0.5
+          "gain": 0.4
         }
       ],
       "lines": [],
-      "min": 2.0
+      "min": 1.3
     },
     {
       "set": "traumbett",
@@ -917,8 +1015,8 @@
         },
         {
           "id": "crowd/cheer",
-          "line": 0,
-          "at": 2.0,
+          "line": 1,
+          "at": -1.0,
           "gain": 0.45,
           "confetti": true
         }
@@ -926,9 +1024,9 @@
       "lines": [
         {
           "who": "durchsage",
-          "text": "Achtung: Wecker. Schlummertaste gedrückt. Noch neun Minuten.",
+          "text": "Das Aufwachen verzögert sich um weitere neun Minuten. Wir bitten um Ihr Verständnis.",
           "emotion": "neutral",
-          "pause": 0.45,
+          "pause": 0.4,
           "keywords": [
             "neun"
           ]
@@ -937,7 +1035,7 @@
           "who": "doris",
           "text": "Achtes Mal heute.",
           "emotion": "sly",
-          "pause": 1.4,
+          "pause": 0.7,
           "punch": true,
           "keywords": [
             "Achtes"
@@ -947,7 +1045,7 @@
           }
         }
       ],
-      "hold": 0.6,
+      "hold": 0.3,
       "caption_y": 0.72
     },
     {
@@ -961,7 +1059,7 @@
       "cast": [
         {
           "id": "doris",
-          "x": 0.14,
+          "x": 0.12,
           "y": 1990,
           "scale": 0.9,
           "expr": "worried",
@@ -971,31 +1069,20 @@
           }
         },
         {
-          "id": "sandra",
-          "x": 0.7,
-          "y": 1995,
-          "scale": 0.85,
-          "expr": "nervous",
-          "pose": {
-            "r": "hold"
-          },
-          "prop": "case"
+          "id": "ich",
+          "x": 0.38,
+          "y": 2120,
+          "scale": 1.3,
+          "x_from": 0.26,
+          "walk": true,
+          "expr": "excited"
         },
         {
           "id": "krueger",
-          "x": 0.86,
-          "y": 1990,
-          "scale": 0.95,
-          "expr": "sad"
-        },
-        {
-          "id": "ich",
-          "x": 0.5,
-          "y": 2120,
-          "scale": 1.3,
-          "x_from": 0.38,
-          "walk": true,
-          "expr": "excited"
+          "x": 0.72,
+          "y": 2200,
+          "scale": 1.6,
+          "expr": "sly"
         }
       ],
       "sfx": [
@@ -1022,7 +1109,7 @@
         }
       ],
       "hold": 0.0,
-      "caption_y": 0.76
+      "caption_y": 0.78
     }
   ]
 }

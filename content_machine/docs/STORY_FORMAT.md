@@ -109,6 +109,7 @@ fremden Avatare, Logos oder Plattform-Hashtags (#roblox o. Ä. wäre irreführen
 | `"style": "R"` | Figuren/Kulissen im Klötzchen-3D-Look (`fcm/story/blocky.py`, Blender-Skript `fcm/story/blocky_blender.py`) |
 | `characters.<id>.figure` | wie Stil E: `skin, hair (short/bald/ponytail/bun/hat/beanie/slick/wild), hair_c, hat_c, top (hoodie/uniform/cardigan/coat/suit/shirt_tie/vest), top_c, top2, pants_c, shoe_c, tag, scarf, mustache, mustache_c, glasses, old` |
 | Kulissen | `street` (Wohnstraße mit Häusern, Zaun, Klötzchen-Bäumen/-Wolken; `seed`, `cam_x`, `lens`), `busstop` (Bus an der Haltestelle) |
+| Traum-Kulissen | `traumstrasse` = Wohnstraße mit Riesenwecker am Himmel (`uhr` "7:00", `klingelt`, `klingelt_ab` = Sekunde im Shot, ab der er klingelt, `blick: "wecker"` = Tele-Blick hoch auf den Wecker, `decke: true` = Auflösung von oben: Stadt auf der Bettdecke, Wecker auf dem Nachttisch); `traumbett` = Bett auf dem Gehweg, darin schläft die Figur `schlaefer` (Standard `ich`, Augen zu, Zs), Nachttisch-Wecker (`uhr`, `klingelt`, `hand` = Arm drückt die Schlummertaste) |
 | Cast | wie Stil E (`x`, `y`, `scale`, `back`, `walk`, `pose` down/wave/point/hold/cheek, `prop: "case"` = Paket) |
 
 Blender: `apt-get install blender`. Renders werden in `assets/blocky_cache/` zwischengespeichert (eine Figur ≈

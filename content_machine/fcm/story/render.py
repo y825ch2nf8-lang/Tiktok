@@ -201,9 +201,14 @@ class StoryRenderer:
 
     # ------------------------------------------------------------ Welt
     def world(self, shot, t: float) -> Image.Image:
-        bg, fg, meta = self.set_layers(shot)
-        im = bg.copy()
         lt = t - shot["start"]
+        sa = shot.get("set_args", {})
+        if sa.get("klingelt_ab") is not None and lt >= float(sa["klingelt_ab"]) and self._illus is not None \
+                and hasattr(self._illus, "ringing_args"):        # Kulisse wechselt mitten im Shot (Wecker klingelt los)
+            bg, fg, meta = self.set_layers({**shot, "set_args": self._illus.ringing_args(sa)})
+        else:
+            bg, fg, meta = self.set_layers(shot)
+        im = bg.copy()
         dur = max(0.01, shot["end"] - shot["start"])
         if meta.get("anim"):                               # animierte Sprite-Ebene der Kulisse (z. B. Portal)
             self._draw_anim(im, meta["anim"], lt)

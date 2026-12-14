@@ -453,3 +453,32 @@ def test_blocky_face_lands_on_head_quad():
     l, t, r, b = a.getbbox()
     assert l >= 95 and r <= 305 and t >= 105 and b <= 275
     assert blocky._variant({"r": "wave"}, 4, False, None)["name"] == "front_down-wave_1_none"
+
+
+def test_blocky_traum_sets_ringing_swap_and_sleeper(monkeypatch, tmp_path):
+    """Stil R: Wecker klingelt mitten im Shot (klingelt_ab) und das Traumbett bekommt den Look der Hauptfigur."""
+    from PIL import Image
+    from fcm.story import blocky
+    assert blocky.ringing_args({"uhr": "7:00", "klingelt_ab": 1.1, "seed": 0}) == {"uhr": "7:00", "seed": 0,
+                                                                                   "klingelt": True}
+    jobs = []
+
+    def fake_run(job):
+        jobs.append(job)
+        Image.new("RGBA", tuple(job["res"]), (10, 20, 30, 255)).save(job["out"])
+
+    monkeypatch.setattr(blocky, "_run", fake_run)
+    monkeypatch.setattr(blocky, "CACHE", tmp_path)
+    monkeypatch.setattr(blocky, "ensure_variants", lambda fig, vs: None)
+    fig = {"skin": "#EDC09A", "hair": "short", "top_c": "#3F7FD0"}
+    plan = {"characters": {"ich": {"figure": fig}},
+            "shots": [{"set": "traumstrasse", "set_args": {"uhr": "7:00", "klingelt_ab": 1.0}, "cast": []},
+                      {"set": "traumbett", "set_args": {"hand": True}, "cast": []}]}
+    blocky.prepare(plan, sets=True)
+    names = [(j["name"], bool(j.get("klingelt"))) for j in jobs]
+    assert ("traumstrasse", False) in names and ("traumstrasse", True) in names
+    bett = [j for j in jobs if j["name"] == "traumbett"][0]
+    assert bett["fig"] == fig and bett["hand"] is True and Path(bett["face_png"]).exists()
+    # Alte Kulissen behalten ihren Cache-Schlüssel (keine Extra-Parameter → kein Neu-Rendern)
+    blocky.street(seed=0)
+    assert any(j["name"] == "street" for j in jobs)
