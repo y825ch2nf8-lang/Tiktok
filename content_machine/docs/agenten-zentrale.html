@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenten-Zentrale</title>
+<meta name="claude:search" content="Übersicht einer TikTok-Content-Maschine mit 21 KI-Agenten: Ablauf von Trend-Recherche bis Posting als Diagramm, alle Agenten als Karten mit Befehlen zum Kopieren, Posting-Plan der fertigen Videos und Stand der Serien. Wirkt wie ein Kontrollzentrum oder Team-Organigramm für Content-Produktion.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--sl:light-dark(#5b6573,#9aa4b2);--ln:light-dark(#e3e6ea,#262d35);--pn:light-dark(#f4f5f7,#171d23);--y:#ffd84a;--yi:#101418}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px;font-weight:800}
+p{margin:0}
+.sub{color:var(--sl);max-width:64ch}
+.top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:end}
+.kf{background:var(--y);color:var(--yi);padding:22px 24px;border-radius:6px}
+.kf b{display:block;font-size:clamp(56px,8vw,88px);line-height:.95;font-weight:800}
+.kf span{font-weight:700}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.figs div{border-top:2px solid var(--ink);padding-top:8px}
+.figs b{display:block;font-size:28px;line-height:1.1}
+.figs span{color:var(--sl);font-size:14px}
+#flow{margin-top:28px}
+#flow svg{width:100%;height:auto;display:block}
+figcaption{color:var(--sl);font-size:14px;margin-top:8px}
+.st{cursor:pointer}
+.st:focus{outline:none}
+.st:focus rect,.st:hover rect{stroke-width:3}
+.hd{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button,input{font:inherit;color:inherit}
+.chips button{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ln);background:var(--bg);cursor:pointer;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#q{min-height:44px;font-size:16px;padding:0 14px;border:1.5px solid var(--ln);border-radius:8px;background:var(--bg);width:min(100%,280px)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.ag{background:var(--pn);border-radius:8px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px;border:2px solid transparent;scroll-margin-top:20px}
+.ag.on{border-color:var(--ink)}
+.ag h3{margin:0;font-size:17px;line-height:1.25}
+.ag .tm{font-size:13px;color:var(--sl);font-weight:600}
+.ag p{font-size:15px}
+.ag .cmd{margin-top:auto;display:flex;gap:8px;align-items:stretch;border-top:1px solid var(--ln);padding-top:10px}
+.ag .cmd q{flex:1;font-size:14px;font-weight:600;quotes:"„" "“"}
+.ag .cmd button{min-height:44px;min-width:76px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:700;font-size:14px}
+.empty{color:var(--sl);padding:20px 0}
+.dark{background:var(--ink);color:var(--bg)}
+.dark .sub,.dark .mt{color:light-dark(#9aa4b2,#5b6573)}
+.plan{display:grid;gap:0}
+.row{display:grid;grid-template-columns:150px 130px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid light-dark(#262d35,#d9dde2);align-items:baseline}
+.row .w{font-weight:800;font-size:18px}
+.row .ac{font-size:14px;font-weight:600}
+.row .t{font-weight:700}
+.row .mt{font-size:14px;display:block;font-weight:400}
+.row.past{opacity:.55}
+.tag{display:inline-block;background:var(--y);color:var(--yi);font-size:13px;font-weight:700;padding:1px 8px;border-radius:4px;margin-left:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.se{border-top:3px solid var(--ink);padding-top:12px}
+.se h3{margin:0 0 4px;font-size:20px}
+.parts{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.parts div{display:flex;gap:10px;align-items:baseline}
+.parts b{min-width:62px;font-size:14px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 4px}
+.nums b{display:block;font-size:22px;line-height:1.1}
+.nums span{font-size:13px;color:var(--sl)}
+.src{font-size:13px;color:var(--sl)}
+.next{background:var(--pn);border-radius:6px;padding:10px 12px;font-size:15px;margin-top:10px}
+.bars{display:grid;gap:8px;margin-top:14px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:18px;background:var(--ink);border-radius:2px}
+.bar.hi i{background:var(--y)}
+.bar em{font-style:normal;font-weight:700;text-align:right}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:16px}
+.rules div{border-left:3px solid var(--y);padding:2px 0 2px 12px;font-size:15px}
+.rules b{display:block}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr);gap:2px}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.ag{transition:border-color .2s}}
+</style>
+</head>
+<body>
+
+<header class="band">
+ <div class="in">
+  <div class="top">
+   <div>
+    <h1>Deine 21 Agenten haben drei Videos fertig zum Hochladen</h1>
+    <p class="sub">Stand 14. Dezember 2026, 14:20 Uhr. Zwei Videos sind heute dran, eins morgen. Veröffentlicht wird nichts ohne dich: Du lädst die fertigen Pakete selbst hoch.</p>
+   </div>
+   <div>
+    <div class="kf"><b>17:30</b><span>heute: „POV: Du behältst die 10.000 € der Oma“ (Teil 2)</span></div>
+    <div class="figs">
+     <div><b>21</b><span>Agenten</span></div>
+     <div><b>3</b><span>Accounts</span></div>
+     <div><b>7.488</b><span>Stimmen-Credits frei</span></div>
+    </div>
+   </div>
+  </div>
+
+  <figure id="flow">
+   <svg id="fsvg" role="img" aria-label="Ablauf eines Videos: Trends, Viralität, Skript, Stimme, Bilder, Schnitt, Qualitätskontrolle, SEO, Posting, Zahlen, Lernen. Schwache Skripte gehen zurück zum Skript-Agenten, Fehler in der Qualitätskontrolle zurück zum Schnitt."></svg>
+   <figcaption>So läuft ein Video durch die Maschine. Tippe auf einen Schritt, um den zuständigen Agenten zu sehen. Gelb markiert: die zwei Korrekturschleifen. Am Ende geht das Gelernte als Strategie an alle Agenten zurück.</figcaption>
+  </figure>
+ </div>
+</header>
+
+<section class="band" style="padding-top:0">
+ <div class="in">
+  <div class="hd">
+   <div>
+    <h2>Wer macht was</h2>
+    <p class="sub">Kopiere den Beispielsatz und schick ihn mir im Chat: Dann übernimmt der passende Agent.</p>
+   </div>
+   <input id="q" type="search" placeholder="Agent suchen" aria-label="Agent suchen">
+  </div>
+  <div class="chips" id="chips" style="margin-bottom:16px"></div>
+  <div class="grid" id="grid"></div>
+ </div>
+</section>
+
+<section class="band dark">
+ <div class="in">
+  <h2>Posting-Plan</h2>
+  <p class="sub">Aus der Posting-Tabelle der Maschine. Alle Pakete liegen in <code>output/&lt;account&gt;/to_post/</code> mit Video, Cover, Caption und Kalendertermin.</p>
+  <div class="plan" id="plan" style="margin-top:14px"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in">
+  <h2>Deine Serien</h2>
+  <p class="sub">Folgeteile richten sich nach der Kommentar-Mehrheit. Sag mir die Mehrheit, dann schreibt der Story-Agent den nächsten Teil.</p>
+  <div class="two" style="margin-top:18px">
+   <div class="se">
+    <h3>Oma an der Kasse</h3>
+    <span class="src">POV Storys · Supermarkt „Kaufhalle“</span>
+    <div class="nums">
+     <div><b>45,7K</b><span>Aufrufe</span></div>
+     <div><b>2,6K</b><span>Likes</span></div>
+     <div><b>464</b><span>Kommentare</span></div>
+     <div><b>50</b><span>Shares</span></div>
+    </div>
+    <span class="src">Account-Werte 6.–12.12., aus deinem TikTok-Analytics-Screenshot</span>
+    <div class="parts">
+     <div><b>Teil 1</b><span>Oma lässt dich vor, dein Kaugummi gewinnt 10.000 €</span></div>
+     <div><b>Teil 2</b><span>Mehrheit: „Gewinn behalten“ – Oma ist die Chefin <span class="tag">heute 17:30</span></span></div>
+    </div>
+    <div class="next">Offen: Geld behalten oder Bon tauschen? Die Mehrheit entscheidet Teil 3.</div>
+   </div>
+   <div class="se">
+    <h3>Erster Tag als Kontrolleur</h3>
+    <span class="src">POV Storys · Zug „Express 404“ · Mohammed, Fatima, Bettina</span>
+    <div class="parts" style="margin-top:14px">
+     <div><b>Teil 1</b><span>Mohammed bietet 500 €, Fatima weint, ein Prüfer fährt verdeckt mit <span class="tag">morgen 17:30</span></span></div>
+    </div>
+    <div class="next">Offen: Wen lässt du laufen, Mohammed oder Fatima? Die Mehrheit entscheidet, wer in Teil 2 der Prüfer ist.</div>
+    <h3 style="margin-top:22px">Night N</h3>
+    <span class="src">Nightnotes @night.notes3 · 4K-Wallpaper</span>
+    <div class="next">Night 1 ist gepostet. Eigenes Team aus 5 Agenten: Schreib „Mach Night 2“.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--pn)">
+ <div class="in two">
+  <div>
+   <h2>Was die Agenten sich schreiben</h2>
+   <p class="sub">286 Nachrichten im Bus seit dem 11. Dezember. Die meisten sind Aufträge und Ergebnisse, Ablehnungen kommen von der Viralitäts-Prüfung.</p>
+   <div class="bars" id="bars"></div>
+  </div>
+  <div>
+   <h2>Spielregeln</h2>
+   <div class="rules">
+    <div><b>Kein Post ohne dich</b>Die Maschine baut fertige Pakete. Hochladen nur durch dich oder per offizieller TikTok-API mit deiner Freigabe.</div>
+    <div><b>Kosten nur mit Ja</b>ElevenLabs-Stimmen laufen nur nach deiner Zustimmung pro Folge. Bisher wurde kein Geld ausgegeben.</div>
+    <div><b>Keine erfundenen Zahlen</b>Kennzahlen kommen nur aus deinen Exporten oder Screenshots.</div>
+    <div><b>Richtlinien und Rechte</b>Jedes Video läuft durch die QA: Community-Richtlinien, fremde Marken, Musikrechte.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const T={s:"Steuerung",i:"Ideen",t:"Text",p:"Produktion",k:"Kontrolle & Posting",l:"Lernen",n:"Nightnotes"};
+const A=[
+ ["master-agent","Master","s","Koordiniert alle Agenten, verteilt Aufträge, startet Korrekturschleifen und prüft, dass kein Schritt fehlt – für alle Accounts.","Starte die Maschine für alle Accounts"],
+ ["trend-researcher","Trend-Recherche","i","Findet aktuelle Themen, Hashtags, Sounds und Formate und erklärt mit Daten, warum sie laufen.","Welche Themen laufen gerade für Erklärvideos?"],
+ ["virality-analyst","Viralitäts-Prüfer","i","Bewertet Ideen und Skripte von 1 bis 100, lehnt Schwaches ab und sagt genau, was besser werden muss.","Bewerte dieses Skript von 1 bis 100"],
+ ["script-writer","Skript-Autor","t","Schreibt faktengeprüfte Erklär-Skripte mit starkem Hook in den ersten Sekunden, plus Hook-Varianten für A/B-Tests.","Schreib ein Erklärvideo über den Zeigarnik-Effekt"],
+ ["story-writer","Story-Autor","t","Schreibt POV-Storys mit Figuren, Twist und Umfrage am Ende – auch Folgeteile nach der Kommentar-Mehrheit.","Mach Teil 2 der Kontrolleur-Serie"],
+ ["story-virality-analyst","Story-Prüfer","t","Prüft jede Folge vor der Produktion: Titel, erste Zeile, Wow-Moment vor Sekunde 8, Dilemma, Serienpotenzial.","Prüf die neue Folge auf Viralität"],
+ ["seo-optimizer","Caption & Hashtags","t","Schreibt Captions, wählt Hashtags und Keywords und macht Titel und Beschreibung auffindbar.","Schreib mir eine Caption mit Hashtags"],
+ ["voiceover-producer","Stimme","p","Wählt Stimme, Tempo und Emotion und sorgt für wortgenaue Untertitel-Zeiten.","Die Stimme klingt zu monoton, mach sie emotionaler"],
+ ["image-generator","Cover & Bilder","p","Baut Cover und Bildmaterial pro Szene und hält den Look jedes Accounts einheitlich.","Mach ein stärkeres Cover für das letzte Video"],
+ ["story-character-designer","Figuren-Designer","p","Gestaltet die Figuren der POV-Storys – Haare, Outfit, Farben, Stimme – und prüft sie mit einem Figuren-Sheet.","Gib Mohammed eine schwarze Cap"],
+ ["video-editor","Schnitt","p","Schneidet automatisch: Pausen raus, Zooms, Übergänge, Soundeffekte, Musik, Untertitel, 9:16.","Schneid die Pausen raus und mach das Video schneller"],
+ ["animator","Animation","p","Baut Layouts, Übergänge, Zooms und den Untertitel-Stil im Renderer.","Bau neue Übergänge zwischen den Szenen"],
+ ["qa-controller","Qualitätskontrolle","k","Prüft Bild, Ton, Untertitel, Schnitt, Rechtschreibung, Richtlinien und Rechte und gibt nur fehlerfreie Videos frei.","Prüf das Video, bevor ich es poste"],
+ ["posting-agent","Posting","k","Plant Termine, verhindert doppelte Posts und packt Upload-Pakete. Veröffentlicht nur mit Berechtigung und deinem Ja.","Wann poste ich das nächste Video?"],
+ ["performance-analyst","Zahlen","l","Liest deine echten Kennzahlen ein und erkennt, was besonders gut läuft.","Hier sind meine Zahlen von dieser Woche"],
+ ["optimization-agent","Optimierung","l","Lernt aus jedem Video, verbessert Hooks, Themen, Schnitt und Posting-Zeiten und plant A/B-Tests.","Was sollen wir nach den Zahlen ändern?"],
+ ["nightnotes-director","Nightnotes-Regie","n","Steuert eine ganze Wallpaper-Runde „Night N“ – Konzepte, 10 Wallpaper, Vorschauen, Slides, Caption.","Mach Night 2"],
+ ["nightnotes-wallpaper-artist","Wallpaper-Künstler","n","Baut die 4K-Wallpaper im Fotolook mit Twist und Spruch.","Überarbeite Wallpaper 4 der letzten Runde"],
+ ["nightnotes-copywriter","Sprüche","n","Schreibt Sprüche, Twists und Captions und prüft sie gegen alles schon Benutzte.","Schreib 10 neue Sprüche für Night 2"],
+ ["nightnotes-mockup-builder","Handy-Vorschau","n","Baut Lock- und Home-Screen-Vorschauen, Hook-Slide und Schluss-Slide.","Bau die Handy-Vorschauen für die Runde"],
+ ["nightnotes-qa","Nightnotes-QA","n","Prüft jede Runde: Uhr-Zone, iPhone-Beschnitt, Buttons, TikTok-Sicherheitszone, Dubletten.","Check die Runde, bevor du sie schickst"]
+];
+const S=[["Trends","trend-researcher"],["Viralität","virality-analyst"],["Skript","script-writer"],["Stimme","voiceover-producer"],["Bilder","image-generator"],["Schnitt","video-editor"],["QA","qa-controller"],["SEO","seo-optimizer"],["Posting","posting-agent"],["Zahlen","performance-analyst"],["Lernen","optimization-agent"]];
+const L=[[2,1,"unter 70"],[6,5,"Fehler"]];
+const P=[
+ ["Fr 11.12.","18:40","Kurz erklärt","Warum du nicht niesen kannst, wenn …",1],
+ ["Sa 12.12.","12:15","Kurz erklärt","Der Zeigarnik-Effekt",1],
+ ["Sa 12.12.","17:30","POV Storys","Oma lässt dich an der Kasse vor (Teil 1)",1],
+ ["Mo 14.12.","17:30","POV Storys","POV: Du behältst die 10.000 € der Oma (Teil 2)",0,"Als Video-Antwort auf den Top-Kommentar von Teil 1 posten"],
+ ["Mo 14.12.","18:40","Kurz erklärt","7 GitHub-Repos, die Claude zur Videomaschine machen",0],
+ ["Di 15.12.","17:30","POV Storys","POV: Erster Tag als Kontrolleur – er bietet dir 500 € (Teil 1)",0,"„Einer von beiden ist der Prüfer 👀“ als Kommentar anpinnen"]
+];
+const B=[["Aufträge",113],["Ergebnisse",110],["Erkenntnisse",48],["Korrekturen",7],["Ablehnungen",6],["Fehler",2]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let team="all",sel=null;
+const chips=document.getElementById("chips"),grid=document.getElementById("grid"),q=document.getElementById("q");
+function drawChips(){
+ const all=[["all","Alle"],...Object.entries(T)];
+ chips.innerHTML=all.map(([k,v])=>`<button data-t="${k}" aria-pressed="${team===k}">${v}</button>`).join("");
+}
+function drawGrid(){
+ const s=q.value.trim().toLowerCase();
+ const list=A.filter(a=>(team==="all"||a[2]===team)&&(!s||(a.join(" ")+" "+T[a[2]]).toLowerCase().includes(s)));
+ grid.innerHTML=list.length?list.map(a=>`<article class="ag${sel===a[0]?" on":""}" id="a-${a[0]}"><span class="tm">${T[a[2]]}</span><h3>${esc(a[1])}</h3><p>${esc(a[3])}</p><div class="cmd"><q>${esc(a[4])}</q><button data-c="${esc(a[4])}">Kopieren</button></div></article>`).join(""):`<p class="empty">Kein Agent passt zu „${esc(q.value)}“.</p>`;
+}
+chips.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;team=b.dataset.t;drawChips();drawGrid();});
+q.addEventListener("input",drawGrid);
+grid.addEventListener("click",async e=>{const b=e.target.closest("button[data-c]");if(!b)return;
+ try{await navigator.clipboard.writeText(b.dataset.c);b.textContent="Kopiert";}catch(err){b.textContent="Markieren";}
+ setTimeout(()=>{b.textContent="Kopieren"},1600);});
+function pick(id){sel=id;team="all";q.value="";drawChips();drawGrid();const el=document.getElementById("a-"+id);if(el)el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});}
+
+const svg=document.getElementById("fsvg");
+function draw(){
+ const w=Math.max(320,svg.clientWidth||svg.parentNode.clientWidth||800);
+ const cols=w>900?6:w>620?4:w>430?3:2;
+ const bw=(w-(cols-1)*28)/cols, bh=64, gy=58, rows=Math.ceil(S.length/cols), h=rows*bh+(rows-1)*gy+64;
+ const pos=S.map((s,i)=>{const r=Math.floor(i/cols),c=i%cols,cc=r%2?cols-1-c:c;return{x:cc*(bw+28),y:r*(bh+gy)+34,r};});
+ let o=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker><marker id="ay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#d9a800"/></marker></defs>`;
+ for(let i=0;i<S.length-1;i++){const a=pos[i],b=pos[i+1];
+  if(a.r===b.r){const dir=b.x>a.x?1:-1;const x1=dir>0?a.x+bw:a.x,x2=dir>0?b.x:b.x+bw;o+=`<line x1="${x1+2*dir}" y1="${a.y+bh*.62}" x2="${x2-3*dir}" y2="${b.y+bh*.62}" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/>`;}
+  else{const x=a.x+bw/2;o+=`<line x1="${x}" y1="${a.y+bh+2}" x2="${x}" y2="${b.y-4}" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/>`;}}
+ L.forEach(([f,t,lab])=>{const a=pos[f],b=pos[t];
+  if(a.r===b.r){const ax=a.x+bw/2,bx=b.x+bw/2,y=a.y+2;o+=`<path d="M${ax},${y} C${ax},${y-26} ${bx},${y-26} ${bx},${y}" fill="none" stroke="#d9a800" stroke-width="2.5" marker-end="url(#ay)"/><text x="${(ax+bx)/2}" y="${y-16}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${lab}</text>`;}
+  else{const up=b.y<a.y,x=a.x+bw-14,y1=up?a.y+14:a.y+bh+2,y2=up?b.y+bh+4:b.y+12;o+=`<path d="M${x},${y1} L${x},${y2}" fill="none" stroke="#d9a800" stroke-width="2.5" marker-end="url(#ay)"/><text x="${x-7}" y="${(y1+y2)/2+4}" text-anchor="end" font-size="13" font-weight="700" fill="currentColor">${lab}</text>`;}});
+ S.forEach((s,i)=>{const p=pos[i],hi=i===0||i===S.length-1;
+  o+=`<g class="st" tabindex="0" role="button" aria-label="${s[0]}: ${s[1]}" data-a="${s[1]}"><rect x="${p.x+1}" y="${p.y+16}" width="${bw-2}" height="${bh-14}" rx="6" fill="${hi?"#ffd84a":"var(--pn)"}" stroke="currentColor" stroke-width="1.5"/><text x="${p.x+12}" y="${p.y+38}" font-size="16" font-weight="800" fill="${hi?"#101418":"currentColor"}">${i+1} ${s[0]}</text><text x="${p.x+12}" y="${p.y+56}" font-size="13" fill="${hi?"#101418":"currentColor"}" opacity=".75">${s[1].length>Math.floor(bw/7.4)?s[1].slice(0,Math.floor(bw/7.4)-1)+"…":s[1]}</text></g>`;});
+ svg.setAttribute("viewBox",`0 0 ${w} ${h}`);svg.style.color="var(--ink)";svg.innerHTML=o;
+}
+svg.addEventListener("click",e=>{const g=e.target.closest(".st");if(g)pick(g.dataset.a);});
+svg.addEventListener("keydown",e=>{const g=e.target.closest(".st");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(g.dataset.a);}});
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+document.getElementById("plan").innerHTML=P.map(p=>`<div class="row${p[4]?" past":""}"><span class="w">${p[0]} ${p[1]}</span><span class="ac">${p[2]}</span><span class="t">${esc(p[3])}${p[4]?"":'<span class="tag">bereit</span>'}${p[5]?`<span class="mt">${esc(p[5])}</span>`:""}</span></div>`).join("");
+const mx=Math.max(...B.map(b=>b[1]));
+document.getElementById("bars").innerHTML=B.map((b,i)=>`<div class="bar${i===4?" hi":""}"><span>${b[0]}</span><i style="width:${Math.max(2,b[1]/mx*100)}%"></i><em>${b[1]}</em></div>`).join("");
+drawChips();drawGrid();draw();
+}
+</script>
+</body>
+</html>
