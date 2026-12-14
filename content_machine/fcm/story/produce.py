@@ -87,8 +87,10 @@ class Voices:
         parts, words, t = [], [], 0.0
         pause = np.zeros(int(0.1 * SR), np.float32)
         for sent in split_sentences(text):
-            audio = np.concatenate([c.audio_float_array for c in voice.synthesize(sent, syn_config=syn)])
-            audio = trim_silence(_resample(audio, sr))
+            chunks_ = [c.audio_float_array for c in voice.synthesize(sent, syn_config=syn)]
+            if not chunks_:                          # z. B. nur "…" – nichts zu sprechen
+                continue
+            audio = trim_silence(_resample(np.concatenate(chunks_), sr))
             toks = _tokens(sent)
             try:
                 weights = [sum(len(p) for p in voice.phonemize(tok)) + 1.0 for tok in toks]

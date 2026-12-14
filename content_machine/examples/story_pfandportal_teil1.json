@@ -86,7 +86,7 @@
         "top": "uniform",
         "top_color": "#2F8F83",
         "accent": "#F6C440",
-        "name_tag": "PERSONAL",
+        "name_tag": "PFAND",
         "glasses": "square",
         "glasses_color": "#1F1F24",
         "earrings": true,
@@ -128,9 +128,9 @@
       ],
       "sfx": [
         {
-          "id": "drink/pour",
+          "id": "bubble/rise",
           "at": 0.0,
-          "gain": 0.35
+          "gain": 0.4
         },
         {
           "id": "bottle/clink",
@@ -352,8 +352,7 @@
         {
           "id": "personal",
           "x": 0.84,
-          "expr": "sly",
-          "flip": true
+          "expr": "sly"
         }
       ],
       "sfx": [
