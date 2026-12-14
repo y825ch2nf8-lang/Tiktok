@@ -1,0 +1,181 @@
+{
+  "title": "POV: Jemand gibt dir im Fundbüro 50.000 € ab",
+  "series": "Das Fundbüro",
+  "part": 1,
+  "hashtags": [
+    "#pov",
+    "#storytime",
+    "#fundbüro",
+    "#teil1",
+    "#waswürdestdutun"
+  ],
+  "characters": {
+    "ich": {
+      "name": "Du",
+      "pov": true
+    },
+    "mia": {
+      "name": "Mia"
+    },
+    "ralf": {
+      "name": "Ralf"
+    },
+    "hilde": {
+      "name": "Oma Hilde"
+    },
+    "timo": {
+      "name": "Timo"
+    }
+  },
+  "shots": [
+    {
+      "set": "counter",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "mia",
+          "text": "Lag auf der Parkbank. Ist voll schwer!",
+          "emotion": "happy"
+        },
+        {
+          "who": "ich",
+          "text": "Okay … ich mach mal auf.",
+          "emotion": "worried"
+        }
+      ]
+    },
+    {
+      "set": "display",
+      "camera": "crash",
+      "lines": [
+        {
+          "who": "ich",
+          "text": "FÜNFZIGTAUSEND Euro?!",
+          "emotion": "shocked",
+          "punch": true
+        }
+      ],
+      "sfx": [
+        {
+          "id": "sting/reveal",
+          "at": 0.0,
+          "shake": true
+        }
+      ],
+      "screen": [
+        {
+          "at": 0,
+          "text": "50.000 €",
+          "flash": true
+        }
+      ]
+    },
+    {
+      "set": "counter",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "ralf",
+          "text": "Holt's keiner ab, gehört's in sechs Monaten der Kleinen.",
+          "emotion": "calm"
+        },
+        {
+          "who": "mia",
+          "text": "Dann kauf ich mir ein Pferd!",
+          "emotion": "excited"
+        }
+      ]
+    },
+    {
+      "set": "door",
+      "camera": "crash",
+      "lines": [
+        {
+          "who": "hilde",
+          "text": "Mein Notgroschen! Für schlechte Zeiten!",
+          "emotion": "angry"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "glass/door",
+          "at": 0.0,
+          "shake": true,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "set": "door",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "timo",
+          "text": "Nein, das ist MEIN Geld! Ich heirate in einer Stunde!",
+          "emotion": "shocked"
+        }
+      ]
+    },
+    {
+      "set": "counter",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "ralf",
+          "text": "Beide wissen, dass es fünfzigtausend sind.",
+          "emotion": "whisper"
+        },
+        {
+          "who": "ich",
+          "text": "Aber nur einer kennt den Zettel, der drinlag.",
+          "emotion": "sly"
+        }
+      ]
+    },
+    {
+      "set": "display",
+      "camera": "crash",
+      "lines": [
+        {
+          "who": "hilde",
+          "text": "Den hab ich selbst geschrieben. Gegen Diebe!",
+          "emotion": "sly",
+          "punch": true
+        }
+      ],
+      "sfx": [
+        {
+          "id": "sting/reveal",
+          "at": 0.0,
+          "shake": true
+        }
+      ],
+      "screen": [
+        {
+          "at": 0,
+          "text": "NICHT AN DIE OMA GEBEN!",
+          "flash": true
+        }
+      ]
+    },
+    {
+      "set": "door",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "timo",
+          "text": "Bitte! Meine Braut wartet schon!",
+          "emotion": "sad"
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "question": "WEM GIBST DU DAS GELD?",
+    "a": "OMA HILDE",
+    "b": "DEM BRÄUTIGAM",
+    "cta": "Teil 2: Wer hat gelogen?",
+    "voice": "ich",
+    "say": "Oma oder Bräutigam – wer kriegt die fünfzigtausend? Schreib's in die Kommentare!"
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "title": "POV: Ein Gast will dein verbotenes Zimmer – um 3:13 Uhr",
+  "series": "Nachtschicht",
+  "part": 1,
+  "hashtags": [
+    "#pov",
+    "#storytime",
+    "#hotel",
+    "#teil1",
+    "#mystery"
+  ],
+  "characters": {
+    "ich": {
+      "name": "Du",
+      "pov": true
+    },
+    "gast": {
+      "name": "Der Gast"
+    },
+    "telefon": {
+      "name": "Zimmer 313"
+    }
+  },
+  "shots": [
+    {
+      "set": "lobby",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Mein Vorgänger ist plötzlich verschwunden. Nur sein Zettel ist noch da …",
+          "emotion": "worried"
+        }
+      ]
+    },
+    {
+      "set": "display",
+      "camera": "crash",
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Regel zwei: Niemals Zimmer dreihundertdreizehn rausgeben.",
+          "emotion": "whisper"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "sting/reveal",
+          "at": 0.0,
+          "shake": true
+        }
+      ],
+      "screen": [
+        {
+          "at": 0,
+          "text": "REGEL 1: UM 3:13 KLINGELT ES"
+        },
+        {
+          "at": 1.2,
+          "text": "REGEL 2: NIE ZIMMER 313!",
+          "flash": true
+        }
+      ]
+    },
+    {
+      "set": "display",
+      "camera": "crash",
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Drei Uhr dreizehn.",
+          "emotion": "nervous"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "alarm/bell",
+          "at": 0.0,
+          "shake": true
+        }
+      ],
+      "screen": [
+        {
+          "at": 0,
+          "text": "03:13",
+          "flash": true
+        }
+      ]
+    },
+    {
+      "set": "lobby",
+      "camera": "crash",
+      "lines": [
+        {
+          "who": "gast",
+          "text": "Guten Abend. Einmal Zimmer dreihundertdreizehn, bitte.",
+          "emotion": "calm"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "glass/door",
+          "at": 0.0,
+          "shake": true,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "set": "lobby",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Das ist leider belegt.",
+          "emotion": "nervous"
+        },
+        {
+          "who": "gast",
+          "text": "Ich weiß. Von mir. Seit neunzehnhundertneunundachtzig.",
+          "emotion": "sly",
+          "punch": true
+        },
+        {
+          "who": "gast",
+          "text": "Den Schlüssel hab ich noch.",
+          "emotion": "calm"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "sting/reveal",
+          "at": 0.0,
+          "shake": true,
+          "line": 1
+        }
+      ]
+    },
+    {
+      "set": "display",
+      "camera": "crash",
+      "lines": [
+        {
+          "who": "telefon",
+          "text": "Gib ihm den Schlüssel nicht.",
+          "emotion": "whisper"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "alarm/phone",
+          "at": 0.0,
+          "shake": true
+        }
+      ],
+      "screen": [
+        {
+          "at": 0,
+          "text": "ZIMMER 313 RUFT AN",
+          "flash": true
+        }
+      ]
+    },
+    {
+      "set": "lobby",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Das … ist SEINE Stimme.",
+          "emotion": "shocked",
+          "punch": true
+        },
+        {
+          "who": "gast",
+          "text": "Hören Sie nicht auf mich.",
+          "emotion": "sly"
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "question": "WEM GLAUBST DU?",
+    "a": "DEM GAST",
+    "b": "DEM TELEFON",
+    "cta": "Teil 2: Was ist in Zimmer 313?",
+    "voice": "ich",
+    "say": "Gast oder Telefon – wem glaubst du? Schreib's in die Kommentare!"
+  }
+}

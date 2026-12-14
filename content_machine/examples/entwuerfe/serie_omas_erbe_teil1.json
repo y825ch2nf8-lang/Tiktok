@@ -1,0 +1,168 @@
+{
+  "title": "POV: Oma vererbt dir 3 Millionen – oder deinem Cousin",
+  "series": "Omas Erbe",
+  "part": 1,
+  "hashtags": [
+    "#pov",
+    "#storytime",
+    "#oma",
+    "#teil1",
+    "#waswürdestdutun"
+  ],
+  "characters": {
+    "ich": {
+      "name": "Du",
+      "pov": true
+    },
+    "ursel": {
+      "name": "Oma Ursel"
+    },
+    "max": {
+      "name": "Max"
+    },
+    "helmut": {
+      "name": "Helmut"
+    }
+  },
+  "shots": [
+    {
+      "set": "table",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "ursel",
+          "text": "Drei Millionen. Zwei Enkel. Nur einer kriegt alles.",
+          "emotion": "sly",
+          "punch": true
+        }
+      ],
+      "sfx": [
+        {
+          "id": "sting/reveal",
+          "at": 0.0,
+          "shake": true,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "set": "table",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "max",
+          "text": "Blumen für dich, Omilein!",
+          "emotion": "happy"
+        },
+        {
+          "who": "ich",
+          "text": "Das Preisschild von der Tankstelle klebt noch.",
+          "emotion": "whisper"
+        }
+      ]
+    },
+    {
+      "set": "table",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "ursel",
+          "text": "Aufgabe eins: Bringt mir Helmut zurück. Meinen Papagei.",
+          "emotion": "neutral"
+        },
+        {
+          "who": "ich",
+          "text": "Oma … Helmut ist vor drei Jahren weggeflogen.",
+          "emotion": "worried"
+        }
+      ]
+    },
+    {
+      "set": "door",
+      "camera": "crash",
+      "lines": [
+        {
+          "who": "max",
+          "text": "Schon erledigt! Hier ist Helmut.",
+          "emotion": "sly",
+          "punch": true
+        }
+      ],
+      "sfx": [
+        {
+          "id": "win/fanfare",
+          "at": 0.0,
+          "shake": true,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "set": "table",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "ursel",
+          "text": "Helmut konnte sprechen.",
+          "emotion": "angry"
+        },
+        {
+          "who": "helmut",
+          "text": "Max ist der Beste! Max kriegt alles!",
+          "emotion": "excited",
+          "punch": true
+        }
+      ]
+    },
+    {
+      "set": "table",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "ursel",
+          "text": "HELMUT! Mein Kleiner!",
+          "emotion": "happy"
+        },
+        {
+          "who": "max",
+          "text": "Viel Glück, Cousinchen.",
+          "emotion": "whisper"
+        }
+      ]
+    },
+    {
+      "set": "display",
+      "camera": "crash",
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Der echte Helmut … schreit „Max war's“?!",
+          "emotion": "shocked",
+          "punch": true
+        }
+      ],
+      "sfx": [
+        {
+          "id": "sting/reveal",
+          "at": 0.0,
+          "shake": true
+        }
+      ],
+      "screen": [
+        {
+          "at": 0,
+          "text": "NACHBAR: Papagei gefunden. Er schreit nur: MAX WAR'S!",
+          "flash": true
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "question": "WAS MACHST DU?",
+    "a": "AUFDECKEN",
+    "b": "FALLE STELLEN",
+    "cta": "Teil 2: Oma stellt Aufgabe zwei",
+    "voice": "ich",
+    "say": "Deckst du Max sofort auf – oder stellst du ihm eine Falle? Schreib's in die Kommentare!"
+  }
+}

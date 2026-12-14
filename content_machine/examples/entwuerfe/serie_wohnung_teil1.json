@@ -1,0 +1,203 @@
+{
+  "title": "Stell dir vor: 12 m² für 1.400 € – und 83 Leute wollen sie",
+  "format": "narrator",
+  "style": "E",
+  "series": "Die Wohnung",
+  "part": 1,
+  "hashtags": [
+    "#storytime",
+    "#wohnung",
+    "#miete",
+    "#animation",
+    "#waswürdestdutun"
+  ],
+  "tracker": {
+    "label": "MIETE"
+  },
+  "characters": {
+    "erzaehler": {
+      "name": "Erzähler"
+    }
+  },
+  "shots": [
+    {
+      "set": "street",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Stell dir vor: Ein Jahr Wohnungssuche. Plötzlich – eine Besichtigung!",
+          "emotion": "calm"
+        }
+      ]
+    },
+    {
+      "set": "flat",
+      "camera": "crash",
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Zwölf Quadratmeter. Kein Fenster. Tausendvierhundert Euro kalt.",
+          "emotion": "excited",
+          "punch": true
+        }
+      ],
+      "sfx": [
+        {
+          "id": "sting/reveal",
+          "at": 0.0,
+          "shake": true,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "set": "stairs",
+      "camera": "crash",
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Im Treppenhaus warten dreiundachtzig Leute.",
+          "emotion": "shocked",
+          "punch": true
+        }
+      ],
+      "sfx": [
+        {
+          "id": "crowd/murmur",
+          "at": 0.0,
+          "shake": true,
+          "line": 0
+        }
+      ]
+    },
+    {
+      "set": "flat",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Der Vermieter klatscht: „Wer bietet mehr?“",
+          "emotion": "sly"
+        },
+        {
+          "who": "erzaehler",
+          "text": "„Die Dusche ist in der Küche. Die Küche ist auch das Bett.“",
+          "emotion": "excited"
+        }
+      ]
+    },
+    {
+      "set": "stairs",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Ein Student: fünfzig Euro mehr. Er bringt seine eigene Glühbirne.",
+          "emotion": "happy"
+        }
+      ]
+    },
+    {
+      "set": "stairs",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Eine Zahnärztin: dreihundert mehr. Und sie putzt das Treppenhaus.",
+          "emotion": "excited"
+        }
+      ]
+    },
+    {
+      "set": "stairs",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Ein Pärchen verspricht: Wir streiten nie. Schriftlich.",
+          "emotion": "happy"
+        }
+      ]
+    },
+    {
+      "set": "stairs",
+      "camera": "crash",
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Ein Influencer filmt alles. Für zwei Millionen Follower.",
+          "emotion": "sly"
+        }
+      ]
+    },
+    {
+      "set": "stairs",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Eine Oma bietet ihren Pudel als Kaution.",
+          "emotion": "excited",
+          "punch": true
+        }
+      ]
+    },
+    {
+      "set": "flat",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Dann schaut der Vermieter nur noch dich an.",
+          "emotion": "nervous"
+        },
+        {
+          "who": "erzaehler",
+          "text": "„Du kriegst sie umsonst. Für immer.“",
+          "emotion": "sly",
+          "punch": true
+        }
+      ]
+    },
+    {
+      "set": "flat",
+      "camera": "push",
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "„Aber frag nie, warum der Vormieter ausgezogen ist.“",
+          "emotion": "whisper"
+        }
+      ]
+    },
+    {
+      "set": "flat",
+      "camera": "crash",
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Hinter der Wand klopft es. Dreimal.",
+          "emotion": "shocked",
+          "punch": true
+        }
+      ],
+      "sfx": [
+        {
+          "id": "knock/door",
+          "at": 0.0,
+          "shake": true,
+          "line": 0
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "question": "WAS MACHST DU?",
+    "a": "UMSONST EINZIEHEN",
+    "b": "DIE FRAGE STELLEN",
+    "cta": "Teil 2: Wer klopft da?",
+    "voice": "erzaehler",
+    "say": "A: Zieh umsonst ein. B: Stell die Frage. Schreib's in die Kommentare!"
+  }
+}
