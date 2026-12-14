@@ -486,7 +486,8 @@
           "emotion": "sad",
           "punch": true
         }
-      ]
+      ],
+      "caption_y": 0.78
     },
     {
       "set": "street",
