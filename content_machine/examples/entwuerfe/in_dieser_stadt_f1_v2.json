@@ -1,0 +1,1028 @@
+{
+  "title": "POV: Die ganze Stadt hat Angst vorm Wecker – außer dir",
+  "title_variants": [
+    "POV: Die ganze Stadt hat Angst vorm Wecker – außer dir",
+    "POV: Alle wissen, was hier los ist – nur du nicht",
+    "POV: Was, wenn dein Schlummern eine ganze Stadt rettet?"
+  ],
+  "format": "dialog",
+  "style": "R",
+  "series": "In dieser Stadt",
+  "part": 1,
+  "loop": true,
+  "comment_prompt": "Ehrlich: Hättest du dich geweckt – oder die Stadt gerettet?",
+  "hashtags": [
+    "#indieserstadt",
+    "#inthistown",
+    "#pov",
+    "#plottwist",
+    "#snooze"
+  ],
+  "music": "curious",
+  "music_stop_on_punch": true,
+  "ambience": [
+    "forest/morning",
+    "city/distant"
+  ],
+  "title_y": 0.4,
+  "_notiz": "Neue Kulissen 'traumstrasse' (street + Riesenwecker am Himmel; Args seed, cam_x, lens, uhr, klingelt) und 'traumbett' (Bett mitten auf der Straße, darin schläft 'Du'; Args cam_x, lens, klingelt, hand) müssen in blocky.py/blocky_blender.py gebaut werden – Beschreibung im Bericht des story-writers. Alarm-Sound: bell/bike ist ein Platzhalter, ein echter Wecker-Klingelton fehlt im earshot-Katalog.",
+  "characters": {
+    "ich": {
+      "name": "Du",
+      "color": "#FFFFFF",
+      "figure": {
+        "skin": "#EDC09A",
+        "hair": "short",
+        "hair_c": "#3A2A20",
+        "iris": "#4A6A8A",
+        "top": "hoodie",
+        "top_c": "#3F7FD0",
+        "top2": "#F2F2F2",
+        "pants_c": "#2E3446",
+        "shoe_c": "#F2F2F2"
+      },
+      "voice": {
+        "edge": "de-DE-KillianNeural",
+        "piper_model": "models/voices/de-thorsten-low.onnx",
+        "pitch": 0.5,
+        "tempo": 1.04,
+        "elevenlabs": {
+          "voice_id": "Fftx7E5hQ0N8c7dfdNpd",
+          "name": "Erik Johannsen",
+          "model": "eleven_v4"
+        }
+      }
+    },
+    "krueger": {
+      "name": "Herr Krüger",
+      "color": "#FFD966",
+      "figure": {
+        "skin": "#F0C3A0",
+        "hair": "bald",
+        "hair_c": "#BFBFC4",
+        "iris": "#5A6A7A",
+        "top": "cardigan",
+        "top_c": "#9C6B3E",
+        "top2": "#EFE4CF",
+        "pants_c": "#5A5248",
+        "shoe_c": "#3A2A22",
+        "mustache": true,
+        "mustache_c": "#D8D8DC",
+        "old": true
+      },
+      "voice": {
+        "edge": "de-DE-ConradNeural",
+        "piper_model": "models/voices/de-karlsson-low.onnx",
+        "pitch": -1.0,
+        "tempo": 1.0,
+        "elevenlabs": {
+          "voice_id": "1R5QO3JCMyxptmE5d2S1",
+          "name": "Rainer Dubois",
+          "model": "eleven_v4"
+        }
+      }
+    },
+    "doris": {
+      "name": "Doris",
+      "color": "#FFB3D1",
+      "figure": {
+        "skin": "#F2C7A8",
+        "hair": "bun",
+        "hair_c": "#D2D2DA",
+        "glasses": true,
+        "iris": "#6A8FA8",
+        "top": "coat",
+        "top_c": "#B0507A",
+        "top2": "#F1E6CF",
+        "pants_c": "#5A4A48",
+        "shoe_c": "#3A2A2A",
+        "skirt": true,
+        "old": true
+      },
+      "voice": {
+        "edge": "de-DE-SeraphinaMultilingualNeural",
+        "edge_rate": "-6%",
+        "piper_model": "models/voices/de-ramona-low.onnx",
+        "pitch": -1.0,
+        "tempo": 0.95,
+        "elevenlabs": {
+          "voice_id": "lJsTszeSyrYhIQNECkbn",
+          "name": "Grumpy Greta",
+          "model": "eleven_v4"
+        }
+      }
+    },
+    "sandra": {
+      "name": "Sandra",
+      "color": "#9EE6FF",
+      "figure": {
+        "skin": "#E8B48C",
+        "hair": "ponytail",
+        "hair_c": "#2A1E18",
+        "iris": "#6A4A2A",
+        "top": "uniform",
+        "top_c": "#3B5BA0",
+        "top2": "#F2C230",
+        "pants_c": "#2B3550",
+        "shoe_c": "#2A2A2A",
+        "tag": "PAKET"
+      },
+      "voice": {
+        "edge": "de-DE-KatjaNeural",
+        "piper_model": "models/voices/de-kerstin-low.onnx",
+        "pitch": 0,
+        "tempo": 1.06,
+        "elevenlabs": {
+          "voice_id": "Hd5gIq4mVkoFXV4qmsRZ",
+          "name": "Lotte",
+          "model": "eleven_v4"
+        }
+      }
+    },
+    "durchsage": {
+      "name": "Durchsage",
+      "color": "#C9B8FF",
+      "voice": {
+        "edge": "de-DE-FlorianMultilingualNeural",
+        "piper_model": "models/voices/de-karlsson-low.onnx",
+        "pitch": -1.5,
+        "tempo": 0.96,
+        "elevenlabs": {
+          "voice_id": "t7N67yv6R8AKFjJI6K7I",
+          "name": "Amadeus",
+          "model": "eleven_v4"
+        }
+      }
+    }
+  },
+  "shots": [
+    {
+      "set": "traumstrasse",
+      "set_args": {
+        "seed": 0,
+        "cam_x": 0,
+        "uhr": "7:00"
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "doris",
+          "x": 0.16,
+          "y": 1990,
+          "scale": 0.9,
+          "expr": "happy"
+        },
+        {
+          "id": "krueger",
+          "x": 0.84,
+          "y": 1990,
+          "scale": 0.95,
+          "expr": "happy",
+          "pose": {
+            "r": "wave"
+          }
+        },
+        {
+          "id": "ich",
+          "x": 0.5,
+          "y": 2120,
+          "scale": 1.3,
+          "x_from": 0.38,
+          "walk": true,
+          "expr": "excited"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "step/concrete",
+          "at": 0.2,
+          "gain": 0.35
+        },
+        {
+          "id": "bell/bike",
+          "line": 0,
+          "at": 0.85,
+          "gain": 0.95,
+          "shake": true
+        },
+        {
+          "id": "rumble/quake",
+          "line": 0,
+          "at": 0.85,
+          "gain": 0.5
+        }
+      ],
+      "lines": [
+        {
+          "who": "ich",
+          "text": "In dieser Stadt schläft niemand–",
+          "emotion": "excited",
+          "keywords": [
+            "niemand"
+          ]
+        }
+      ],
+      "hold": 0.15,
+      "caption_y": 0.76
+    },
+    {
+      "set": "traumstrasse",
+      "set_args": {
+        "seed": 1,
+        "cam_x": -4.5,
+        "uhr": "7:00",
+        "klingelt": true
+      },
+      "camera": "crash",
+      "cast": [
+        {
+          "id": "krueger",
+          "x": 0.62,
+          "y": 2150,
+          "scale": 1.9,
+          "expr": "angry",
+          "pose": {
+            "l": "cheek",
+            "r": "cheek"
+          }
+        },
+        {
+          "id": "ich",
+          "x": 0.16,
+          "y": 2520,
+          "scale": 2.3,
+          "back": true
+        }
+      ],
+      "sfx": [
+        {
+          "id": "bell/bike",
+          "at": 0.0,
+          "gain": 0.9,
+          "shake": true
+        },
+        {
+          "id": "hit/drop",
+          "line": 1,
+          "at": -0.45,
+          "gain": 0.75
+        },
+        {
+          "id": "notify/pair",
+          "line": 1,
+          "at": -0.25,
+          "gain": 0.5
+        }
+      ],
+      "lines": [
+        {
+          "who": "krueger",
+          "text": "Nicht schon WIEDER!",
+          "emotion": "angry",
+          "punch": true,
+          "pause": 0.2
+        },
+        {
+          "who": "durchsage",
+          "text": "Achtung: Wecker. Schlummertaste gedrückt. Noch neun Minuten.",
+          "emotion": "neutral",
+          "pause": 0.45,
+          "keywords": [
+            "neun"
+          ],
+          "expr": {
+            "krueger": "neutral"
+          },
+          "change": {
+            "krueger": {
+              "pose": {
+                "l": "down",
+                "r": "down"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "set": "traumstrasse",
+      "set_args": {
+        "seed": 1,
+        "cam_x": 2.0,
+        "uhr": "7:00"
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "doris",
+          "x": -0.15,
+          "x_from": 1.15,
+          "y": 1990,
+          "scale": 0.9,
+          "walk": true,
+          "run": true,
+          "expr": "shocked",
+          "pose": {
+            "l": "cheek",
+            "r": "cheek"
+          }
+        },
+        {
+          "id": "ich",
+          "x": 0.5,
+          "y": 2300,
+          "scale": 2.4,
+          "expr": "nervous"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "whoosh/soft",
+          "at": 0.35,
+          "gain": 0.3
+        }
+      ],
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Moment … Schlummertaste?! Wer pennt denn hier?!",
+          "emotion": "nervous"
+        }
+      ]
+    },
+    {
+      "set": "traumstrasse",
+      "set_args": {
+        "seed": 1,
+        "cam_x": -4.5,
+        "uhr": "7:00"
+      },
+      "camera": "crash",
+      "cast": [
+        {
+          "id": "krueger",
+          "x": 0.5,
+          "y": 2350,
+          "scale": 2.5,
+          "expr": "sly"
+        }
+      ],
+      "lines": [
+        {
+          "who": "krueger",
+          "text": "Junge … die ganze Stadt ist ein Traum.",
+          "emotion": "whisper",
+          "punch": true,
+          "keywords": [
+            "Traum"
+          ]
+        }
+      ]
+    },
+    {
+      "set": "traumstrasse",
+      "set_args": {
+        "seed": 1,
+        "cam_x": 2.0,
+        "uhr": "7:00"
+      },
+      "camera": "crash",
+      "cast": [
+        {
+          "id": "ich",
+          "x": 0.5,
+          "y": 2300,
+          "scale": 2.4,
+          "expr": "shocked",
+          "pose": {
+            "l": "cheek",
+            "r": "cheek"
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "sting/reveal",
+          "at": 0.0,
+          "gain": 0.6,
+          "shake": true
+        },
+        {
+          "id": "gasp/breath",
+          "at": 0.05,
+          "gain": 0.6
+        }
+      ],
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Ein TRAUM?! Und meine Mama? Mein Zimmer? Mein HANDY?!",
+          "emotion": "shocked",
+          "punch": true,
+          "keywords": [
+            "HANDY"
+          ]
+        }
+      ]
+    },
+    {
+      "set": "traumstrasse",
+      "set_args": {
+        "seed": 1,
+        "cam_x": -1.5,
+        "uhr": "7:00"
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "doris",
+          "x": 0.25,
+          "x_from": -0.05,
+          "y": 2160,
+          "scale": 1.8,
+          "walk": true,
+          "expr": "sly"
+        },
+        {
+          "id": "krueger",
+          "x": 0.74,
+          "y": 2160,
+          "scale": 1.8,
+          "expr": "happy"
+        },
+        {
+          "id": "ich",
+          "x": 0.5,
+          "y": 2560,
+          "scale": 2.3,
+          "back": true
+        }
+      ],
+      "lines": [
+        {
+          "who": "krueger",
+          "text": "Tja. Alles draußen. Wir wohnen hier nur.",
+          "emotion": "happy",
+          "punch": true
+        },
+        {
+          "who": "doris",
+          "text": "Jedes Mal das Handy.",
+          "emotion": "whisper",
+          "punch": true,
+          "expr": {
+            "krueger": "smug"
+          }
+        }
+      ],
+      "caption_y": 0.7
+    },
+    {
+      "set": "traumstrasse",
+      "set_args": {
+        "seed": 4,
+        "cam_x": 0,
+        "uhr": "7:06"
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "doris",
+          "x": 0.17,
+          "y": 2050,
+          "scale": 1.25,
+          "expr": "worried"
+        },
+        {
+          "id": "krueger",
+          "x": 0.83,
+          "y": 2050,
+          "scale": 1.25,
+          "expr": "worried"
+        },
+        {
+          "id": "ich",
+          "x": 0.5,
+          "y": 2160,
+          "scale": 1.6,
+          "expr": "sad"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "notify/pair",
+          "line": 0,
+          "at": -0.3,
+          "gain": 0.5
+        },
+        {
+          "id": "clock/ticktock",
+          "line": 0,
+          "at": 0.0,
+          "gain": 0.45
+        }
+      ],
+      "lines": [
+        {
+          "who": "durchsage",
+          "text": "Hinweis: In drei Minuten ist alles vergessen.",
+          "emotion": "neutral",
+          "pause": 0.4,
+          "keywords": [
+            "vergessen"
+          ]
+        },
+        {
+          "who": "ich",
+          "text": "Vergessen?! Nix da! Ich weck den Träumer – ich will nach HAUSE!",
+          "emotion": "angry",
+          "keywords": [
+            "HAUSE"
+          ],
+          "expr": {
+            "ich": "angry",
+            "krueger": "shocked",
+            "doris": "shocked"
+          },
+          "change": {
+            "ich": {
+              "pose": {
+                "r": "point"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "set": "traumstrasse",
+      "set_args": {
+        "seed": 5,
+        "cam_x": 4.5,
+        "uhr": "7:06"
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "doris",
+          "x": 0.2,
+          "x_from": -0.8,
+          "y": 2190,
+          "scale": 1.45,
+          "walk": true,
+          "run": true,
+          "expr": "angry",
+          "pose": {
+            "r": "point"
+          }
+        },
+        {
+          "id": "krueger",
+          "x": 0.52,
+          "x_from": -0.5,
+          "y": 2160,
+          "scale": 1.45,
+          "walk": true,
+          "run": true,
+          "expr": "angry",
+          "pose": {
+            "r": "point"
+          }
+        },
+        {
+          "id": "ich",
+          "x": 0.86,
+          "x_from": -0.2,
+          "y": 2160,
+          "scale": 1.45,
+          "walk": true,
+          "run": true,
+          "expr": "nervous"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "whoosh/pass",
+          "at": 0.15,
+          "gain": 0.35
+        },
+        {
+          "id": "step/concrete",
+          "at": 0.1,
+          "gain": 0.3
+        },
+        {
+          "id": "step/concrete",
+          "at": 0.35,
+          "gain": 0.3
+        },
+        {
+          "id": "step/concrete",
+          "at": 0.6,
+          "gain": 0.3
+        },
+        {
+          "id": "step/concrete",
+          "at": 0.85,
+          "gain": 0.3
+        }
+      ],
+      "lines": [
+        {
+          "who": "krueger",
+          "text": "NEIN, NEIN! Dann sind wir alle WEG!",
+          "emotion": "angry",
+          "pause": 0.35,
+          "keywords": [
+            "WEG"
+          ]
+        }
+      ],
+      "min": 4.0
+    },
+    {
+      "set": "traumstrasse",
+      "set_args": {
+        "seed": 6,
+        "cam_x": -3,
+        "uhr": "7:06"
+      },
+      "camera": "crash",
+      "cast": [
+        {
+          "id": "ich",
+          "x": 0.3,
+          "x_from": -0.25,
+          "y": 2210,
+          "scale": 1.85,
+          "walk": true,
+          "run": true,
+          "expr": "shocked"
+        },
+        {
+          "id": "sandra",
+          "x": 0.68,
+          "x_from": 1.25,
+          "y": 2210,
+          "scale": 1.85,
+          "walk": true,
+          "run": true,
+          "expr": "excited",
+          "pose": {
+            "r": "hold"
+          },
+          "prop": "case"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "whoosh/pass",
+          "at": 0.0,
+          "gain": 0.35
+        }
+      ],
+      "lines": [
+        {
+          "who": "sandra",
+          "text": "Halt, halt! Paket für dich! Erst unterschreiben!",
+          "emotion": "excited",
+          "punch": true,
+          "keywords": [
+            "unterschreiben"
+          ]
+        }
+      ],
+      "hold": 0.5
+    },
+    {
+      "set": "traumbett",
+      "set_args": {
+        "cam_x": 0
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "ich",
+          "x": 0.22,
+          "x_from": -0.08,
+          "y": 2220,
+          "scale": 1.7,
+          "walk": true,
+          "expr": "shocked"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "jump/spring",
+          "at": 0.0,
+          "gain": 0.45
+        },
+        {
+          "id": "snore/person",
+          "at": 0.25,
+          "gain": 0.55
+        },
+        {
+          "id": "sting/reveal",
+          "line": 0,
+          "at": -0.5,
+          "gain": 0.6,
+          "shake": true
+        },
+        {
+          "id": "gasp/breath",
+          "line": 0,
+          "at": -0.15,
+          "gain": 0.55
+        }
+      ],
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Der Träumer … das bin ICH?!",
+          "emotion": "shocked",
+          "punch": true,
+          "pause": 1.9,
+          "keywords": [
+            "ICH"
+          ]
+        }
+      ]
+    },
+    {
+      "set": "traumbett",
+      "set_args": {
+        "cam_x": 1.0,
+        "lens": 38
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "doris",
+          "x": 0.16,
+          "x_from": -0.2,
+          "y": 2300,
+          "scale": 1.9,
+          "walk": true,
+          "expr": "sad"
+        },
+        {
+          "id": "ich",
+          "x": 0.42,
+          "y": 2300,
+          "scale": 1.9,
+          "expr": "nervous"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "breath/pant",
+          "at": 0.0,
+          "gain": 0.35
+        },
+        {
+          "id": "rise/tension",
+          "line": 1,
+          "at": 0.0,
+          "gain": 0.5
+        }
+      ],
+      "lines": [
+        {
+          "who": "doris",
+          "text": "Mach ruhig, Schätzchen. Wir sind ja nur ausgedacht.",
+          "emotion": "sad",
+          "pause": 0.35
+        },
+        {
+          "who": "ich",
+          "text": "Sorry … aber meine Mama wartet.",
+          "emotion": "nervous",
+          "keywords": [
+            "Mama"
+          ],
+          "change": {
+            "ich": {
+              "pose": {
+                "r": "point"
+              }
+            }
+          }
+        }
+      ],
+      "hold": 1.0
+    },
+    {
+      "set": "traumbett",
+      "set_args": {
+        "cam_x": 0,
+        "klingelt": true
+      },
+      "camera": "crash",
+      "cast": [
+        {
+          "id": "doris",
+          "x": 0.07,
+          "y": 2240,
+          "scale": 1.6,
+          "expr": "shocked",
+          "pose": {
+            "l": "cheek",
+            "r": "cheek"
+          }
+        },
+        {
+          "id": "ich",
+          "x": 0.22,
+          "y": 2220,
+          "scale": 1.7,
+          "expr": "shocked",
+          "pose": {
+            "l": "cheek",
+            "r": "cheek"
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "bell/bike",
+          "at": 0.0,
+          "gain": 0.95,
+          "shake": true
+        },
+        {
+          "id": "rumble/quake",
+          "at": 0.0,
+          "gain": 0.5
+        }
+      ],
+      "lines": [],
+      "min": 2.0
+    },
+    {
+      "set": "traumbett",
+      "set_args": {
+        "cam_x": 0,
+        "hand": true
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "sandra",
+          "x": 0.09,
+          "y": 2020,
+          "scale": 1.2,
+          "expr": "excited",
+          "pose": {
+            "l": "wave",
+            "r": "wave"
+          }
+        },
+        {
+          "id": "krueger",
+          "x": 0.3,
+          "y": 2020,
+          "scale": 1.2,
+          "expr": "happy",
+          "pose": {
+            "r": "wave"
+          }
+        },
+        {
+          "id": "doris",
+          "x": 0.13,
+          "y": 2290,
+          "scale": 1.75,
+          "expr": "happy"
+        },
+        {
+          "id": "ich",
+          "x": 0.36,
+          "y": 2290,
+          "scale": 1.75,
+          "expr": "shocked"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "hit/drop",
+          "at": 0.0,
+          "gain": 0.75
+        },
+        {
+          "id": "notify/pair",
+          "line": 0,
+          "at": -0.3,
+          "gain": 0.5
+        },
+        {
+          "id": "crowd/cheer",
+          "line": 0,
+          "at": 2.0,
+          "gain": 0.45,
+          "confetti": true
+        }
+      ],
+      "lines": [
+        {
+          "who": "durchsage",
+          "text": "Achtung: Wecker. Schlummertaste gedrückt. Noch neun Minuten.",
+          "emotion": "neutral",
+          "pause": 0.45,
+          "keywords": [
+            "neun"
+          ]
+        },
+        {
+          "who": "doris",
+          "text": "Achtes Mal heute.",
+          "emotion": "sly",
+          "pause": 1.4,
+          "punch": true,
+          "keywords": [
+            "Achtes"
+          ],
+          "expr": {
+            "ich": "happy"
+          }
+        }
+      ],
+      "hold": 0.6,
+      "caption_y": 0.72
+    },
+    {
+      "set": "traumstrasse",
+      "set_args": {
+        "seed": 0,
+        "cam_x": 0,
+        "uhr": "7:09"
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "doris",
+          "x": 0.14,
+          "y": 1990,
+          "scale": 0.9,
+          "expr": "worried",
+          "pose": {
+            "l": "cheek",
+            "r": "cheek"
+          }
+        },
+        {
+          "id": "sandra",
+          "x": 0.7,
+          "y": 1995,
+          "scale": 0.85,
+          "expr": "nervous",
+          "pose": {
+            "r": "hold"
+          },
+          "prop": "case"
+        },
+        {
+          "id": "krueger",
+          "x": 0.86,
+          "y": 1990,
+          "scale": 0.95,
+          "expr": "sad"
+        },
+        {
+          "id": "ich",
+          "x": 0.5,
+          "y": 2120,
+          "scale": 1.3,
+          "x_from": 0.38,
+          "walk": true,
+          "expr": "excited"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "whoosh/soft",
+          "at": 0.0,
+          "gain": 0.4
+        },
+        {
+          "id": "step/concrete",
+          "at": 0.2,
+          "gain": 0.35
+        }
+      ],
+      "lines": [
+        {
+          "who": "ich",
+          "text": "In dieser Stadt schläft niemand–",
+          "emotion": "excited",
+          "keywords": [
+            "niemand"
+          ],
+          "lip": "krueger"
+        }
+      ],
+      "hold": 0.0,
+      "caption_y": 0.76
+    }
+  ]
+}
