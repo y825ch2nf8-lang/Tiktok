@@ -114,6 +114,8 @@ class StoryRenderer:
         im = bg.copy()
         lt = t - shot["start"]
         dur = max(0.01, shot["end"] - shot["start"])
+        if meta.get("anim"):                               # animierte Sprite-Ebene der Kulisse (z. B. Portal)
+            self._draw_anim(im, meta["anim"], lt)
         if meta.get("screen_behind"):                      # Anzeige an der Rückwand: hinter den Figuren
             self._draw_screen(im, meta, shot, lt)
         cast = sorted(shot.get("cast", []), key=lambda c: -c.get("z", 1.0) if "z" in c or "z_from" in c else 0)
@@ -147,6 +149,29 @@ class StoryRenderer:
         if not meta.get("screen_behind"):
             self._draw_screen(im, meta, shot, lt)
         return im
+
+    def _draw_anim(self, im, a, lt):
+        """Spielt ein Sprite-Sheet (Aseprite-Raster) in einer Schleife ab, pixelig hochskaliert (NEAREST)."""
+        k = int(lt * a["fps"]) % a["frames"]
+        key = ("anim", a["sheet"], k, a["scale"])
+        if key not in self._screens:
+            if ("sheet", a["sheet"]) not in self._screens:
+                from ..config import resolve
+                self._screens[("sheet", a["sheet"])] = Image.open(resolve(a["sheet"])).convert("RGBA")
+            sheet = self._screens[("sheet", a["sheet"])]
+            fw, fh = a["frame"]
+            ox, oy = (k % a["cols"]) * fw, (k // a["cols"]) * fh
+            x0, y0, x1, y1 = a["src"]
+            fr = sheet.crop((ox + x0, oy + y0, ox + x1, oy + y1))
+            s = a["scale"]
+            self._screens[key] = fr.resize((max(1, int((x1 - x0) * s)), max(1, int((y1 - y0) * s))), Image.NEAREST)
+        fr = self._screens[key]
+        cx, cy = a["center"]
+        x0, y0 = a["src"][:2]
+        px, py = a["at"]
+        im.alpha_composite(fr, (int(px - (cx - x0) * a["scale"]), int(py - (cy - y0) * a["scale"])))
+        if a.get("over") is not None:
+            im.alpha_composite(a["over"])
 
     def _draw_screen(self, im, meta, shot, lt):
         if "screen" in meta and shot.get("screen"):

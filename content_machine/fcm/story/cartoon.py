@@ -155,10 +155,32 @@ def draw_character(look: Dict, expr: str = "neutral", mouth: str = "closed", bli
         for sx in (-1, 1):                                          # Teilungsnähte
             p.line([(cx + sx * (sw - 30), 800), (cx + sx * 40, 1180)], shade(top, 0.8), 5)
         p.rrect((cx - sw + 20, 1400, cx + sw - 20, 1460), 18, dark, ol=5)
+    elif t == "coat":                                   # langer, geflickter Wintermantel
+        p.rrect((cx - sw - 12, 700, cx + sw + 12, 1760), 120, top)
+        p.line([(cx, 760), (cx, 1740)], shade(top, 0.6), 7)
+        for sx in (-1, 1):                                          # Revers
+            p.poly([(cx + sx * 40, 700), (cx + sx * 175, 705), (cx + sx * 95, 960), (cx + sx * 8, 760)], shade(top, 0.82))
+            p.rrect((cx + sx * 150 - 60, 1240, cx + sx * 150 + 60, 1330), 12, shade(top, 0.78), ol=5)   # Taschen
+        for k in range(4):
+            p.ell((cx + 18, 900 + k * 150, cx + 50, 932 + k * 150), shade(top, 0.5), ol=4)
+        pc = L.get("patch_color", "#C9A86A")                        # Flicken mit Stichen
+        for (x0, y0, w, h, c) in ((cx - 205, 1000, 110, 95, pc), (cx + 90, 1480, 120, 100, L.get("patch2", "#6E8FB5"))):
+            p.rrect((x0, y0, x0 + w, y0 + h), 10, hexc(c), ol=5)
+            for k in range(5):
+                p.line([(x0 + 10 + k * w / 5, y0 - 8), (x0 + 16 + k * w / 5, y0 + 6)], OUT, 3)
+        p.line([(cx - sw + 10, 1140), (cx + sw - 10, 1150)], hexc(L.get("rope", "#B8925A")), 14)   # Strick als Gürtel
     else:  # tshirt
         p.arc((cx - 90, 640, cx + 90, 780), 20, 160, OUT, 6)
     # --- Hals, Ohren, Kopf
     p.rrect((cx - 55, 560, cx + 55, 730), 20, skin)
+    if L.get("scarf"):                                   # Schal mit hängendem Ende
+        sc = hexc(L["scarf"])
+        p.rrect((cx + 40, 700, cx + 130, 1060), 26, sc)
+        for k in range(3):
+            p.line([(cx + 48, 790 + k * 90), (cx + 122, 790 + k * 90)], shade(sc, 0.65), 10)
+        p.rrect((cx - 175, 640, cx + 175, 760), 50, sc)
+        for k in range(4):
+            p.line([(cx - 120 + k * 80, 650), (cx - 120 + k * 80, 750)], shade(sc, 0.65), 8)
     for sx in (-1, 1):
         ex = cx + sx * 232
         p.ell((ex - 42, 360, ex + 42, 460), skin)
@@ -192,6 +214,27 @@ def draw_character(look: Dict, expr: str = "neutral", mouth: str = "closed", bli
         for k in range(5):                                          # Strähnen
             x = cx - 150 + k * 75
             p.line([(x, 110), (x + 25, 230)], shade(hc, 0.7), 5)
+    elif h == "wild":                                    # wild abstehende Haare (zerzaustes Genie)
+        spikes = []
+        for k in range(15):
+            a = math.radians(160 + k * (220 / 14))
+            r = 330 if k % 2 else 250
+            spikes.append((cx + r * math.cos(a), 330 + r * 0.95 * math.sin(a)))
+        p.poly([(cx - 240, 400)] + spikes + [(cx + 240, 400), (cx + 200, 260), (cx - 200, 260)], hc)
+        for sx in (-1, 1):                                          # Büschel über den Ohren
+            p.poly([(cx + sx * 220, 300), (cx + sx * 330, 330), (cx + sx * 260, 380), (cx + sx * 320, 430),
+                    (cx + sx * 230, 440)], hc)
+    elif h == "beanie":                                  # Strickmütze mit Bommel, Haarbüschel an der Seite
+        for sx in (-1, 1):
+            p.poly([(cx + sx * 215, 300), (cx + sx * 270, 360), (cx + sx * 225, 380), (cx + sx * 250, 430),
+                    (cx + sx * 205, 420)], hc)
+        bc = hexc(L.get("beanie_color", "#C0392B"))
+        p.chord((cx - 250, 60, cx + 250, 480), 180, 360, bc)
+        for k in range(7):
+            x = cx - 180 + k * 60
+            p.line([(x, 120 + abs(k - 3) * 12), (x, 250)], shade(bc, 0.75), 6)
+        p.rrect((cx - 262, 220, cx + 262, 310), 34, shade(bc, 0.85))
+        p.ell((cx - 60, 10, cx + 60, 120), hexc(L.get("pompom", "#F2EBDD")))
     elif h == "bald":
         for sx in (-1, 1):
             p.ell((cx + sx * 215 - 40, 300, cx + sx * 215 + 40, 420), hc)
@@ -241,7 +284,17 @@ def draw_character(look: Dict, expr: str = "neutral", mouth: str = "closed", bli
     # Wangen
     if expr in ("happy", "sly", "worried") or L.get("blush"):
         for x, _ in eyes:
-            p.ell((x - 45, 470, x + 45, 515), (240, 130, 130, 120), ol=None)
+            p.ell((x - 45, 470, x + 45, 515), tuple(int(a * 0.55 + b * 0.45) for a, b in zip(skin, (240, 130, 130))), ol=None)
+    if L.get("beard"):                                   # Vollbart (Mund wird darauf gezeichnet)
+        bcol = hexc(L["beard"]) if isinstance(L["beard"], str) else hc
+        pts = []
+        for k in range(17):
+            a = math.radians(0 + k * (180 / 16))
+            r = 250 if k % 2 else 228
+            pts.append((cx + 232 * math.cos(a) * (r / 240), 470 + (r + 30) * math.sin(a)))
+        p.poly([(cx + 232, 380)] + pts + [(cx - 232, 380), (cx - 200, 470), (cx - 120, 520), (cx + 120, 520),
+                                          (cx + 200, 470)], bcol)
+        p.poly([(cx - 100, 525), (cx, 500), (cx + 100, 525), (cx + 80, 552), (cx, 535), (cx - 80, 552)], shade(bcol, 0.85), ol=4)
     if L["mustache"]:
         p.poly([(cx - 90, 525), (cx, 505), (cx + 90, 525), (cx + 70, 548), (cx, 532), (cx - 70, 548)], hc, ol=4)
     # Mund
@@ -303,6 +356,14 @@ def draw_prop(p: Pen, prop: str, cx: float, cy: float, data: Dict):
         for k in range(3):
             p.ell((cx - 80 + k * 60, cy + 40, cx - 40 + k * 60, cy + 80), (60, 60, 70), ol=4)
         p.rrect((cx - 70, cy + 120, cx + 70, cy + 190), 12, (60, 60, 70), ol=4)
+    elif prop == "bottle":                    # Plastik-Pfandflasche
+        p.rrect((cx - 34, cy - 330, cx + 34, cy - 270), 10, hexc(data.get("cap", "#2F6FD0")))
+        p.poly([(cx - 34, cy - 272), (cx + 34, cy - 272), (cx + 95, cy - 150), (cx - 95, cy - 150)], (196, 226, 240))
+        p.rrect((cx - 100, cy - 160, cx + 100, cy + 260), 40, (196, 226, 240))
+        p.line([(cx - 60, cy - 120), (cx - 60, cy + 220)], (240, 250, 255), 12)
+        p.rrect((cx - 100, cy - 40, cx + 100, cy + 110), 6, (250, 250, 246), ol=5)
+        for i, s in enumerate(str(data.get("label", "PFAND\n0,25 €")).split("\n")[:2]):
+            p.text((cx, cy - 4 + i * 62), s, 36 if i == 0 else 30, OUT)
     elif prop == "cash":
         for k in range(3):
             p.rrect((cx - 150 + k * 10, cy - 80 - k * 14, cx + 150 + k * 10, cy + 70 - k * 14), 10, (128, 196, 140), ol=5)
@@ -581,7 +642,148 @@ def display(store: str = "KAUFHALLE", base: str = "checkout") -> Tuple[Image.Ima
     return bg, Image.new("RGBA", (SW, SH), (0, 0, 0, 0)), meta
 
 
-SETS = {"aisle": aisle, "checkout": checkout, "display": display, "wagon": wagon, "doors": doors}
+def _portal(px: float, py: float, rx: float, ry: float, on: bool, seed: int = 9, split: bool = False):
+    """Ring aus Pfandflaschen; eingeschaltet mit violett-blauem Wirbel und Leuchten."""
+    rnd = random.Random(seed)
+    lay = Pen(SW, SH)
+    if on:
+        lay.ell((px - rx, py - ry, px + rx, py + ry), (70, 30, 150), ol=None)
+        for k in range(9):                                          # Spiralarme
+            f = 1 - k / 9
+            col = (120 + 15 * k, 70 + 18 * k, 230) if k % 2 else (80 + 10 * k, 210, 255)
+            lay.ell((px - rx * f, py - ry * f, px + rx * f, py + ry * f), col, ol=None)
+            for j in range(3):
+                a0 = (k * 47 + j * 120) % 360
+                lay.arc((px - rx * f, py - ry * f, px + rx * f, py + ry * f), a0, a0 + 80, (255, 255, 255), 6)
+        lay.ell((px - rx * 0.12, py - ry * 0.12, px + rx * 0.12, py + ry * 0.12), (255, 255, 255), ol=None)
+    im = lay.done()
+    if on:
+        glow = Pen(SW, SH)
+        glow.ell((px - rx * 1.35, py - ry * 1.25, px + rx * 1.35, py + ry * 1.25), (150, 110, 255, 150), ol=None)
+        g = glow.done().filter(ImageFilter.GaussianBlur(60))
+        g.alpha_composite(im)
+        im = g
+    ring = Pen(SW, SH)
+    n = 34
+    for k in range(n):                                              # Flaschen entlang der Ellipse
+        a = 2 * math.pi * k / n
+        x, y = px + (rx + 30) * math.cos(a), py + (ry + 30) * math.sin(a)
+        col = rnd.choice([(196, 226, 240), (150, 205, 160), (200, 160, 110), (210, 230, 246)])
+        w, h = 34, 74
+        ca, sa = math.cos(a + math.pi / 2), math.sin(a + math.pi / 2)
+        pts = [(-w, -h), (w, -h), (w, h), (-w, h)]
+        ring.poly([(x + u * ca - v * sa, y + u * sa + v * ca) for u, v in pts], col, ol=4)
+        cap = [(-14, -h - 18), (14, -h - 18), (14, -h), (-14, -h)]
+        ring.poly([(x + u * ca - v * sa, y + u * sa + v * ca) for u, v in cap], rnd.choice([(47, 111, 208), (216, 65, 58), (246, 196, 64)]), ol=3)
+    ring_im = ring.done()
+    # Kabel zur Autobatterie
+    cab = Pen(SW, SH)
+    cab.line([(px + rx * 0.7, py + ry + 40), (px + rx + 60, py + ry + 140), (px + rx + 150, py + ry + 170)], (30, 30, 34), 10)
+    cab.rrect((px + rx + 120, py + ry + 120, px + rx + 260, py + ry + 230), 12, (40, 42, 48))
+    cab.rrect((px + rx + 140, py + ry + 104, px + rx + 170, py + ry + 122), 4, (216, 65, 58), ol=3)
+    ring_im.alpha_composite(cab.done())
+    if split:                      # Ring separat: das animierte Portal kommt dazwischen
+        return im, ring_im
+    im.alpha_composite(ring_im)
+    return im
+
+
+def bridge(portal: str = "off", px: float = 605, py: float = 1050, rx: float = 270, ry: float = 400,
+           seed: int = 6) -> Tuple[Image.Image, Image.Image, Dict]:
+    """Unter der Brücke bei Nacht: Betonbogen, Fluss mit Stadtlichtern, Lager mit Matratze, Einkaufswagen,
+    Feuertonne, Lichterkette. Optional ein Portal aus Pfandflaschen (portal = off | on)."""
+    rnd = random.Random(seed)
+    p = Pen(SW, SH, (54, 58, 70, 255))
+    # Bogenöffnung: Nachthimmel, Stadt, Fluss
+    p.rrect((150, 260, 1060, 1500), 420, (26, 34, 70))
+    for k in range(40):
+        x, y = rnd.uniform(220, 990), rnd.uniform(320, 760)
+        p.ell((x - 3, y - 3, x + 3, y + 3), (240, 240, 210), ol=None)
+    for k in range(11):                                             # Skyline
+        x0 = 170 + k * 82
+        h = rnd.uniform(140, 380)
+        p.rrect((x0, 1180 - h, x0 + 74, 1240), 4, (34, 40, 66), ol=3)
+        for j in range(int(h // 60)):
+            if rnd.random() < 0.6:
+                wy = 1180 - h + 26 + j * 56
+                p.rrect((x0 + 18, wy, x0 + 34, wy + 22), 2, (250, 214, 120), ol=None)
+    p.rrect((150, 1240, 1060, 1500), 10, (22, 46, 78), ol=None)     # Fluss mit Spiegelungen
+    for k in range(18):
+        x, y = rnd.uniform(200, 1000), rnd.uniform(1260, 1480)
+        p.line([(x, y), (x + rnd.uniform(30, 90), y)], (250, 214, 120), 4)
+    # Beton: Bogenrand und Decke
+    p.rrect((150, 260, 1060, 1500), 420, None, ol=26, oc=(88, 92, 104))
+    p.d.rectangle([0, 0, SW * SS, 150 * SS], fill=(70, 74, 86))
+    for x in range(0, SW, 160):
+        p.line([(x, 150), (x + 40, 0)], (58, 62, 74), 8)
+    # Wandflächen mit Kritzel-Graffiti (ohne Schrift)
+    for (x0, y0, c) in ((30, 900, (216, 65, 58)), (1080, 760, (246, 196, 64)), (40, 560, (90, 190, 200))):
+        for k in range(3):
+            p.ell((x0 + k * 30, y0 + k * 26, x0 + 110 + k * 30, y0 + 70 + k * 26), None, 9, c)
+    # Lichterkette über dem Bogen
+    pts = [(160 + k * 45, 300 + 70 * math.sin(k / 20 * math.pi)) for k in range(21)]
+    p.line(pts, (30, 30, 34), 4)
+    for k, (x, y) in enumerate(pts[1:-1]):
+        c = [(255, 214, 90), (255, 140, 90), (160, 230, 255)][k % 3]
+        p.ell((x - 11, y + 4, x + 11, y + 30), c, ol=3)
+    # Boden (Pflaster)
+    p.poly([(-40, 1500), (SW + 40, 1500), (SW + 40, SH + 40), (-40, SH + 40)], (96, 98, 108))
+    for j in range(7):
+        y = 1530 + j * j * 14
+        p.line([(-40, y), (SW + 40, y)], (80, 82, 92), 4)
+    # Lager links: Matratze, Schlafsack, Kartons
+    p.poly([(-30, 1600), (330, 1560), (380, 1660), (-30, 1720)], (150, 120, 150))
+    p.rrect((20, 1530, 300, 1640), 50, (60, 120, 170))
+    p.rrect((60, 1380, 260, 1560), 8, (186, 140, 90))
+    p.line([(60, 1430), (260, 1430)], (150, 110, 70), 5)
+    p.rrect((-20, 1300, 120, 1540), 8, (176, 132, 84))
+    # Einkaufswagen rechts
+    cx0, cy0 = 960, 1380
+    p.poly([(cx0, cy0), (cx0 + 220, cy0), (cx0 + 190, cy0 + 170), (cx0 + 30, cy0 + 170)], (170, 176, 188, 120), ol=6)
+    for k in range(1, 6):
+        p.line([(cx0 + k * 37, cy0), (cx0 + 30 + k * 27, cy0 + 170)], (150, 156, 168), 3)
+    for k in range(3):
+        bx = cx0 + 40 + k * 55
+        p.rrect((bx, cy0 - 70, bx + 34, cy0 + 10), 8, (196, 226, 240), ol=4)
+    p.line([(cx0 - 40, cy0 - 30), (cx0, cy0)], (150, 156, 168), 7)
+    for wx in (cx0 + 40, cx0 + 180):
+        p.ell((wx - 18, cy0 + 190, wx + 18, cy0 + 226), (30, 30, 34), ol=3)
+    # Feuertonne mit Glut (links hinten)
+    fx, fy = 340, 1400
+    glow = Pen(SW, SH)
+    glow.ell((fx - 260, fy - 300, fx + 260, fy + 160), (255, 150, 60, 110), ol=None)
+    im = p.done()
+    im.alpha_composite(glow.done().filter(ImageFilter.GaussianBlur(50)))
+    p2 = Pen(SW, SH)
+    p2.rrect((fx - 70, fy - 60, fx + 70, fy + 120), 12, (120, 70, 60))
+    for k in range(3):
+        p2.line([(fx - 70, fy - 20 + k * 50), (fx + 70, fy - 20 + k * 50)], (90, 50, 44), 5)
+    p2.poly([(fx - 60, fy - 60), (fx - 30, fy - 140), (fx - 5, fy - 90), (fx + 20, fy - 170), (fx + 45, fy - 95),
+             (fx + 60, fy - 60)], (255, 150, 50))
+    p2.poly([(fx - 30, fy - 60), (fx - 10, fy - 110), (fx + 15, fy - 80), (fx + 30, fy - 60)], (255, 226, 110), ol=None)
+    im.alpha_composite(p2.done())
+    anim = None
+    if portal in ("off", "on"):
+        im.alpha_composite(_portal(px, py, rx, ry, portal == "on"))
+    elif portal == "anim":         # animiertes Pixel-Portal (pixelfx arcane/portal, MIT) zwischen Glühen und Flaschenring
+        glow = Pen(SW, SH)
+        glow.ell((px - rx * 1.35, py - ry * 1.25, px + rx * 1.35, py + ry * 1.25), (150, 110, 255, 120), ol=None)
+        im.alpha_composite(glow.done().filter(ImageFilter.GaussianBlur(60)))
+        under, ring_im = _portal(px, py, rx, ry, False, split=True)
+        im.alpha_composite(under)
+        anim = {"sheet": "assets/fx/pixelfx_arcane_portal.png", "frame": (152, 116), "cols": 8, "frames": 72, "fps": 30,
+                "src": (47, 33, 105, 102), "center": (76, 70), "scale": 2 * ry / 60.0, "at": (px, py), "over": ring_im}
+    fg = Pen(SW, SH)                                                # Flaschen vorne am Boden
+    for k, x in enumerate((70, 130, 1100, 1150)):
+        fg.rrect((x - 22, 2010 - (k % 2) * 30, x + 22, 2130), 10, (196, 226, 240), ol=5)
+        fg.rrect((x - 10, 1985 - (k % 2) * 30, x + 10, 2012 - (k % 2) * 30), 4, (47, 111, 208), ol=3)
+    meta = {"cast_default": {"x": 0.5, "y": 1960, "scale": 0.74}}
+    if anim:
+        meta["anim"] = anim
+    return im, fg.done(), meta
+
+
+SETS = {"aisle": aisle, "checkout": checkout, "display": display, "wagon": wagon, "doors": doors, "bridge": bridge}
 
 
 def draw_screen(size: Tuple[int, int], text: str, flash: bool = False, on: bool = True, color="#7CFFB2",

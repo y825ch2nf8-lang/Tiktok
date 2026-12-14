@@ -1,0 +1,347 @@
+{
+  "title": "POV: Der Opa neben dir baut ein Portal aus Pfand",
+  "series": "Pfandportal",
+  "part": 1,
+  "hashtags": [
+    "#pov",
+    "#storytime",
+    "#portal",
+    "#pfand",
+    "#waswürdestdutun"
+  ],
+  "music": "curious",
+  "pov_look": {
+    "skin": "#F2C29B",
+    "sleeve": "#5A5248"
+  },
+  "characters": {
+    "ich": {
+      "name": "Du",
+      "pov": true,
+      "color": "#FFFFFF",
+      "voice": {
+        "edge": "de-DE-KillianNeural",
+        "piper_model": "models/voices/de-thorsten-low.onnx",
+        "pitch": 0.5,
+        "tempo": 1.04
+      }
+    },
+    "kalle": {
+      "name": "Opa Kalle",
+      "color": "#8FE3FF",
+      "look": {
+        "hair": "wild",
+        "hair_color": "#E9E6DE",
+        "beard": "#DAD6CC",
+        "top": "coat",
+        "top_color": "#6B5A48",
+        "patch_color": "#C9A86A",
+        "patch2": "#6E8FB5",
+        "pants": "#45464F",
+        "shoes": "#2A2422",
+        "skin": "#EDB894",
+        "build": 1.0
+      },
+      "voice": {
+        "edge": "de-DE-KillianNeural",
+        "piper_model": "models/voices/de-karlsson-low.onnx",
+        "pitch": -1.5,
+        "tempo": 0.97
+      }
+    },
+    "benni": {
+      "name": "Benni",
+      "color": "#FFD43B",
+      "look": {
+        "hair": "beanie",
+        "hair_color": "#6B4A2A",
+        "beanie_color": "#E07A2E",
+        "top": "hoodie",
+        "top_color": "#5E7040",
+        "pants": "#3C4A66",
+        "shoes": "#7A6A5A",
+        "skin": "#F2C7A0",
+        "scarf": "#B03A48",
+        "build": 0.9
+      },
+      "voice": {
+        "edge": "de-DE-KillianNeural",
+        "piper_model": "models/voices/de-thorsten-low.onnx",
+        "pitch": 3.0,
+        "tempo": 1.12
+      }
+    },
+    "anzugkalle": {
+      "name": "Anzug-Kalle",
+      "color": "#FF9DE2",
+      "look": {
+        "hair": "short",
+        "hair_color": "#E9E6DE",
+        "mustache": true,
+        "glasses": "round",
+        "glasses_color": "#C9A227",
+        "top": "shirt_tie",
+        "top_color": "#262A36",
+        "accent": "#C9A227",
+        "pants": "#262A36",
+        "shoes": "#111114",
+        "skin": "#EDB894",
+        "build": 1.0
+      },
+      "voice": {
+        "edge": "de-DE-KillianNeural",
+        "piper_model": "models/voices/de-karlsson-low.onnx",
+        "pitch": 0.0,
+        "tempo": 0.9
+      }
+    }
+  },
+  "shots": [
+    {
+      "set": "bridge",
+      "set_args": {
+        "portal": "off",
+        "px": 820,
+        "rx": 230,
+        "ry": 360
+      },
+      "camera": "push",
+      "hand": {
+        "prop": "bottle",
+        "data": {
+          "label": "PFAND\n0,25 €"
+        }
+      },
+      "cast": [
+        {
+          "id": "kalle",
+          "x": 0.3,
+          "expr": "sly"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "whoosh/soft",
+          "at": 0.0,
+          "gain": 0.5
+        }
+      ],
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Erste Nacht unter der Brücke – und der Opa baut ein Portal aus Pfandflaschen?!",
+          "emotion": "shocked",
+          "punch": true
+        },
+        {
+          "who": "kalle",
+          "text": "Zweitausend Flaschen à fünfundzwanzig Cent. Fünfhundert Euro reine Physik, Junge.",
+          "emotion": "sly"
+        }
+      ]
+    },
+    {
+      "set": "bridge",
+      "set_args": {
+        "portal": "off",
+        "px": 820,
+        "rx": 230,
+        "ry": 360
+      },
+      "camera": "pull",
+      "hand": {
+        "prop": "bottle",
+        "data": {
+          "label": "PFAND\n0,25 €"
+        }
+      },
+      "cast": [
+        {
+          "id": "kalle",
+          "x": 0.29,
+          "expr": "neutral"
+        },
+        {
+          "id": "benni",
+          "x": 0.76,
+          "expr": "worried",
+          "flip": true
+        }
+      ],
+      "sfx": [
+        {
+          "id": "step/tile",
+          "at": 0.1,
+          "gain": 0.5
+        }
+      ],
+      "lines": [
+        {
+          "who": "benni",
+          "text": "Kalle! Letztes Mal hast du den Pfandautomaten in eine andere Dimension geschickt!",
+          "emotion": "nervous",
+          "punch": true
+        },
+        {
+          "who": "kalle",
+          "text": "Und? Da drüben gibt's einen Euro Pfand. Wir sind die Dummen, Benni.",
+          "emotion": "calm",
+          "expr": {
+            "kalle": "sly"
+          }
+        }
+      ]
+    },
+    {
+      "set": "bridge",
+      "set_args": {
+        "portal": "anim",
+        "px": 605,
+        "rx": 260,
+        "ry": 380
+      },
+      "camera": "crash",
+      "hand": {
+        "prop": "bottle",
+        "data": {
+          "label": "PFAND\n0,25 €"
+        }
+      },
+      "cast": [
+        {
+          "id": "kalle",
+          "x": 0.22,
+          "expr": "shocked"
+        },
+        {
+          "id": "benni",
+          "x": 0.8,
+          "expr": "shocked",
+          "flip": true
+        }
+      ],
+      "sfx": [
+        {
+          "id": "sting/reveal",
+          "line": 0,
+          "at": 0.0,
+          "gain": 0.8,
+          "shake": true
+        },
+        {
+          "id": "rise/tension",
+          "at": 0.3,
+          "gain": 0.5
+        }
+      ],
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Dann geht das Ding wirklich an.",
+          "emotion": "shocked",
+          "punch": true
+        },
+        {
+          "who": "benni",
+          "text": "Kalle! Da kommt was raus!",
+          "emotion": "shocked"
+        }
+      ]
+    },
+    {
+      "set": "bridge",
+      "set_args": {
+        "portal": "anim",
+        "px": 605,
+        "rx": 260,
+        "ry": 380
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "anzugkalle",
+          "x": 0.5,
+          "expr": "happy"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "whoosh/soft",
+          "at": 0.0,
+          "gain": 0.7
+        }
+      ],
+      "lines": [
+        {
+          "who": "anzugkalle",
+          "text": "Guten Abend. Ich bin Kalle – aus der Dimension mit Steuererklärung.",
+          "emotion": "calm"
+        },
+        {
+          "who": "kalle",
+          "text": "Widerlich.",
+          "emotion": "angry",
+          "punch": true
+        }
+      ]
+    },
+    {
+      "set": "bridge",
+      "set_args": {
+        "portal": "anim",
+        "px": 605,
+        "rx": 260,
+        "ry": 380
+      },
+      "camera": "pull",
+      "hand": {
+        "prop": "bottle",
+        "data": {
+          "label": "PFAND\n0,25 €"
+        }
+      },
+      "cast": [
+        {
+          "id": "benni",
+          "x": 0.16,
+          "expr": "worried"
+        },
+        {
+          "id": "anzugkalle",
+          "x": 0.84,
+          "expr": "sly",
+          "flip": true
+        }
+      ],
+      "lines": [
+        {
+          "who": "anzugkalle",
+          "text": "Einer darf mit. Eigene Wohnung, warmes Wasser. Aber zurück kommt keiner.",
+          "emotion": "sly"
+        },
+        {
+          "who": "benni",
+          "text": "Ich … ich hab Angst vor Wohnungen.",
+          "emotion": "nervous",
+          "expr": {
+            "benni": "sad"
+          }
+        },
+        {
+          "who": "kalle",
+          "text": "Junge, entscheide dich! Das Portal hält nur noch zehn Sekunden!",
+          "emotion": "nervous"
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "question": "GEHST DU DURCHS PORTAL?",
+    "a": "WOHNUNG",
+    "b": "BRÜCKE",
+    "or": "ODER",
+    "cta": "Teil 2: Was ist hinter dem Portal?",
+    "say": "Gehst du durch? A oder B? Schreib's in die Kommentare!",
+    "emotion": "excited"
+  }
+}
