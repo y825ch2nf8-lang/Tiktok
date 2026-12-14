@@ -3,7 +3,8 @@
 
     python3 tools/figure_styles.py [--out output/figuren_vorlagen]
 
-Stile: A Cartoon Pro (Cel-Shading) · B Knete/3D-Toy · C Anime/Webtoon · D Sticker-Meme.
+Stile: A Cartoon Pro (Cel-Shading) · B Knete/3D-Toy · C Anime/Webtoon · D Sticker-Meme · E Story-Illustration
+(+ 9:16-Format-Vorschau mit Kassenbon-Tracker).
 Figuren: Opa Kalle, Benni, Jana, Oma Gerda – gleiche Farben/Merkmale wie in den Serien, nur neu gezeichnet.
 Keine Bilder von außen, keine KI: frei nutzbar, eigenes Design.
 """
@@ -202,6 +203,10 @@ STYLES = {
               mode="flat", line="#141018", lw=9, eye="sticker",
               head=(320, 168, 166), torso=(492, 770, 250, 236), arm=(60, 36), leg=(76, 905), shoe=(124, 60),
               bg=("#FFE45C", "#FFB627"), deco="burst"),
+    "E": dict(name="Story-Illustration", sub="Erwachsene Proportionen, klare Outlines, echte Kulisse – Look der großen „Stell dir vor“-Storys",
+              mode="cel", line="#1E1A1C", lw=4.5, shade_k=10, shadow_f=0.86, eye="story",
+              head=(184, 66, 80), torso=(262, 552, 186, 164), arm=(37, 20), leg=(46, 905), shoe=(80, 35),
+              bg=("#4FA8F0", "#CFEAFF"), deco="street"),
 }
 
 CHARS = [
@@ -324,10 +329,10 @@ def figure(pt: Painter, c: dict, st: dict, cx: float = CW / 2):
         tag = rrect(cx + wt * 0.08, t + (b - t) * 0.22, cx + wt * 0.36, t + (b - t) * 0.36, 8)
         pt.part(tag, "#FFFFFF", shade=False)
         if not isinstance(pt, Collector):
-            f = skia.Font(skia.Typeface(FONT, skia.FontStyle.Bold()), (b - t) * 0.075)
+            f = skia.Font(skia.Typeface(FONT, skia.FontStyle.Bold()), min((b - t) * 0.075, wt * 0.28 * 0.27))
             w = f.measureText(c.get("tag", ""))
             tb_ = tag.getBounds()
-            pt.cv.drawString(c.get("tag", ""), tb_.centerX() - w / 2, tb_.centerY() + (b - t) * 0.027, f,
+            pt.cv.drawString(c.get("tag", ""), tb_.centerX() - w / 2, tb_.centerY() + f.getSize() * 0.36, f,
                              skia.Paint(AntiAlias=True, Color=col("#2B2B33")))
         pt.line(smooth([(cx, t + 20), (cx, t + (b - t) * 0.35)], closed=False), dark(c["top_c"], 0.55), 3)
     elif c["top"] == "cardigan":
@@ -531,8 +536,11 @@ def face(pt, c, st, cx, hy, rx, ry):
         pt.line(smooth([(cx + 3, hy + ry * 0.42), (cx + 7, hy + ry * 0.52), (cx, hy + ry * 0.54)], closed=False), dark(c["skin"], 0.7), 2.5)
     elif kind == "sticker":
         pt.line(smooth([(cx - 8, hy + ry * 0.34), (cx + 6, hy + ry * 0.38), (cx - 4, hy + ry * 0.42)], closed=False), st["line"], 5)
+    elif kind == "story":
+        pt.line(smooth([(cx + rx * 0.02, ey + ry * 0.06), (cx + rx * 0.12, hy + ry * 0.34), (cx + rx * 0.06, hy + ry * 0.4),
+                        (cx - rx * 0.06, hy + ry * 0.39)], closed=False), dark(c["skin"], 0.55), 3.2)
     # Wangen
-    if kind != "sticker" or expr == "happy":
+    if (kind != "sticker" or expr == "happy") and kind != "story":
         for s in (-1, 1):
             pt.fill(oval(cx + s * rx * 0.58, hy + ry * (0.36 if kind != "anime" else 0.5), rx * 0.17, ry * 0.08), "#FF6F8A", 70, blur(8))
     if c.get("old") and kind != "sticker":
@@ -544,7 +552,7 @@ def face(pt, c, st, cx, hy, rx, ry):
     if not c.get("beard"):
         kinds = {"shocked": "o", "happy": "smile", "smug": "smug", "sly": "smirk"}
         my = hy + ry * (0.58 if kind != "anime" else 0.74)
-        mouth(pt, kinds[expr], cx, my, rx * {"sticker": 0.42, "anime": 0.26}.get(kind, 0.34), st, c)
+        mouth(pt, kinds[expr], cx, my, rx * {"sticker": 0.42, "anime": 0.26, "story": 0.36}.get(kind, 0.34), st, c)
 
 
 def eye(pt, kind, expr, x, y, rx, s, c, st):
@@ -576,6 +584,29 @@ def eye(pt, kind, expr, x, y, rx, s, c, st):
         if expr in ("sly", "smug"):
             lid = op(oval(x, y, r * 1.02, r * 1.1), rrect(x - r * 2, y - r * 2, x + r * 2, y - r * 0.1, 0), INTER)
             pt.part(lid, c["skin"])
+        return
+    if kind == "story":
+        w, h = rx * 0.17, rx * 0.11
+        if expr == "happy":
+            pt.line(smooth([(x - w, y + h * 0.4), (x, y - h * 0.7), (x + w, y + h * 0.4)], closed=False), line, 4)
+            return
+        if expr == "shocked":
+            w, h = w * 1.05, h * 1.6
+        white = smooth([(x - w, y + h * 0.1), (x - w * 0.45, y - h * 0.95), (x + w * 0.5, y - h), (x + w, y - h * 0.05),
+                        (x + w * 0.45, y + h * 0.85), (x - w * 0.5, y + h * 0.8)])
+        pt.fill(white, "#FFFFFF")
+        pt.cv.save()
+        pt.cv.clipPath(white, doAntiAlias=True)
+        ir = h * (0.62 if expr == "shocked" else 0.95)
+        lx = x + s * -w * 0.12
+        pt.fill(oval(lx, y + h * 0.05, ir, ir), dark(iris, 0.55))
+        pt.fill(oval(lx, y + h * 0.05, ir * 0.55, ir * 0.55), "#0E0A0C")
+        pt.fill(oval(lx - ir * 0.35, y - ir * 0.35, ir * 0.28, ir * 0.28), "#FFFFFF")
+        if expr in ("sly", "smug"):
+            pt.fill(rrect(x - w * 2, y - h * 2, x + w * 2, y - h * 0.1, 0), c["skin"])
+        pt.cv.restore()
+        lid_y = y - h * (0.1 if expr in ("sly", "smug") else 0.95)
+        pt.line(smooth([(x - w * 1.15, y + h * 0.15), (x - w * 0.3, lid_y), (x + w * 0.6, lid_y), (x + w * 1.1, y - h * 0.1)], closed=False), line, 4)
         return
     if kind == "anime":
         w, h = rx * 0.2, rx * 0.26
@@ -631,20 +662,22 @@ def brows(pt, kind, expr, cx, ey, ex, rx, ry, c, st):
     bc = dark(c["hair_c"], 0.55) if c["hair_c"] not in ("#F1F0EA", "#D2D2DA") else "#9A9AA6"
     if c["id"] == "kalle":
         bc = "#E4E4E0" if st["mode"] != "flat" else "#FFFFFF"
-    w = {"cartoon": 9, "clay": 9, "anime": 5, "sticker": 12}[kind] * (1.6 if c["id"] == "kalle" else 1)
+    w = {"cartoon": 9, "clay": 9, "anime": 5, "sticker": 12, "story": 6.5}[kind] * (1.6 if c["id"] == "kalle" else 1)
     bw = rx * 0.2
-    top = ey - rx * (0.3 if kind != "anime" else 0.36)
+    top = ey - rx * {"anime": 0.36, "story": 0.26}.get(kind, 0.3)
+    if kind == "story":
+        bc = dark(bc, 0.8) if c["id"] != "kalle" else bc
+    k = 0.5 if kind == "story" else 1.0          # Versatz in px an kleinere Köpfe anpassen
     for s in (-1, 1):
         x = cx + s * ex
         if expr == "shocked":
-            p = [(x - bw, top - 6), (x, top - 26), (x + bw, top - 6)]
+            p = [(x - bw, top - 6 * k), (x, top - 26 * k), (x + bw, top - 6 * k)]
         elif expr == "happy":
-            p = [(x - bw, top - 2), (x, top - 14), (x + bw, top - 4)]
+            p = [(x - bw, top - 2 * k), (x, top - 14 * k), (x + bw, top - 4 * k)]
         elif expr == "sly":
-            p = [(x - bw, top + (14 if s < 0 else -16)), (x, top - (2 if s < 0 else 22)), (x + bw, top + (0 if s < 0 else -6))]
-            p = p if s > 0 else [(q[0], q[1]) for q in p]
+            p = [(x - bw, top + (14 if s < 0 else -16) * k), (x, top - (2 if s < 0 else 22) * k), (x + bw, top + (0 if s < 0 else -6) * k)]
         else:  # smug
-            p = [(x - bw, top + (8 if s > 0 else -2)), (x, top - 4), (x + bw, top + (8 if s < 0 else -2))]
+            p = [(x - bw, top + (8 if s > 0 else -2) * k), (x, top - 4 * k), (x + bw, top + (8 if s < 0 else -2) * k)]
         pt.line(smooth(p, closed=False), bc if kind != "sticker" else st["line"], w)
         if st["lw"] and kind in ("cartoon",) and c["id"] == "kalle":
             pt.line(smooth(p, closed=False), st["line"], 2.5, 120)
@@ -710,6 +743,8 @@ def background(cv, st, W, H):
         for k in range(-20, 60):
             x = k * 70
             cv.drawLine(x, 0, x + 500, H, skia.Paint(AntiAlias=True, Color=skia.Color(255, 255, 255, 45), StrokeWidth=6))
+    elif d == "street":
+        street(cv, W, H, 170 + 905, 1.0)
     elif d == "burst":
         cx, cy = W / 2, H * 0.55
         for k in range(36):
@@ -718,6 +753,148 @@ def background(cv, st, W, H):
             p = poly([(cx, cy), (cx + math.cos(a1) * 3000, cy + math.sin(a1) * 3000), (cx + math.cos(a2) * 3000, cy + math.sin(a2) * 3000)])
             if k % 2 == 0:
                 cv.drawPath(p, skia.Paint(AntiAlias=True, Color=skia.Color(255, 255, 255, 70)))
+
+
+def _ln(cv, path, w=3.0, h="#1E1A1C"):
+    cv.drawPath(path, skia.Paint(AntiAlias=True, Color=col(h), Style=skia.Paint.kStroke_Style, StrokeWidth=w,
+                                 StrokeJoin=skia.Paint.kRound_Join, StrokeCap=skia.Paint.kRound_Cap))
+
+
+def _part(cv, path, h, w=3.0, shade=0.88):
+    """Kulissen-Teil: Fläche + leichte Schattenkante unten rechts + Outline."""
+    cv.drawPath(path, skia.Paint(AntiAlias=True, Color=col(h)))
+    sh = op(path, moved(path, -7, -9), DIFF)
+    cv.drawPath(sh, skia.Paint(AntiAlias=True, Color=col(dark(h, shade))))
+    _ln(cv, path, w)
+
+
+def _crown(cx, cy, r):
+    u = oval(cx, cy, r, r * 0.92)
+    for dx, dy, f in ((-0.7, 0.25, 0.62), (0.72, 0.2, 0.6), (-0.35, -0.55, 0.6), (0.4, -0.5, 0.58), (0.0, 0.45, 0.62)):
+        u = op(u, oval(cx + dx * r, cy + dy * r, r * f, r * f), UNION)
+    return u
+
+
+def street(cv, W, H, floor, scale=1.0, seed=0):
+    """Deutsche Wohnstraße am Tag: Himmel, Wolken, Reihenhäuser, Bäume, Hecke, Gehweg, Rasen."""
+    k = scale
+    sh = skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, floor)], [col("#3E9BEA"), col("#BFE3FF")])
+    cv.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Shader=sh))
+    for (x, y, r) in (((0.06, 0.2, 60), (0.95, 0.24, 75)) if seed == 0 else ((0.72, 0.1, 80), (0.98, 0.2, 60))):
+        cl = _crown(W * x, H * y, r * k)
+        cv.drawPath(cl, skia.Paint(AntiAlias=True, Color=col("#FFFFFF", 240)))
+    base = floor - 120 * k                                      # Grundlinie Häuser
+    houses = [("#F3E3C3", "#B4472F"), ("#CFE0EA", "#5A5F6E"), ("#F6D3B5", "#8A3B2A"), ("#E7E9D6", "#B4472F"), ("#DCCDEB", "#5A5F6E")]
+    hw = 330 * k
+    x = -60 * k + (seed * 97) % 120
+    i = seed
+    while x < W:
+        wall, roof = houses[i % len(houses)]
+        hh = (250 + (i * 37) % 70) * k
+        body = rrect(x, base - hh, x + hw, base, 0)
+        _part(cv, body, wall)
+        rf = poly([(x - 18 * k, base - hh + 4), (x + hw / 2, base - hh - 120 * k), (x + hw + 18 * k, base - hh + 4)])
+        _part(cv, rf, roof)
+        for wx in (0.18, 0.62):                                   # Fenster
+            for wy in (0.18, 0.55):
+                if wx == 0.62 and wy == 0.55:
+                    continue
+                win = rrect(x + hw * wx, base - hh + hh * wy, x + hw * wx + 70 * k, base - hh + hh * wy + 62 * k, 4)
+                cv.drawPath(win, skia.Paint(AntiAlias=True, Color=col("#9ED2F2")))
+                cv.drawPath(op(win, moved(win, 14 * k, 14 * k), DIFF), skia.Paint(AntiAlias=True, Color=col("#DFF2FF")))
+                _ln(cv, win, 3)
+        door = rrect(x + hw * 0.64, base - 118 * k, x + hw * 0.64 + 62 * k, base, 6)
+        _part(cv, door, ["#C0392B", "#2E6DA4", "#3B7D4A"][i % 3])
+        x += hw + 26 * k
+        i += 1
+    for (tx, r, c_) in ((0.1, 120, "#6DBE45"), (0.86, 135, "#E2632B"), (0.52, 100, "#79C64F")):   # Bäume
+        X = W * tx + ((seed * 53) % 60 - 30) * k
+        trunk = rrect(X - 16 * k, base - 260 * k, X + 16 * k, base + 10 * k, 8)
+        _part(cv, trunk, "#7A4B2C")
+        _part(cv, _crown(X, base - 300 * k, r * k), c_, 3.5, 0.8)
+    hedge = rrect(-20, base - 55 * k, W + 20, base + 20 * k, 30 * k)
+    _part(cv, hedge, "#4E9A3A", 3.5, 0.78)
+    _part(cv, rrect(-20, base + 10 * k, W + 20, floor - 40 * k, 0), "#7CC84A", 3, 0.9)      # Vorgarten
+    walk = rrect(-20, floor - 40 * k, W + 20, floor + 95 * k, 0)                           # Gehweg
+    _part(cv, walk, "#E4D7BE", 3, 0.92)
+    for gx in range(-1, int(W / (190 * k)) + 2):
+        X = gx * 190 * k + (seed * 41) % 90
+        _ln(cv, smooth([(X, floor - 40 * k), (X - 60 * k, floor + 95 * k)], closed=False), 2.5, dark("#E4D7BE", 0.75))
+    _part(cv, rrect(-20, floor + 95 * k, W + 20, floor + 118 * k, 0), "#B9B2A6", 3)        # Bordstein
+    _part(cv, rrect(-20, floor + 118 * k, W + 20, H + 20, 0), "#6F6E73", 3, 0.95)        # Straße
+
+
+def bon_tracker(cv, x, y, w, amount, items, clock):
+    """Eigener Gebots-Tracker im Kassenbon-Look (Kaufhallen-Universum)."""
+    lines = 3 + len(items)
+    h = 150 + 46 * len(items) + 120
+    p = skia.Path()
+    p.moveTo(x, y)
+    p.lineTo(x + w, y)
+    p.lineTo(x + w, y + h)
+    n = 14
+    for k in range(n, 0, -1):                                   # Zackenrand unten
+        p.lineTo(x + w * (k - 0.5) / n, y + h + 14)
+        p.lineTo(x + w * (k - 1) / n, y + h)
+    p.close()
+    cv.drawPath(moved(p, 8, 10), skia.Paint(AntiAlias=True, Color=skia.Color(0, 0, 0, 70), MaskFilter=blur(8)))
+    cv.drawPath(p, skia.Paint(AntiAlias=True, Color=col("#FBF8F0")))
+    _ln(cv, p, 4)
+    text(cv, "HÖCHSTGEBOT", x + w / 2, y + 44, 30, "#C62828", "black")
+    _ln(cv, smooth([(x + 20, y + 62), (x + w - 20, y + 62)], closed=False), 2.5, "#9A948A")
+    text(cv, amount, x + w / 2, y + 128, 64, "#141014", "black")
+    yy = y + 150
+    for it in items:
+        cv.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(x + 22, yy + 4, x + w - 22, yy + 40), 8, 8),
+                     skia.Paint(AntiAlias=True, Color=col("#FFD43B")))
+        text(cv, "+ " + it, x + w / 2, yy + 32, 24, "#141014", "black")
+        yy += 46
+    _ln(cv, smooth([(x + 20, yy + 14), (x + w - 20, yy + 14)], closed=False), 2.5, "#9A948A")
+    text(cv, "LADENSCHLUSS IN", x + w / 2, yy + 50, 22, "#5A544C", "bold")
+    cv.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeLTRB(x + 40, yy + 62, x + w - 40, yy + 112), 10, 10),
+                 skia.Paint(AntiAlias=True, Color=col("#1E2A44")))
+    text(cv, clock, x + w / 2, yy + 102, 40, "#FFFFFF", "black")
+
+
+def caption(cv, words, cx, y, size, hl=(), max_w=None):
+    """Untertitel-Look: Versalien, weiß mit schwarzer Kontur, Schlüsselwort gelb (passt sich der Breite an)."""
+    f = skia.Font(skia.Typeface(FONT, skia.FontStyle(900, 5, skia.FontStyle.kUpright_Slant)), size)
+    sp = f.measureText(" ")
+    ws = [f.measureText(w) for w in words]
+    total = sum(ws) + sp * (len(words) - 1)
+    if max_w and total > max_w:
+        return caption(cv, words, cx, y, size * max_w / total, hl)
+    x = cx - (sum(ws) + sp * (len(words) - 1)) / 2
+    for w, wd in zip(words, ws):
+        stroke = skia.Paint(AntiAlias=True, Color=col("#000000"), Style=skia.Paint.kStroke_Style, StrokeWidth=size * 0.2,
+                            StrokeJoin=skia.Paint.kRound_Join)
+        cv.drawString(w, x, y, f, stroke)
+        cv.drawString(w, x, y, f, skia.Paint(AntiAlias=True, Color=col("#FFD400" if w in hl else "#FFFFFF")))
+        x += wd + sp
+
+
+def format_preview(out: Path) -> Path:
+    """9:16-Standbild: so sähe ein Video im Stil E aus (eigene Figuren, eigener Tracker)."""
+    st = STYLES["E"]
+    W, H = 1080, 1920
+    surf = skia.Surface(W, H)
+    with surf as cv:
+        floor = 1560
+        street(cv, W, H, floor, 1.25, seed=1)
+        cast = [(dict(CHARS[1], pose={"l": "cheek", "r": "cheek"}), 330, 1.18), (CHARS[0], 770, 1.26)]
+        for c, x, sc in cast:
+            cv.save()
+            cv.translate(x - CW / 2 * sc, floor - 905 * sc + 40)
+            cv.scale(sc, sc)
+            figure(Painter(cv, st), c, st)
+            cv.restore()
+        bon_tracker(cv, 56, 200, 360, "40.000 €", ["DER EINKAUFSWAGEN"], "00:46:23")
+        caption(cv, ["FÜR", "DEINEN", "PFANDBON?"], W / 2, 1180, 84, hl=("PFANDBON?",), max_w=W * 0.78)
+        # Sicherheitszonen-Hinweis klein unten
+        text(cv, "Vorschau Stil E · eigene Figuren, eigener Kassenbon-Tracker", W / 2, H - 60, 26, "#FFFFFF", "bold", a=200)
+    p = out / "stil_E_format_vorschau.png"
+    surf.makeImageSnapshot().save(str(p), skia.kPNG)
+    return p
 
 
 def text(cv, s, x, y, size, h="#1A1420", weight="black", center=True, a=255):
@@ -777,13 +954,15 @@ def overview(paths, out: Path) -> Path:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", default="output/figuren_vorlagen")
-    ap.add_argument("--only", default="ABCD")
+    ap.add_argument("--only", default="ABCDE")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     paths = [sheet(k, out) for k in a.only]
-    if len(paths) == 4:
-        paths.insert(0, overview(paths, out))
+    if a.only.startswith("ABCD"):
+        paths.insert(0, overview(paths[:4], out))
+    if "E" in a.only:
+        paths.append(format_preview(out))
     for p in paths:
         print(p)
     return 0
