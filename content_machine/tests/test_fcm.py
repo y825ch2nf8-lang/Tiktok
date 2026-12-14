@@ -425,3 +425,17 @@ def test_story_style_e_frame_tracker_and_line_changes():
     box = (slice(220, 420), slice(60, 380))                     # Tracker-Ecke: erst leer, dann Kassenbon (hell)
     assert f1[box].mean() > f0[box].mean() + 40
     assert r.talking(plan["shots"][0], "f", 0.5)                # Lippen der zitierten Figur bewegen sich
+
+
+def test_story_check_scores_loop_format_without_poll():
+    """Schleifen-Folge (kein Umfrage-Bild): letzte Zeile = Anfang der ersten + Kommentar-Frage zählt als Dilemma."""
+    from fcm.story.check import analyze_story
+    line = lambda t: {"who": "ich", "text": t, "emotion": "sly"}
+    story = {"title": "POV: In dieser Stadt sagt jeder dasselbe – außer dir", "part": 1, "loop": True,
+             "comment_prompt": "Welchen Satz sagt bei euch JEDER? 😅",
+             "shots": [{"camera": "push", "lines": [line("In dieser Stadt sagt jeder dasselbe … außer–")]},
+                       {"camera": "push", "lines": [line("Mahlzeit!")]},
+                       {"camera": "push", "lines": [line("In dieser Stadt sagt jeder dasselbe … außer–")]}]}
+    assert analyze_story(story)["points"]["dilemma"] == 15
+    story["shots"][-1]["lines"][0]["text"] = "Tschüss!"
+    assert analyze_story(story)["points"]["dilemma"] == 5

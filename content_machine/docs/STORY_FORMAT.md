@@ -8,6 +8,7 @@ Beispiel: `examples/story_kasse.json`.
 | Feld | Bedeutung |
 |---|---|
 | `title` | Hook, erscheint 3 s als Titelkarte, auch in `caption.txt` |
+| `loop`, `comment_prompt` | Schleifen-Folge ohne Umfrage-Bild: letzte Zeile = Anfang der ersten (gleicher Take), die Kommentar-Frage landet in der Caption (und als angepinnter Kommentar). Story-Check bewertet das statt der Umfrage. |
 | `title_y` | Höhe der Titelkarte als Anteil der Bildhöhe (Standard 0.17); tiefer setzen (z. B. 0.40), wenn sie im ersten Bild ein Gesicht verdeckt |
 | `part` | Teil-Nummer (Chip „TEIL N“ + Caption) |
 | `hashtags` | Liste für die Caption |

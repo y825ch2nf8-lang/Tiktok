@@ -622,7 +622,8 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
     render_video(plan, plan_path, audio_path, video, crf=23 if fast else 19, preset="veryfast" if fast else "medium")
     run(["ffmpeg", "-y", "-v", "error", "-ss", "1.2", "-i", video, "-frames:v", "1", "-q:v", "3", out / "cover.jpg"])
     tags = story.get("hashtags", ["#pov", "#storytime", "#fyp"])
-    caption = f"{title}" + (f" (Teil {story['part']})" if story.get("part") else "") + "\n" + " ".join(tags)
+    caption = (f"{title}" + (f" (Teil {story['part']})" if story.get("part") else "")
+               + (f" {story['comment_prompt']}" if story.get("comment_prompt") else "") + "\n" + " ".join(tags))
     (out / "caption.txt").write_text(caption + "\n", encoding="utf-8")
     shutil.copy(story_path, out / "story.json")
     if not keep_work:

@@ -1,30 +1,38 @@
 {
-  "title": "In dieser Stadt geht jeder feiern … außer mir",
+  "title": "POV: In dieser Stadt sagt jeder dasselbe – außer dir",
+  "format": "dialog",
+  "style": "E",
   "series": "In dieser Stadt",
   "part": 1,
+  "loop": true,
+  "comment_prompt": "Welchen Satz sagt bei euch JEDER? 😅",
   "hashtags": [
     "#inthistown",
-    "#husshusshuss",
-    "#pov",
-    "#supermarkt",
-    "#weihnachten"
+    "#indieserstadt",
+    "#plottwist",
+    "#animation",
+    "#storytime"
   ],
-  "music": "upbeat",
   "music_stop_on_punch": true,
-  "pov_look": {
-    "skin": "#F2C29B",
-    "sleeve": "#3C6E9E"
-  },
+  "ambience": [
+    "city/distant"
+  ],
   "characters": {
     "ich": {
       "name": "Du",
-      "pov": true,
       "color": "#FFFFFF",
+      "figure": {
+        "skin": "#EDC09A",
+        "hair": "short",
+        "hair_c": "#3A2A20",
+        "iris": "#4A6A8A",
+        "top": "hoodie",
+        "top_c": "#3F7FD0",
+        "top2": "#F2F2F2",
+        "pants_c": "#2E3446",
+        "shoe_c": "#F2F2F2"
+      },
       "voice": {
-        "edge": "de-DE-KillianNeural",
-        "piper_model": "models/voices/de-thorsten-low.onnx",
-        "pitch": -1.2,
-        "tempo": 0.98,
         "elevenlabs": {
           "voice_id": "Fftx7E5hQ0N8c7dfdNpd",
           "name": "Erik Johannsen",
@@ -32,520 +40,477 @@
         }
       }
     },
-    "jana": {
-      "name": "Jana",
-      "color": "#FFD43B",
-      "look": {
-        "hair": "ponytail",
-        "hair_color": "#8A4B2A",
-        "top": "uniform",
-        "top_color": "#D8413A",
-        "accent": "#F6C440",
-        "name_tag": "JANA",
-        "skin": "#F4C7A1"
-      },
-      "voice": {
-        "edge": "de-DE-KatjaNeural",
-        "piper_model": "models/voices/de-kerstin-low.onnx",
-        "pitch": 0,
-        "tempo": 1.06,
-        "elevenlabs": {
-          "voice_id": "Hd5gIq4mVkoFXV4qmsRZ",
-          "name": "Lotte - Cheeky and Spirited",
-          "model": "eleven_v4"
-        }
+    "krueger": {
+      "name": "Herr Krüger",
+      "color": "#FFD966",
+      "figure": {
+        "skin": "#F0C3A0",
+        "hair": "bald",
+        "hair_c": "#BFBFC4",
+        "iris": "#5A6A7A",
+        "top": "cardigan",
+        "top_c": "#9C6B3E",
+        "top2": "#EFE4CF",
+        "pants_c": "#5A5248",
+        "shoe_c": "#3A2A22",
+        "mustache": true,
+        "mustache_c": "#D8D8DC",
+        "old": true
       }
     },
-    "gerda": {
-      "name": "Oma Gerda",
+    "sandra": {
+      "name": "Sandra",
       "color": "#9EE6FF",
-      "look": {
-        "hair": "bun",
-        "hair_color": "#C9C9CF",
-        "top": "cardigan",
-        "top_color": "#7C9A6A",
-        "accent": "#E9DCC4",
-        "glasses": "round",
-        "glasses_color": "#8A5A2A",
+      "figure": {
+        "skin": "#E8B48C",
+        "hair": "ponytail",
+        "hair_c": "#2A1E18",
+        "iris": "#6A4A2A",
+        "top": "uniform",
+        "top_c": "#3B5BA0",
+        "top2": "#F2C230",
+        "pants_c": "#2B3550",
+        "shoe_c": "#2A2A2A",
+        "tag": "PAKET"
+      }
+    },
+    "fahrer": {
+      "name": "Busfahrer",
+      "color": "#B6F0A8",
+      "figure": {
+        "skin": "#C98E66",
+        "hair": "hat",
+        "hair_c": "#2A2A2A",
+        "hat_c": "#2E3446",
+        "iris": "#3A2A20",
+        "top": "uniform",
+        "top_c": "#5B6B7A",
+        "top2": "#E2E6EA",
+        "pants_c": "#2E3446",
+        "shoe_c": "#1E1E24",
+        "mustache": true,
+        "tag": "LINIE 7"
+      }
+    },
+    "doris": {
+      "name": "Doris",
+      "color": "#FFB3D1",
+      "figure": {
         "skin": "#F2C7A8",
-        "build": 0.9
-      },
-      "voice": {
-        "edge": "de-DE-SeraphinaMultilingualNeural",
-        "edge_rate": "-6%",
-        "piper_model": "models/voices/de-ramona-low.onnx",
-        "pitch": -1.0,
-        "tempo": 0.93,
-        "elevenlabs": {
-          "voice_id": "lJsTszeSyrYhIQNECkbn",
-          "name": "Noergel / Grumpy Greta",
-          "model": "eleven_v4"
-        }
+        "hair": "bun",
+        "hair_c": "#D2D2DA",
+        "glasses": true,
+        "iris": "#6A8FA8",
+        "top": "coat",
+        "top_c": "#B0507A",
+        "top2": "#F1E6CF",
+        "pants_c": "#5A4A48",
+        "shoe_c": "#3A2A2A",
+        "skirt": true,
+        "old": true
       }
     }
   },
   "shots": [
     {
-      "set": "aisle",
+      "set": "street",
       "camera": "push",
-      "hand": {
-        "prop": "phone",
-        "data": {
-          "label": "PARTY?",
-          "screen": "#FF9EC7"
-        }
-      },
-      "lines": [
-        {
-          "who": "ich",
-          "text": "In dieser Stadt geht jeder auf die Weihnachtsfeier …",
-          "emotion": "calm"
-        },
-        {
-          "who": "ich",
-          "text": "Außer mir.",
-          "emotion": "sad",
-          "punch": true
-        },
-        {
-          "who": "ich",
-          "text": "Ich trainiere.",
-          "emotion": "sly"
-        }
-      ],
-      "sfx": [
-        {
-          "id": "phone/vibrate",
-          "at": 0.1,
-          "gain": 0.6
-        },
-        {
-          "id": "record/scratch",
-          "line": 1,
-          "at": 0.0,
-          "gain": 0.55,
-          "shake": true
-        }
-      ]
-    },
-    {
-      "set": "aisle",
-      "camera": "crash",
-      "hand": {
-        "prop": "bottle",
-        "data": {
-          "label": "HANTEL\n0,25 €",
-          "cap": "#D8413A"
-        }
-      },
-      "lines": [
-        {
-          "who": "ich",
-          "text": "Montag: Pfandflaschen stemmen.",
-          "emotion": "angry"
-        },
-        {
-          "who": "ich",
-          "text": "Huss. Huss. Huss.",
-          "emotion": "nervous"
-        }
-      ],
-      "sfx": [
-        {
-          "id": "dumbbell/grab",
-          "at": 0.15,
-          "gain": 0.55
-        },
-        {
-          "id": "breath/pant",
-          "line": 1,
-          "at": 0.02,
-          "gain": 0.55
-        },
-        {
-          "id": "dumbbell/place",
-          "line": 1,
-          "at": 0.05,
-          "gain": 0.45,
-          "shake": true
-        },
-        {
-          "id": "dumbbell/place",
-          "line": 1,
-          "at": 0.45,
-          "gain": 0.45,
-          "shake": true
-        },
-        {
-          "id": "dumbbell/place",
-          "line": 1,
-          "at": 0.85,
-          "gain": 0.5,
-          "shake": true
-        }
-      ]
-    },
-    {
-      "set": "aisle",
-      "camera": "static",
       "cast": [
         {
-          "id": "jana",
-          "X": 0.0,
-          "z_from": 3.6,
-          "z_to": 0.95,
+          "id": "ich",
+          "x": 0.5,
+          "y": 2120,
+          "scale": 1.3,
+          "x_from": 0.38,
           "walk": true,
           "expr": "happy"
         }
       ],
+      "sfx": [
+        {
+          "id": "step/concrete",
+          "at": 0.2,
+          "gain": 0.35
+        }
+      ],
       "lines": [
         {
-          "who": "jana",
-          "text": "Kommst du heute Abend mit? Die ganze Stadt feiert!",
-          "emotion": "excited"
-        },
-        {
           "who": "ich",
-          "text": "Keine Zeit. Samstag ist Weihnachtseinkauf.",
-          "emotion": "angry",
-          "expr": {
-            "jana": "neutral"
+          "text": "In dieser Stadt sagt jeder immer dasselbe … außer–",
+          "emotion": "sly",
+          "keywords": [
+            "dasselbe"
+          ]
+        }
+      ]
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "seed": 1
+      },
+      "camera": "crash",
+      "cast": [
+        {
+          "id": "krueger",
+          "x": 0.62,
+          "y": 2150,
+          "scale": 1.9,
+          "expr": "happy",
+          "pose": {
+            "r": "wave"
           }
         },
         {
-          "who": "jana",
-          "text": "Du trainierst … für den Wocheneinkauf?!",
-          "emotion": "shocked",
-          "expr": {
-            "jana": "shocked"
-          },
+          "id": "ich",
+          "x": 0.16,
+          "y": 2520,
+          "scale": 2.3,
+          "back": true
+        }
+      ],
+      "sfx": [
+        {
+          "id": "sting/reveal",
+          "at": 0.0,
+          "gain": 0.6,
+          "shake": true
+        }
+      ],
+      "lines": [
+        {
+          "who": "krueger",
+          "text": "Mahlzeit!",
+          "emotion": "happy",
           "punch": true
         },
         {
           "who": "ich",
-          "text": "Huss. Huss. Huss.",
-          "emotion": "nervous"
-        }
-      ],
-      "sfx": [
-        {
-          "id": "step/tile",
-          "at": 0.1,
-          "gain": 0.4
-        },
-        {
-          "id": "step/tile",
-          "at": 0.55,
-          "gain": 0.45
-        },
-        {
-          "id": "step/tile",
-          "at": 1.0,
-          "gain": 0.5
-        },
-        {
-          "id": "breath/pant",
-          "line": 3,
-          "at": 0.02,
-          "gain": 0.55
-        },
-        {
-          "id": "dumbbell/place",
-          "line": 3,
-          "at": 0.05,
-          "gain": 0.45,
-          "shake": true
-        },
-        {
-          "id": "dumbbell/place",
-          "line": 3,
-          "at": 0.45,
-          "gain": 0.45,
-          "shake": true
-        },
-        {
-          "id": "dumbbell/place",
-          "line": 3,
-          "at": 0.85,
-          "gain": 0.5,
-          "shake": true
+          "text": "Es ist acht Uhr morgens.",
+          "emotion": "neutral"
         }
       ]
     },
     {
-      "set": "display",
+      "set": "street",
+      "set_args": {
+        "seed": 1
+      },
       "camera": "push",
-      "screen": [
-        {
-          "at": 0,
-          "text": "TRAININGSPLAN"
-        },
-        {
-          "at": 1.6,
-          "text": "DI.\nWagen-Sprint",
-          "flash": true
-        },
-        {
-          "at": 4.4,
-          "text": "MI.\nKleingeld in 3 s",
-          "flash": true
-        },
-        {
-          "at": 7.6,
-          "text": "DO.\nDer Blick",
-          "flash": true
-        },
-        {
-          "at": 11.0,
-          "text": "FR.\nParkplatz",
-          "flash": true
-        }
-      ],
-      "lines": [
-        {
-          "who": "ich",
-          "text": "Dienstag: Einkaufswagen-Sprint, rückwärts.",
-          "emotion": "calm",
-          "pause": 1.4
-        },
-        {
-          "who": "ich",
-          "text": "Mittwoch: Kleingeld abzählen in drei Sekunden.",
-          "emotion": "nervous"
-        },
-        {
-          "who": "ich",
-          "text": "Donnerstag: der Blick, der sagt: Ich hab nur ein Teil.",
-          "emotion": "sly"
-        },
-        {
-          "who": "ich",
-          "text": "Freitag: Schlafen im Auto. Auf dem Kundenparkplatz.",
-          "emotion": "whisper"
-        }
-      ],
-      "sfx": [
-        {
-          "id": "whistle/referee",
-          "at": 0.0,
-          "gain": 0.5
-        },
-        {
-          "id": "tyres/screech",
-          "line": 0,
-          "at": 1.5,
-          "gain": 0.4
-        },
-        {
-          "id": "countdown/beep",
-          "line": 1,
-          "at": 1.6,
-          "gain": 0.4
-        },
-        {
-          "id": "sting/reveal",
-          "line": 2,
-          "at": 1.3,
-          "gain": 0.6
-        },
-        {
-          "id": "car_door/slam",
-          "line": 3,
-          "at": 0.1,
-          "gain": 0.45
-        }
-      ]
-    },
-    {
-      "set": "checkout",
-      "camera": "crash",
       "cast": [
         {
-          "id": "jana",
+          "id": "krueger",
+          "x": 0.66,
+          "y": 2150,
+          "scale": 1.9,
+          "expr": "happy",
+          "pose": {
+            "r": "wave"
+          }
+        },
+        {
+          "id": "ich",
+          "x": 0.3,
+          "y": 2150,
+          "scale": 1.9,
           "expr": "neutral"
         }
       ],
-      "screen": [
+      "lines": [
         {
-          "at": 0,
-          "text": "SAMSTAG\n1 KASSE OFFEN"
+          "who": "krueger",
+          "text": "Mahlzeit!",
+          "emotion": "happy"
         },
         {
-          "at": 8.6,
-          "text": "KASSE 2\nÖFFNET!",
-          "flash": true
+          "who": "ich",
+          "text": "Ja … Mahlzeit.",
+          "emotion": "worried"
+        },
+        {
+          "who": "krueger",
+          "text": "Mahlzeit!",
+          "emotion": "happy"
+        }
+      ]
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "seed": 1
+      },
+      "camera": "crash",
+      "cast": [
+        {
+          "id": "ich",
+          "x": 0.5,
+          "y": 2300,
+          "scale": 2.4,
+          "expr": "shocked"
+        }
+      ],
+      "sfx": [
+        {
+          "id": "gasp/breath",
+          "line": 0,
+          "at": 0.0,
+          "gain": 0.7
         }
       ],
       "lines": [
         {
           "who": "ich",
-          "text": "Samstag. Eine Kasse offen. Die Schlange geht bis zum Gemüse.",
-          "emotion": "calm"
-        },
-        {
-          "who": "ich",
-          "text": "Vor mir nur eine Oma mit Rollator. Kein Gegner.",
-          "emotion": "sly"
-        },
-        {
-          "who": "jana",
-          "text": "Achtung! Kasse zwei macht auf!",
-          "emotion": "excited",
-          "expr": {
-            "jana": "happy"
-          }
-        },
-        {
-          "who": "ich",
-          "text": "In dieser Stadt rennt jetzt jeder los.",
-          "emotion": "excited"
-        },
-        {
-          "who": "ich",
-          "text": "Außer mir. Ich bin schon da.",
-          "emotion": "sly",
+          "text": "Er sagt es … GENAU gleich.",
+          "emotion": "shocked",
           "punch": true
-        }
-      ],
-      "sfx": [
-        {
-          "id": "bell/shop",
-          "line": 2,
-          "at": 0.0,
-          "gain": 0.6
-        },
-        {
-          "id": "crowd/cheer",
-          "line": 3,
-          "at": 0.3,
-          "gain": 0.35
-        },
-        {
-          "id": "impact/slam",
-          "line": 4,
-          "at": 0.0,
-          "gain": 0.7,
-          "shake": true
         }
       ]
     },
     {
-      "set": "aisle",
+      "set": "street",
+      "set_args": {
+        "seed": 3
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "sandra",
+          "x": 0.64,
+          "y": 2150,
+          "scale": 1.9,
+          "x_from": 0.95,
+          "walk": true,
+          "expr": "happy",
+          "prop": "case"
+        },
+        {
+          "id": "ich",
+          "x": 0.28,
+          "y": 2150,
+          "scale": 1.9,
+          "expr": "neutral"
+        }
+      ],
+      "lines": [
+        {
+          "who": "sandra",
+          "text": "Na, auch schon wach?",
+          "emotion": "happy"
+        },
+        {
+          "who": "ich",
+          "text": "Nein. Ich schlafwandle.",
+          "emotion": "sly"
+        },
+        {
+          "who": "sandra",
+          "text": "Na, auch schon wach?",
+          "emotion": "happy"
+        }
+      ]
+    },
+    {
+      "set": "parking",
+      "set_args": {
+        "bus": true,
+        "carts": false,
+        "kind": "day"
+      },
       "camera": "crash",
       "cast": [
         {
-          "id": "gerda",
-          "X": 0.05,
-          "z": 0.72,
+          "id": "fahrer",
+          "x": 0.62,
+          "y": 2150,
+          "scale": 1.9,
+          "expr": "angry",
+          "pose": {
+            "r": "point"
+          }
+        },
+        {
+          "id": "ich",
+          "x": 0.2,
+          "y": 2150,
+          "scale": 1.9,
+          "expr": "angry"
+        }
+      ],
+      "lines": [
+        {
+          "who": "fahrer",
+          "text": "Hinten durchgehen, bitte!",
+          "emotion": "angry"
+        },
+        {
+          "who": "ich",
+          "text": "Ich bin der EINZIGE Fahrgast!",
+          "emotion": "angry",
+          "punch": true
+        },
+        {
+          "who": "fahrer",
+          "text": "Hinten durchgehen, bitte!",
+          "emotion": "angry"
+        }
+      ]
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "seed": 2
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "ich",
+          "x": 0.5,
+          "y": 2250,
+          "scale": 2.2,
           "expr": "sly"
         }
       ],
       "lines": [
         {
-          "who": "gerda",
-          "text": "Zu spät, Junge. Ich trainiere seit der D-Mark.",
-          "emotion": "sly"
+          "who": "ich",
+          "text": "Okay. Jeder hier hat nur einen Satz. Wie im Videospiel.",
+          "emotion": "whisper"
         },
         {
-          "who": "gerda",
-          "text": "Huss. Huss. Huss.",
-          "emotion": "excited",
-          "punch": true,
-          "expr": {
-            "gerda": "happy"
+          "who": "ich",
+          "text": "Ich bin der Einzige, der echt ist!",
+          "emotion": "excited"
+        }
+      ]
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "seed": 1
+      },
+      "camera": "crash",
+      "cast": [
+        {
+          "id": "ich",
+          "x": 0.32,
+          "y": 2150,
+          "scale": 1.9,
+          "expr": "happy",
+          "pose": {
+            "r": "point"
           }
+        },
+        {
+          "id": "krueger",
+          "x": 0.7,
+          "y": 2150,
+          "scale": 1.9,
+          "expr": "neutral"
         }
       ],
       "sfx": [
         {
           "id": "sting/reveal",
+          "line": 1,
           "at": 0.0,
-          "gain": 0.8,
-          "shake": true
-        },
-        {
-          "id": "breath/pant",
-          "line": 1,
-          "at": 0.02,
           "gain": 0.5
-        },
-        {
-          "id": "dumbbell/place",
-          "line": 1,
-          "at": 0.05,
-          "gain": 0.45,
-          "shake": true
-        },
-        {
-          "id": "dumbbell/place",
-          "line": 1,
-          "at": 0.45,
-          "gain": 0.45,
-          "shake": true
-        },
-        {
-          "id": "dumbbell/place",
-          "line": 1,
-          "at": 0.85,
-          "gain": 0.5,
-          "shake": true
-        }
-      ]
-    },
-    {
-      "set": "checkout",
-      "camera": "pull",
-      "cast": [
-        {
-          "id": "jana",
-          "expr": "happy"
-        }
-      ],
-      "screen": [
-        {
-          "at": 0,
-          "text": "KASSE 2\nGESCHLOSSEN"
         }
       ],
       "lines": [
         {
-          "who": "jana",
-          "text": "So, Kasse zwei ist zu. Ich geh feiern!",
-          "emotion": "happy"
+          "who": "ich",
+          "text": "Ich sag jetzt was, das noch NIE einer gesagt hat:",
+          "emotion": "sly"
         },
         {
           "who": "ich",
-          "text": "In dieser Stadt geht jeder feiern … außer mir.",
+          "text": "Mein Toaster heißt Günther!",
+          "emotion": "happy",
+          "punch": true
+        },
+        {
+          "who": "krueger",
+          "text": "Mahlzeit!",
+          "emotion": "happy",
+          "pause": 0.6
+        }
+      ]
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "seed": 4
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "ich",
+          "x": 0.5,
+          "y": 1960,
+          "scale": 0.95,
+          "expr": "neutral"
+        },
+        {
+          "id": "doris",
+          "x": 0.28,
+          "y": 2250,
+          "scale": 2.1,
+          "expr": "sly"
+        },
+        {
+          "id": "krueger",
+          "x": 0.72,
+          "y": 2250,
+          "scale": 2.1,
+          "expr": "sad"
+        }
+      ],
+      "lines": [
+        {
+          "who": "doris",
+          "text": "Der Neue? Sagt jeden Morgen denselben Satz.",
+          "emotion": "whisper"
+        },
+        {
+          "who": "krueger",
+          "text": "Ach Gott. Der hängt halt.",
           "emotion": "sad",
-          "expr": {
-            "jana": "happy"
-          }
+          "punch": true
+        }
+      ]
+    },
+    {
+      "set": "street",
+      "camera": "push",
+      "cast": [
+        {
+          "id": "ich",
+          "x": 0.5,
+          "y": 2120,
+          "scale": 1.3,
+          "x_from": 0.38,
+          "walk": true,
+          "expr": "happy"
         }
       ],
       "sfx": [
         {
-          "id": "party_popper/pop",
+          "id": "step/concrete",
           "at": 0.2,
-          "gain": 0.55,
-          "confetti": true
-        },
-        {
-          "id": "buzzer/deny",
-          "line": 1,
-          "at": 0.0,
           "gain": 0.35
         }
       ],
-      "hold": 1.0
+      "lines": [
+        {
+          "who": "ich",
+          "text": "In dieser Stadt sagt jeder immer dasselbe … außer–",
+          "emotion": "sly",
+          "keywords": [
+            "dasselbe"
+          ]
+        }
+      ],
+      "hold": 0.0
     }
-  ],
-  "poll": {
-    "question": "UND DU AM SAMSTAG?",
-    "a": "FEIERN",
-    "b": "HUSS HUSS HUSS",
-    "or": "ODER",
-    "cta": "Teil 2: Das Rückspiel gegen Oma Gerda",
-    "say": "Feiern oder Huss Huss Huss? Schreib's in die Kommentare!",
-    "emotion": "excited"
-  }
+  ]
 }

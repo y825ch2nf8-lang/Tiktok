@@ -163,6 +163,20 @@ def analyze_story(story: Dict) -> Dict:
             p += 3
         else:
             issues.append("Letzte Zeile vor der Umfrage ist flach – das Dilemma braucht Druck (nervous/angry/whisper).")
+    elif story.get("loop"):
+        # Schleifen-Format: kein Umfrage-Bild, das Ende führt zurück in den Anfang (zweites Anschauen),
+        # die Kommentar-Frage steht in der Caption / im angepinnten Kommentar.
+        first = lines[0]["text"] if lines else ""
+        last = lines[-1]["text"].rstrip(" –-…") if lines else ""
+        if first and last and first.startswith(last):
+            p += 10
+            good.append("Schleife: die letzte Zeile ist die erste – das Video läuft nahtlos wieder an.")
+        else:
+            issues.append("loop gesetzt, aber die letzte Zeile ist nicht der Anfang der ersten – die Schleife greift nicht.")
+        if "?" in story.get("comment_prompt", ""):
+            p += 5
+        else:
+            issues.append("Ohne Umfrage braucht es eine Kommentar-Frage (comment_prompt) für Caption und angepinnten Kommentar.")
     else:
         issues.append("Keine Umfrage – ohne Dilemma am Ende fehlen Kommentare und der Grund für Teil 2.")
     pts["dilemma"] = p
