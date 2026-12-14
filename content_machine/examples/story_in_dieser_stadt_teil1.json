@@ -152,7 +152,7 @@
       "set": "street",
       "set_args": {
         "seed": 1,
-        "cam_x": -2.5
+        "cam_x": -4.5
       },
       "camera": "crash",
       "cast": [
@@ -200,7 +200,7 @@
       "set": "street",
       "set_args": {
         "seed": 1,
-        "cam_x": -2.5
+        "cam_x": -4.5
       },
       "camera": "push",
       "cast": [
@@ -244,7 +244,7 @@
       "set": "street",
       "set_args": {
         "seed": 1,
-        "cam_x": -2.5
+        "cam_x": -4.5
       },
       "camera": "crash",
       "cast": [
@@ -326,9 +326,9 @@
       "cast": [
         {
           "id": "fahrer",
-          "x": 0.62,
-          "y": 2150,
-          "scale": 1.9,
+          "x": 0.72,
+          "y": 2300,
+          "scale": 1.5,
           "expr": "angry",
           "pose": {
             "r": "point"
@@ -336,9 +336,9 @@
         },
         {
           "id": "ich",
-          "x": 0.2,
-          "y": 2150,
-          "scale": 1.9,
+          "x": 0.22,
+          "y": 2300,
+          "scale": 1.5,
           "expr": "angry"
         }
       ],
@@ -394,7 +394,7 @@
       "set": "street",
       "set_args": {
         "seed": 1,
-        "cam_x": -2.5
+        "cam_x": -4.5
       },
       "camera": "crash",
       "cast": [
@@ -455,22 +455,22 @@
         {
           "id": "ich",
           "x": 0.5,
-          "y": 1960,
-          "scale": 0.95,
+          "y": 1930,
+          "scale": 1.0,
           "expr": "neutral"
         },
         {
           "id": "doris",
-          "x": 0.28,
+          "x": 0.17,
           "y": 2250,
-          "scale": 2.1,
+          "scale": 1.5,
           "expr": "sly"
         },
         {
           "id": "krueger",
-          "x": 0.72,
+          "x": 0.83,
           "y": 2250,
-          "scale": 2.1,
+          "scale": 1.5,
           "expr": "sad"
         }
       ],
