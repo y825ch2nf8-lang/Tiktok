@@ -1,0 +1,16 @@
+# Account 2: Comic-POV-Storys mit Umfrage (Skripte schreibt der Claude-Agent story-writer)
+id: pov_storys
+name: "POV Storys"
+handle: ""
+format: story
+production:
+  videos_per_run: 1
+  min_virality_score: 70      # Story-Check (fcm story-check) – darunter überarbeiten
+schedule:
+  timezone: "Europe/Berlin"
+  slots: ["17:30", "20:10"]
+  max_per_day: 1
+posting:
+  mode: manual
+  privacy: SELF_ONLY
+  token_env: TIKTOK_TOKEN_POV_STORYS

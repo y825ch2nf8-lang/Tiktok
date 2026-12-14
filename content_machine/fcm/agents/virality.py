@@ -111,3 +111,41 @@ def analyze(script: Script, cfg: Cfg) -> ViralityReport:
 
 def feedback_text(rep: ViralityReport) -> str:
     return "; ".join(rep.issues + rep.suggestions)
+
+
+# ====================================================================== Ideen-Bewertung (vor dem Skript)
+CURIOSITY = ["warum", "wieso", "wie ", "was passiert", "geheim", "niemand", "wirklich", "eigentlich", "trick",
+             "effekt", "lüge", "falsch", "verrückt", "überleb", "nie ", "jeden tag", "du ", "dein"]
+SHARE = ["du ", "dein", "jeder", "alle", "geld", "beziehung", "schlaf", "handy", "essen", "supermarkt", "arbeit"]
+
+
+def score_idea(idea: Dict, playbook: Dict, produced_titles: List[str], cfg: Cfg) -> Dict:
+    """1–100: Trendstärke, Neugier-Lücke, Teil-Potenzial (Alltagsbezug), Nischen-Passung,
+    gelernte Kategorie-Stärke (nur aus echten Daten), Neuheit. Sensible Themen → 0."""
+    title = idea.get("angle") or idea.get("title", "")
+    t = f" {title.lower()} "
+    reasons, p = [], {}
+    p["trend"] = min(30.0, max(0.0, float(idea.get("score", 0))) * 0.3)
+    cur = sum(1 for w in CURIOSITY if w in t)
+    p["neugier"] = min(20.0, 7.0 * cur)
+    if cur == 0:
+        reasons.append("keine Neugier-Lücke (Warum/Wie/Geheimnis/du)")
+    p["teilen"] = min(15.0, 5.0 * sum(1 for w in SHARE if w in t))
+    p["nische"] = 15.0 if idea.get("category") in list(cfg.channel.categories) else 5.0
+    cw = (playbook.get("category_weights") or {}).get(idea.get("category"), 0.5)
+    p["gelernt"] = round(10.0 * cw, 1) if playbook.get("learning_active") else 5.0
+    words = set(re.findall(r"\w{4,}", t))
+    dup = max((len(words & set(re.findall(r"\w{4,}", x.lower()))) / max(1, len(words)) for x in produced_titles),
+              default=0.0)
+    p["neuheit"] = round(10.0 * (1 - dup), 1)
+    if dup >= 0.6:
+        reasons.append("Thema wurde schon produziert")
+    n = len(title.split())
+    if n > 14:
+        p["neugier"] = max(0.0, p["neugier"] - 5)
+        reasons.append("Winkel zu lang für einen Hook")
+    score = round(min(100.0, sum(p.values())), 1)
+    if idea.get("sensitive"):
+        score, reasons = 0.0, reasons + ["sensibles Thema (Community-Richtlinien)"]
+    return {"title": idea.get("title", ""), "angle": title, "category": idea.get("category"), "score": score,
+            "points": p, "reasons": reasons}

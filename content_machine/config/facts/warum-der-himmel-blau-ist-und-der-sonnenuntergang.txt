@@ -1,0 +1,8 @@
+# Quellen: Rayleigh-Streuung (Lord Rayleigh 1871), NASA Space Place "Why is the sky blue?"
+Sonnenlicht enthält alle Farben des Regenbogens.
+Die Moleküle der Luft streuen kurzwelliges blaues Licht viel stärker als rotes Licht.
+Blaues Licht wird dabei etwa fünfmal so stark gestreut wie rotes.
+Dieses gestreute Blau kommt von überall am Himmel in unsere Augen.
+Violett wird sogar noch stärker gestreut, aber die Sonne sendet weniger davon und unsere Augen sind dafür weniger empfindlich.
+Abends steht die Sonne tief und ihr Licht muss einen viel längeren Weg durch die Luft nehmen.
+Auf diesem Weg wird das Blau fast komplett weggestreut, übrig bleiben Orange und Rot.

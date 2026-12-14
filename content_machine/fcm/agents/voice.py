@@ -17,7 +17,7 @@ import subprocess
 import tempfile
 import wave
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import requests
@@ -61,6 +61,13 @@ def write_wav(path: Path, x: np.ndarray, sr: int = SR) -> None:
         w.setsampwidth(2)
         w.setframerate(sr)
         w.writeframes(pcm.tobytes())
+
+
+def pronounce(text: str, table: Optional[Dict[str, str]]) -> str:
+    """Aussprache-Wörterbuch (voice.pronounce): nur die Stimme hört „Plehreit“, die Untertitel zeigen „Playwright“."""
+    for k, v in sorted((table or {}).items(), key=lambda kv: -len(kv[0])):
+        text = re.sub(rf"(?<![\w]){re.escape(k)}(?![\w])", v, text, flags=re.I)
+    return text
 
 
 def _tokens(text: str) -> List[str]:
@@ -166,12 +173,13 @@ class PiperVoice(Provider):
         sr = voice.config.sample_rate
         parts, words, t = [], [], 0.0
         pause = np.zeros(int(float(self.v.sentence_pause) * SR), np.float32)
+        table = dict(self.v.get("pronounce") or {})
         for sent in split_sentences(text):
-            audio = np.concatenate([c.audio_float_array for c in voice.synthesize(sent, syn_config=syn)])
+            audio = np.concatenate([c.audio_float_array for c in voice.synthesize(pronounce(sent, table), syn_config=syn)])
             audio = trim_silence(_resample(audio, sr))
             toks = _tokens(sent)
             try:   # Phonemanzahl pro Wort = bessere Schätzung als Zeichen
-                weights = [sum(len(p) for p in voice.phonemize(tok)) + 1.0 for tok in toks]
+                weights = [sum(len(p) for p in voice.phonemize(pronounce(tok, table))) + 1.0 for tok in toks]
             except Exception:
                 weights = None
             dur = len(audio) / SR
@@ -225,7 +233,7 @@ class EspeakVoice(Provider):
         exe = shutil.which("espeak-ng") or shutil.which("espeak")
         with tempfile.TemporaryDirectory() as td:
             out = Path(td) / "e.wav"
-            run([exe, "-v", self.cfg.channel.language, "-s", "165", "-w", out, text])
+            run([exe, "-v", self.cfg.channel.language, "-s", "165", "-w", out, pronounce(text, dict(self.v.get("pronounce") or {}))])
             audio = trim_silence(_decode_to_array(out.read_bytes()))
         return audio, distribute(_tokens(text), 0, len(audio) / SR)
 

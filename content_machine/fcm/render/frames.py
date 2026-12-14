@@ -275,13 +275,16 @@ class Renderer:
                 f, lines = fit(caps(head), "black", int(W * 0.84), 92, 50, 2)
                 els.append(dict(spr=sprite(lines, f, self.text_col, stroke=5, shadow=6), x=W / 2, y=H * 0.15,
                                 anim="drop", d=0))
-            items = s.get("items", [])[:5]
+            items = s.get("items", [])[:7 if lay == "list" else 5]
             appear = self._item_times(i, items)
-            top, step = H * 0.25, min(H * 0.095, H * 0.36 / max(1, len(items)))
+            if len(items) > 5:          # lange Liste (z. B. „7 Tools“): kompakter, endet über den Untertiteln
+                top, step = H * 0.21, H * 0.44 / len(items)
+            else:
+                top, step = H * 0.25, min(H * 0.095, H * 0.36 / max(1, len(items)))
             values = s.get("values") or []
             vmax = max(values) if values else 1
             card_w = int(W * 0.84)
-            item_size = min((fit(it, "bold", int(card_w - step * 1.1), int(step * 0.36), 30, 1)[0].size
+            item_size = min((fit(it, "bold", int(card_w - step * 1.1), int(step * (0.42 if len(items) > 5 else 0.36)), 30, 1)[0].size
                              for it in items), default=30)          # einheitliche Schriftgröße
             for k, it in enumerate(items):
                 y = top + k * step + step / 2
@@ -359,7 +362,8 @@ class Renderer:
             hit = next((w["start"] - s["start"] for w in words if key and re.sub(r"\W", "", w["text"].lower()).startswith(key[:5])), None)
             default = 0.25 + k * min(0.9, span * 0.6 / max(1, len(items)))
             t = max(0.15, hit - 0.1) if hit is not None else default
-            out.append(max(t, out[-1] + 0.3) if out else t)        # Reihenfolge bleibt immer erhalten
+            gap = min(0.3, span * 0.5 / max(1, len(items)))     # kurze Szene: alle Punkte sicher vor dem Schnitt
+            out.append(max(t, out[-1] + gap) if out else t)        # Reihenfolge bleibt immer erhalten
         return out
 
     def _foreground(self, img: Image.Image, i: int, lt: float, span: float) -> None:

@@ -21,3 +21,11 @@ models/voices/*.onnx.json
 models/voices/MODEL_CARD
 data/cache/
 models/voices/MODEL_CARD_*
+# Laufzeitdaten pro Account (Konfiguration liegt in config/accounts/)
+data/accounts/*/runs/
+data/accounts/*/trends/
+data/accounts/*/queue/
+data/accounts/*/metrics_import/
+data/accounts/*/facts/
+data/accounts/*/playbook.json
+data/accounts/*/strategy.json

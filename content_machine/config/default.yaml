@@ -15,7 +15,7 @@ channel:
 # ---------------------------------------------------------------- Sicherheit
 safety:
   allow_paid_services: false   # true = bezahlte APIs (LLM, ElevenLabs, OpenAI-Bilder) dürfen genutzt werden
-  allow_publish: false         # Upload ist absichtlich NICHT implementiert – Pakete werden nur exportiert
+  allow_publish: false         # true + Account posting.mode tiktok_api + Token + --approve-posting = offizielle API
 
 # ---------------------------------------------------------------- LLM
 llm:
@@ -57,6 +57,25 @@ voice:
   pad_start: 0.15
   pad_end: 0.6
   sentence_pause: 0.12
+  # Aussprache für Offline-Stimmen (piper/espeak): Wort → so, wie es gesprochen werden soll.
+  # Untertitel zeigen weiter das Original. Online-Stimmen (edge, ElevenLabs) sprechen Englisch selbst richtig.
+  pronounce:
+    Claude: "Klohd"
+    GitHub: "Gitt Habb"
+    Repos: "Reppos"
+    MCP: "Em Zeh Peh"
+    Playwright: "Pleh-reit"
+    Remotion: "Ri-moschen"
+    Manim: "Männim"
+    Whisper: "Uisper"
+    librosa: "Librohsa"
+    Blender: "Blender"
+    Skills: "Skills"
+    Anthropics: "Änn-tropiks"
+    Anthropic: "Änn-tropik"
+    Prompt: "Prompt"
+    3D: "drei De"
+    Gamechanger: "Gehm-tschehndscher"
 
 # ---------------------------------------------------------------- Bilder
 visuals:

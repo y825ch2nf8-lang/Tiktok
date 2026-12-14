@@ -207,8 +207,19 @@ class TrendResearcher:
             raise RuntimeError(f"{path.name} fehlt – Trends aus dem TikTok Creative Center dort eintragen")
         return parse_lines(path.read_text(encoding="utf-8"), "tiktok_manual")
 
+    def tiktok_research(self) -> List[TrendItem]:
+        """Echte TikTok-Videos der Region über die Research API (nur mit genehmigtem Zugang)."""
+        from .tiktok import analyze_trends, research_videos, trend_items
+        tok = secret("TIKTOK_RESEARCH_TOKEN")
+        if not tok:
+            raise RuntimeError("TIKTOK_RESEARCH_TOKEN fehlt (TikTok Research API) – alternativ tiktok_manual nutzen")
+        vids = research_videos(tok, region=self.rc.geo, days=7, keywords=list(self.rc.get("tiktok_keywords", [])) or None,
+                               max_count=200, session=self.http)
+        self.tiktok_analysis = analyze_trends(vids)
+        return trend_items(self.tiktok_analysis)
+
     def seeds(self) -> List[TrendItem]:
-        data = yaml.safe_load(resolve("config/seeds.yaml").read_text(encoding="utf-8"))
+        data = yaml.safe_load(resolve(self.rc.get("seeds", "config/seeds.yaml")).read_text(encoding="utf-8"))
         out = []
         for cat, ideas in data.items():
             for i, idea in enumerate(ideas):
@@ -320,12 +331,18 @@ def suggest_angle(title: str, category: str) -> str:
     return templates.get(category, f"'{t}' in 40 Sekunden erklärt")
 
 
-def run_research(cfg: Cfg, sources: Optional[List[str]] = None, playbook: Optional[dict] = None) -> Path:
+def run_research(cfg: Cfg, sources: Optional[List[str]] = None, playbook: Optional[dict] = None,
+                 out_dir: Optional[Path] = None) -> Path:
     researcher = TrendResearcher(cfg)
     items = researcher.collect(sources)
     ranked = rank(items, cfg, playbook)
-    out = resolve(f"data/trends/{dt.date.today():%Y-%m-%d}.json")
-    write_json(out, {"generated": dt.datetime.now().isoformat(timespec="seconds"), "errors": researcher.errors,
-                     "count_raw": len(items), "ideas": ranked[: max(50, int(cfg.research.top_n))]})
-    write_json(resolve("data/trends/latest.json"), read_json(out))
+    out_dir = out_dir or resolve("data/trends")
+    out = out_dir / f"{dt.date.today():%Y-%m-%d}.json"
+    data = {"generated": dt.datetime.now().isoformat(timespec="seconds"), "errors": researcher.errors,
+            "count_raw": len(items), "sources_ok": sorted({i.source.split("/")[0] for i in items}),
+            "ideas": ranked[: max(50, int(cfg.research.top_n))]}
+    if getattr(researcher, "tiktok_analysis", None):
+        data["tiktok"] = researcher.tiktok_analysis
+    write_json(out, data)
+    write_json(out_dir / "latest.json", data)
     return out

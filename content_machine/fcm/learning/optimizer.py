@@ -60,11 +60,15 @@ def _pct_rank(values: List[Optional[float]]) -> List[Optional[float]]:
     return out
 
 
-def performance_table(store: Store, cfg: Cfg) -> List[Dict[str, Any]]:
-    """Fasst Plattform-Snapshots pro Video zusammen und berechnet den Score."""
-    vids = {v["id"]: v for v in store.videos()}
+def playbook_path(account: Optional[str] = None):
+    return resolve(f"data/accounts/{account}/playbook.json") if account else resolve("data/playbook.json")
+
+
+def performance_table(store: Store, cfg: Cfg, account: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Fasst Plattform-Snapshots pro Video zusammen und berechnet den Score (nur echte, importierte Daten)."""
+    vids = {v["id"]: v for v in store.videos(account)}
     agg: Dict[str, Dict[str, Any]] = {}
-    for m in store.latest_metrics():
+    for m in store.latest_metrics(account):
         if m["video_id"] not in vids:
             continue
         a = agg.setdefault(m["video_id"], defaultdict(float, posted_at=m.get("posted_at") or "", _ret=[]))
@@ -107,8 +111,8 @@ def _beta_sample(rnd: random.Random, scores: List[float]) -> float:
     return rnd.betavariate(1 + s, 1 + len(scores) - s)
 
 
-def learn(store: Store, cfg: Cfg, seed: Optional[int] = None) -> Dict[str, Any]:
-    rows = [r for r in performance_table(store, cfg) if r["score"] is not None]
+def learn(store: Store, cfg: Cfg, seed: Optional[int] = None, account: Optional[str] = None) -> Dict[str, Any]:
+    rows = [r for r in performance_table(store, cfg, account) if r["score"] is not None]
     n = len(rows)
     mu = sum(r["score"] for r in rows) / n if n else 50.0
     K = 3.0                                                     # Shrinkage-Stärke
@@ -174,16 +178,17 @@ def learn(store: Store, cfg: Cfg, seed: Optional[int] = None) -> Dict[str, Any]:
         "videos_with_data": n, "mean_score": round(mu, 1), "learning_active": enough,
         "recommendations": recs, "effects": effects, "insights": insights,
         "category_weights": cat_w, "best_post_hours": best_hours, "virality_correlation": corr,
+        "account": account or "", "demo_rows": sum(1 for r in rows if r.get("demo")),
         "leaderboard": sorted(({"title": r["title"], "score": r["score"], "views": r["views"]} for r in rows),
                               key=lambda x: -x["score"])[:10],
     }
     playbook["next_experiment"] = next_variant(playbook, cfg, seed)
-    write_json(resolve("data/playbook.json"), playbook)
+    write_json(playbook_path(account), playbook)
     return playbook
 
 
-def load_playbook() -> Dict[str, Any]:
-    p = resolve("data/playbook.json")
+def load_playbook(account: Optional[str] = None) -> Dict[str, Any]:
+    p = playbook_path(account)
     return read_json(p) if p.exists() else {}
 
 

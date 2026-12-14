@@ -181,6 +181,114 @@ def cmd_story(cfg, args) -> int:
     return 0
 
 
+def cmd_run(cfg, args) -> int:
+    """MASTER-AGENT: kompletter Workflow (Trends → … → Lernen) für einen oder alle Accounts."""
+    from .orchestra.master import run_accounts
+    states = run_accounts(args.account, args.count, fast=args.fast, approve_posting=args.approve_posting)
+    bad = 0
+    for st in states:
+        if st.get("status") == "error":
+            print(f"\n[{st['account']}] FEHLER: {st['error']}")
+            bad += 1
+            continue
+        print(f"\n[{st['account']}] Lauf {st['run_id']}: {st['status']}")
+        for v in st["videos"]:
+            print(f"  - {v['idea'].get('title')}: {v['status']} {v.get('video', '')}")
+        print(f"  Bericht: data/accounts/{st['account']}/runs/{st['run_id']}/report.md")
+        if not st.get("verification", {}).get("complete"):
+            print("  OFFEN:", ", ".join(st.get("verification", {}).get("open", [])))
+    print("\nVeröffentlicht wird nur mit posting.mode=tiktok_api + safety.allow_publish + Token + --approve-posting.")
+    return 1 if bad else 0
+
+
+def cmd_accounts(cfg, args) -> int:
+    from .accounts import list_accounts
+    from .agents.posting import PostingAgent
+    for a in list_accounts():
+        gate = PostingAgent(a.cfg(cfg), a).can_publish()
+        print(f"{a.id:16s} {a['format']:9s} slots={','.join(a['schedule']['slots'])} posting={a['posting']['mode']}"
+              f" ({'API bereit' if gate['ok'] else 'kein Auto-Posting: ' + '; '.join(gate['reasons'])})")
+    return 0
+
+
+def cmd_bus(cfg, args) -> int:
+    """Agenten-Kommunikation lesen/schreiben (auch für Claude-Code-Subagenten)."""
+    from .orchestra.bus import Bus, Message
+    bus = Bus()
+    if args.action == "send":
+        payload = json.loads(Path(args.payload).read_text(encoding="utf-8")) if args.payload and Path(args.payload).exists() \
+            else json.loads(args.payload or "{}")
+        m = bus.send(Message(args.sender, args.to, args.kind, args.subject, payload, args.run or "", args.acc or ""))
+        print(f"gesendet #{m.id}")
+        return 0
+    if args.action == "ack":
+        bus.ack(int(args.id))
+        print("ok")
+        return 0
+    msgs = bus.inbox(args.agent, args.acc) if args.action == "inbox" else bus.query(recipient=args.agent, run_id=args.run,
+                                                                                     account=args.acc, limit=args.limit)
+    for m in msgs:
+        print(f"#{m.id} {m.ts} [{m.account}/{m.run_id}] {m.sender} → {m.recipient} {m.kind}: {m.subject}")
+        if args.verbose_payload:
+            print("    " + json.dumps(m.payload, ensure_ascii=False)[:600])
+    return 0
+
+
+def cmd_post(cfg, args) -> int:
+    from .accounts import load_account
+    from .agents.posting import PostingAgent
+    from .analytics.store import Store
+    acc = load_account(args.account)
+    pa = PostingAgent(acc.cfg(cfg), acc, Store())
+    if args.refresh:
+        print(pa.refresh())
+    if args.publish_due:
+        for r in pa.publish_due(approve=args.approve):
+            print(r.get("video_id"), r.get("status"), r.get("blocked", ""), r.get("error", ""))
+    for p in Store().posts(acc.id):
+        print(f"#{p['id']} {p['scheduled_at']} {p['status']:18s} {p['video_id']}  {p['bundle']}")
+    return 0
+
+
+def cmd_qa(cfg, args) -> int:
+    from .agents import qa
+    d = Path(args.folder)
+    video = next(d.glob("*.mp4"))
+    pkg = read_json(d / "upload_package.json") if (d / "upload_package.json").exists() else {}
+    text = ""
+    if (d / "script.json").exists():
+        text = " ".join(s["text"] for s in read_json(d / "script.json")["scenes"])
+    elif (d / "story.json").exists():
+        text = " ".join(l["text"] for sh in read_json(d / "story.json")["shots"] for l in sh.get("lines", []))
+    if not pkg and (d / "caption.txt").exists():
+        cap = (d / "caption.txt").read_text(encoding="utf-8")
+        pkg = {"tiktok": {"caption": cap}}
+    rep = qa.inspect(video, pkg, text, cover=d / "cover.jpg") if args.no_fix else \
+        qa.check_and_fix(video, pkg, text, cover=d / "cover.jpg", out=d / "qa_report.json")
+    for c in rep.checks:
+        print(f"{'OK  ' if c.ok else c.severity.upper():5s} {c.name:22s} {c.detail}")
+    print("FREIGEGEBEN" if rep.passed else "BLOCKIERT", rep.fixes_applied or "")
+    return 0 if rep.passed else 1
+
+
+def cmd_story_check(cfg, args) -> int:
+    from .story.check import analyze_story, format_report
+    r = analyze_story(read_json(Path(args.story)))
+    print(json.dumps(r, ensure_ascii=False, indent=2) if args.json else format_report(r))
+    return 0 if r["score"] >= args.min else 1
+
+
+def cmd_story_sheet(cfg, args) -> int:
+    from .story.sheet import check_cast, render_sheet
+    path = Path(args.story)
+    story = read_json(path)
+    out = render_sheet(story, Path(args.out) if args.out else path.with_name(path.stem + "_figuren.png"))
+    issues = check_cast(story)
+    print(f"Figuren-Sheet: {out}")
+    print("\n".join(["Probleme:"] + [f"  - {i}" for i in issues]) if issues else "Figuren gut unterscheidbar.")
+    return 1 if issues else 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="fcm", description="Faceless Content Machine")
     p.add_argument("--config", type=Path, default=None, help="zusätzliche YAML-Datei")
@@ -209,6 +317,47 @@ def main(argv=None) -> int:
     stp.add_argument("--fast", action="store_true")
     stp.add_argument("--keep-work", action="store_true")
 
+    rn = sub.add_parser("run", help="MASTER: kompletter Workflow für Account(s)")
+    rn.add_argument("--account", nargs="+", default=["all"], help="Account-IDs oder all")
+    rn.add_argument("--count", type=int, help="Videos pro Account (Standard: production.videos_per_run)")
+    rn.add_argument("--fast", action="store_true")
+    rn.add_argument("--approve-posting", action="store_true", help="Freigabe für API-Posting in diesem Lauf")
+
+    sub.add_parser("accounts", help="Accounts und Posting-Berechtigung anzeigen")
+
+    bs = sub.add_parser("bus", help="Agenten-Nachrichten (list|inbox|send|ack)")
+    bs.add_argument("action", choices=["list", "inbox", "send", "ack"])
+    bs.add_argument("--agent", help="Empfänger (für list/inbox)")
+    bs.add_argument("--acc")
+    bs.add_argument("--run")
+    bs.add_argument("--limit", type=int, default=50)
+    bs.add_argument("--sender", default="claude")
+    bs.add_argument("--to", default="master")
+    bs.add_argument("--kind", default="result")
+    bs.add_argument("--subject", default="")
+    bs.add_argument("--payload", help="JSON-Text oder Pfad zu JSON-Datei")
+    bs.add_argument("--id")
+    bs.add_argument("-p", "--verbose-payload", action="store_true")
+
+    po = sub.add_parser("post", help="Posting-Register, fällige Posts (nur mit --approve)")
+    po.add_argument("--account", required=True)
+    po.add_argument("--publish-due", action="store_true")
+    po.add_argument("--approve", action="store_true")
+    po.add_argument("--refresh", action="store_true")
+
+    qa_p = sub.add_parser("qa", help="Qualitätskontrolle eines Video-Ordners")
+    qa_p.add_argument("folder")
+    qa_p.add_argument("--no-fix", action="store_true")
+
+    sc = sub.add_parser("story-check", help="Viralitäts-Check einer story.json")
+    sc.add_argument("story")
+    sc.add_argument("--json", action="store_true")
+    sc.add_argument("--min", type=float, default=70)
+
+    ss = sub.add_parser("story-sheet", help="Figuren-Sheet + Unterscheidbarkeits-Check einer story.json")
+    ss.add_argument("story")
+    ss.add_argument("--out")
+
     q = sub.add_parser("queue", help="alle Skripte aus data/queue/ produzieren")
     q.add_argument("--max", type=int, default=5)
     q.add_argument("--seed", type=int)
@@ -235,7 +384,9 @@ def main(argv=None) -> int:
     cfg = load_config(args.config)
     fn = {"doctor": cmd_doctor, "trends": cmd_trends, "produce": cmd_produce, "queue": cmd_queue,
           "analyze": cmd_analyze, "import-metrics": cmd_import, "learn": cmd_learn, "dashboard": cmd_dashboard,
-          "demo-data": cmd_demo_data, "story": cmd_story}[args.cmd]
+          "demo-data": cmd_demo_data, "story": cmd_story, "run": cmd_run, "accounts": cmd_accounts, "bus": cmd_bus,
+          "post": cmd_post, "qa": cmd_qa, "story-check": cmd_story_check,
+          "story-sheet": cmd_story_sheet}[args.cmd]
     try:
         return fn(cfg, args)
     except FcmError as exc:

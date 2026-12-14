@@ -127,8 +127,39 @@ def _headline(text: str, n: int = 3) -> str:
     words = [w.strip(",.!?:;–\"'") for w in text.split()]
     stop = {"der", "die", "das", "und", "ist", "ein", "eine", "du", "es", "in", "zu", "den", "dem", "mit",
             "nicht", "auf", "für", "sich", "von", "dass", "wie", "sie", "er", "wir", "ich", "auch", "so", "aber"}
-    keep = [w for w in words if w.lower() not in stop and len(w) > 2]
-    return " ".join(keep[:n]) or " ".join(words[:n])
+    keep = [w for w in words if w and w.lower() not in stop and len(w) > 2]
+    if not keep:
+        return " ".join(words[:n])
+    noun = lambda i: i > 0 and (keep[i][:1].isupper() or keep[i][:1].isdigit())   # dt. Nomen/Zahlen
+    cut = keep[:n]
+    if not noun(len(cut) - 1) and len(cut) > 1:
+        # nicht mitten in der Phrase enden („Unerledigtes hält dein“): auf ein Nomen kürzen oder bis dahin verlängern
+        last = max((i for i in range(len(cut)) if noun(i)), default=-1)
+        nxt = next((i for i in range(len(cut), min(len(keep), n + 1)) if noun(i)), -1)
+        if last >= 1:
+            cut = keep[:last + 1]
+        elif nxt >= 0:
+            cut = keep[:nxt + 1]
+    return " ".join(cut)
+
+
+QUESTION_WORDS = ("warum", "wieso", "weshalb", "wie ", "was ", "wer ", "wo ", "wann ")
+_ART = {"der": "dem", "die": "der", "das": "dem", "ein": "einem", "eine": "einer"}
+
+
+def topic_question(topic: str) -> str:
+    """Thema → natürliche Frage: „Der Zeigarnik-Effekt – warum offene Aufgaben dich verfolgen“
+    → „Warum verfolgen …“ nicht nötig: der Fragen-Teil wird genommen („Warum offene Aufgaben dich verfolgen?“)."""
+    t = topic.strip().rstrip("?.!")
+    parts = [x.strip() for x in re.split(r"\s[–-]\s|:\s", t) if x.strip()]
+    for part in parts:
+        if (part.lower() + " ").startswith(QUESTION_WORDS):
+            return part[0].upper() + part[1:] + "?"
+    head = parts[0] if parts else t
+    w = head.split(" ", 1)
+    if w[0].lower() in _ART and len(w) > 1 and w[1][:1].isupper():      # „Der Zeigarnik-Effekt“ → „dem …“
+        return f"Was steckt hinter {_ART[w[0].lower()]} {w[1]}?"
+    return f"{head} – was steckt dahinter?"
 
 
 def write_offline(cfg: Cfg, idea: str, facts: List[str], playbook: dict) -> Script:
@@ -143,8 +174,8 @@ def write_offline(cfg: Cfg, idea: str, facts: List[str], playbook: dict) -> Scri
     number = next((m.group(0) for f in facts for m in [re.search(r"\d[\d.,]*\s?\w*", f)] if m), "")
     if style == "number" and not number:
         style = "question"
-    q = idea if idea.endswith("?") else f"{topic}?"
-    if topic.lower().startswith(("warum", "wie ", "was ", "wieso", "weshalb", "wer ")):
+    q = topic_question(topic)
+    if (topic.lower() + " ").startswith(QUESTION_WORDS) or " – " in topic or ": " in topic:
         hook = {"myth": f"Fast alle liegen hier falsch: {q}", "you": f"Hast du dich das auch schon gefragt? {q}",
                 "story": q, "question": q}.get(style)
     else:
@@ -183,3 +214,62 @@ def write_script(cfg: Cfg, idea: str, facts: Optional[List[str]] = None, playboo
         raise FcmError("llm.provider=anthropic, aber safety.allow_paid_services ist false oder kein Key gesetzt")
     log.info("Skript: Offline-Vorlage aus %d Fakten", len(facts))
     return write_offline(cfg, idea, facts, playbook)
+
+
+# ====================================================================== Hook-Varianten (A/B) & Offline-Überarbeitung
+VARIANT_TEMPLATES = {
+    "question": "{q}",
+    "shock": "Das glaubt dir niemand: {short}.",
+    "you": "Du hast dich garantiert schon gefragt: {q}",
+    "myth": "Fast alle liegen hier falsch: {q}",
+    "number": "{first_number} – und niemand redet darüber.",
+    "story": "Stell dir vor: {short}.",
+}
+
+
+def hook_variants(script: Script, n: int = 3) -> List[Dict[str, str]]:
+    """Alternative Hooks (ohne den aktuellen) für Viralitäts-Vergleich und A/B-Tests: zuerst alle vom
+    Skript-Agenten mitgelieferten `hook_variants`, dann Vorlagen in anderen Stilen – zusammen mind. n."""
+    topic = script.topic.strip().rstrip("?.!")
+    q = topic_question(topic)
+    facts = [s.text for s in script.scenes[1:] if s.layout not in ("cta",)]
+    short = (facts[0] if facts else topic).rstrip(".!?")
+    short = short[0].lower() + short[1:] if short[:2].isalpha() and not short[:2].isupper() else short
+    num = next((m.group(0) for f in facts for m in [re.search(r"\d[\d.,]*\s?\w*", f)] if m), "")
+    current = script.scenes[0].text.strip() if script.scenes else ""
+    out: List[Dict[str, str]] = []
+    for v in script.hook_variants:
+        if v.strip() and v.strip() != current and all(v != o["hook"] for o in out):
+            out.append({"style": "agent", "hook": v.strip()})
+    for style, tpl in VARIANT_TEMPLATES.items():
+        if len(out) >= max(n, 1):
+            break
+        if (style == "number" and not num) or style == script.hook_style:
+            continue
+        h = tpl.format(q=q, short=short, first_number=num)
+        if len(h.split()) <= 16 and h != current and all(h != o["hook"] for o in out):
+            out.append({"style": style, "hook": h})
+    return out
+
+
+def with_hook(script: Script, hook: str, style: str) -> Script:
+    s = Script.from_dict(script.to_dict())
+    s.scenes[0].text = hook
+    s.hook = hook
+    if style in VARIANT_TEMPLATES:
+        s.hook_style = style
+    return s
+
+
+def revise_offline(script: Script, feedback_issues: List[str]) -> Script:
+    """Regelbasierte Überarbeitung ohne LLM: Open Loop einfügen, Payoff markieren, CTA/Loop-Ende sichern."""
+    s = Script.from_dict(script.to_dict())
+    body = " ".join(x.text.lower() for x in s.scenes[1:-1])
+    if not any(w in body for w in ("aber", "doch", "der grund", "jetzt kommt", "krasseste")) and len(s.scenes) >= 4:
+        s.scenes.insert(max(2, len(s.scenes) // 2), Scene(text="Aber jetzt kommt der eigentliche Grund.", layout="fact",
+                                                          headline="Der eigentliche Grund", icon="question", sfx="riser"))
+    last = s.scenes[-1]
+    if not any(w in last.text.lower() for w in ("folg", "teil", "kommentier", "speicher")):
+        s.scenes.append(Scene(text="Folg für mehr, das dein Gehirn kurz neu startet.", layout="cta", headline="Folgen",
+                              icon="star", sfx="ding"))
+    return s

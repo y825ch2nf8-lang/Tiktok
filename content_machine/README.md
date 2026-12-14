@@ -6,7 +6,7 @@ Soundeffekten, Cover und Upload-Paket. Echte Performance-Daten fließen zurück 
 
 ```
                 ┌───────────────────────── Claude Code Subagents (das "Gehirn") ─────────────────────────┐
-                │ content-director → trend-researcher → script-writer ⇄ virality-analyst → video-editor │
+                │ master-agent → trend-researcher     → script-writer ⇄ virality-analyst → video-editor │
                 │                    → seo-optimizer → performance-analyst  (+ voiceover, image, animator) │
                 └───────────────┬─────────────────────────────────────────────────────────┬──────────────┘
                                 │ steuern über die CLI `python -m fcm …`                   │
@@ -26,8 +26,14 @@ Soundeffekten, Cover und Upload-Paket. Echte Performance-Daten fließen zurück 
  └──────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Sicherheit:** Die Maschine veröffentlicht nichts (kein Upload-Code), kauft nichts und nutzt keine
-kostenpflichtigen Dienste, solange du nicht `safety.allow_paid_services: true` setzt.
+**Sicherheit:** Die Maschine veröffentlicht nichts ohne Kontoberechtigung und deine ausdrückliche Freigabe
+(nur offizielle TikTok Content Posting API, Standard: fertige Upload-Pakete zum manuellen Hochladen), kauft nichts
+und nutzt keine kostenpflichtigen Dienste, solange du nicht `safety.allow_paid_services: true` setzt.
+
+**Agenten-System (autonom, mehrere Accounts):** `python -m fcm run --account all` – der Master-Agent führt
+Trends → Ideen-Bewertung → Auswahl → Skript ⇄ Viralität → Voice → Material → Schnitt → QA ⇄ Korrektur → SEO →
+Posting-Plan → Performance → Lernen aus, mit Nachrichten-Bus, Korrekturschleifen und Vollständigkeitsprüfung.
+Details: [docs/AGENT_SYSTEM.md](docs/AGENT_SYSTEM.md) und Abschnitt 2c.
 
 ---
 
@@ -59,26 +65,30 @@ visuals: {theme: neon}
 ### Mit Claude Code (empfohlen – kostet nichts extra im Claude-Abo)
 Im Repo-Ordner `claude` starten und z. B. sagen:
 
-> Nutze den content-director: Recherchiere Trends und produziere 2 Videos.
+> Nutze den master-agent: Mach den täglichen Lauf für alle Accounts.
 
 > Nutze den script-writer: Schreib ein Skript zu „Warum wir uns an Peinliches erinnern“.
 
 > Nutze den performance-analyst: Ich habe den TikTok-Export in data/metrics_import/ gelegt.
 
-Die 10 Subagents liegen in `../.claude/agents/`:
+Die Subagents liegen in `../.claude/agents/` (Namen = Absender/Empfänger im Nachrichten-Bus):
 
 | Agent | Aufgabe |
 |---|---|
-| `content-director` | Orchestriert den kompletten Ablauf, achtet auf Sicherheitsregeln |
-| `trend-researcher` | Trend-Recherche, Ideen-Ranking, Winkel |
-| `script-writer` | Faktengeprüfte Skripte mit Hook, Open Loop, Payoff, CTA (`script.json`) |
-| `virality-analyst` | Viralitäts-Score + konkrete Umschreibungen |
-| `voiceover-producer` | Stimme, Tempo, Aussprache |
-| `image-generator` | Bild-Prompts, Icons, Farbwelten, ComfyUI |
+| `master-agent` | Koordiniert alles, vergibt Aufträge, prüft Ergebnisse, Korrekturschleifen, Vollständigkeit |
+| `trend-researcher` | Trends, Hashtags, Sounds, Formate, Nischen (TikTok Research API, falls freigeschaltet) |
+| `virality-analyst` | Ideen/Skripte 1–100, lehnt Schwaches ab, A/B-Hooks |
+| `script-writer` | Faktengeprüfte Skripte mit Hook, Open Loop, Payoff, CTA + Hook-Varianten |
+| `voiceover-producer` | Stimme, Tempo, Emotion, Synchronität |
+| `image-generator` | Cover, Bildmaterial, visuelle Identität pro Account |
 | `animator` | Layouts, Übergänge, Zooms, Untertitel-Stil |
-| `video-editor` | Produktion, Sounddesign, technischer Qualitätscheck |
-| `seo-optimizer` | Caption, Hashtags, YouTube-Titel/Beschreibung, Posting-Zeit |
-| `performance-analyst` | Kennzahlen-Import, Lernen, Dashboard, Empfehlungen |
+| `video-editor` | Schnitt, Pausen, SFX, Musik, Export 9:16 |
+| `seo-optimizer` | Caption, Hashtags, Keywords, Titel |
+| `qa-controller` | Qualitätskontrolle vor jedem Post (Bild, Ton, Text, Richtlinien, Urheberrecht) |
+| `posting-agent` | Termine, Duplikat-Schutz, Veröffentlichung nur mit Berechtigung + Freigabe |
+| `performance-analyst` | Echte Kennzahlen importieren und auswerten |
+| `optimization-agent` | Aus Daten lernen, Strategie + Experimente für alle Agenten |
+| `story-writer` / `story-virality-analyst` / `story-character-designer` | POV-Storys: Skript, Viralität, Figuren-Look |
 
 ### Kommandozeile
 
@@ -92,6 +102,15 @@ python -m fcm import-metrics data/metrics_import/tiktok.csv --platform tiktok
 python -m fcm learn                                    # Playbook neu berechnen
 python -m fcm dashboard --serve                        # http://127.0.0.1:8765/dashboard.html
 python -m fcm demo-data / demo-data --clear            # simulierte Testdaten (klar markiert)
+
+# Agenten-System
+python -m fcm accounts                                 # Accounts + ob Auto-Posting erlaubt ist (mit Grund)
+python -m fcm run --account all [--count 2] [--fast]   # kompletter autonomer Lauf (13 Schritte)
+python -m fcm bus list -p / bus inbox --agent script-writer -p / bus send … / bus ack --id N
+python -m fcm qa output/<acc>/<video>/                 # Qualitätskontrolle + Auto-Fix
+python -m fcm post --account kurz_erklaert             # Posting-Plan; --publish-due --approve nur mit API-Freigabe
+python -m fcm story-check story.json                   # Story-Viralität
+python -m fcm story-sheet story.json --out sheet.png   # Figuren-Sheet
 ```
 
 Optionen für `produce`: `--voice edge|piper|elevenlabs|espeak`, `--theme midnight|sunset|neon|paper`,
@@ -124,6 +143,27 @@ python -m fcm story examples/story_kasse.json          # ~45 s auf 4 Kernen
 In Claude Code: *„Schreib eine neue POV-Story über … und produzier sie“* → Agent `story-writer`.
 Format: [docs/STORY_FORMAT.md](docs/STORY_FORMAT.md). Mit Internet nutzt jede Figur eine eigene Microsoft-Stimme
 (edge-tts, gratis); offline wird die Thorsten-Stimme pro Figur in Tonhöhe/Tempo verschoben.
+
+## 2c. Autonomer Betrieb, mehrere Accounts, Posting
+
+**Accounts:** je eine Datei `config/accounts/<id>.yaml` (Format `explainer` oder `story`, Nische/Seeds, Stimme,
+Farbwelt, Posting-Zeiten, Schwellen). Mitgeliefert: `kurz_erklaert` (Erklärvideos) und `pov_storys`.
+Jeder Account hat eigene Warteschlange (`data/accounts/<id>/queue/`), Ausgabe (`output/<id>/`), Playbook und Posting-Register.
+
+**Täglicher Lauf:** z. B. per cron `15 9 * * * cd …/content_machine && python -m fcm run --account all`.
+Ergebnis je Lauf: `data/accounts/<id>/runs/<run>/report.md` (+ `state.json`, `messages.jsonl`).
+Kann ein Skript nicht belegt geschrieben werden (kein LLM, keine geprüften Fakten), wartet das Video auf den
+Claude-Agenten (`waiting_for_agent`) – es wird nie etwas erfunden. Geprüfte Fakten für wiederkehrende Themen:
+`config/facts/<slug>.txt`.
+
+**Posting:** Standard `posting.mode: manual` → fertiges Paket unter `output/<id>/to_post/<termin>_<video>/`
+(Video, Cover, caption.txt, Kalender-Termin). Automatisch posten geht nur über die offizielle TikTok Content
+Posting API und nur, wenn ALLES zutrifft:
+1. eigene TikTok-Developer-App mit Scope `video.publish` (ungeprüfte Apps posten nur privat),
+2. Konto-Token in der Umgebungsvariable aus `posting.token_env`,
+3. `posting.mode: tiktok_api` im Account und `safety.allow_publish: true`,
+4. ausdrückliche Freigabe beim Aufruf: `python -m fcm run --approve-posting` bzw. `fcm post --publish-due --approve`.
+Doppelte Posts werden per Datei-Hash verhindert.
 
 ## 3. Was jeder Schritt macht
 

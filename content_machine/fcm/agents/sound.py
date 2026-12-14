@@ -126,7 +126,19 @@ def load_music_file(cfg: Cfg, mood: str, duration: float, seed: int) -> Optional
     if p.returncode != 0:
         return None
     log.info("Musik: %s", path.name)
+    load_music_file.last = path
     return np.frombuffer(p.stdout, np.float32).reshape(-1, 2).copy()
+
+
+def music_license(path: Path) -> str:
+    """Eigene Musikdateien brauchen einen Lizenznachweis (<datei>.license.txt oder Eintrag in
+    assets/music/LICENSES.txt), sonst blockiert die Qualitätskontrolle (Urheberrecht)."""
+    if path.with_suffix(path.suffix + ".license.txt").exists() or path.with_suffix(".license.txt").exists():
+        return "licensed"
+    lic = path.parent / "LICENSES.txt"
+    if lic.exists() and path.name in lic.read_text(encoding="utf-8", errors="ignore"):
+        return "licensed"
+    return "unlicensed_file"
 
 
 # ------------------------------------------------------------------ Soundeffekte
@@ -250,9 +262,11 @@ def mix(script: Script, voice: VoiceTrack, cfg: Cfg, out_dir: Path, seed: int = 
     mood = script.music_mood or ("dark" if script.category in ("Geschichte", "Psychologie") else "curious")
     if a.music_mood != "auto":
         mood = a.music_mood
-    music = None
+    music, source = None, "none"
     if a.music:
+        load_music_file.last = None
         music = load_music_file(cfg, mood, dur, seed)
+        source = music_license(load_music_file.last) if music is not None else "synth"
         if music is None:
             music = synth_music(dur, mood, seed)
         music = music[: len(vo)]
@@ -285,4 +299,4 @@ def mix(script: Script, voice: VoiceTrack, cfg: Cfg, out_dir: Path, seed: int = 
     provider = sfx_source(cfg).provider if a.sfx else "aus"
     log.info("Sounddesign: Musik=%s (%s), SFX=%s, Ziel %s LUFS", "an" if music is not None else "aus", mood,
              provider, a.target_lufs)
-    return {"path": str(final), "music_mood": mood, "sfx_provider": provider}
+    return {"path": str(final), "music_mood": mood, "sfx_provider": provider, "music_source": source}

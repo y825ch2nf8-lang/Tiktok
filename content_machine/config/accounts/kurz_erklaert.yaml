@@ -1,0 +1,21 @@
+# Account 1: faceless Erklärvideos (Wissen & Psychologie)
+id: kurz_erklaert
+name: "Kurz erklärt"
+handle: ""                    # dein TikTok-Name, z. B. "@kurzerklaert"
+format: explainer
+production:
+  videos_per_run: 1
+  min_idea_score: 50          # Ideen darunter lehnt der Viralitäts-Agent ab
+  min_virality_score: 70      # Skripte darunter werden überarbeitet
+  ab_variants: 3              # Hook-Varianten pro Skript (A/B-Kandidaten)
+schedule:
+  timezone: "Europe/Berlin"
+  slots: ["12:15", "18:40"]   # Startwerte – werden durch gelernte Stunden ersetzt, sobald echte Daten da sind
+  max_per_day: 2
+posting:
+  mode: manual                # manual = Upload-Paket + Kalender; tiktok_api = offizielle Content Posting API
+  privacy: SELF_ONLY          # nicht geprüfte TikTok-Apps dürfen nur privat posten
+  token_env: TIKTOK_TOKEN_KURZ_ERKLAERT
+overrides:
+  channel: {name: "Kurz erklärt", niche: "Wissen & Psychologie in 40 Sekunden"}
+  visuals: {theme: midnight}

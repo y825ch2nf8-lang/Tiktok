@@ -13,7 +13,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS videos (
   id TEXT PRIMARY KEY, created TEXT, title TEXT, topic TEXT, category TEXT, hook_style TEXT,
   duration REAL, virality REAL, features TEXT, path TEXT, run_dir TEXT, platform_ids TEXT DEFAULT '{}',
-  demo INTEGER DEFAULT 0
+  demo INTEGER DEFAULT 0, account TEXT DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS metrics (
   id INTEGER PRIMARY KEY AUTOINCREMENT, video_id TEXT, platform TEXT, captured_at TEXT, posted_at TEXT,
@@ -21,7 +21,17 @@ CREATE TABLE IF NOT EXISTS metrics (
   avg_watch_seconds REAL, avg_watch_pct REAL, completion_rate REAL, source TEXT,
   UNIQUE(video_id, platform, captured_at)
 );
+CREATE TABLE IF NOT EXISTS posts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, account TEXT, video_id TEXT, sha256 TEXT, caption_hash TEXT,
+  mode TEXT, status TEXT, scheduled_at TEXT, posted_at TEXT, platform_post_id TEXT, bundle TEXT,
+  detail TEXT, created TEXT
+);
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, run_id TEXT, account TEXT, sender TEXT, recipient TEXT,
+  kind TEXT, subject TEXT, payload TEXT, status TEXT DEFAULT 'new'
+);
 """
+MIGRATIONS = [("videos", "account", "TEXT DEFAULT ''")]
 METRIC_FIELDS = ["views", "likes", "comments", "shares", "saves", "follows", "avg_watch_seconds", "avg_watch_pct",
                  "completion_rate"]
 
@@ -32,6 +42,9 @@ class Store:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.conn() as c:
             c.executescript(SCHEMA)
+            for table, col, typ in MIGRATIONS:          # ältere Datenbanken nachrüsten
+                if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
+                    c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
 
     @contextmanager
     def conn(self) -> Iterator[sqlite3.Connection]:
@@ -58,20 +71,47 @@ class Store:
                       f"{','.join(METRIC_FIELDS)}) VALUES (?,?,?,?,?,{','.join('?' * len(METRIC_FIELDS))})",
                       [video_id, platform, captured_at, posted_at, source] + vals)
 
-    def videos(self) -> List[Dict[str, Any]]:
+    def videos(self, account: Optional[str] = None) -> List[Dict[str, Any]]:
+        q, args = "SELECT * FROM videos", []
+        if account is not None:
+            q, args = q + " WHERE account=?", [account]
         with self.conn() as c:
-            rows = [dict(r) for r in c.execute("SELECT * FROM videos ORDER BY created")]
+            rows = [dict(r) for r in c.execute(q + " ORDER BY created", args)]
         for r in rows:
             r["features"] = json.loads(r["features"] or "{}")
             r["platform_ids"] = json.loads(r["platform_ids"] or "{}")
         return rows
 
-    def latest_metrics(self) -> List[Dict[str, Any]]:
+    def latest_metrics(self, account: Optional[str] = None) -> List[Dict[str, Any]]:
         """Jeweils letzter Snapshot pro Video und Plattform."""
         q = """SELECT m.* FROM metrics m JOIN (SELECT video_id, platform, MAX(captured_at) mx FROM metrics
                GROUP BY video_id, platform) l ON m.video_id=l.video_id AND m.platform=l.platform AND m.captured_at=l.mx"""
+        args: List[Any] = []
+        if account is not None:
+            q += " JOIN videos v ON v.id=m.video_id WHERE v.account=?"
+            args = [account]
         with self.conn() as c:
-            return [dict(r) for r in c.execute(q)]
+            return [dict(r) for r in c.execute(q, args)]
+
+    # ---- Posting-Register (verhindert doppelte Veröffentlichungen)
+    def add_post(self, **kw: Any) -> int:
+        cols = list(kw)
+        with self.conn() as c:
+            cur = c.execute(f"INSERT INTO posts ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})", list(kw.values()))
+            return int(cur.lastrowid)
+
+    def update_post(self, post_id: int, **kw: Any) -> None:
+        with self.conn() as c:
+            c.execute(f"UPDATE posts SET {','.join(k + '=?' for k in kw)} WHERE id=?", list(kw.values()) + [post_id])
+
+    def posts(self, account: Optional[str] = None, status: Optional[str] = None) -> List[Dict[str, Any]]:
+        q, args = "SELECT * FROM posts WHERE 1=1", []
+        if account is not None:
+            q, args = q + " AND account=?", args + [account]
+        if status is not None:
+            q, args = q + " AND status=?", args + [status]
+        with self.conn() as c:
+            return [dict(r) for r in c.execute(q + " ORDER BY id", args)]
 
     def find_video(self, key: str) -> Optional[str]:
         """Video über ID, Plattform-ID oder (unscharf) über den Titel finden."""
