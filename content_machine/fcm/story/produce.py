@@ -619,6 +619,9 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
             if title else None}
     plan_path = write_json(work / "plan.json", plan)
     video = out / f"{slug}.mp4"
+    if plan.get("style") == "R":                       # Blender-Renders einmal im Hauptprozess, nicht pro Segment
+        from . import blocky
+        blocky.prepare(plan, sets=True)
     render_video(plan, plan_path, audio_path, video, crf=23 if fast else 19, preset="veryfast" if fast else "medium")
     run(["ffmpeg", "-y", "-v", "error", "-ss", "1.2", "-i", video, "-frames:v", "1", "-q:v", "3", out / "cover.jpg"])
     tags = story.get("hashtags", ["#pov", "#storytime", "#fyp"])

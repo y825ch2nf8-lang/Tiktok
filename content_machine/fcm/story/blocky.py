@@ -9,6 +9,7 @@ neu erzeugt, wenn sie fehlen. Blender: `apt-get install blender` (4.x, Cycles au
 """
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
 import math
@@ -74,35 +75,41 @@ def _run(job: Dict) -> None:
 
 
 def ensure_variants(fig: Dict, variants: Iterable[Dict]) -> Path:
-    """Rendert fehlende Körper-Varianten einer Figur (ein Blender-Aufruf für alle fehlenden)."""
+    """Rendert fehlende Körper-Varianten einer Figur (ein Blender-Aufruf pro Requisite).
+
+    Mehrere Render-Prozesse können gleichzeitig fragen: eine Datei-Sperre pro Figur sorgt dafür, dass nur einer
+    rendert und die anderen danach die fertigen Dateien finden."""
     fig = _fig(fig)
     d = _char_dir(fig)
     d.mkdir(parents=True, exist_ok=True)
-    faces_p = d / "faces.json"
-    faces = json.loads(faces_p.read_text()) if faces_p.exists() else {}
-    todo, seen = [], set()
-    for v in variants:
-        if v["name"] in seen:
-            continue
-        seen.add(v["name"])
-        if not (d / f"{v['name']}.png").exists() or v["name"] not in faces:
-            todo.append(v)
-    if todo:
-        tmp = d / "_new"
-        tmp.mkdir(exist_ok=True)
-        jobs_by_prop: Dict[Optional[str], List[Dict]] = {}
+    variants = list(variants)
+    with open(d / ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        faces_p = d / "faces.json"
+        faces = json.loads(faces_p.read_text()) if faces_p.exists() else {}
+        todo, seen = [], set()
+        for v in variants:
+            if v["name"] in seen:
+                continue
+            seen.add(v["name"])
+            if not (d / f"{v['name']}.png").exists() or v["name"] not in faces:
+                todo.append(v)
+        by_prop: Dict[Optional[str], List[Dict]] = {}
         for v in todo:
-            jobs_by_prop.setdefault(v.get("prop"), []).append(v)
-        for prop, vs in jobs_by_prop.items():
-            _run({"kind": "char", "fig": {**{k: fig.get(k) for k in BODY_KEYS}, "prop": prop}, "variants": vs,
-                  "out": str(tmp), "res": [int(CW * BASE_K), int(CH * BASE_K)], "ppu": PPU * BASE_K,
-                  "foot": FOOT * BASE_K, "samples": 28})
-            new = json.loads((tmp / "faces.json").read_text())
-            for v in vs:
-                (tmp / f"{v['name']}.png").replace(d / f"{v['name']}.png")
-                faces[v["name"]] = new[v["name"]]
-        faces_p.write_text(json.dumps(faces))
-        shutil.rmtree(tmp, ignore_errors=True)
+            by_prop.setdefault(v.get("prop"), []).append(v)
+        for prop, vs in by_prop.items():
+            tmp = Path(tempfile.mkdtemp(prefix="_new", dir=d))
+            try:
+                _run({"kind": "char", "fig": {**{k: fig.get(k) for k in BODY_KEYS}, "prop": prop}, "variants": vs,
+                      "out": str(tmp), "res": [int(CW * BASE_K), int(CH * BASE_K)], "ppu": PPU * BASE_K,
+                      "foot": FOOT * BASE_K, "samples": 28})
+                new = json.loads((tmp / "faces.json").read_text())
+                for v in vs:
+                    (tmp / f"{v['name']}.png").replace(d / f"{v['name']}.png")
+                    faces[v["name"]] = new[v["name"]]
+                faces_p.write_text(json.dumps(faces))
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
     return d
 
 
@@ -235,8 +242,12 @@ def sprite(fig: Dict, cid: str, k: float, expr: str = "neutral", talk: bool = Fa
     return im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im
 
 
-def prepare(plan: Dict) -> None:
-    """Vorab alle benötigten Körper-Varianten rendern (ein Blender-Aufruf pro Figur)."""
+def prepare(plan: Dict, sets: bool = False) -> None:
+    """Vorab alle benötigten Körper-Varianten (und mit sets=True die Kulissen) rendern."""
+    if sets:
+        for sh in plan.get("shots", []):
+            if sh.get("set") in SETS:
+                SETS[sh["set"]](**sh.get("set_args", {}))
     need: Dict[str, List[Dict]] = {}
     for sh in plan.get("shots", []):
         for c in sh.get("cast", []):
@@ -251,10 +262,14 @@ def prepare(plan: Dict) -> None:
 def _set(name: str, seed: int = 0, cam_x: float = 0.0, lens: float = 30.0, floor: float = 1950, **_):
     key = hashlib.sha1(json.dumps([name, seed, cam_x, lens, SW, SH, 3], sort_keys=True).encode()).hexdigest()[:12]
     p = CACHE / "sets" / f"{name}_{key}.png"
-    if not p.exists():
-        p.parent.mkdir(parents=True, exist_ok=True)
-        _run({"kind": "set", "name": name, "seed": seed, "cam_x": cam_x, "lens": lens, "out": str(p),
-              "res": [SW, SH], "samples": 64})
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with open(p.with_suffix(".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not p.exists():
+            tmp = p.with_name(p.stem + ".tmp.png")
+            _run({"kind": "set", "name": name, "seed": seed, "cam_x": cam_x, "lens": lens, "out": str(tmp),
+                  "res": [SW, SH], "samples": 64})
+            tmp.replace(p)
     bg = Image.open(p).convert("RGBA")
     return bg, Image.new("RGBA", (SW, SH), (0, 0, 0, 0)), {"cast_default": dict(CAST_DEFAULT), "floor": floor}
 
