@@ -292,6 +292,14 @@
     },
     {
      "who": "mama",
+     "text": "Und im Internet bin ich für immer die Fünfzig-Cent-Mama!",
+     "emotion": "nervous",
+     "expr": {
+      "mama": "worried"
+     }
+    },
+    {
+     "who": "mama",
      "text": "Und wer kocht dir dann sonntags deine Rouladen?",
      "emotion": "sly",
      "punch": true,
@@ -333,7 +341,7 @@
    "lines": [
     {
      "who": "selin",
-     "text": "Die Polizei ist gleich da. Wenn keiner was sagt, bin ich die Betrügerin.",
+     "text": "Ich bin noch in der Probezeit. Eine Anzeige, und ich bin raus.",
      "emotion": "nervous",
      "expr": {
       "selin": "worried"
@@ -369,6 +377,6 @@
   "say": "Zeigst du das Video – oder schützt du deine Mama? Schreib's in die Kommentare!",
   "emotion": "excited"
  },
- "_notiz": "Mama ist in Shot 1 bewusst NICHT im Bild (nur ihre Stimme, Selin reagiert) – sonst wäre die Enthüllung in Shot 2 verraten; die Comic-Figuren haben keine Rückansicht. Der Beweis läuft über das Handy-Display (Label 'REGAL: 0,99'). Mama hat sich ehrlich verlesen, sie lügt nicht – das hält sie sympathisch.",
+ "_notiz": "Mama ist in Shot 1 bewusst NICHT im Bild (nur ihre Stimme, Selin reagiert) – sonst wäre die Enthüllung in Shot 2 verraten; die Comic-Figuren haben keine Rückansicht. Der Beweis läuft über das Handy-Display (Label 'REGAL: 0,99'). Mama hat sich ehrlich verlesen, sie lügt nicht – das hält sie sympathisch. Überarbeitet 15.12.: Mamas Seite gestärkt (Hausverbot + 'Fünfzig-Cent-Mama' im Internet + Rouladen), Selins Seite konkret (Probezeit), damit die Umfrage nicht einseitig ist.",
  "_serienmotor": "Mama ist der Dauer-Chaos-Faktor in der KAUFHALLE, und du stehst jedes Mal zwischen Familie und Fairness. Teil 2: Die Polizei ist da – Auflösung nach Kommentaren (Video oder Mama). Teil 3: Mama will sich rächen und bewirbt sich ausgerechnet als Kassiererin – neben Selin. Teil 4: Selin und Mama an einer Kasse, ein Kunde beschwert sich, und diesmal ist Selin im Unrecht. Teil 5: Mamas 60. Geburtstag soll in der Kaufhalle steigen – mit Hausverbot."
 }
