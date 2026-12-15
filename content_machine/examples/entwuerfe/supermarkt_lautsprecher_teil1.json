@@ -1,0 +1,426 @@
+{
+ "title": "POV: Du flüsterst – und der ganze Supermarkt hört mit",
+ "title_variants": [
+  "POV: Du flüsterst – und der ganze Supermarkt hört mit",
+  "POV: Hast du schon mal eine Sprachnachricht bereut?",
+  "POV: Das Peinlichste, was dir im Supermarkt passieren kann"
+ ],
+ "series": "Die Kaufhalle hört mit",
+ "part": 1,
+ "comment_prompt": "Bro-Code oder Kaffee mit Nele – was zählt mehr?",
+ "hashtags": [
+  "#pov",
+  "#storytime",
+  "#supermarkt",
+  "#sprachnachricht",
+  "#waswürdestdutun"
+ ],
+ "music": "upbeat",
+ "music_stop_on_punch": true,
+ "pov_look": {
+  "skin": "#F2C29B",
+  "sleeve": "#5E7040"
+ },
+ "characters": {
+  "ich": {
+   "name": "Du",
+   "pov": true,
+   "color": "#FFFFFF",
+   "voice": {
+    "edge": "de-DE-KillianNeural",
+    "piper_model": "models/voices/de-thorsten-low.onnx",
+    "pitch": 0.5,
+    "tempo": 1.04
+   }
+  },
+  "nele": {
+   "name": "Nele",
+   "color": "#FFB4D2",
+   "look": {
+    "hair": "long",
+    "hair_color": "#5A3A28",
+    "top": "uniform",
+    "top_color": "#2F8F5B",
+    "accent": "#F6C440",
+    "name_tag": "NELE",
+    "skin": "#F2C7A0",
+    "earrings": true,
+    "blush": true
+   },
+   "voice": {
+    "edge": "de-DE-AmalaNeural",
+    "piper_model": "models/voices/de-kerstin-low.onnx",
+    "pitch": 0.5,
+    "tempo": 1.05
+   }
+  },
+  "jonas": {
+   "name": "Jonas (Sprachnachricht)",
+   "color": "#7FD4FF",
+   "voice": {
+    "edge": "de-DE-FlorianMultilingualNeural",
+    "edge_rate": "+6%",
+    "piper_model": "models/voices/de-karlsson-low.onnx",
+    "pitch": 0.3,
+    "tempo": 1.08
+   }
+  },
+  "lindemann": {
+   "name": "Frau Lindemann",
+   "color": "#FFE066",
+   "look": {
+    "hair": "curly",
+    "hair_color": "#EEEEF2",
+    "top": "tracksuit",
+    "top_color": "#D84C8A",
+    "pants": "#D84C8A",
+    "shoes": "#F6F6F6",
+    "glasses": "square",
+    "glasses_color": "#2A2A30",
+    "skin": "#F0C4A8",
+    "build": 0.9
+   },
+   "voice": {
+    "edge": "de-DE-SeraphinaMultilingualNeural",
+    "edge_rate": "-4%",
+    "piper_model": "models/voices/de-ramona-low.onnx",
+    "pitch": -1.0,
+    "tempo": 0.96
+   }
+  }
+ },
+ "shots": [
+  {
+   "set": "checkout",
+   "camera": "push",
+   "hand": {
+    "prop": "phone",
+    "data": {
+     "label": "AUFNAHME",
+     "screen": "#D8413A"
+    }
+   },
+   "cast": [
+    {
+     "id": "nele",
+     "expr": "neutral"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "0,99 €"
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Sprachnachricht an Jonas: Die neue Kassiererin … ich verlieb mich.",
+     "emotion": "whisper",
+     "expr": {
+      "nele": "happy"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "notify/pop",
+     "at": 0.0,
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "set": "display",
+   "camera": "crash",
+   "min": 2.0,
+   "screen": [
+    {
+     "at": 0,
+     "text": "KAUFHALLE-RADIO\nLIVE: DEIN HANDY",
+     "flash": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Moment … warum kommt das aus den LAUTSPRECHERN?!",
+     "emotion": "shocked",
+     "pause": 0.4,
+     "punch": true
+    }
+   ],
+   "sfx": [
+    {
+     "id": "glitch/short",
+     "at": 0.0,
+     "gain": 0.6
+    },
+    {
+     "id": "sting/reveal",
+     "at": 0.05,
+     "gain": 0.75,
+     "shake": true
+    },
+    {
+     "id": "laugh/crowd",
+     "line": 0,
+     "at": 2.4,
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "set": "checkout",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "nele",
+     "expr": "sly"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "LIVE:\nDEIN HANDY"
+    }
+   ],
+   "lines": [
+    {
+     "who": "nele",
+     "text": "Hi. Ich bin übrigens … die neue Kassiererin.",
+     "emotion": "sly",
+     "punch": true
+    },
+    {
+     "who": "ich",
+     "text": "Cool. Ich wander dann mal aus.",
+     "emotion": "nervous",
+     "expr": {
+      "nele": "happy"
+     }
+    },
+    {
+     "who": "nele",
+     "text": "Psst. Dein Handy ist immer noch verbunden.",
+     "emotion": "whisper",
+     "expr": {
+      "nele": "worried"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "laugh/crowd",
+     "line": 1,
+     "at": 2.3,
+     "gain": 0.45
+    }
+   ]
+  },
+  {
+   "set": "checkout",
+   "camera": "crash",
+   "hand": {
+    "prop": "phone",
+    "data": {
+     "label": "JONAS",
+     "screen": "#2FB36B"
+    }
+   },
+   "cast": [
+    {
+     "id": "nele",
+     "expr": "worried"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "LIVE:\nDEIN HANDY"
+    },
+    {
+     "at": 8.2,
+     "text": "PAUSE IN\n2:00",
+     "flash": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "jonas",
+     "text": "ALTER! Die neue Kassiererin? Das ist NELE! Meine Ex!",
+     "emotion": "angry",
+     "punch": true,
+     "expr": {
+      "nele": "shocked"
+     }
+    },
+    {
+     "who": "nele",
+     "text": "Ex?! Drei Wochen! Und er hat per Sprachnachricht Schluss gemacht!",
+     "emotion": "angry",
+     "expr": {
+      "nele": "angry"
+     }
+    },
+    {
+     "who": "nele",
+     "text": "Ich hab in zwei Minuten Pause. Kaffee? Ja oder nein?",
+     "emotion": "sly",
+     "expr": {
+      "nele": "sly"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "notify/pop",
+     "at": 0.0,
+     "gain": 0.55
+    },
+    {
+     "id": "glitch/short",
+     "at": 0.15,
+     "gain": 0.5
+    },
+    {
+     "id": "gasp/breath",
+     "line": 1,
+     "at": -0.15,
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "lindemann",
+     "X": 0.0,
+     "z": 0.78,
+     "expr": "happy"
+    }
+   ],
+   "lines": [
+    {
+     "who": "lindemann",
+     "text": "Nimm den Kaffee! Wer per Sprachnachricht Schluss macht, hat nix zu melden!",
+     "emotion": "excited",
+     "expr": {
+      "lindemann": "angry"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "whoosh/soft",
+     "at": 0.0,
+     "gain": 0.5
+    },
+    {
+     "id": "crowd/cheer",
+     "line": 0,
+     "at": 4.1,
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "set": "checkout",
+   "camera": "crash",
+   "hand": {
+    "prop": "phone",
+    "data": {
+     "label": "JONAS",
+     "screen": "#2FB36B"
+    }
+   },
+   "cast": [
+    {
+     "id": "nele",
+     "expr": "happy"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "PAUSE IN\n1:30"
+    }
+   ],
+   "lines": [
+    {
+     "who": "jonas",
+     "text": "Bro. Zwölf Jahre. Fängst du was mit ihr an, sind wir fertig.",
+     "emotion": "sad",
+     "expr": {
+      "nele": "worried"
+     }
+    },
+    {
+     "who": "nele",
+     "text": "Na dann. Antworte ihm doch … per Sprachnachricht.",
+     "emotion": "sly",
+     "punch": true,
+     "expr": {
+      "nele": "sly"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "notify/pop",
+     "at": 0.0,
+     "gain": 0.55
+    },
+    {
+     "id": "glitch/short",
+     "at": 0.15,
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "push",
+   "hand": {
+    "prop": "phone",
+    "data": {
+     "label": "AUFNAHME",
+     "screen": "#D8413A"
+    }
+   },
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Und egal, was ich jetzt sag … die ganze Kaufhalle hört mit.",
+     "emotion": "nervous"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "heartbeat/pulse",
+     "at": 0.0,
+     "gain": 0.5
+    },
+    {
+     "id": "rise/tension",
+     "at": 0.2,
+     "gain": 0.5
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "WAS SAGST DU?",
+  "a": "KAFFEE MIT NELE",
+  "b": "BRO-CODE",
+  "or": "ODER",
+  "cta": "Teil 2: Die Antwort läuft live",
+  "say": "Kaffee mit Nele – oder Bro-Code? Schreib's in die Kommentare!",
+  "emotion": "excited"
+ },
+ "_notiz": "Shot 1 an der Kasse: Nele ist ab Sekunde 0 im Bild (der Schwarm ist der erste Blickfang), title_y 0.08 hält den Titel über ihrem Kopf. Jonas ist nur Stimme (Sprachnachricht über die Ladenlautsprecher), nie im Bild. Der 'Lautsprecher'-Effekt kommt über glitch/short + Display 'KAUFHALLE-RADIO'; ein Hall-/Lautsprecher-Filter auf Jonas' Zeilen wäre schöner, gibt es im Renderer aber nicht (müsste ergänzt werden). Display-Wechsel 'PAUSE IN 2:00' bei 8,2 s ist geschätzt – nach den Takes auf den Beginn von Neles Pausen-Zeile setzen.",
+ "_serienmotor": "Das Handy bleibt mit dem Ladenradio gekoppelt (der Marktleiter kriegt es nicht getrennt) – alles Private läuft öffentlich durch die KAUFHALLE, die Kundschaft ist das Publikum. Teil 2: deine Antwort läuft live (Kaffee oder Bro-Code). Teil 3: Jonas kommt persönlich und will Nele zurück. Teil 4: eine Sprachnachricht von Nele an ihre Freundin läuft über die Boxen ('Ich mag beide'). Teil 5: Der Marktleiter macht aus euch die Durchsage-Show am Samstag.",
+ "title_y": 0.08
+}

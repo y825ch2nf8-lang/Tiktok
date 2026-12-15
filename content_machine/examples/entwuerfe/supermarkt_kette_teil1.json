@@ -1,0 +1,364 @@
+{
+ "title": "POV: Der Typ vor dir zahlt einfach deinen Einkauf",
+ "title_variants": [
+  "POV: Der Typ vor dir zahlt einfach deinen Einkauf",
+  "POV: 1,29 € für dein Brötchen – und plötzlich 412 €",
+  "POV: Würdest du 412 € für deinen Schul-Mobber zahlen?"
+ ],
+ "series": "Die Kette",
+ "part": 1,
+ "title_y": 0.08,
+ "comment_prompt": "412 € für den, der dir sechs Jahre das Pausenbrot weggegessen hat – würdest du?",
+ "hashtags": [
+  "#pov",
+  "#storytime",
+  "#supermarkt",
+  "#zahlesweiter",
+  "#waswürdestdutun"
+ ],
+ "music": "curious",
+ "music_stop_on_punch": true,
+ "pov_look": {
+  "skin": "#F2C29B",
+  "sleeve": "#45464F"
+ },
+ "characters": {
+  "ich": {
+   "name": "Du",
+   "pov": true,
+   "color": "#FFFFFF",
+   "voice": {
+    "edge": "de-DE-KillianNeural",
+    "piper_model": "models/voices/de-thorsten-low.onnx",
+    "pitch": 0.5,
+    "tempo": 1.04
+   }
+  },
+  "aylin": {
+   "name": "Aylin",
+   "color": "#9BE7C4",
+   "look": {
+    "hair": "bun",
+    "hair_color": "#1F1612",
+    "top": "uniform",
+    "top_color": "#2F8F5B",
+    "accent": "#F6C440",
+    "name_tag": "AYLIN",
+    "skin": "#E3B38E",
+    "earrings": true,
+    "blush": true
+   },
+   "voice": {
+    "edge": "de-DE-AmalaNeural",
+    "edge_rate": "+4%",
+    "piper_model": "models/voices/de-kerstin-low.onnx",
+    "pitch": 1.0,
+    "tempo": 1.06
+   }
+  },
+  "dennis": {
+   "name": "Dennis",
+   "color": "#FF7A6B",
+   "look": {
+    "hair": "cap",
+    "hair_color": "#2B2B33",
+    "top": "tracksuit",
+    "top_color": "#B4B8BE",
+    "pants": "#45464F",
+    "shoes": "#F6F6F6",
+    "skin": "#EDB894",
+    "build": 1.15
+   },
+   "voice": {
+    "edge": "de-DE-ConradNeural",
+    "piper_model": "models/voices/de-karlsson-low.onnx",
+    "pitch": -0.8,
+    "tempo": 1.0
+   }
+  }
+ },
+ "shots": [
+  {
+   "set": "checkout",
+   "camera": "push",
+   "hand": {
+    "prop": "cash",
+    "data": {
+     "label": "5"
+    }
+   },
+   "cast": [
+    {
+     "id": "aylin",
+     "expr": "neutral"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "1,29 €"
+    },
+    {
+     "at": 2.6,
+     "text": "BEZAHLT!",
+     "flash": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Ein Brötchen. Eins neunundzwanzig. Und der Typ vor mir zahlt's einfach?!",
+     "emotion": "shocked",
+     "expr": {
+      "aylin": "happy"
+     }
+    },
+    {
+     "who": "aylin",
+     "text": "Zahl-es-weiter-Kette! Du bist Nummer neunundneunzig!",
+     "emotion": "excited",
+     "punch": true
+    }
+   ],
+   "sfx": [
+    {
+     "id": "countdown/beep",
+     "at": 0.3,
+     "gain": 0.45
+    },
+    {
+     "id": "purchase/chime",
+     "at": 2.6,
+     "gain": 0.6,
+     "shake": true
+    },
+    {
+     "id": "crowd/cheer",
+     "line": 1,
+     "at": 0.6,
+     "gain": 0.55,
+     "confetti": true
+    }
+   ]
+  },
+  {
+   "set": "display",
+   "camera": "crash",
+   "min": 2.0,
+   "screen": [
+    {
+     "at": 0,
+     "text": "KETTE: 99\nBEI 100:\n5.000 € SPENDE",
+     "flash": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "aylin",
+     "text": "Bei hundert spendet die Kaufhalle fünftausend Euro. An die Kinderklinik!",
+     "emotion": "happy"
+    },
+    {
+     "who": "ich",
+     "text": "Klar zahl ich weiter! Wer ist hinter mir?",
+     "emotion": "happy"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "sting/reveal",
+     "at": 0.0,
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "crash",
+   "cast": [
+    {
+     "id": "dennis",
+     "X": 0.0,
+     "z": 0.74,
+     "expr": "sly"
+    }
+   ],
+   "lines": [
+    {
+     "who": "dennis",
+     "text": "Na, Streber? Lange nicht gesehen.",
+     "emotion": "sly"
+    },
+    {
+     "who": "ich",
+     "text": "Dennis. Der hat sechs Jahre lang mein Pausenbrot gegessen.",
+     "emotion": "shocked",
+     "punch": true,
+     "expr": {
+      "dennis": "happy"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "record/scratch",
+     "at": 0.0,
+     "gain": 0.55
+    },
+    {
+     "id": "sting/soft",
+     "line": 1,
+     "at": 0.0,
+     "gain": 0.6,
+     "shake": true
+    }
+   ]
+  },
+  {
+   "set": "display",
+   "camera": "crash",
+   "min": 2.0,
+   "screen": [
+    {
+     "at": 0,
+     "text": "DENNIS:\n412,80 €",
+     "flash": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "aylin",
+     "text": "Sein Einkauf … vierhundertzwölf Euro achtzig.",
+     "emotion": "nervous",
+     "pause": 0.3
+    },
+    {
+     "who": "dennis",
+     "text": "Vierzig Würstchen, zwei Torten, ein Grill. Danke, Streber!",
+     "emotion": "happy",
+     "punch": true
+    }
+   ],
+   "sfx": [
+    {
+     "id": "cash_register/open",
+     "at": 0.0,
+     "gain": 0.6
+    },
+    {
+     "id": "sting/reveal",
+     "at": 0.15,
+     "gain": 0.7,
+     "shake": true
+    },
+    {
+     "id": "gasp/breath",
+     "line": 0,
+     "at": -0.2,
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "set": "checkout",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "aylin",
+     "expr": "worried"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "KETTE: 99\n19:58"
+    }
+   ],
+   "lines": [
+    {
+     "who": "aylin",
+     "text": "Bitte. Die Aktion endet um acht. Es ist zwei vor.",
+     "emotion": "whisper"
+    },
+    {
+     "who": "aylin",
+     "text": "Achtundneunzig Leute haben gezahlt. Reißt die Kette, kriegt keiner was.",
+     "emotion": "sad",
+     "expr": {
+      "aylin": "sad"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "clock/tick",
+     "at": 0.0,
+     "gain": 0.5
+    },
+    {
+     "id": "rise/tension",
+     "line": 1,
+     "at": 0.3,
+     "gain": 0.45
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "push",
+   "hand": {
+    "prop": "cash",
+    "data": {
+     "label": "5"
+    }
+   },
+   "cast": [
+    {
+     "id": "dennis",
+     "X": 0.0,
+     "z": 0.72,
+     "expr": "happy"
+    }
+   ],
+   "lines": [
+    {
+     "who": "dennis",
+     "text": "Komm schon. Du warst doch immer der Nette … Streber.",
+     "emotion": "sly",
+     "expr": {
+      "dennis": "sly"
+     }
+    },
+    {
+     "who": "ich",
+     "text": "Ein Brötchen für mich. Vierhundertzwölf für Dennis. Oder nix für die Kinder.",
+     "emotion": "nervous"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "heartbeat/pulse",
+     "at": 0.0,
+     "gain": 0.5
+    },
+    {
+     "id": "clock/tick",
+     "line": 1,
+     "at": 0.0,
+     "gain": 0.45
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "WAS MACHST DU?",
+  "a": "FÜR DENNIS ZAHLEN",
+  "b": "KETTE BRECHEN",
+  "or": "ODER",
+  "cta": "Teil 2: Wofür sind 40 Würstchen?",
+  "say": "Zahlst du für Dennis – oder reißt die Kette? Schreib's in die Kommentare!",
+  "emotion": "excited"
+ },
+ "_notiz": "Dennis steht 'hinter dir' und wird im Gang gezeigt (Gegenschuss). Die Beträge laufen über das Kassendisplay (display-Kulisse). Teil-2-Saat: 'Vierzig Würstchen, zwei Torten, ein Grill' – Dennis ist heute Pfleger in genau der Kinderklinik und kauft fürs Sommerfest der Station (nicht verraten!).",
+ "_serienmotor": "Die Zahl-es-weiter-Kette läuft weiter, und in jeder Folge steht jemand hinter dir, für den du zahlen sollst – Ex, Chef, Vermieter, Influencer, Nachbar. Folge für Folge dasselbe Muster, jedes Mal ein neues Dilemma. Teil 2: Auflösung + Twist (Dennis ist Pfleger in der Kinderklinik, der Einkauf ist fürs Kinderfest). Teil 3: Die Kette ist bei 150 – hinter dir steht dein Chef, der dir gestern das Gehalt gekürzt hat. Teil 4: Jemand zahlt für DICH 300 € und will dafür einen Gefallen. Teil 5: Aylin wird verdächtigt, die Kette zu fälschen – du bist der Einzige, der von Anfang an dabei war."
+}

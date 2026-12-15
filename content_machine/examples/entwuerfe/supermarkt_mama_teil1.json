@@ -1,0 +1,374 @@
+{
+ "title": "POV: Du filmst eine Kundin, die wegen 50 Cent ausrastet",
+ "title_variants": [
+  "POV: Du filmst eine Kundin, die wegen 50 Cent ausrastet",
+  "POV: Wenn du dich je für deine Mama geschämt hast …",
+  "POV: Nicht die Kassiererin lügt – sondern deine Mama"
+ ],
+ "series": "Mama an Kasse 3",
+ "part": 1,
+ "title_y": 0.08,
+ "comment_prompt": "Ehrlich: Würdest du deine eigene Mama vor allen bloßstellen?",
+ "hashtags": [
+  "#pov",
+  "#storytime",
+  "#supermarkt",
+  "#mama",
+  "#waswürdestdutun"
+ ],
+ "music": "upbeat",
+ "music_stop_on_punch": true,
+ "pov_look": {
+  "skin": "#F2C29B",
+  "sleeve": "#8A3B3B"
+ },
+ "characters": {
+  "ich": {
+   "name": "Du",
+   "pov": true,
+   "color": "#FFFFFF",
+   "voice": {
+    "edge": "de-DE-KillianNeural",
+    "piper_model": "models/voices/de-thorsten-low.onnx",
+    "pitch": 0.5,
+    "tempo": 1.04
+   }
+  },
+  "mama": {
+   "name": "Mama",
+   "color": "#FF9F68",
+   "look": {
+    "hair": "curly",
+    "hair_color": "#B5562D",
+    "top": "cardigan",
+    "top_color": "#3F6FB5",
+    "accent": "#F2D16B",
+    "glasses": "square",
+    "glasses_color": "#2A2A30",
+    "skin": "#F0C2A0",
+    "earrings": true,
+    "build": 1.05
+   },
+   "voice": {
+    "edge": "de-DE-SeraphinaMultilingualNeural",
+    "piper_model": "models/voices/de-ramona-low.onnx",
+    "pitch": -0.3,
+    "tempo": 1.0
+   }
+  },
+  "selin": {
+   "name": "Selin",
+   "color": "#9BE7C4",
+   "look": {
+    "hair": "long",
+    "hair_color": "#2A1D16",
+    "top": "uniform",
+    "top_color": "#2F8F5B",
+    "accent": "#F6C440",
+    "name_tag": "SELIN",
+    "skin": "#E3B38E",
+    "build": 0.9
+   },
+   "voice": {
+    "edge": "de-DE-AmalaNeural",
+    "piper_model": "models/voices/de-kerstin-low.onnx",
+    "pitch": 1.5,
+    "tempo": 1.04
+   }
+  }
+ },
+ "shots": [
+  {
+   "set": "checkout",
+   "camera": "push",
+   "hand": {
+    "prop": "phone",
+    "data": {
+     "label": "REC 0:03",
+     "screen": "#D8413A"
+    }
+   },
+   "cast": [
+    {
+     "id": "selin",
+     "expr": "worried"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "0,99 €"
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Eine Kundin rastet aus. Wegen fünfzig Cent?! Ich film das.",
+     "emotion": "whisper"
+    },
+    {
+     "who": "mama",
+     "text": "Am Regal stand neunundvierzig! Nicht neunundneunzig! Das ist Betrug!",
+     "emotion": "angry",
+     "punch": true,
+     "expr": {
+      "selin": "shocked"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "countdown/beep",
+     "at": 0.2,
+     "gain": 0.45
+    },
+    {
+     "id": "knock/table",
+     "line": 1,
+     "at": 0.0,
+     "gain": 0.8,
+     "shake": true
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "crash",
+   "cast": [
+    {
+     "id": "mama",
+     "X": 0.0,
+     "z": 0.72,
+     "expr": "angry"
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Moment … das ist ja MEINE MAMA?!",
+     "emotion": "shocked",
+     "punch": true
+    },
+    {
+     "who": "mama",
+     "text": "Schatz! Wie gut, dass du da bist. Du bist mein Zeuge!",
+     "emotion": "happy",
+     "expr": {
+      "mama": "happy"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "sting/reveal",
+     "at": 0.0,
+     "gain": 0.75,
+     "shake": true
+    },
+    {
+     "id": "gasp/breath",
+     "at": 0.05,
+     "gain": 0.7
+    }
+   ]
+  },
+  {
+   "set": "checkout",
+   "camera": "static",
+   "hand": {
+    "prop": "phone",
+    "data": {
+     "label": "REC 0:21",
+     "screen": "#D8413A"
+    }
+   },
+   "cast": [
+    {
+     "id": "selin",
+     "expr": "worried"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "0,99 €"
+    }
+   ],
+   "lines": [
+    {
+     "who": "mama",
+     "text": "Hallo, Polizei? Ich werde hier betrogen. Um fünfzig Cent!",
+     "emotion": "angry",
+     "punch": true,
+     "expr": {
+      "selin": "shocked"
+     }
+    },
+    {
+     "who": "selin",
+     "text": "Bitte … das ist mein erster Tag. Ich hab nichts falsch gemacht.",
+     "emotion": "sad",
+     "expr": {
+      "selin": "sad"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "pro_tap/finger",
+     "at": 0.05,
+     "gain": 0.5
+    },
+    {
+     "id": "pro_tap/finger",
+     "at": 0.25,
+     "gain": 0.5
+    },
+    {
+     "id": "pro_tap/finger",
+     "at": 0.45,
+     "gain": 0.5
+    },
+    {
+     "id": "laugh/crowd",
+     "line": 0,
+     "at": 3.6,
+     "gain": 0.35
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "crash",
+   "hand": {
+    "prop": "phone",
+    "data": {
+     "label": "REGAL: 0,99",
+     "screen": "#2FB36B"
+    }
+   },
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Auf meinem Video sieht man das Schild. Da steht … neunundneunzig.",
+     "emotion": "whisper",
+     "punch": true
+    }
+   ],
+   "sfx": [
+    {
+     "id": "sting/reveal",
+     "line": 0,
+     "at": 2.9,
+     "gain": 0.65,
+     "shake": true
+    },
+    {
+     "id": "rise/tension",
+     "at": 0.1,
+     "gain": 0.45
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "mama",
+     "X": 0.0,
+     "z": 0.7,
+     "expr": "worried"
+    }
+   ],
+   "lines": [
+    {
+     "who": "mama",
+     "text": "Wehe, du zeigst das. Dann krieg ich Hausverbot. Nach dreißig Jahren!",
+     "emotion": "whisper",
+     "expr": {
+      "mama": "angry"
+     }
+    },
+    {
+     "who": "mama",
+     "text": "Und wer kocht dir dann sonntags deine Rouladen?",
+     "emotion": "sly",
+     "punch": true,
+     "expr": {
+      "mama": "sly"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "heartbeat/pulse",
+     "at": 0.0,
+     "gain": 0.45
+    }
+   ]
+  },
+  {
+   "set": "checkout",
+   "camera": "push",
+   "hand": {
+    "prop": "phone",
+    "data": {
+     "label": "REC 0:58",
+     "screen": "#D8413A"
+    }
+   },
+   "cast": [
+    {
+     "id": "selin",
+     "expr": "sad"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "0,99 €"
+    }
+   ],
+   "lines": [
+    {
+     "who": "selin",
+     "text": "Die Polizei ist gleich da. Wenn keiner was sagt, bin ich die Betrügerin.",
+     "emotion": "nervous",
+     "expr": {
+      "selin": "worried"
+     }
+    },
+    {
+     "who": "ich",
+     "text": "Fünfzig Cent. Ein Video. Und entweder Mama … oder Selin.",
+     "emotion": "nervous"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "siren/pass",
+     "at": 0.4,
+     "gain": 0.4
+    },
+    {
+     "id": "rise/tension",
+     "line": 1,
+     "at": 0.2,
+     "gain": 0.5
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "WAS MACHST DU?",
+  "a": "VIDEO ZEIGEN",
+  "b": "MAMA SCHÜTZEN",
+  "or": "ODER",
+  "cta": "Teil 2: Die Polizei ist da",
+  "say": "Zeigst du das Video – oder schützt du deine Mama? Schreib's in die Kommentare!",
+  "emotion": "excited"
+ },
+ "_notiz": "Mama ist in Shot 1 bewusst NICHT im Bild (nur ihre Stimme, Selin reagiert) – sonst wäre die Enthüllung in Shot 2 verraten; die Comic-Figuren haben keine Rückansicht. Der Beweis läuft über das Handy-Display (Label 'REGAL: 0,99'). Mama hat sich ehrlich verlesen, sie lügt nicht – das hält sie sympathisch.",
+ "_serienmotor": "Mama ist der Dauer-Chaos-Faktor in der KAUFHALLE, und du stehst jedes Mal zwischen Familie und Fairness. Teil 2: Die Polizei ist da – Auflösung nach Kommentaren (Video oder Mama). Teil 3: Mama will sich rächen und bewirbt sich ausgerechnet als Kassiererin – neben Selin. Teil 4: Selin und Mama an einer Kasse, ein Kunde beschwert sich, und diesmal ist Selin im Unrecht. Teil 5: Mamas 60. Geburtstag soll in der Kaufhalle steigen – mit Hausverbot."
+}

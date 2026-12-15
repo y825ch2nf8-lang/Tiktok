@@ -1,0 +1,389 @@
+{
+ "title": "POV: Du hältst den Ring – und sie macht heute Schluss",
+ "title_variants": [
+  "POV: Du hältst den Ring – und sie macht heute Schluss",
+  "POV: Würdest du ihn warnen, bevor sie Nein sagt?",
+  "POV: 10 Sekunden bis zum Antrag – und nur du weißt Bescheid"
+ ],
+ "series": "Bon dazu?",
+ "part": 1,
+ "title_y": 0.08,
+ "comment_prompt": "Würdest du Paul warnen – oder ist das nicht deine Sache?",
+ "hashtags": [
+  "#pov",
+  "#storytime",
+  "#supermarkt",
+  "#heiratsantrag",
+  "#waswürdestdutun"
+ ],
+ "music": "curious",
+ "music_stop_on_punch": true,
+ "pov_look": {
+  "skin": "#F2C29B",
+  "sleeve": "#4A4C55"
+ },
+ "characters": {
+  "ich": {
+   "name": "Du",
+   "pov": true,
+   "color": "#FFFFFF",
+   "voice": {
+    "edge": "de-DE-KillianNeural",
+    "piper_model": "models/voices/de-thorsten-low.onnx",
+    "pitch": 0.5,
+    "tempo": 1.04
+   }
+  },
+  "mira": {
+   "name": "Mira",
+   "color": "#FFC46B",
+   "look": {
+    "hair": "curly",
+    "hair_color": "#1F1612",
+    "top": "uniform",
+    "top_color": "#2F8F5B",
+    "accent": "#F6C440",
+    "name_tag": "MIRA",
+    "skin": "#C98E6A",
+    "earrings": true
+   },
+   "voice": {
+    "edge": "de-DE-KatjaNeural",
+    "piper_model": "models/voices/de-kerstin-low.onnx",
+    "pitch": 0.8,
+    "tempo": 1.04
+   }
+  },
+  "paul": {
+   "name": "Paul",
+   "color": "#8FD3FF",
+   "look": {
+    "hair": "short",
+    "hair_color": "#D9B25A",
+    "top": "shirt_tie",
+    "top_color": "#BFD7F0",
+    "accent": "#D8413A",
+    "skin": "#F2C29B",
+    "blush": true
+   },
+   "voice": {
+    "edge": "de-DE-FlorianMultilingualNeural",
+    "edge_rate": "+6%",
+    "piper_model": "models/voices/de-karlsson-low.onnx",
+    "pitch": 1.0,
+    "tempo": 1.08
+   }
+  },
+  "renate": {
+   "name": "Pauls Mama",
+   "color": "#FF9EC8",
+   "look": {
+    "hair": "bun",
+    "hair_color": "#C9B08A",
+    "top": "cardigan",
+    "top_color": "#E58FB0",
+    "accent": "#FFFFFF",
+    "glasses": "square",
+    "glasses_color": "#C2185B",
+    "skin": "#F2C7A8",
+    "build": 1.08
+   },
+   "voice": {
+    "edge": "de-DE-SeraphinaMultilingualNeural",
+    "piper_model": "models/voices/de-eva_k-x-low.onnx",
+    "pitch": 0.5,
+    "tempo": 1.02
+   }
+  }
+ },
+ "shots": [
+  {
+   "set": "checkout",
+   "camera": "push",
+   "hand": {
+    "prop": "gum",
+    "data": {
+     "color": "#B0213A",
+     "label": "JA?"
+    }
+   },
+   "cast": [
+    {
+     "id": "mira",
+     "expr": "neutral"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "0,99 €"
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Der Typ hinter mir drückt mir einfach … einen Ring in die Hand?!",
+     "emotion": "shocked",
+     "punch": true,
+     "expr": {
+      "mira": "happy"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "sting/reveal",
+     "line": 0,
+     "at": 3.1,
+     "gain": 0.7,
+     "shake": true
+    },
+    {
+     "id": "gasp/breath",
+     "line": 0,
+     "at": 4.3,
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "renate",
+     "X": 0.5,
+     "z": 2.8,
+     "expr": "happy"
+    },
+    {
+     "id": "paul",
+     "X": 0.0,
+     "z": 0.74,
+     "expr": "worried"
+    }
+   ],
+   "lines": [
+    {
+     "who": "paul",
+     "text": "Psst! Wenn sie fragt: „Bon dazu?“ – gibst du ihn mir.",
+     "emotion": "whisper"
+    },
+    {
+     "who": "paul",
+     "text": "Dann mach ich den Antrag. Meine Familie wartet hinterm Nudelregal.",
+     "emotion": "happy",
+     "punch": true,
+     "expr": {
+      "paul": "happy"
+     }
+    },
+    {
+     "who": "ich",
+     "text": "Ich kenn den Typen seit zehn Sekunden. Und bin jetzt … Trauzeuge?",
+     "emotion": "nervous",
+     "expr": {
+      "paul": "sly"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "whoosh/soft",
+     "at": 0.0,
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "set": "checkout",
+   "camera": "static",
+   "cast": [
+    {
+     "id": "mira",
+     "expr": "sly"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "0,99 €"
+    }
+   ],
+   "lines": [
+    {
+     "who": "mira",
+     "text": "Siehst du den Typen hinter dir? Mein Freund. Noch.",
+     "emotion": "whisper",
+     "punch": true
+    },
+    {
+     "who": "mira",
+     "text": "Ich mach heute Schluss. Nach der Schicht. Bitte … sag ihm nix.",
+     "emotion": "sad",
+     "expr": {
+      "mira": "sad"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "record/scratch",
+     "line": 0,
+     "at": -0.15,
+     "gain": 0.45
+    },
+    {
+     "id": "rise/tension",
+     "line": 1,
+     "at": 0.2,
+     "gain": 0.45
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "crash",
+   "cast": [
+    {
+     "id": "renate",
+     "X": -0.3,
+     "z": 0.85,
+     "expr": "happy"
+    },
+    {
+     "id": "paul",
+     "X": 0.38,
+     "z": 1.0,
+     "expr": "shocked"
+    }
+   ],
+   "lines": [
+    {
+     "who": "renate",
+     "text": "Paulchen, wir sind live! Oma guckt aus Mallorca zu!",
+     "emotion": "excited",
+     "punch": true
+    },
+    {
+     "who": "paul",
+     "text": "Mama! Leise! Sie darf noch nix merken!",
+     "emotion": "nervous",
+     "expr": {
+      "paul": "worried",
+      "renate": "sly"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "party_popper/pop",
+     "at": 0.1,
+     "gain": 0.55,
+     "confetti": true
+    }
+   ]
+  },
+  {
+   "set": "checkout",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "mira",
+     "expr": "happy"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "0,99 €"
+    }
+   ],
+   "lines": [
+    {
+     "who": "mira",
+     "text": "Neunundneunzig Cent. Und … möchtest du …",
+     "emotion": "happy"
+    },
+    {
+     "who": "ich",
+     "text": "Geb ich ihm den Ring, sagt sie Nein. Vor allen.",
+     "emotion": "whisper",
+     "expr": {
+      "mira": "sly"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "countdown/beep",
+     "at": 0.2,
+     "gain": 0.5
+    },
+    {
+     "id": "heartbeat/pulse",
+     "line": 1,
+     "at": 0.0,
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "set": "display",
+   "camera": "crash",
+   "min": 2.0,
+   "screen": [
+    {
+     "at": 0,
+     "text": "BON DAZU?",
+     "flash": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "mira",
+     "text": "… den Bon dazu?",
+     "emotion": "sly",
+     "pause": 0.3,
+     "punch": true
+    },
+    {
+     "who": "ich",
+     "text": "Und der Ring … ist immer noch in meiner Hand.",
+     "emotion": "nervous"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "sting/reveal",
+     "at": 0.0,
+     "gain": 0.7,
+     "shake": true
+    },
+    {
+     "id": "heartbeat/pulse",
+     "line": 1,
+     "at": 0.0,
+     "gain": 0.55
+    },
+    {
+     "id": "rise/tension",
+     "line": 1,
+     "at": 0.3,
+     "gain": 0.5
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "WAS MACHST DU?",
+  "a": "PAUL WARNEN",
+  "b": "RING GEBEN",
+  "or": "ODER",
+  "cta": "Teil 2: Sagt sie Ja?",
+  "say": "Warnst du Paul – oder gibst du den Ring? Schreib's in die Kommentare!",
+  "emotion": "excited"
+ },
+ "_notiz": "Ringschachtel = Hand-Prop gum (rot, Label 'JA?'). Paul steht 'hinter dir' und wird deshalb im Gang gezeigt (Gegenschuss), die Kasse bleibt die Blickrichtung nach vorn. Pauls Mama steht in Shot 2 klein im Hintergrund (Nudelregal) und kommt in Shot 4 mit Konfetti-Popper zu früh nach vorn. title_y 0.08 = Titel über dem Kopf der Kassiererin (Shot 1).",
+ "_serienmotor": "Du bist der Kunde, dem an der Kasse alle ihre Geheimnisse erzählen – jedes 'Bon dazu?' ist ein Stichwort, das ein Leben kippt. Teil 2: Antrag oder Warnung (Auflösung nach Kommentaren) – und Miras wahrer Grund bleibt offen. Teil 3: Miras Grund kommt raus (sie geht für einen Job weg und hat Angst, es Paul zu sagen). Teil 4: Pauls Familie gibt DIR die Schuld und will Hausverbot für dich. Teil 5: Ein neuer Kunde drückt dir an der Kasse etwas in die Hand – das Muster beginnt von vorn."
+}
