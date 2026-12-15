@@ -1,0 +1,468 @@
+{
+ "title": "POV: Du behältst die 10.000 € – schon wieder",
+ "title_variants": [
+  "POV: Du behältst die 10.000 € – schon wieder",
+  "POV: Die Kasse hat nur noch 3,80 €",
+  "POV: Dein gefeuerter Chef bietet dir 15.000 € für deinen Bon"
+ ],
+ "part": 4,
+ "series": "Die Oma an der Kasse",
+ "hashtags": [
+  "#pov",
+  "#storytime",
+  "#supermarkt",
+  "#teil4",
+  "#waswürdestdutun"
+ ],
+ "comment_prompt": "Ehrlich: Würdest du 15.000 € nehmen, auch wenn Jana dann alles verliert?",
+ "music": "curious",
+ "music_stop_on_punch": true,
+ "music_file": "assets/scores/kasse_theme.mp3",
+ "pov_look": {
+  "skin": "#F2C29B",
+  "sleeve": "#3C6E9E"
+ },
+ "take_source": "elevenlabs",
+ "title_y": 0.4,
+ "characters": {
+  "ich": {
+   "name": "Du",
+   "pov": true,
+   "color": "#FFFFFF",
+   "voice": {
+    "edge": "de-DE-KillianNeural",
+    "piper_model": "models/voices/de-thorsten-low.onnx",
+    "pitch": 0.5,
+    "tempo": 1.04,
+    "elevenlabs": {
+     "voice_id": "Fftx7E5hQ0N8c7dfdNpd",
+     "name": "Erik Johannsen",
+     "model": "eleven_v4"
+    }
+   }
+  },
+  "jana": {
+   "name": "Jana",
+   "color": "#FFD43B",
+   "look": {
+    "hair": "ponytail",
+    "hair_color": "#8A4B2A",
+    "top": "uniform",
+    "top_color": "#D8413A",
+    "accent": "#F6C440",
+    "name_tag": "JANA",
+    "skin": "#F4C7A1"
+   },
+   "voice": {
+    "edge": "de-DE-KatjaNeural",
+    "piper_model": "models/voices/de-kerstin-low.onnx",
+    "pitch": 0,
+    "tempo": 1.06,
+    "elevenlabs": {
+     "voice_id": "Hd5gIq4mVkoFXV4qmsRZ",
+     "name": "Lotte - Cheeky and Spirited",
+     "model": "eleven_v4"
+    }
+   }
+  },
+  "gerda": {
+   "name": "Oma Gerda",
+   "color": "#9EE6FF",
+   "look": {
+    "hair": "bun",
+    "hair_color": "#C9C9CF",
+    "top": "cardigan",
+    "top_color": "#7C9A6A",
+    "accent": "#E9DCC4",
+    "glasses": "round",
+    "glasses_color": "#8A5A2A",
+    "skin": "#F2C7A8",
+    "build": 0.9
+   },
+   "voice": {
+    "edge": "de-DE-SeraphinaMultilingualNeural",
+    "edge_rate": "-6%",
+    "piper_model": "models/voices/de-ramona-low.onnx",
+    "pitch": -1.0,
+    "tempo": 0.93,
+    "elevenlabs": {
+     "voice_id": "lJsTszeSyrYhIQNECkbn",
+     "name": "Noergel / Grumpy Greta",
+     "model": "eleven_v4"
+    }
+   }
+  },
+  "brandt": {
+   "name": "Herr Brandt",
+   "color": "#FF7A6B",
+   "look": {
+    "hair": "bald",
+    "hair_color": "#5A4030",
+    "top": "shirt_tie",
+    "top_color": "#F4F4F6",
+    "accent": "#2D5BA8",
+    "mustache": true,
+    "skin": "#E8B48C",
+    "build": 1.15
+   },
+   "voice": {
+    "edge": "de-DE-ConradNeural",
+    "piper_model": "models/voices/de-karlsson-low.onnx",
+    "pitch": -1.0,
+    "tempo": 1.05,
+    "elevenlabs": {
+     "voice_id": "1R5QO3JCMyxptmE5d2S1",
+     "name": "Rainer Dubois",
+     "model": "eleven_v4"
+    }
+   }
+  }
+ },
+ "shots": [
+  {
+   "set": "checkout",
+   "camera": "push",
+   "hand": {
+    "prop": "bon",
+    "data": {
+     "lines": [
+      "KAUFHALLE",
+      "Kasse 3",
+      "1x Kaugummi  0,99",
+      "",
+      "GEWINN",
+      "10.000,00 €"
+     ]
+    }
+   },
+   "cast": [
+    {
+     "id": "jana",
+     "expr": "happy"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "10.000,00 €"
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Ihr wolltet das Geld. Also: Auszahlung, bitte!",
+     "emotion": "excited"
+    },
+    {
+     "who": "jana",
+     "text": "Klar. Ich bin ja jetzt die Chefin. Moment …",
+     "emotion": "happy",
+     "expr": {
+      "jana": "worried"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "whoosh/soft",
+     "at": 0.0,
+     "gain": 0.6
+    },
+    {
+     "id": "paper/card",
+     "line": 0,
+     "at": 0.3,
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "set": "display",
+   "camera": "crash",
+   "screen": [
+    {
+     "at": 0,
+     "text": "KASSE 3\nINHALT:\n???"
+    },
+    {
+     "at": 0.3,
+     "text": "3,80 €",
+     "flash": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "DREI EURO ACHTZIG?! Das ist die ganze Kasse?!",
+     "emotion": "shocked",
+     "punch": true
+    }
+   ],
+   "sfx": [
+    {
+     "id": "cash_register/open",
+     "at": 0.0,
+     "gain": 0.6
+    },
+    {
+     "id": "sting/reveal",
+     "at": 0.3,
+     "gain": 0.85,
+     "shake": true
+    }
+   ]
+  },
+  {
+   "set": "checkout",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "jana",
+     "expr": "happy"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "3,80 €"
+    },
+    {
+     "at": 1.0,
+     "text": "40.000 ×",
+     "flash": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "jana",
+     "text": "Aber ich hab Pfandbons! Vierzigtausend Stück!",
+     "emotion": "excited"
+    },
+    {
+     "who": "ich",
+     "text": "Ich trag doch keine vierzigtausend Zettel nach Hause!",
+     "emotion": "angry",
+     "punch": true,
+     "expr": {
+      "jana": "worried"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "paper/card",
+     "line": 0,
+     "at": 1.2,
+     "gain": 0.7
+    },
+    {
+     "id": "laugh/crowd",
+     "line": 1,
+     "at": 2.6,
+     "gain": 0.3
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "static",
+   "cast": [
+    {
+     "id": "brandt",
+     "X": 0.12,
+     "z_from": 3.4,
+     "z_to": 0.9,
+     "walk": true,
+     "expr": "sly"
+    }
+   ],
+   "lines": [
+    {
+     "who": "brandt",
+     "text": "Musst du nicht, Junge. Ich kauf dir den Bon ab. Fünfzehntausend. Bar.",
+     "emotion": "sly",
+     "punch": true
+    }
+   ],
+   "sfx": [
+    {
+     "id": "step/tile",
+     "at": 0.1,
+     "gain": 0.4
+    },
+    {
+     "id": "step/tile",
+     "at": 0.55,
+     "gain": 0.45
+    },
+    {
+     "id": "step/tile",
+     "at": 1.0,
+     "gain": 0.5
+    },
+    {
+     "id": "sting/soft",
+     "line": 0,
+     "at": 3.0,
+     "gain": 0.6,
+     "shake": true
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "push",
+   "hand": {
+    "prop": "cash",
+    "data": {
+     "label": "15.000 €"
+    }
+   },
+   "cast": [
+    {
+     "id": "brandt",
+     "X": 0.12,
+     "z": 0.72,
+     "expr": "sly"
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Fünfzehntausend? Wo ist der Haken?",
+     "emotion": "nervous"
+    },
+    {
+     "who": "brandt",
+     "text": "Gegenüber eröffnet mein Laden. Brandts Billigmarkt.",
+     "emotion": "happy",
+     "expr": {
+      "brandt": "happy"
+     }
+    },
+    {
+     "who": "brandt",
+     "text": "Mit deinem Bon ist die Kaufhalle pleite.",
+     "emotion": "whisper",
+     "punch": true,
+     "expr": {
+      "brandt": "sly"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "cash_register/open",
+     "at": 0.1,
+     "gain": 0.5
+    },
+    {
+     "id": "heartbeat/pulse",
+     "line": 2,
+     "at": 0.0,
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "crash",
+   "cast": [
+    {
+     "id": "gerda",
+     "X": 0.12,
+     "z": 0.68,
+     "expr": "sly"
+    }
+   ],
+   "lines": [
+    {
+     "who": "gerda",
+     "text": "Hilf lieber Jana, Kindchen. Dann gehört dir die Hälfte der Kaufhalle.",
+     "emotion": "sly"
+    },
+    {
+     "who": "ich",
+     "text": "Die Hälfte von ZWEI MILLIONEN Schulden?!",
+     "emotion": "shocked",
+     "punch": true,
+     "expr": {
+      "gerda": "happy"
+     }
+    },
+    {
+     "who": "gerda",
+     "text": "Und die Hälfte vom Kaugummi-Regal.",
+     "emotion": "happy",
+     "pause": 0.3
+    }
+   ],
+   "sfx": [
+    {
+     "id": "whoosh/soft",
+     "at": 0.0,
+     "gain": 0.5
+    },
+    {
+     "id": "laugh/crowd",
+     "line": 2,
+     "at": 2.0,
+     "gain": 0.35
+    }
+   ]
+  },
+  {
+   "set": "checkout",
+   "camera": "push",
+   "hold": 0.4,
+   "hand": {
+    "prop": "cash",
+    "data": {
+     "label": "15.000 €"
+    }
+   },
+   "cast": [
+    {
+     "id": "jana",
+     "expr": "sad"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "3,80 €"
+    }
+   ],
+   "lines": [
+    {
+     "who": "jana",
+     "text": "Bitte. Die Kaufhalle ist alles, was ich hab.",
+     "emotion": "sad"
+    },
+    {
+     "who": "ich",
+     "text": "Fünfzehntausend Euro … oder Jana.",
+     "emotion": "nervous",
+     "pause": 0.3
+    }
+   ],
+   "sfx": [
+    {
+     "id": "countdown/beep",
+     "at": 0.3,
+     "gain": 0.35
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "WAS MACHST DU?",
+  "a": "GELD NEHMEN",
+  "b": "KAUFHALLE RETTEN",
+  "or": "ODER",
+  "cta": "Teil 5 entscheidet ihr",
+  "say": "Nimmst du Brandts Geld – oder rettest du die Kaufhalle? Schreib's in die Kommentare!",
+  "emotion": "excited"
+ },
+ "_notiz": "Teil 4 nach Kommentar-Mehrheit 'Geld behalten' zu Teil 3 (laut Nutzer 15.12.2026, eindeutig). Running Gag: Die Zuschauer behalten immer das Geld. Brandts Billigmarkt ist frei erfunden."
+}
