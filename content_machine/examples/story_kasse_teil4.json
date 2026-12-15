@@ -23,7 +23,7 @@
   "sleeve": "#3C6E9E"
  },
  "take_source": "elevenlabs",
- "title_y": 0.4,
+ "title_y": 0.08,
  "characters": {
   "ich": {
    "name": "Du",
@@ -151,7 +151,8 @@
     {
      "who": "ich",
      "text": "Ihr wolltet das Geld. Also: Auszahlung, bitte!",
-     "emotion": "excited"
+     "emotion": "excited",
+     "take": "assets/voice_takes/story_kasse4/l01_ich.mp3"
     },
     {
      "who": "jana",
@@ -159,7 +160,8 @@
      "emotion": "happy",
      "expr": {
       "jana": "worried"
-     }
+     },
+     "take": "assets/voice_takes/story_kasse4/l02_jana.mp3"
     }
    ],
    "sfx": [
@@ -195,7 +197,8 @@
      "who": "ich",
      "text": "DREI EURO ACHTZIG?! Das ist die ganze Kasse?!",
      "emotion": "shocked",
-     "punch": true
+     "punch": true,
+     "take": "assets/voice_takes/story_kasse4/l03_ich.mp3"
     }
    ],
    "sfx": [
@@ -210,7 +213,8 @@
      "gain": 0.85,
      "shake": true
     }
-   ]
+   ],
+   "hold": 0.6
   },
   {
    "set": "checkout",
@@ -236,7 +240,8 @@
     {
      "who": "jana",
      "text": "Aber ich hab Pfandbons! Vierzigtausend Stück!",
-     "emotion": "excited"
+     "emotion": "excited",
+     "take": "assets/voice_takes/story_kasse4/l04_jana.mp3"
     },
     {
      "who": "ich",
@@ -245,7 +250,8 @@
      "punch": true,
      "expr": {
       "jana": "worried"
-     }
+     },
+     "take": "assets/voice_takes/story_kasse4/l05_ich.mp3"
     }
    ],
    "sfx": [
@@ -261,7 +267,8 @@
      "at": 2.6,
      "gain": 0.3
     }
-   ]
+   ],
+   "hold": 0.4
   },
   {
    "set": "aisle",
@@ -281,7 +288,8 @@
      "who": "brandt",
      "text": "Musst du nicht, Junge. Ich kauf dir den Bon ab. Fünfzehntausend. Bar.",
      "emotion": "sly",
-     "punch": true
+     "punch": true,
+     "take": "assets/voice_takes/story_kasse4/l06_brandt.mp3"
     }
    ],
    "sfx": [
@@ -303,7 +311,7 @@
     {
      "id": "sting/soft",
      "line": 0,
-     "at": 3.0,
+     "at": 3.24,
      "gain": 0.6,
      "shake": true
     }
@@ -330,7 +338,8 @@
     {
      "who": "ich",
      "text": "Fünfzehntausend? Wo ist der Haken?",
-     "emotion": "nervous"
+     "emotion": "nervous",
+     "take": "assets/voice_takes/story_kasse4/l07_ich.mp3"
     },
     {
      "who": "brandt",
@@ -338,7 +347,8 @@
      "emotion": "happy",
      "expr": {
       "brandt": "happy"
-     }
+     },
+     "take": "assets/voice_takes/story_kasse4/l08_brandt.mp3"
     },
     {
      "who": "brandt",
@@ -347,7 +357,8 @@
      "punch": true,
      "expr": {
       "brandt": "sly"
-     }
+     },
+     "take": "assets/voice_takes/story_kasse4/l09_brandt.mp3"
     }
    ],
    "sfx": [
@@ -379,7 +390,8 @@
     {
      "who": "gerda",
      "text": "Hilf lieber Jana, Kindchen. Dann gehört dir die Hälfte der Kaufhalle.",
-     "emotion": "sly"
+     "emotion": "sly",
+     "take": "assets/voice_takes/story_kasse4/l10_gerda.mp3"
     },
     {
      "who": "ich",
@@ -388,13 +400,15 @@
      "punch": true,
      "expr": {
       "gerda": "happy"
-     }
+     },
+     "take": "assets/voice_takes/story_kasse4/l11_ich.mp3"
     },
     {
      "who": "gerda",
      "text": "Und die Hälfte vom Kaugummi-Regal.",
      "emotion": "happy",
-     "pause": 0.3
+     "pause": 0.3,
+     "take": "assets/voice_takes/story_kasse4/l12_gerda.mp3"
     }
    ],
    "sfx": [
@@ -409,7 +423,8 @@
      "at": 2.0,
      "gain": 0.35
     }
-   ]
+   ],
+   "hold": 0.6
   },
   {
    "set": "checkout",
@@ -437,13 +452,15 @@
     {
      "who": "jana",
      "text": "Bitte. Die Kaufhalle ist alles, was ich hab.",
-     "emotion": "sad"
+     "emotion": "sad",
+     "take": "assets/voice_takes/story_kasse4/l13_jana.mp3"
     },
     {
      "who": "ich",
      "text": "Fünfzehntausend Euro … oder Jana.",
      "emotion": "nervous",
-     "pause": 0.3
+     "pause": 0.3,
+     "take": "assets/voice_takes/story_kasse4/l14_ich.mp3"
     }
    ],
    "sfx": [
@@ -462,7 +479,8 @@
   "or": "ODER",
   "cta": "Teil 5 entscheidet ihr",
   "say": "Nimmst du Brandts Geld – oder rettest du die Kaufhalle? Schreib's in die Kommentare!",
-  "emotion": "excited"
+  "emotion": "excited",
+  "take": "assets/voice_takes/story_kasse4/l15_poll_ich.mp3"
  },
  "_notiz": "Teil 4 nach Kommentar-Mehrheit 'Geld behalten' zu Teil 3 (laut Nutzer 15.12.2026, eindeutig). Running Gag: Die Zuschauer behalten immer das Geld. Brandts Billigmarkt ist frei erfunden."
 }
