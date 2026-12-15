@@ -162,7 +162,7 @@
         "seed": 0,
         "cam_x": 0,
         "uhr": "7:00",
-        "klingelt_ab": 1.07
+        "klingelt_ab": 1.45
       },
       "camera": "push",
       "cast": [
@@ -201,26 +201,26 @@
         },
         {
           "id": "timer/done",
-          "at": 0.95,
+          "at": 1.38,
           "gain": 0.9,
           "shake": true,
           "line": 0
         },
         {
           "id": "timer/done",
-          "at": 1.4,
+          "at": 1.83,
           "gain": 0.9,
           "line": 0
         },
         {
           "id": "phone/vibrate",
-          "at": 0.95,
+          "at": 1.38,
           "gain": 0.7,
           "line": 0
         },
         {
           "id": "rumble/quake",
-          "at": 0.95,
+          "at": 1.38,
           "gain": 0.4,
           "line": 0
         }
@@ -232,7 +232,8 @@
           "emotion": "excited",
           "keywords": [
             "niemand"
-          ]
+          ],
+          "take": "assets/voice_takes/story_stadt1/l01_ich.mp3"
         }
       ],
       "hold": 0.0,
@@ -334,7 +335,8 @@
           "text": "Nicht schon WIEDER!",
           "emotion": "angry",
           "punch": true,
-          "pause": 0.15
+          "pause": 0.15,
+          "take": "assets/voice_takes/story_stadt1/l02_krueger.mp3"
         },
         {
           "who": "durchsage",
@@ -354,7 +356,8 @@
                 "r": "down"
               }
             }
-          }
+          },
+          "take": "assets/voice_takes/story_stadt1/l03_durchsage.mp3"
         }
       ],
       "hold": 0.15
@@ -401,7 +404,8 @@
         {
           "who": "ich",
           "text": "Moment … Schlummertaste?! Wer pennt denn hier?!",
-          "emotion": "nervous"
+          "emotion": "nervous",
+          "take": "assets/voice_takes/story_stadt1/l04_ich.mp3"
         }
       ],
       "hold": 0.15
@@ -432,7 +436,8 @@
           "keywords": [
             "Traum",
             "neun"
-          ]
+          ],
+          "take": "assets/voice_takes/story_stadt1/l05_krueger.mp3"
         }
       ],
       "hold": 0.1
@@ -499,7 +504,8 @@
           "punch": true,
           "keywords": [
             "HANDY"
-          ]
+          ],
+          "take": "assets/voice_takes/story_stadt1/l06_ich.mp3"
         }
       ],
       "hold": 0.15
@@ -542,7 +548,8 @@
           "who": "krueger",
           "text": "Tja. Das liegt alles draußen. Wir wohnen hier nur.",
           "emotion": "happy",
-          "punch": true
+          "punch": true,
+          "take": "assets/voice_takes/story_stadt1/l07_krueger.mp3"
         },
         {
           "who": "doris",
@@ -551,7 +558,8 @@
           "punch": true,
           "expr": {
             "krueger": "smug"
-          }
+          },
+          "take": "assets/voice_takes/story_stadt1/l08_doris.mp3"
         }
       ],
       "caption_y": 0.7
@@ -615,7 +623,8 @@
           "pause": 0.3,
           "keywords": [
             "vergessen"
-          ]
+          ],
+          "take": "assets/voice_takes/story_stadt1/l09_durchsage.mp3"
         },
         {
           "who": "ich",
@@ -635,7 +644,8 @@
                 "r": "point"
               }
             }
-          }
+          },
+          "take": "assets/voice_takes/story_stadt1/l10_ich.mp3"
         }
       ],
       "hold": 0.15
@@ -721,7 +731,8 @@
           "pause": 0.2,
           "keywords": [
             "WEG"
-          ]
+          ],
+          "take": "assets/voice_takes/story_stadt1/l11_krueger.mp3"
         }
       ],
       "hold": 0.15,
@@ -776,7 +787,8 @@
           "punch": true,
           "keywords": [
             "Hause"
-          ]
+          ],
+          "take": "assets/voice_takes/story_stadt1/l12_sandra.mp3"
         }
       ],
       "hold": 0.25
@@ -832,7 +844,8 @@
           "pause": 1.2,
           "keywords": [
             "ICH"
-          ]
+          ],
+          "take": "assets/voice_takes/story_stadt1/l13_ich.mp3"
         }
       ],
       "hold": 0.15
@@ -880,7 +893,8 @@
           "who": "doris",
           "text": "Mach ruhig, Schätzchen. Wir sind ja nur ausgedacht.",
           "emotion": "sad",
-          "pause": 0.3
+          "pause": 0.3,
+          "take": "assets/voice_takes/story_stadt1/l14_doris.mp3"
         },
         {
           "who": "ich",
@@ -895,7 +909,8 @@
                 "r": "point"
               }
             }
-          }
+          },
+          "take": "assets/voice_takes/story_stadt1/l15_ich.mp3"
         }
       ],
       "hold": 0.4
@@ -996,7 +1011,8 @@
           "pause": 0.4,
           "keywords": [
             "neun"
-          ]
+          ],
+          "take": "assets/voice_takes/story_stadt1/l16_durchsage.mp3"
         },
         {
           "who": "doris",
@@ -1009,7 +1025,8 @@
           ],
           "expr": {
             "ich": "happy"
-          }
+          },
+          "take": "assets/voice_takes/story_stadt1/l17_doris.mp3"
         }
       ],
       "hold": 0.3,
@@ -1072,7 +1089,8 @@
           "keywords": [
             "niemand"
           ],
-          "lip": "krueger"
+          "lip": "krueger",
+          "take": "assets/voice_takes/story_stadt1/l01_ich.mp3"
         }
       ],
       "hold": 0.0,
