@@ -146,13 +146,13 @@
    "lines": [
     {
      "who": "ich",
-     "text": "Deal, Brandt. Her mit den Fünfzehntausend!",
+     "text": "Ihr wolltet das Geld. Deal, Brandt!",
      "emotion": "excited",
      "take": "assets/voice_takes/story_kasse5/l01_ich.mp3"
     },
     {
      "who": "brandt",
-     "text": "Bar auf die Hand, Junge.",
+     "text": "Fünfzehntausend. Bar auf die Hand, Junge.",
      "emotion": "sly",
      "expr": {
       "brandt": "happy"
@@ -169,7 +169,7 @@
     {
      "id": "paper/card",
      "line": 0,
-     "at": 0.8,
+     "at": 0.9,
      "gain": 0.6
     },
     {
@@ -211,7 +211,7 @@
      "shake": true
     }
    ],
-   "hold": 0.5
+   "hold": 0.4
   },
   {
    "set": "aisle",
@@ -334,7 +334,7 @@
    "lines": [
     {
      "who": "brandt",
-     "text": "Und jetzt, Frau Chefin: Zehntausend Euro. Bar!",
+     "text": "Ich lös den Bon ein, Frau Chefin. Zehntausend. BAR!",
      "emotion": "sly",
      "punch": true,
      "take": "assets/voice_takes/story_kasse5/l09_brandt.mp3"
@@ -403,7 +403,7 @@
      "gain": 0.35
     }
    ],
-   "hold": 0.5
+   "hold": 0.3
   },
   {
    "set": "aisle",
@@ -419,7 +419,7 @@
    "lines": [
     {
      "who": "gerda",
-     "text": "Kein Bargeld, keine Pleite. Deine Taler sind Altpapier, Kindchen.",
+     "text": "Keine Pleite, kein Billigmarkt. Deine Taler sind Altpapier, Kindchen.",
      "emotion": "sly",
      "take": "assets/voice_takes/story_kasse5/l11_gerda.mp3"
     },
@@ -470,7 +470,7 @@
    "lines": [
     {
      "who": "brandt",
-     "text": "Überred Jana zu verkaufen. Dann gibt's echte Euro.",
+     "text": "Überred Jana, mir den Laden zu verkaufen. Zwanzigtausend. Echte Euro.",
      "emotion": "whisper",
      "take": "assets/voice_takes/story_kasse5/l13_brandt.mp3"
     }
@@ -509,7 +509,7 @@
    "lines": [
     {
      "who": "jana",
-     "text": "Bitte. Nicht du auch noch.",
+     "text": "Halt zu mir – dann gehört dir die Hälfte. Hälfte-Hälfte.",
      "emotion": "sad",
      "take": "assets/voice_takes/story_kasse5/l14_jana.mp3"
     },
