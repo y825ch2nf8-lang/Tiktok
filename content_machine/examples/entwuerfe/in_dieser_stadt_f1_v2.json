@@ -162,7 +162,7 @@
         "seed": 0,
         "cam_x": 0,
         "uhr": "7:00",
-        "klingelt_ab": 1.45
+        "klingelt_ab": 1.37
       },
       "camera": "push",
       "cast": [
@@ -201,26 +201,26 @@
         },
         {
           "id": "timer/done",
-          "at": 1.38,
+          "at": 1.25,
           "gain": 0.9,
           "shake": true,
           "line": 0
         },
         {
           "id": "timer/done",
-          "at": 1.83,
+          "at": 1.7,
           "gain": 0.9,
           "line": 0
         },
         {
           "id": "phone/vibrate",
-          "at": 1.38,
+          "at": 1.25,
           "gain": 0.7,
           "line": 0
         },
         {
           "id": "rumble/quake",
-          "at": 1.38,
+          "at": 1.25,
           "gain": 0.4,
           "line": 0
         }
@@ -841,7 +841,7 @@
           "text": "Der Träumer … das bin ICH?!",
           "emotion": "shocked",
           "punch": true,
-          "pause": 1.2,
+          "pause": 0.7,
           "keywords": [
             "ICH"
           ],
@@ -913,7 +913,7 @@
           "take": "assets/voice_takes/story_stadt1/l15_ich.mp3"
         }
       ],
-      "hold": 0.4
+      "hold": 0.2
     },
     {
       "set": "traumbett",
@@ -1018,7 +1018,7 @@
           "who": "doris",
           "text": "Achtes Mal heute.",
           "emotion": "sly",
-          "pause": 0.7,
+          "pause": 0.45,
           "punch": true,
           "keywords": [
             "Achtes"
@@ -1029,7 +1029,7 @@
           "take": "assets/voice_takes/story_stadt1/l17_doris.mp3"
         }
       ],
-      "hold": 0.3,
+      "hold": 0.2,
       "caption_y": 0.72
     },
     {
@@ -1096,5 +1096,7 @@
       "hold": 0.0,
       "caption_y": 0.78
     }
-  ]
+  ],
+  "take_tempo": 1.1,
+  "take_max_pause": 0.2
 }
