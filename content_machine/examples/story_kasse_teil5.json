@@ -1,0 +1,544 @@
+{
+ "title": "POV: Du verkaufst deinen Bon für 15.000 € bar",
+ "title_variants": [
+  "POV: Du verkaufst deinen Bon für 15.000 € bar",
+  "POV: Auf deinen 15.000 € ist das Gesicht deines Ex-Chefs",
+  "POV: Ihr wolltet das Geld – schon wieder"
+ ],
+ "part": 5,
+ "series": "Die Oma an der Kasse",
+ "hashtags": [
+  "#pov",
+  "#storytime",
+  "#supermarkt",
+  "#teil5",
+  "#waswürdestdutun"
+ ],
+ "comment_prompt": "Ehrlich: Überredest du Jana für echte 15.000 € – oder hältst du zu ihr?",
+ "music": "curious",
+ "music_stop_on_punch": true,
+ "music_file": "assets/scores/kasse_theme.mp3",
+ "pov_look": {
+  "skin": "#F2C29B",
+  "sleeve": "#3C6E9E"
+ },
+ "take_source": "elevenlabs",
+ "title_y": 0.08,
+ "characters": {
+  "ich": {
+   "name": "Du",
+   "pov": true,
+   "color": "#FFFFFF",
+   "voice": {
+    "edge": "de-DE-KillianNeural",
+    "piper_model": "models/voices/de-thorsten-low.onnx",
+    "pitch": 0.5,
+    "tempo": 1.04,
+    "elevenlabs": {
+     "voice_id": "Fftx7E5hQ0N8c7dfdNpd",
+     "name": "Erik Johannsen",
+     "model": "eleven_v4"
+    }
+   }
+  },
+  "jana": {
+   "name": "Jana",
+   "color": "#FFD43B",
+   "look": {
+    "hair": "ponytail",
+    "hair_color": "#8A4B2A",
+    "top": "uniform",
+    "top_color": "#D8413A",
+    "accent": "#F6C440",
+    "name_tag": "JANA",
+    "skin": "#F4C7A1"
+   },
+   "voice": {
+    "edge": "de-DE-KatjaNeural",
+    "piper_model": "models/voices/de-kerstin-low.onnx",
+    "pitch": 0,
+    "tempo": 1.06,
+    "elevenlabs": {
+     "voice_id": "Hd5gIq4mVkoFXV4qmsRZ",
+     "name": "Lotte - Cheeky and Spirited",
+     "model": "eleven_v4"
+    }
+   }
+  },
+  "gerda": {
+   "name": "Oma Gerda",
+   "color": "#9EE6FF",
+   "look": {
+    "hair": "bun",
+    "hair_color": "#C9C9CF",
+    "top": "cardigan",
+    "top_color": "#7C9A6A",
+    "accent": "#E9DCC4",
+    "glasses": "round",
+    "glasses_color": "#8A5A2A",
+    "skin": "#F2C7A8",
+    "build": 0.9
+   },
+   "voice": {
+    "edge": "de-DE-SeraphinaMultilingualNeural",
+    "edge_rate": "-6%",
+    "piper_model": "models/voices/de-ramona-low.onnx",
+    "pitch": -1.0,
+    "tempo": 0.93,
+    "elevenlabs": {
+     "voice_id": "lJsTszeSyrYhIQNECkbn",
+     "name": "Noergel / Grumpy Greta",
+     "model": "eleven_v4"
+    }
+   }
+  },
+  "brandt": {
+   "name": "Herr Brandt",
+   "color": "#FF7A6B",
+   "look": {
+    "hair": "bald",
+    "hair_color": "#5A4030",
+    "top": "shirt_tie",
+    "top_color": "#F4F4F6",
+    "accent": "#2D5BA8",
+    "mustache": true,
+    "skin": "#E8B48C",
+    "build": 1.15
+   },
+   "voice": {
+    "edge": "de-DE-ConradNeural",
+    "piper_model": "models/voices/de-karlsson-low.onnx",
+    "pitch": -1.0,
+    "tempo": 1.05,
+    "elevenlabs": {
+     "voice_id": "1R5QO3JCMyxptmE5d2S1",
+     "name": "Rainer Dubois",
+     "model": "eleven_v4"
+    }
+   }
+  }
+ },
+ "shots": [
+  {
+   "set": "aisle",
+   "camera": "push",
+   "hand": {
+    "prop": "bon",
+    "data": {
+     "lines": [
+      "KAUFHALLE",
+      "Kasse 3",
+      "1x Kaugummi  0,99",
+      "",
+      "GEWINN",
+      "10.000,00 €"
+     ]
+    }
+   },
+   "cast": [
+    {
+     "id": "brandt",
+     "X": 0.12,
+     "z": 0.72,
+     "expr": "sly"
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Deal, Brandt. Her mit den Fünfzehntausend!",
+     "emotion": "excited",
+     "take": "assets/voice_takes/story_kasse5/l01_ich.mp3"
+    },
+    {
+     "who": "brandt",
+     "text": "Bar auf die Hand, Junge.",
+     "emotion": "sly",
+     "expr": {
+      "brandt": "happy"
+     },
+     "take": "assets/voice_takes/story_kasse5/l02_brandt.mp3"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "whoosh/soft",
+     "at": 0.0,
+     "gain": 0.6
+    },
+    {
+     "id": "paper/card",
+     "line": 0,
+     "at": 0.8,
+     "gain": 0.6
+    },
+    {
+     "id": "cash_register/open",
+     "line": 1,
+     "at": 0.3,
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "set": "display",
+   "camera": "crash",
+   "screen": [
+    {
+     "at": 0,
+     "text": "15.000 €"
+    },
+    {
+     "at": 0.3,
+     "text": "15.000\nTALER",
+     "flash": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Moment. Warum ist da DEIN Gesicht auf dem Geld?!",
+     "emotion": "shocked",
+     "punch": true,
+     "take": "assets/voice_takes/story_kasse5/l03_ich.mp3"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "sting/reveal",
+     "at": 0.3,
+     "gain": 0.85,
+     "shake": true
+    }
+   ],
+   "hold": 0.5
+  },
+  {
+   "set": "aisle",
+   "camera": "push",
+   "hand": {
+    "prop": "cash",
+    "data": {
+     "label": "TALER"
+    }
+   },
+   "cast": [
+    {
+     "id": "brandt",
+     "X": 0.12,
+     "z": 0.72,
+     "expr": "happy"
+    }
+   ],
+   "lines": [
+    {
+     "who": "brandt",
+     "text": "Brandt-Taler. Nur gültig in meinem Billigmarkt.",
+     "emotion": "happy",
+     "take": "assets/voice_takes/story_kasse5/l04_brandt.mp3"
+    },
+    {
+     "who": "brandt",
+     "text": "Und der macht erst auf, wenn die Kaufhalle pleite ist.",
+     "emotion": "whisper",
+     "punch": true,
+     "expr": {
+      "brandt": "sly"
+     },
+     "take": "assets/voice_takes/story_kasse5/l05_brandt.mp3"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "heartbeat/pulse",
+     "line": 1,
+     "at": 0.0,
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "set": "checkout",
+   "camera": "crash",
+   "hand": {
+    "prop": "cash",
+    "data": {
+     "label": "TALER"
+    }
+   },
+   "cast": [
+    {
+     "id": "jana",
+     "expr": "angry"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "3,80 €"
+    }
+   ],
+   "lines": [
+    {
+     "who": "jana",
+     "text": "Du hast uns für SPIELGELD verkauft?!",
+     "emotion": "angry",
+     "punch": true,
+     "take": "assets/voice_takes/story_kasse5/l06_jana.mp3"
+    },
+    {
+     "who": "ich",
+     "text": "Ich geb dir die Hälfte! Hälfte-Hälfte!",
+     "emotion": "nervous",
+     "expr": {
+      "jana": "angry"
+     },
+     "take": "assets/voice_takes/story_kasse5/l07_ich.mp3"
+    },
+    {
+     "who": "jana",
+     "text": "Die Hälfte von NICHTS?!",
+     "emotion": "angry",
+     "punch": true,
+     "take": "assets/voice_takes/story_kasse5/l08_jana.mp3"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "whoosh/soft",
+     "at": 0.0,
+     "gain": 0.5
+    },
+    {
+     "id": "laugh/crowd",
+     "line": 2,
+     "at": 1.2,
+     "gain": 0.35
+    }
+   ],
+   "hold": 0.3
+  },
+  {
+   "set": "aisle",
+   "camera": "static",
+   "cast": [
+    {
+     "id": "brandt",
+     "X": 0.12,
+     "z_from": 3.4,
+     "z_to": 0.9,
+     "walk": true,
+     "expr": "sly"
+    }
+   ],
+   "lines": [
+    {
+     "who": "brandt",
+     "text": "Und jetzt, Frau Chefin: Zehntausend Euro. Bar!",
+     "emotion": "sly",
+     "punch": true,
+     "take": "assets/voice_takes/story_kasse5/l09_brandt.mp3"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "step/tile",
+     "at": 0.1,
+     "gain": 0.4
+    },
+    {
+     "id": "step/tile",
+     "at": 0.55,
+     "gain": 0.45
+    },
+    {
+     "id": "step/tile",
+     "at": 1.0,
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "set": "checkout",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "jana",
+     "expr": "sly"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "3,80 €"
+    },
+    {
+     "at": 0.9,
+     "text": "40.000 ×",
+     "flash": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "jana",
+     "text": "Gern. In Pfandbons. Vierzigtausend Stück.",
+     "emotion": "sly",
+     "expr": {
+      "jana": "happy"
+     },
+     "take": "assets/voice_takes/story_kasse5/l10_jana.mp3"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "paper/card",
+     "line": 0,
+     "at": 1.0,
+     "gain": 0.7
+    },
+    {
+     "id": "laugh/crowd",
+     "line": 0,
+     "at": 2.4,
+     "gain": 0.35
+    }
+   ],
+   "hold": 0.5
+  },
+  {
+   "set": "aisle",
+   "camera": "crash",
+   "cast": [
+    {
+     "id": "gerda",
+     "X": 0.12,
+     "z": 0.68,
+     "expr": "sly"
+    }
+   ],
+   "lines": [
+    {
+     "who": "gerda",
+     "text": "Kein Bargeld, keine Pleite. Deine Taler sind Altpapier, Kindchen.",
+     "emotion": "sly",
+     "take": "assets/voice_takes/story_kasse5/l11_gerda.mp3"
+    },
+    {
+     "who": "ich",
+     "text": "ALTPAPIER?!",
+     "emotion": "shocked",
+     "punch": true,
+     "expr": {
+      "gerda": "happy"
+     },
+     "take": "assets/voice_takes/story_kasse5/l12_ich.mp3"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "whoosh/soft",
+     "at": 0.0,
+     "gain": 0.5
+    },
+    {
+     "id": "sting/soft",
+     "line": 1,
+     "at": 0.0,
+     "gain": 0.6,
+     "shake": true
+    }
+   ],
+   "hold": 0.4
+  },
+  {
+   "set": "aisle",
+   "camera": "push",
+   "hand": {
+    "prop": "cash",
+    "data": {
+     "label": "TALER"
+    }
+   },
+   "cast": [
+    {
+     "id": "brandt",
+     "X": 0.12,
+     "z": 0.72,
+     "expr": "sly"
+    }
+   ],
+   "lines": [
+    {
+     "who": "brandt",
+     "text": "Überred Jana zu verkaufen. Dann gibt's echte Euro.",
+     "emotion": "whisper",
+     "take": "assets/voice_takes/story_kasse5/l13_brandt.mp3"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "heartbeat/pulse",
+     "line": 0,
+     "at": 0.0,
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "set": "checkout",
+   "camera": "push",
+   "hold": 0.4,
+   "hand": {
+    "prop": "cash",
+    "data": {
+     "label": "TALER"
+    }
+   },
+   "cast": [
+    {
+     "id": "jana",
+     "expr": "sad"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "3,80 €"
+    }
+   ],
+   "lines": [
+    {
+     "who": "jana",
+     "text": "Bitte. Nicht du auch noch.",
+     "emotion": "sad",
+     "take": "assets/voice_takes/story_kasse5/l14_jana.mp3"
+    },
+    {
+     "who": "ich",
+     "text": "Echte Euro … oder Jana. Schon wieder.",
+     "emotion": "nervous",
+     "pause": 0.3,
+     "take": "assets/voice_takes/story_kasse5/l15_ich.mp3"
+    }
+   ],
+   "sfx": [
+    {
+     "id": "countdown/beep",
+     "at": 0.3,
+     "gain": 0.35
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "WAS MACHST DU?",
+  "a": "JANA ÜBERREDEN",
+  "b": "ZU JANA HALTEN",
+  "or": "ODER",
+  "cta": "Teil 6 entscheidet ihr",
+  "say": "Überredest du Jana – oder hältst du zu ihr? Schreib's in die Kommentare!",
+  "emotion": "excited",
+  "take": "assets/voice_takes/story_kasse5/l16_poll_ich.mp3"
+ },
+ "_notiz": "Teil 5 nach Kommentar-Mehrheit 'GELD NEHMEN' zu Teil 4 (laut Nutzer 15.12.2026). Running Gag: Zuschauer nehmen immer das Geld. 'Hälfte-Hälfte' greift den Kommentar 'Hälfte hälfte??' unter Teil 1 auf. Brandt-Taler und Brandts Billigmarkt frei erfunden."
+}
