@@ -1,7 +1,7 @@
 {
- "title": "POV: Du verkaufst deinen Bon für 15.000 € bar",
+ "title": "POV: Du verkaufst deinen Bon für 15.000 € bar",
  "title_variants": [
-  "POV: Du verkaufst deinen Bon für 15.000 € bar",
+  "POV: Du verkaufst deinen Bon für 15.000 € bar",
   "POV: Auf deinen 15.000 € ist das Gesicht deines Ex-Chefs",
   "POV: Ihr wolltet das Geld – schon wieder"
  ],
@@ -23,7 +23,7 @@
   "sleeve": "#3C6E9E"
  },
  "take_source": "elevenlabs",
- "title_y": 0.08,
+ "title_y": 0.36,
  "characters": {
   "ich": {
    "name": "Du",

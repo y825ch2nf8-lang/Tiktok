@@ -604,7 +604,7 @@ def produce(story_path: Path, cfg: Cfg, out_root: Optional[Path] = None, fast: b
     # ---------------------------------------------------------- Bild
     title = story.get("title", "")
     tl = []
-    for word in title.split():
+    for word in [w for w in title.split(" ") if w]:   # geschütztes Leerzeichen (\u00a0) hält Wörter zusammen
         if tl and len(tl[-1] + " " + word) <= 22:
             tl[-1] += " " + word
         else:
