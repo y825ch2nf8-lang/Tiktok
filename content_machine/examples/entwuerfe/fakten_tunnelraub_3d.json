@@ -43,8 +43,8 @@
         "pitch": 0.5,
         "tempo": 0.97,
         "elevenlabs": {
-          "voice_id": "Fftx7E5hQ0N8c7dfdNpd",
-          "name": "Erik Johannsen",
+          "voice_id": "yU41gRVGrkgofLTfIbzK",
+          "name": "Tristan",
           "model": "eleven_v4"
         }
       }
@@ -74,8 +74,8 @@
         "pitch": -1.5,
         "tempo": 0.97,
         "elevenlabs": {
-          "voice_id": "U2swAVvmpE98PJAkPUMP",
-          "name": "Willy Lübke - Rough & Bold",
+          "voice_id": "czb8zR3V35utWZxvKd9a",
+          "name": "Leo",
           "model": "eleven_v4"
         }
       }
@@ -103,8 +103,8 @@
         "pitch": -1.0,
         "tempo": 0.95,
         "elevenlabs": {
-          "voice_id": "lJsTszeSyrYhIQNECkbn",
-          "name": "Grumpy Greta",
+          "voice_id": "gDQfVolj9RbmXgumLcOq",
+          "name": "Elinor",
           "model": "eleven_v4"
         }
       }
@@ -133,8 +133,8 @@
         "pitch": -1.0,
         "tempo": 1.0,
         "elevenlabs": {
-          "voice_id": "1R5QO3JCMyxptmE5d2S1",
-          "name": "Rainer Dubois",
+          "voice_id": "Lx8FLpMdqPr5gyGNDtNf",
+          "name": "Mortimer",
           "model": "eleven_v4"
         }
       }
@@ -154,12 +154,13 @@
           "text": "45 Meter Tunnel – direkt unter einen Banktresor!",
           "emotion": "shocked",
           "pause": 0.06,
-          "gap": 0.12,
+          "gap": 0.08,
           "keywords": [
             "45",
             "Tunnel",
             "Banktresor!"
-          ]
+          ],
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l01_erz.mp3"
         }
       ],
       "sfx": [
@@ -176,7 +177,7 @@
           "gain": 0.4
         }
       ],
-      "hold": 0.19
+      "hold": 0.1
     },
     {
       "set": "plate",
@@ -191,7 +192,7 @@
           "text": "Geschätzte Beute: 10 Millionen Euro!",
           "emotion": "excited",
           "pause": 0.18,
-          "gap": 0.12,
+          "gap": 0.08,
           "punch": true,
           "keywords": [
             "10",
@@ -201,7 +202,8 @@
           "bid": {
             "amount": "CA. 10 MIO. €",
             "add": "GESCHÄTZTE BEUTE"
-          }
+          },
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l02_erz.mp3"
         }
       ],
       "sfx": [
@@ -218,7 +220,7 @@
           "shake": true
         }
       ],
-      "hold": 0.19
+      "hold": 0.1
     },
     {
       "set": "plate",
@@ -233,11 +235,12 @@
           "text": "Rein. Raus. Weg.",
           "emotion": "whisper",
           "pause": 0.18,
-          "gap": 0.12,
+          "gap": 0.08,
           "punch": true,
           "keywords": [
             "Weg."
-          ]
+          ],
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l03_taeter.mp3"
         }
       ],
       "sfx": [
@@ -248,7 +251,7 @@
           "gain": 0.6
         }
       ],
-      "hold": 0.24
+      "hold": 0.15
     },
     {
       "set": "plate",
@@ -263,11 +266,12 @@
           "text": "Wahre Geschichte: Berlin-Steglitz, Januar 2013.",
           "emotion": "whisper",
           "pause": 0.06,
-          "gap": 0.12,
+          "gap": 0.08,
           "keywords": [
             "Berlin-Steglitz.",
             "2013."
-          ]
+          ],
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l04_erz.mp3"
         }
       ],
       "sfx": [
@@ -283,7 +287,7 @@
           "gain": 0.35
         }
       ],
-      "hold": 0.19
+      "hold": 0.1
     },
     {
       "set": "plate",
@@ -298,12 +302,13 @@
           "text": "Nicht durch die Tür … sondern von unten. Aus der Tiefgarage nebenan!",
           "emotion": "sly",
           "pause": 0.18,
-          "gap": 0.12,
+          "gap": 0.08,
           "punch": true,
           "keywords": [
             "unten.",
             "Tiefgarage"
-          ]
+          ],
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l05_erz.mp3"
         }
       ],
       "sfx": [
@@ -320,7 +325,7 @@
           "shake": true
         }
       ],
-      "hold": 0.24
+      "hold": 0.15
     },
     {
       "set": "plate",
@@ -335,10 +340,11 @@
           "text": "Sie graben. Meter um Meter …",
           "emotion": "nervous",
           "pause": 0.06,
-          "gap": 0.12,
+          "gap": 0.08,
           "keywords": [
             "graben."
-          ]
+          ],
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l06_erz.mp3"
         }
       ],
       "sfx": [
@@ -364,7 +370,7 @@
           "gain": 0.4
         }
       ],
-      "hold": 0.19
+      "hold": 0.1
     },
     {
       "set": "plate",
@@ -379,7 +385,7 @@
           "text": "Und dann … sind sie direkt darunter.",
           "emotion": "shocked",
           "pause": 0.18,
-          "gap": 0.12,
+          "gap": 0.08,
           "punch": true,
           "keywords": [
             "darunter."
@@ -387,7 +393,8 @@
           "bid": {
             "amount": "CA. 10 MIO. €",
             "add": "45 M TUNNEL"
-          }
+          },
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l07_erz.mp3"
         }
       ],
       "sfx": [
@@ -399,7 +406,7 @@
           "shake": true
         }
       ],
-      "hold": 0.24
+      "hold": 0.15
     },
     {
       "set": "plate",
@@ -414,11 +421,12 @@
           "text": "Durchbruch. Über ihnen: rund 1.600 Schließfächer.",
           "emotion": "excited",
           "pause": 0.06,
-          "gap": 0.12,
+          "gap": 0.08,
           "keywords": [
             "Durchbruch.",
             "1.600"
-          ]
+          ],
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l08_erz.mp3"
         }
       ],
       "sfx": [
@@ -435,7 +443,7 @@
           "gain": 0.5
         }
       ],
-      "hold": 0.19
+      "hold": 0.1
     },
     {
       "set": "plate",
@@ -450,7 +458,7 @@
           "text": "Fast 300 – aufgebrochen!",
           "emotion": "shocked",
           "pause": 0.18,
-          "gap": 0.12,
+          "gap": 0.08,
           "punch": true,
           "keywords": [
             "300",
@@ -459,7 +467,8 @@
           "bid": {
             "amount": "CA. 10 MIO. €",
             "add": "FAST 300 FÄCHER"
-          }
+          },
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l09_erz.mp3"
         }
       ],
       "sfx": [
@@ -479,7 +488,7 @@
           "gain": 0.6
         }
       ],
-      "hold": 0.24
+      "hold": 0.15
     },
     {
       "set": "plate",
@@ -494,11 +503,12 @@
           "text": "Dann: Feuer. Um Spuren zu verwischen.",
           "emotion": "whisper",
           "pause": 0.06,
-          "gap": 0.12,
+          "gap": 0.08,
           "keywords": [
             "Feuer",
             "Spuren"
-          ]
+          ],
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l10_erz.mp3"
         }
       ],
       "sfx": [
@@ -515,7 +525,7 @@
           "gain": 0.45
         }
       ],
-      "hold": 0.19
+      "hold": 0.1
     },
     {
       "set": "plate",
@@ -530,11 +540,12 @@
           "text": "Rein. Raus. … Weg.",
           "emotion": "sly",
           "pause": 0.18,
-          "gap": 0.12,
+          "gap": 0.08,
           "punch": true,
           "keywords": [
             "Weg."
-          ]
+          ],
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l11_taeter.mp3"
         }
       ],
       "sfx": [
@@ -545,7 +556,7 @@
           "gain": 0.6
         }
       ],
-      "hold": 0.24
+      "hold": 0.15
     },
     {
       "set": "plate",
@@ -560,11 +571,12 @@
           "text": "Aber: Nur 56 Prozent aller Fächer waren vermietet.",
           "emotion": "nervous",
           "pause": 0.06,
-          "gap": 0.12,
+          "gap": 0.08,
           "keywords": [
             "56",
             "Prozent"
-          ]
+          ],
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l12_erz.mp3"
         }
       ],
       "sfx": [
@@ -575,7 +587,7 @@
           "gain": 0.45
         }
       ],
-      "hold": 0.19
+      "hold": 0.1
     },
     {
       "set": "plate",
@@ -590,13 +602,14 @@
           "text": "Die aufgebrochenen? Zu 95 Prozent voll!",
           "emotion": "shocked",
           "pause": 0.18,
-          "gap": 0.12,
+          "gap": 0.08,
           "punch": true,
           "keywords": [
             "95",
             "Prozent",
             "voll!"
-          ]
+          ],
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l13_erz.mp3"
         }
       ],
       "sfx": [
@@ -608,7 +621,7 @@
           "shake": true
         }
       ],
-      "hold": 0.24
+      "hold": 0.15
     },
     {
       "set": "plate",
@@ -623,11 +636,12 @@
           "text": "Glück? … Oder Insiderwissen?",
           "emotion": "sly",
           "pause": 0.06,
-          "gap": 0.12,
+          "gap": 0.08,
           "keywords": [
             "Glück?",
             "Insiderwissen?"
-          ]
+          ],
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l14_erz.mp3"
         }
       ],
       "sfx": [
@@ -637,7 +651,7 @@
           "gain": 0.5
         }
       ],
-      "hold": 0.19
+      "hold": 0.1
     },
     {
       "set": "plate",
@@ -652,11 +666,12 @@
           "text": "Versichert? Nicht von der Bank. Viele kämpften lange um ihr Geld.",
           "emotion": "sad",
           "pause": 0.06,
-          "gap": 0.12,
+          "gap": 0.08,
           "keywords": [
             "Versichert?",
             "Entschädigung."
-          ]
+          ],
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l15_erz.mp3"
         }
       ],
       "sfx": [
@@ -667,7 +682,7 @@
           "gain": 0.5
         }
       ],
-      "hold": 0.19
+      "hold": 0.1
     },
     {
       "set": "plate",
@@ -682,11 +697,12 @@
           "text": "Und wer zahlt mir das?!",
           "emotion": "angry",
           "pause": 0.18,
-          "gap": 0.12,
+          "gap": 0.08,
           "punch": true,
           "keywords": [
             "das?!"
-          ]
+          ],
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l16_kundin.mp3"
         }
       ],
       "sfx": [
@@ -698,7 +714,7 @@
           "shake": true
         }
       ],
-      "hold": 0.19
+      "hold": 0.1
     },
     {
       "set": "plate",
@@ -713,16 +729,17 @@
           "text": "Rein. Raus. Weg. Mein Fach auch.",
           "emotion": "angry",
           "pause": 0.18,
-          "gap": 0.12,
+          "gap": 0.08,
           "punch": true,
           "keywords": [
             "Fach",
             "auch."
-          ]
+          ],
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l17_kundin.mp3"
         }
       ],
       "sfx": [],
-      "hold": 0.24
+      "hold": 0.15
     },
     {
       "set": "plate",
@@ -737,11 +754,12 @@
           "text": "Gefasst wurde bis heute niemand.",
           "emotion": "whisper",
           "pause": 0.18,
-          "gap": 0.12,
+          "gap": 0.08,
           "punch": true,
           "keywords": [
             "niemand."
-          ]
+          ],
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l18_erz.mp3"
         }
       ],
       "sfx": [
@@ -751,7 +769,7 @@
           "gain": 0.35
         }
       ],
-      "hold": 0.24
+      "hold": 0.15
     },
     {
       "set": "plate",
@@ -766,10 +784,11 @@
           "text": "Rein. Raus. Weg …",
           "emotion": "angry",
           "pause": 0.06,
-          "gap": 0.12,
+          "gap": 0.08,
           "keywords": [
             "Weg"
-          ]
+          ],
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l19_ermittler.mp3"
         }
       ],
       "sfx": [
@@ -779,7 +798,7 @@
           "gain": 0.45
         }
       ],
-      "hold": 0.19
+      "hold": 0.1
     },
     {
       "set": "plate",
@@ -794,11 +813,12 @@
           "text": "Bis heute.",
           "emotion": "whisper",
           "pause": 0.18,
-          "gap": 0.12,
+          "gap": 0.08,
           "punch": true,
           "keywords": [
             "heute."
-          ]
+          ],
+          "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l20_ermittler.mp3"
         }
       ],
       "sfx": [
@@ -810,7 +830,7 @@
           "shake": true
         }
       ],
-      "hold": 0.24
+      "hold": 0.12
     }
   ],
   "poll": {
@@ -821,9 +841,13 @@
     "cta": "Schreib's in die Kommentare",
     "say": "Insider … oder Glück? Und welcher ungelöste Fall kommt als Nächstes?",
     "emotion": "sly",
-    "voice": "erzaehler"
+    "voice": "erzaehler",
+    "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l21_poll_erz.mp3"
   },
   "comment_prompt": "95 % der aufgebrochenen Fächer waren voll – Insider oder Glück? Und welchen ungelösten Fall willst du als Nächstes?",
   "_notiz": "3D-Fassung (Blender-Kulissen assets/plates/heist, eine Einstellung pro Satz). Wahre Fakten-Storys, Tunnelraub Berlin-Steglitz (16.12.2026). Fakten NUR aus der geprüften Liste des Hauptagenten; kein Bankname. Beute immer 'geschätzt'. Insiderwissen nur als Frage. Alle Figurenzeilen (Täter 'Rein. Raus. Weg.', Kundin, Ermittler) sind GESPIELTE Szenen, keine echten Zitate; Zahl und Aussehen der Täter sind symbolisch (gesichtslos, Rückansicht). Kulisse 'heist' wird vom Hauptagenten gebaut; set_args 'rauch' (Shot 9) und 'blaulicht' (Shot 13/14) sind Wünsche, falls umsetzbar. Shot 12 nutzt vorhandenes 'street'. Noch keine Takes (vor Produktion ElevenLabs-Takes erzeugen).",
-  "caption_note": "(Szenen nachgestellt)"
+  "caption_note": "(Szenen nachgestellt)",
+  "take_source": "elevenlabs",
+  "take_tempo": 1.2,
+  "take_max_pause": 0.16
 }
