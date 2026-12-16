@@ -88,7 +88,15 @@ def bon(glow: bool = False, flipped: bool = False, kind: str = "dusk", seed: int
     return to_pil(surf), _empty(), _meta(floor=1900)
 
 
-SETS = {"parking": parking, "street": street, "bon": bon}
+def altstadt(kind: str = "rathaus", seed: int = 0, floor: float = 1900, k: float = 1.0) -> Tuple[Image.Image, Image.Image, Dict]:
+    """Preußische Kleinstadt um 1906 (Fakten-Storys): rathaus | gasse | gefaengnis | schloss."""
+    surf = skia.Surface(SW, SH)
+    with surf as cv:
+        F.altstadt(cv, SW, SH, floor, k, kind, seed)
+    return to_pil(surf), _empty(), _meta(floor=floor)
+
+
+SETS = {"parking": parking, "street": street, "bon": bon, "altstadt": altstadt}
 
 
 # ------------------------------------------------------------------ Gebots-Tracker (Kassenbon)

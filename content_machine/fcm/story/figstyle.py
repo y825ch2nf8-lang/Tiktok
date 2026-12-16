@@ -348,12 +348,13 @@ def figure(pt: Painter, c: dict, st: dict, cx: float = CW / 2):
         for s in (-1, 1):
             pt.part(poly([(cx + s * 18, t + 4), (cx + s * wt * 0.33, t + 4), (cx + s * 30, t + (b - t) * 0.62)]), top2)
         pt.line(smooth([(cx, t + (b - t) * 0.55), (cx + 4, tb - 20)], closed=False), st["line"] if st["lw"] else dark(c["top_c"], 0.5), max(3, st["lw"] * 0.6))
-        patch = rrect(cx - wb * 0.36, b - 10, cx - wb * 0.16, b + 60, 6)
-        m = skia.Matrix()
-        m.setRotate(-8, cx - wb * 0.26, b + 25)
-        patch.transform(m)
-        pt.part(patch, "#5E7FA0")
-        pt.line(patch, "#F2E7D0", 2.5, 200)
+        if c.get("patch", True):                                # Flicken auf dem Mantel (abschaltbar)
+            patch = rrect(cx - wb * 0.36, b - 10, cx - wb * 0.16, b + 60, 6)
+            m = skia.Matrix()
+            m.setRotate(-8, cx - wb * 0.26, b + 25)
+            patch.transform(m)
+            pt.part(patch, "#5E7FA0")
+            pt.line(patch, "#F2E7D0", 2.5, 200)
     elif c["top"] == "hoodie":
         pt.part(rrect(cx - wt * 0.3, b - (b - t) * 0.42, cx + wt * 0.3, b - (b - t) * 0.12, 26), dark(c["top_c"], 0.88))
         for s in (-1, 1):
@@ -1413,3 +1414,145 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+# ------------------------------------------------------------------ Altstadt 1906 (Fakten-Storys)
+def _cobble(cv, W, H, top, k, seed=0):
+    """Kopfsteinpflaster ab `top` bis unten, leicht perspektivisch."""
+    _part(cv, rrect(-20, top, W + 20, H + 20, 0), "#B9AE98", 3, 0.95)
+    y, row = top + 14 * k, 0
+    while y < H:
+        h = (22 + row * 3) * k
+        w = (46 + row * 6) * k
+        x = -((row * 37 + seed * 13) % int(w))
+        while x < W:
+            st = rrect(x + 4, y, x + w - 4, y + h, h * 0.45)
+            cv.drawPath(st, skia.Paint(AntiAlias=True, Color=col("#CFC4AD")))
+            _ln(cv, st, 1.6, dark("#B9AE98", 0.7))
+            x += w
+        y += h + 6 * k
+        row += 1
+
+
+def _gaslamp(cv, x, base, k):
+    _part(cv, rrect(x - 8 * k, base - 330 * k, x + 8 * k, base, 4), "#2F3338", 3)
+    _part(cv, rrect(x - 22 * k, base - 22 * k, x + 22 * k, base, 6), "#2F3338", 3)
+    head = poly([(x - 30 * k, base - 330 * k), (x + 30 * k, base - 330 * k), (x + 20 * k, base - 400 * k), (x - 20 * k, base - 400 * k)])
+    _part(cv, head, "#F6E7B0", 3)
+    _part(cv, poly([(x - 38 * k, base - 400 * k), (x + 38 * k, base - 400 * k), (x, base - 430 * k)]), "#2F3338", 3)
+
+
+def _arch_win(cv, l, t, w, h, glass="#8FB6C9", frame="#F1E6CF"):
+    p = op(rrect(l, t + w / 2, l + w, t + h, 0), oval(l + w / 2, t + w / 2, w / 2, w / 2), UNION)
+    cv.drawPath(p, skia.Paint(AntiAlias=True, Color=col(frame)))
+    inner = op(rrect(l + 7, t + w / 2, l + w - 7, t + h - 7, 0), oval(l + w / 2, t + w / 2, w / 2 - 7, w / 2 - 7), UNION)
+    cv.drawPath(inner, skia.Paint(AntiAlias=True, Color=col(glass)))
+    _ln(cv, smooth([(l + w / 2, t + 8), (l + w / 2, t + h - 7)], closed=False), 3, frame)
+    _ln(cv, p, 3)
+
+
+def _sign(cv, s, cx, cy, k, bg="#1F3B2E", fg="#F3E2B0", size=46):
+    w = (len(s) * size * 0.62 + 50) * k
+    plate = rrect(cx - w / 2, cy - size * 0.95 * k, cx + w / 2, cy + size * 0.45 * k, 8)
+    _part(cv, plate, bg, 3.5)
+    text(cv, s, cx, cy, size * k, fg, "black")
+
+
+def altstadt(cv, W, H, floor, k=1.0, kind="rathaus", seed=0):
+    """Preußische Kleinstadt um 1906: kind = rathaus | gasse | gefaengnis | schloss."""
+    sh = skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, floor)], [col("#8DB4D6"), col("#F2E4C4")])
+    cv.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Shader=sh))
+    for (x, y, r) in ((0.12, 0.13, 70), (0.88, 0.2, 58)):
+        cv.drawPath(_crown(W * x, H * y, r * k), skia.Paint(AntiAlias=True, Color=col("#FFF8EA", 230)))
+    base = floor - 70 * k
+    if kind == "rathaus":
+        for side, x0 in ((-1, -40), (1, W * 0.8)):            # Nachbarhäuser
+            _part(cv, rrect(x0, base - 620 * k, x0 + W * 0.26, base, 0), "#E9D8B4")
+            _part(cv, poly([(x0 - 10, base - 620 * k), (x0 + W * 0.13, base - 760 * k), (x0 + W * 0.26 + 10, base - 620 * k)]), "#8E3B2A")
+            for wy in (0.25, 0.6):
+                _arch_win(cv, x0 + W * 0.07, base - 620 * k + 620 * k * wy, 70 * k, 120 * k)
+        l, r = W * 0.17, W * 0.83                               # Backstein-Rathaus
+        top = base - 1080 * k
+        _part(cv, rrect(l, top, r, base, 0), "#B5523B")
+        for yy in range(int(top) + 40, int(base), int(46 * k)):  # Ziegel-Fugen
+            _ln(cv, smooth([(l + 4, yy), (r - 4, yy)], closed=False), 1.4, "#93402E")
+        steps = 5
+        for i in range(steps):                                  # Treppengiebel
+            sw = (r - l) / (2 * steps)
+            _part(cv, rrect(l + i * sw, top - (i + 1) * 46 * k, r - i * sw, top - i * 46 * k + 2, 0), "#B5523B")
+        tx = (l + r) / 2                                        # Turm mit Uhr
+        _part(cv, rrect(tx - 85 * k, top - 520 * k, tx + 85 * k, top - 200 * k, 0), "#A8492F")
+        _part(cv, poly([(tx - 105 * k, top - 520 * k), (tx, top - 830 * k), (tx + 105 * k, top - 520 * k)]), "#4E6B5E")
+        cv.drawCircle(tx, top - 400 * k, 58 * k, skia.Paint(AntiAlias=True, Color=col("#F3E9D2")))
+        _ln(cv, oval(tx, top - 400 * k, 58 * k, 58 * k), 3.5)
+        _ln(cv, smooth([(tx, top - 400 * k), (tx, top - 440 * k)], closed=False), 4)
+        _ln(cv, smooth([(tx, top - 400 * k), (tx + 28 * k, top - 400 * k)], closed=False), 4)
+        for row, wy in enumerate((0.12, 0.42)):
+            for i in range(5):
+                if row == 1 and i == 2:
+                    continue
+                _arch_win(cv, l + (r - l) * (0.07 + i * 0.185), top + 1080 * k * wy, 78 * k, 170 * k)
+        dl, dr = tx - 110 * k, tx + 110 * k                     # Portal
+        door = op(rrect(dl, base - 300 * k, dr, base, 0), oval(tx, base - 300 * k, 110 * k, 110 * k), UNION)
+        _part(cv, door, "#5A3520", 3.5)
+        _ln(cv, smooth([(tx, base - 390 * k), (tx, base)], closed=False), 3)
+        _sign(cv, "RATHAUS", tx, top + 1080 * k * 0.40, k, "#1F3B2E", "#F3E2B0", 50)
+        _part(cv, rrect(dl - 40 * k, base - 16 * k, dr + 40 * k, base + 10 * k, 0), "#9A9488", 3)
+    elif kind == "gefaengnis":
+        _part(cv, rrect(-20, base - 760 * k, W + 20, base, 0), "#8F8A82")
+        for yy in range(int(base - 760 * k) + 30, int(base), int(60 * k)):
+            off = (yy // int(60 * k)) % 2 * 60 * k
+            _ln(cv, smooth([(-20, yy), (W + 20, yy)], closed=False), 2, "#6E6A63")
+            for xx in range(int(-off), int(W), int(120 * k)):
+                _ln(cv, smooth([(xx, yy), (xx, yy + 60 * k)], closed=False), 2, "#6E6A63")
+        gl, gr, gt = W * 0.26, W * 0.74, base - 640 * k
+        gate = op(rrect(gl, gt + (gr - gl) / 2, gr, base, 0), oval(W / 2, gt + (gr - gl) / 2, (gr - gl) / 2, (gr - gl) / 2), UNION)
+        _part(cv, gate, "#3A3430", 4)
+        for i in range(1, 9):
+            xx = gl + (gr - gl) * i / 9
+            _ln(cv, smooth([(xx, gt + 40 * k), (xx, base)], closed=False), 9 * k, "#1E1A1C")
+        _sign(cv, "GEFÄNGNIS", W / 2, base - 700 * k, k, "#2A2A30", "#E9E2D0", 46)
+        for x in (W * 0.1, W * 0.9):
+            _part(cv, rrect(x - 50 * k, base - 520 * k, x + 50 * k, base - 400 * k, 0), "#2A2A30", 3)
+            for j in range(1, 4):
+                _ln(cv, smooth([(x - 50 * k + j * 25 * k, base - 520 * k), (x - 50 * k + j * 25 * k, base - 400 * k)], closed=False), 5, "#8F8A82")
+    elif kind == "schloss":
+        _part(cv, rrect(-20, base - 900 * k, W + 20, base, 0), "#F1EBDD")
+        _part(cv, poly([(W * 0.25, base - 900 * k), (W * 0.5, base - 1080 * k), (W * 0.75, base - 900 * k)]), "#E5DCC6")
+        cv.drawCircle(W * 0.5, base - 960 * k, 44 * k, skia.Paint(AntiAlias=True, Color=col("#D9B34A")))
+        _ln(cv, oval(W * 0.5, base - 960 * k, 44 * k, 44 * k), 3)
+        for i in range(6):                                       # Säulen
+            x = W * (0.12 + i * 0.152)
+            _part(cv, rrect(x - 26 * k, base - 820 * k, x + 26 * k, base, 0), "#FBF7EE", 3, 0.9)
+        _part(cv, rrect(-20, base - 900 * k, W + 20, base - 820 * k, 0), "#E5DCC6", 3)
+        for x in (W * 0.27, W * 0.5, W * 0.73):
+            _arch_win(cv, x - 50 * k, base - 640 * k, 100 * k, 220 * k, "#7FA6BD", "#D9B34A")
+        _part(cv, rrect(W * 0.3, base - 40 * k, W * 0.7, base + 10 * k, 0), "#8E2F3A", 3)
+    else:                                                        # gasse mit Trödelladen
+        houses = [("#EAD9B2", "#8E3B2A"), ("#DCC9A5", "#5A5F6E"), ("#F0E2C2", "#7A3324")]
+        hw, x, i = 380 * k, -80 * k + (seed * 71) % 120, seed
+        while x < W:
+            wall, roof = houses[i % 3]
+            hh = (680 + (i * 53) % 120) * k
+            _part(cv, rrect(x, base - hh, x + hw, base, 0), wall)
+            for yy in (0.33, 0.66):                              # Fachwerk-Balken
+                _ln(cv, smooth([(x, base - hh * yy), (x + hw, base - hh * yy)], closed=False), 10 * k, "#5A3A26")
+            for xx in (0.05, 0.5, 0.95):
+                _ln(cv, smooth([(x + hw * xx, base - hh), (x + hw * xx, base)], closed=False), 10 * k, "#5A3A26")
+            _ln(cv, smooth([(x + hw * 0.05, base - hh * 0.66), (x + hw * 0.5, base - hh)], closed=False), 9 * k, "#5A3A26")
+            _part(cv, poly([(x - 20 * k, base - hh + 4), (x + hw / 2, base - hh - 210 * k), (x + hw + 20 * k, base - hh + 4)]), roof)
+            for wx in (0.15, 0.6):
+                _part(cv, rrect(x + hw * wx, base - hh * 0.9, x + hw * wx + 90 * k, base - hh * 0.72, 3), "#9DBFD0", 3)
+            if i % 3 == 1:                                       # Trödelladen
+                _part(cv, rrect(x + hw * 0.1, base - 300 * k, x + hw * 0.9, base, 4), "#3E5A44", 3.5)
+                _part(cv, rrect(x + hw * 0.16, base - 270 * k, x + hw * 0.84, base - 80 * k, 4), "#C9DCE2", 3)
+                _part(cv, poly([(x, base - 330 * k), (x + hw, base - 330 * k), (x + hw - 20 * k, base - 290 * k), (x + 20 * k, base - 290 * k)]), "#B33A2E")
+                _sign(cv, "TRÖDEL", x + hw / 2, base - 360 * k, k, "#3E2A1E", "#F3E2B0", 40)
+            x += hw
+            i += 1
+        _gaslamp(cv, W * 0.08, base + 20 * k, k)
+        _gaslamp(cv, W * 0.92, base + 20 * k, k)
+    if kind in ("rathaus", "gefaengnis"):
+        _gaslamp(cv, W * 0.06, base + 20 * k, k)
+        _gaslamp(cv, W * 0.94, base + 20 * k, k)
+    _cobble(cv, W, H, base, k, seed)

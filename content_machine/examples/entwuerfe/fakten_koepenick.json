@@ -63,7 +63,8 @@
         "top2": "#B8322B",
         "pants_c": "#26304A",
         "shoe_c": "#1E1A1C",
-        "mustache": true
+        "mustache": true,
+        "patch": false
       },
       "voice": {
         "edge": "de-DE-ConradNeural",
@@ -91,7 +92,8 @@
         "top2": "#F2F2F2",
         "pants_c": "#1E2230",
         "shoe_c": "#1E1A1C",
-        "tag": ""
+        "tag": "",
+        "patch": false
       },
       "voice": {
         "edge": "de-DE-FlorianMultilingualNeural",
@@ -119,7 +121,8 @@
         "pants_c": "#2A2A33",
         "shoe_c": "#1E1A1C",
         "mustache": true,
-        "glasses": true
+        "glasses": true,
+        "patch": false
       },
       "voice": {
         "edge": "de-DE-ConradNeural",
@@ -148,15 +151,17 @@
         "pants_c": "#1E2440",
         "shoe_c": "#1E1A1C",
         "mustache": true,
-        "tag": ""
+        "tag": "",
+        "patch": false
       }
     }
   },
   "shots": [
     {
-      "set": "street",
+      "set": "altstadt",
       "set_args": {
-        "seed": 2
+        "kind": "gasse",
+        "seed": 1
       },
       "camera": "push",
       "cast": [
@@ -207,8 +212,9 @@
       "hold": 0.1
     },
     {
-      "set": "street",
+      "set": "altstadt",
       "set_args": {
+        "kind": "rathaus",
         "seed": 2
       },
       "camera": "crash",
@@ -250,9 +256,10 @@
       "hold": 0.1
     },
     {
-      "set": "street",
+      "set": "altstadt",
       "set_args": {
-        "seed": 4
+        "kind": "gefaengnis",
+        "seed": 0
       },
       "camera": "push",
       "cast": [
@@ -299,9 +306,10 @@
       "hold": 0.1
     },
     {
-      "set": "street",
+      "set": "altstadt",
       "set_args": {
-        "seed": 4
+        "kind": "gasse",
+        "seed": 1
       },
       "camera": "push",
       "cast": [
@@ -370,9 +378,10 @@
       "hold": 0.1
     },
     {
-      "set": "street",
+      "set": "altstadt",
       "set_args": {
-        "seed": 3
+        "kind": "gasse",
+        "seed": 2
       },
       "camera": "push",
       "cast": [
@@ -465,9 +474,10 @@
       "hold": 0.15
     },
     {
-      "set": "street",
+      "set": "altstadt",
       "set_args": {
-        "seed": 3
+        "kind": "gasse",
+        "seed": 0
       },
       "camera": "crash",
       "cast": [
@@ -520,9 +530,10 @@
       "hold": 0.2
     },
     {
-      "set": "street",
+      "set": "altstadt",
       "set_args": {
-        "seed": 5
+        "kind": "rathaus",
+        "seed": 1
       },
       "camera": "push",
       "cast": [
@@ -619,9 +630,10 @@
       "hold": 0.15
     },
     {
-      "set": "street",
+      "set": "altstadt",
       "set_args": {
-        "seed": 1
+        "kind": "rathaus",
+        "seed": 2
       },
       "camera": "crash",
       "cast": [
@@ -650,15 +662,15 @@
         },
         {
           "who": "erzaehler",
-          "text": "Dreitausendfünfhundertsiebenundfünfzig Mark fünfundvierzig!",
+          "text": "3.557 Mark 45!",
           "emotion": "excited",
           "pause": 0.06,
           "gap": 0.12,
           "punch": true,
           "keywords": [
-            "Dreitausendfünfhundertsiebenundfünfzig",
+            "3.557",
             "Mark",
-            "fünfundvierzig!"
+            "45!"
           ],
           "expr": {
             "voigt": "happy"
@@ -732,9 +744,10 @@
       "hold": 0.25
     },
     {
-      "set": "street",
+      "set": "altstadt",
       "set_args": {
-        "seed": 2
+        "kind": "gefaengnis",
+        "seed": 0
       },
       "camera": "push",
       "tracker": false,
@@ -782,9 +795,10 @@
       "hold": 0.15
     },
     {
-      "set": "street",
+      "set": "altstadt",
       "set_args": {
-        "seed": 6
+        "kind": "schloss",
+        "seed": 1
       },
       "camera": "push",
       "tracker": false,
@@ -844,9 +858,10 @@
       "hold": 0.2
     },
     {
-      "set": "street",
+      "set": "altstadt",
       "set_args": {
-        "seed": 1
+        "kind": "gefaengnis",
+        "seed": 2
       },
       "camera": "push",
       "tracker": false,
@@ -889,9 +904,10 @@
       "hold": 0.15
     },
     {
-      "set": "street",
+      "set": "altstadt",
       "set_args": {
-        "seed": 5
+        "kind": "rathaus",
+        "seed": 0
       },
       "camera": "pull",
       "tracker": false,
@@ -952,9 +968,10 @@
       "hold": 0.15
     },
     {
-      "set": "street",
+      "set": "altstadt",
       "set_args": {
-        "seed": 5
+        "kind": "rathaus",
+        "seed": 1
       },
       "camera": "crash",
       "tracker": false,
