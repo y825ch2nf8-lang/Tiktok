@@ -188,7 +188,7 @@ const Schematic: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-const Scene1: React.FC<{ t: number }> = ({ t }) => {
+export const Scene1: React.FC<{ t: number }> = ({ t }) => {
   const pop = usePop(T.w45);
   const n = Math.round(lin(t, T.w45, T.w45 + 0.42, 0, 45, Easing.out(Easing.cubic)));
   const meter = lin(t, T.meter, T.meter + 0.35);
@@ -255,7 +255,7 @@ const DigitRoll: React.FC<{ t: number; digit: number; land: number; start: numbe
     );
   };
 
-const Scene2: React.FC<{ t: number }> = ({ t }) => {
+export const Scene2: React.FC<{ t: number }> = ({ t }) => {
   const label = "GESCHÄTZTE BEUTE";
   const typed = Math.floor(lin(t, T.geschaetzt, T.geschaetzt + 0.6, 0, label.length, Easing.linear));
   const show = lin(t, T.zehn - 0.1, T.zehn + 0.15);
@@ -347,7 +347,7 @@ const Slam: React.FC<{ t: number; at: number; text: string; top: number; color: 
     );
   };
 
-const Scene3: React.FC<{ t: number }> = ({ t }) => {
+export const Scene3: React.FC<{ t: number }> = ({ t }) => {
   const glitch = t > T.glitch && t < T.glitch + 0.3 ? 1 - (t - T.glitch) / 0.3 : 0;
   const out = lin(t, T.glitch + 0.25, T.glitch + 0.7, 0, 1, Easing.in(Easing.quad));
   return (

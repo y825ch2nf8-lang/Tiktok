@@ -1,0 +1,1135 @@
+{
+ "shots": [
+  {
+   "plate": "tresor_loch",
+   "camera": "crash",
+   "start": 0.35,
+   "end": 3.982,
+   "lines": [
+    {
+     "who": "erzaehler",
+     "text": "45 Meter Tunnel – direkt unter einen Banktresor!",
+     "start": 0.41,
+     "end": 3.802,
+     "words": [
+      [
+       "45",
+       0.56,
+       1.227
+      ],
+      [
+       "Meter",
+       1.36,
+       1.56
+      ],
+      [
+       "Tunnel",
+       1.627,
+       1.893
+      ],
+      [
+       "–",
+       2.243,
+       2.333
+      ],
+      [
+       "direkt",
+       2.421,
+       2.643
+      ],
+      [
+       "unter",
+       2.71,
+       2.843
+      ],
+      [
+       "einen",
+       2.91,
+       3.043
+      ],
+      [
+       "Banktresor!",
+       3.11,
+       3.802
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "sting/reveal",
+     "at": 0.0,
+     "gain": 0.8,
+     "shake": true
+    },
+    {
+     "id": "drip/drop",
+     "line": 0,
+     "at": 2.4,
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "plate": "geld",
+   "camera": "push",
+   "start": 3.982,
+   "end": 6.742,
+   "lines": [
+    {
+     "who": "erzaehler",
+     "text": "Geschätzte Beute: 10 Millionen Euro!",
+     "start": 4.162,
+     "end": 6.562,
+     "words": [
+      [
+       "Geschätzte",
+       4.219,
+       4.628
+      ],
+      [
+       "Beute:",
+       4.695,
+       5.162
+      ],
+      [
+       "10",
+       5.362,
+       5.562
+      ],
+      [
+       "Millionen",
+       5.628,
+       5.962
+      ],
+      [
+       "Euro!",
+       6.095,
+       6.562
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "drum/roll",
+     "at": 0.0,
+     "gain": 0.4
+    },
+    {
+     "id": "impact/deep",
+     "line": 0,
+     "at": 0.9,
+     "gain": 0.75,
+     "shake": true
+    }
+   ]
+  },
+  {
+   "plate": "insider",
+   "camera": "crash",
+   "start": 6.742,
+   "end": 9.252,
+   "lines": [
+    {
+     "who": "taeter",
+     "text": "Rein. Raus. Weg.",
+     "start": 6.922,
+     "end": 9.022,
+     "words": [
+      [
+       "Rein.",
+       6.963,
+       7.597
+      ],
+      [
+       "Raus.",
+       7.83,
+       8.43
+      ],
+      [
+       "Weg.",
+       8.622,
+       9.022
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "whoosh/soft",
+     "line": 0,
+     "at": 0.8,
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "plate": "bank_nacht",
+   "camera": "push",
+   "start": 9.252,
+   "end": 12.792,
+   "lines": [
+    {
+     "who": "erzaehler",
+     "text": "Wahre Geschichte: Berlin-Steglitz, Januar 2013.",
+     "start": 9.312,
+     "end": 12.612,
+     "words": [
+      [
+       "Wahre",
+       9.337,
+       9.603
+      ],
+      [
+       "Geschichte:",
+       9.67,
+       10.278
+      ],
+      [
+       "Berlin-Steglitz,",
+       10.32,
+       11.27
+      ],
+      [
+       "Januar",
+       11.337,
+       11.603
+      ],
+      [
+       "2013.",
+       11.737,
+       12.612
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "heart/beat",
+     "at": 0.1,
+     "gain": 0.45
+    },
+    {
+     "id": "step/concrete",
+     "line": 0,
+     "at": 1.5,
+     "gain": 0.35
+    }
+   ]
+  },
+  {
+   "plate": "tiefgarage",
+   "camera": "push",
+   "start": 12.792,
+   "end": 17.443,
+   "lines": [
+    {
+     "who": "erzaehler",
+     "text": "Nicht durch die Tür … sondern von unten. Aus der Tiefgarage nebenan!",
+     "start": 12.972,
+     "end": 17.213,
+     "words": [
+      [
+       "Nicht",
+       13.163,
+       13.363
+      ],
+      [
+       "durch",
+       13.397,
+       13.563
+      ],
+      [
+       "die",
+       13.663,
+       13.763
+      ],
+      [
+       "Tür",
+       13.83,
+       14.455
+      ],
+      [
+       "…",
+       14.522,
+       14.588
+      ],
+      [
+       "sondern",
+       14.655,
+       14.922
+      ],
+      [
+       "von",
+       15.022,
+       15.122
+      ],
+      [
+       "unten.",
+       15.188,
+       15.68
+      ],
+      [
+       "Aus",
+       15.747,
+       15.88
+      ],
+      [
+       "der",
+       15.947,
+       16.013
+      ],
+      [
+       "Tiefgarage",
+       16.08,
+       16.613
+      ],
+      [
+       "nebenan!",
+       16.68,
+       17.213
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "car_door/slam",
+     "at": 0.1,
+     "gain": 0.4
+    },
+    {
+     "id": "boom/short",
+     "line": 0,
+     "at": 2.2,
+     "gain": 0.7,
+     "shake": true
+    }
+   ]
+  },
+  {
+   "plate": "tunnel",
+   "camera": "push",
+   "start": 17.443,
+   "end": 20.233,
+   "lines": [
+    {
+     "who": "erzaehler",
+     "text": "Sie graben. Meter um Meter …",
+     "start": 17.503,
+     "end": 20.053,
+     "words": [
+      [
+       "Sie",
+       17.895,
+       18.028
+      ],
+      [
+       "graben.",
+       18.095,
+       18.762
+      ],
+      [
+       "Meter",
+       18.987,
+       19.32
+      ],
+      [
+       "um",
+       19.387,
+       19.52
+      ],
+      [
+       "Meter",
+       19.687,
+       19.853
+      ],
+      [
+       "…",
+       19.92,
+       20.053
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "step/gravel",
+     "at": 0.2,
+     "gain": 0.55
+    },
+    {
+     "id": "step/gravel",
+     "at": 0.9,
+     "gain": 0.55
+    },
+    {
+     "id": "step/gravel",
+     "at": 1.6,
+     "gain": 0.55
+    },
+    {
+     "id": "drip/plink",
+     "line": 0,
+     "at": 2.2,
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "plate": "durchbruch",
+   "camera": "crash",
+   "start": 20.233,
+   "end": 22.802,
+   "lines": [
+    {
+     "who": "erzaehler",
+     "text": "Und dann … sind sie direkt darunter.",
+     "start": 20.413,
+     "end": 22.572,
+     "words": [
+      [
+       "Und",
+       20.463,
+       20.597
+      ],
+      [
+       "dann",
+       20.63,
+       20.863
+      ],
+      [
+       "…",
+       21.213,
+       21.247
+      ],
+      [
+       "sind",
+       21.28,
+       21.413
+      ],
+      [
+       "sie",
+       21.48,
+       21.547
+      ],
+      [
+       "direkt",
+       21.68,
+       21.947
+      ],
+      [
+       "darunter.",
+       22.047,
+       22.572
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "impact/deep",
+     "line": 0,
+     "at": 0.4,
+     "gain": 0.7,
+     "shake": true
+    }
+   ]
+  },
+  {
+   "plate": "faecher",
+   "camera": "crash",
+   "start": 22.802,
+   "end": 26.342,
+   "lines": [
+    {
+     "who": "erzaehler",
+     "text": "Durchbruch. Über ihnen: rund 1.600 Schließfächer.",
+     "start": 22.862,
+     "end": 26.162,
+     "words": [
+      [
+       "Durchbruch.",
+       22.92,
+       23.62
+      ],
+      [
+       "Über",
+       23.787,
+       23.987
+      ],
+      [
+       "ihnen:",
+       24.053,
+       24.52
+      ],
+      [
+       "rund",
+       24.553,
+       24.787
+      ],
+      [
+       "1.600",
+       24.82,
+       25.453
+      ],
+      [
+       "Schließfächer.",
+       25.52,
+       26.162
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "impact/deep",
+     "at": 0.0,
+     "gain": 0.8,
+     "shake": true
+    },
+    {
+     "id": "metal/drop",
+     "line": 0,
+     "at": 1.6,
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "plate": "aufgebrochen",
+   "camera": "crash",
+   "start": 26.342,
+   "end": 28.918,
+   "lines": [
+    {
+     "who": "erzaehler",
+     "text": "Fast 300 – aufgebrochen!",
+     "start": 26.522,
+     "end": 28.688,
+     "words": [
+      [
+       "Fast",
+       26.622,
+       26.822
+      ],
+      [
+       "300",
+       26.888,
+       27.555
+      ],
+      [
+       "–",
+       27.888,
+       27.955
+      ],
+      [
+       "aufgebrochen!",
+       28.022,
+       28.688
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "hit/metal",
+     "at": 0.2,
+     "gain": 0.5
+    },
+    {
+     "id": "hit/metal",
+     "at": 0.8,
+     "gain": 0.55
+    },
+    {
+     "id": "hit/metal",
+     "at": 1.4,
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "plate": "feuer",
+   "camera": "push",
+   "start": 28.918,
+   "end": 31.85,
+   "lines": [
+    {
+     "who": "erzaehler",
+     "text": "Dann: Feuer. Um Spuren zu verwischen.",
+     "start": 28.978,
+     "end": 31.67,
+     "words": [
+      [
+       "Dann:",
+       29.012,
+       29.478
+      ],
+      [
+       "Feuer.",
+       29.678,
+       30.278
+      ],
+      [
+       "Um",
+       30.478,
+       30.612
+      ],
+      [
+       "Spuren",
+       30.678,
+       31.012
+      ],
+      [
+       "zu",
+       31.078,
+       31.145
+      ],
+      [
+       "verwischen.",
+       31.212,
+       31.67
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "fire/whoosh",
+     "line": 0,
+     "at": 0.9,
+     "gain": 0.6
+    },
+    {
+     "id": "fire/large",
+     "line": 0,
+     "at": 1.1,
+     "gain": 0.45
+    }
+   ]
+  },
+  {
+   "plate": "taeter_tunnel",
+   "camera": "pull",
+   "start": 31.85,
+   "end": 34.535,
+   "lines": [
+    {
+     "who": "taeter",
+     "text": "Rein. Raus. … Weg.",
+     "start": 32.03,
+     "end": 34.305,
+     "words": [
+      [
+       "Rein.",
+       32.113,
+       32.838
+      ],
+      [
+       "Raus.",
+       32.988,
+       33.622
+      ],
+      [
+       "…",
+       33.747,
+       33.78
+      ],
+      [
+       "Weg.",
+       33.813,
+       34.305
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "whoosh/soft",
+     "line": 0,
+     "at": 1.0,
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "plate": "quote",
+   "camera": "push",
+   "start": 34.535,
+   "end": 38.242,
+   "lines": [
+    {
+     "who": "erzaehler",
+     "text": "Aber: Nur 56 Prozent aller Fächer waren vermietet.",
+     "start": 34.595,
+     "end": 38.062,
+     "words": [
+      [
+       "Aber:",
+       34.662,
+       35.295
+      ],
+      [
+       "Nur",
+       35.528,
+       35.728
+      ],
+      [
+       "56",
+       35.795,
+       36.395
+      ],
+      [
+       "Prozent",
+       36.462,
+       36.795
+      ],
+      [
+       "aller",
+       36.862,
+       36.995
+      ],
+      [
+       "Fächer",
+       37.062,
+       37.262
+      ],
+      [
+       "waren",
+       37.328,
+       37.462
+      ],
+      [
+       "vermietet.",
+       37.528,
+       38.062
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "rise/tension",
+     "line": 0,
+     "at": 0.0,
+     "gain": 0.45
+    }
+   ]
+  },
+  {
+   "plate": "geld",
+   "camera": "crash",
+   "start": 38.242,
+   "end": 41.477,
+   "lines": [
+    {
+     "who": "erzaehler",
+     "text": "Die aufgebrochenen? Zu 95 Prozent voll!",
+     "start": 38.422,
+     "end": 41.247,
+     "words": [
+      [
+       "Die",
+       38.59,
+       38.63
+      ],
+      [
+       "aufgebrochenen?",
+       38.697,
+       39.58
+      ],
+      [
+       "Zu",
+       39.613,
+       39.78
+      ],
+      [
+       "95",
+       39.813,
+       40.313
+      ],
+      [
+       "Prozent",
+       40.447,
+       40.78
+      ],
+      [
+       "voll!",
+       40.847,
+       41.247
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "sting/reveal",
+     "line": 0,
+     "at": 1.4,
+     "gain": 0.8,
+     "shake": true
+    }
+   ]
+  },
+  {
+   "plate": "insider",
+   "camera": "pull",
+   "start": 41.477,
+   "end": 44.017,
+   "lines": [
+    {
+     "who": "erzaehler",
+     "text": "Glück? … Oder Insiderwissen?",
+     "start": 41.537,
+     "end": 43.837,
+     "words": [
+      [
+       "Glück?",
+       41.67,
+       42.32
+      ],
+      [
+       "…",
+       42.337,
+       42.37
+      ],
+      [
+       "Oder",
+       42.403,
+       42.67
+      ],
+      [
+       "Insiderwissen?",
+       42.937,
+       43.837
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "heartbeat/pulse",
+     "at": 0.1,
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "plate": "kundin",
+   "camera": "push",
+   "start": 44.017,
+   "end": 47.757,
+   "lines": [
+    {
+     "who": "erzaehler",
+     "text": "Versichert? Nicht von der Bank. Viele kämpften lange um ihr Geld.",
+     "start": 44.077,
+     "end": 47.577,
+     "words": [
+      [
+       "Versichert?",
+       44.21,
+       44.952
+      ],
+      [
+       "Nicht",
+       45.035,
+       45.235
+      ],
+      [
+       "von",
+       45.268,
+       45.302
+      ],
+      [
+       "der",
+       45.368,
+       45.435
+      ],
+      [
+       "Bank.",
+       45.502,
+       45.902
+      ],
+      [
+       "Viele",
+       46.002,
+       46.268
+      ],
+      [
+       "kämpften",
+       46.302,
+       46.668
+      ],
+      [
+       "lange",
+       46.702,
+       46.935
+      ],
+      [
+       "um",
+       47.002,
+       47.068
+      ],
+      [
+       "ihr",
+       47.091,
+       47.135
+      ],
+      [
+       "Geld.",
+       47.202,
+       47.577
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "gasp/breath",
+     "line": 0,
+     "at": 1.4,
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "plate": "kundin",
+   "camera": "crash",
+   "start": 47.757,
+   "end": 49.558,
+   "lines": [
+    {
+     "who": "kundin",
+     "text": "Und wer zahlt mir das?!",
+     "start": 47.937,
+     "end": 49.378,
+     "words": [
+      [
+       "Und",
+       48.1,
+       48.128
+      ],
+      [
+       "wer",
+       48.195,
+       48.395
+      ],
+      [
+       "zahlt",
+       48.528,
+       48.795
+      ],
+      [
+       "mir",
+       48.862,
+       48.928
+      ],
+      [
+       "das?!",
+       49.095,
+       49.378
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "gavel/strike",
+     "line": 0,
+     "at": 0.9,
+     "gain": 0.6,
+     "shake": true
+    }
+   ]
+  },
+  {
+   "plate": "kundin",
+   "camera": "pull",
+   "start": 49.558,
+   "end": 52.777,
+   "lines": [
+    {
+     "who": "kundin",
+     "text": "Rein. Raus. Weg. Mein Fach auch.",
+     "start": 49.738,
+     "end": 52.547,
+     "words": [
+      [
+       "Rein.",
+       49.863,
+       50.313
+      ],
+      [
+       "Raus.",
+       50.455,
+       50.988
+      ],
+      [
+       "Weg.",
+       51.122,
+       51.505
+      ],
+      [
+       "Mein",
+       51.605,
+       51.805
+      ],
+      [
+       "Fach",
+       51.872,
+       52.005
+      ],
+      [
+       "auch.",
+       52.138,
+       52.547
+      ]
+     ]
+    }
+   ],
+   "sfx": []
+  },
+  {
+   "plate": "polizei",
+   "camera": "push",
+   "start": 52.777,
+   "end": 54.937,
+   "lines": [
+    {
+     "who": "erzaehler",
+     "text": "Gefasst wurde bis heute niemand.",
+     "start": 52.957,
+     "end": 54.707,
+     "words": [
+      [
+       "Gefasst",
+       52.957,
+       53.415
+      ],
+      [
+       "wurde",
+       53.482,
+       53.615
+      ],
+      [
+       "bis",
+       53.682,
+       53.815
+      ],
+      [
+       "heute",
+       53.848,
+       54.082
+      ],
+      [
+       "niemand.",
+       54.148,
+       54.707
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "siren/pass",
+     "at": 0.0,
+     "gain": 0.35
+    }
+   ]
+  },
+  {
+   "plate": "ermittler",
+   "camera": "crash",
+   "start": 54.937,
+   "end": 57.26,
+   "lines": [
+    {
+     "who": "ermittler",
+     "text": "Rein. Raus. Weg …",
+     "start": 54.997,
+     "end": 57.08,
+     "words": [
+      [
+       "Rein.",
+       55.113,
+       55.647
+      ],
+      [
+       "Raus.",
+       55.847,
+       56.413
+      ],
+      [
+       "Weg",
+       56.58,
+       56.847
+      ],
+      [
+       "…",
+       56.913,
+       57.08
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "record/scratch",
+     "at": 0.0,
+     "gain": 0.45
+    }
+   ]
+  },
+  {
+   "plate": "ermittler",
+   "camera": "push",
+   "start": 57.26,
+   "end": 58.548,
+   "lines": [
+    {
+     "who": "ermittler",
+     "text": "Bis heute.",
+     "start": 57.44,
+     "end": 58.348,
+     "words": [
+      [
+       "Bis",
+       57.448,
+       57.648
+      ],
+      [
+       "heute.",
+       57.715,
+       58.348
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "rise/reverse",
+     "line": 0,
+     "at": 0.0,
+     "gain": 0.5,
+     "shake": true
+    }
+   ]
+  }
+ ],
+ "poll_start": 58.548,
+ "poll": {
+  "question": "INSIDER ODER GLÜCK?",
+  "a": "INSIDER",
+  "b": "GLÜCK",
+  "or": "ODER",
+  "cta": "Schreib's in die Kommentare",
+  "say": "Insider … oder Glück? Und welcher ungelöste Fall kommt als Nächstes?",
+  "emotion": "sly",
+  "voice": "erzaehler",
+  "take": "../../assets/voice_takes/fakten_tunnelraub_3d/l21_poll_erz.mp3"
+ },
+ "duration": 64.59
+}
