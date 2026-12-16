@@ -522,5 +522,6 @@
   "take": "assets/voice_takes/story_sperrmuell1/l14_poll_ich.mp3"
  },
  "take_source": "elevenlabs",
- "_notiz": "Neue Serie, vom Nutzer am 16.12.2026 aus 3 geprüften Entwürfen gewählt („Dann mach 1“). Alle Figuren und Orte frei erfunden."
+ "_notiz": "Neue Serie, vom Nutzer am 16.12.2026 aus 3 geprüften Entwürfen gewählt („Dann mach 1“). Alle Figuren und Orte frei erfunden.",
+ "comment_prompt": "Ehrlich: Behältst du die 20.000 € – oder gibst du sie dem fiesesten Nachbarn der Straße?"
 }
