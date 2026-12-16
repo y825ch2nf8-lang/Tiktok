@@ -156,7 +156,8 @@ class StoryRenderer:
                 k = 1.0 + 0.12 * back(min(1.0, (t - a) / 0.12)) if t >= a else 1.0
             ims.append(im)
             scales.append(k)
-        gap = int(size * 0.22)
+        # Großbuchstaben sind breiter und das aktive Wort wächst um 12 % → sonst kleben Wörter aneinander
+        gap = int(size * (0.36 if self.p.get("caption_upper") else 0.22))
         total = sum(im.width for im in ims) - 16 * (len(ims) - 1) + gap * (len(ims) - 1)
         fit = min(1.0, (W - 80) / max(1, total))
         cy = int(H * cy_rel)
