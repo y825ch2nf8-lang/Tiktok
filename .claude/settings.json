@@ -1,0 +1,6 @@
+{
+  "enabledPlugins": {
+    "watch-video@anthropic-plugin-directory": true,
+    "animation-studio@anthropic-plugin-directory": true
+  }
+}
