@@ -1,0 +1,1032 @@
+{
+  "title": "Wahre Geschichte: Schuster kapert 1906 ein Rathaus",
+  "title_variants": [
+    "Wahre Geschichte: Schuster kapert 1906 ein Rathaus",
+    "1906 kaperte ein Schuster ein Rathaus. Mit Trödel-Uniform.",
+    "POV: Du kaperst 1906 ein Rathaus mit einer Uniform"
+  ],
+  "format": "narrator",
+  "style": "E",
+  "series": "Wahre Fakten-Storys",
+  "part": 1,
+  "hashtags": [
+    "#wahregeschichte",
+    "#geschichte",
+    "#hauptmannvonköpenick",
+    "#köpenick",
+    "#fakten",
+    "#storytime"
+  ],
+  "music": "curious",
+  "music_stop_on_punch": true,
+  "ambience": [
+    "city/distant"
+  ],
+  "title_y": 0.15,
+  "tracker": {
+    "x": 40,
+    "y": 200,
+    "w": 360,
+    "clock_start": 0,
+    "clock_rate": 0,
+    "label": "AUSWEISKONTROLLEN",
+    "head": "BEUTE-BON"
+  },
+  "characters": {
+    "erzaehler": {
+      "name": "Erzähler",
+      "narrator": true,
+      "color": "#FFFFFF",
+      "voice": {
+        "edge": "de-DE-KillianNeural",
+        "piper_model": "models/voices/de-thorsten-low.onnx",
+        "pitch": 0.5,
+        "tempo": 1.04,
+        "elevenlabs": {
+          "voice_id": "Fftx7E5hQ0N8c7dfdNpd",
+          "name": "Erik Johannsen",
+          "model": "eleven_v4"
+        }
+      }
+    },
+    "voigt": {
+      "name": "Wilhelm Voigt",
+      "color": "#FFD43B",
+      "figure": {
+        "skin": "#E8B48C",
+        "hair": "hat",
+        "hair_c": "#8E8A84",
+        "hat_c": "#26304A",
+        "iris": "#4A5A6A",
+        "top": "coat",
+        "top_c": "#5E6670",
+        "top2": "#B8322B",
+        "pants_c": "#26304A",
+        "shoe_c": "#1E1A1C",
+        "mustache": true
+      },
+      "voice": {
+        "edge": "de-DE-ConradNeural",
+        "piper_model": "models/voices/de-karlsson-low.onnx",
+        "pitch": -1.0,
+        "tempo": 1.0,
+        "elevenlabs": {
+          "voice_id": "1R5QO3JCMyxptmE5d2S1",
+          "name": "Rainer Dubois",
+          "model": "eleven_v4"
+        }
+      }
+    },
+    "soldat": {
+      "name": "Soldaten",
+      "color": "#6FE3A1",
+      "figure": {
+        "skin": "#F0C3A0",
+        "hair": "hat",
+        "hair_c": "#5A3B26",
+        "hat_c": "#1E2230",
+        "iris": "#4A5A6A",
+        "top": "uniform",
+        "top_c": "#2F4470",
+        "top2": "#F2F2F2",
+        "pants_c": "#1E2230",
+        "shoe_c": "#1E1A1C",
+        "tag": ""
+      },
+      "voice": {
+        "edge": "de-DE-FlorianMultilingualNeural",
+        "piper_model": "models/voices/de-thorsten-low.onnx",
+        "pitch": 1.0,
+        "tempo": 1.05,
+        "elevenlabs": {
+          "voice_id": "JuAR5aASfomx0YTiNRiF",
+          "name": "Alexandro - young, warm, powerful voice",
+          "model": "eleven_v4"
+        }
+      }
+    },
+    "langerhans": {
+      "name": "Bürgermeister Langerhans",
+      "color": "#FF7A6B",
+      "figure": {
+        "skin": "#F0C8A8",
+        "hair": "bald",
+        "hair_c": "#9A9AA0",
+        "iris": "#4A4A50",
+        "top": "suit",
+        "top_c": "#2A2A33",
+        "top2": "#7A1F2B",
+        "pants_c": "#2A2A33",
+        "shoe_c": "#1E1A1C",
+        "mustache": true,
+        "glasses": true
+      },
+      "voice": {
+        "edge": "de-DE-ConradNeural",
+        "piper_model": "models/voices/de-karlsson-low.onnx",
+        "pitch": -1.5,
+        "tempo": 1.0,
+        "elevenlabs": {
+          "voice_id": "GPj7TWARaf5fPNhxhOI6",
+          "name": "Darius – Grumpy & Critical",
+          "model": "eleven_v4"
+        }
+      }
+    },
+    "kaiser": {
+      "name": "Kaiser Wilhelm II.",
+      "color": "#E040FB",
+      "figure": {
+        "skin": "#F2C7A8",
+        "hair": "hat",
+        "hair_c": "#5A4030",
+        "hat_c": "#F2F2F2",
+        "iris": "#4A5A6A",
+        "top": "uniform",
+        "top_c": "#22305A",
+        "top2": "#C9A227",
+        "pants_c": "#1E2440",
+        "shoe_c": "#1E1A1C",
+        "mustache": true,
+        "tag": ""
+      }
+    }
+  },
+  "shots": [
+    {
+      "set": "street",
+      "set_args": {
+        "seed": 2
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "voigt",
+          "x_from": 0.62,
+          "x": 0.5,
+          "y": 2150,
+          "scale": 1.6,
+          "walk": true,
+          "expr": "sly"
+        }
+      ],
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Dieser Mann kapert ein Rathaus – mit einer Uniform vom Trödler!",
+          "emotion": "excited",
+          "pause": 0.06,
+          "gap": 0.12,
+          "keywords": [
+            "Rathaus.",
+            "Uniform"
+          ],
+          "change": {
+            "voigt": {
+              "pose": {
+                "l": "hips",
+                "r": "point"
+              }
+            }
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "step/concrete",
+          "at": 0.2,
+          "gain": 0.4
+        },
+        {
+          "id": "whoosh/soft",
+          "line": 0,
+          "at": 2.6,
+          "gain": 0.5
+        }
+      ],
+      "hold": 0.1
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "seed": 2
+      },
+      "camera": "crash",
+      "cast": [
+        {
+          "id": "voigt",
+          "x": 0.5,
+          "y": 3000,
+          "scale": 3.0,
+          "expr": "happy",
+          "pose": {
+            "l": "hips",
+            "r": "point"
+          }
+        }
+      ],
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Wahre Geschichte: Köpenick bei Berlin, 16. Oktober 1906.",
+          "emotion": "shocked",
+          "pause": 0.06,
+          "gap": 0.12,
+          "punch": true,
+          "keywords": [
+            "Köpenick",
+            "1906."
+          ]
+        }
+      ],
+      "sfx": [
+        {
+          "id": "sting/reveal",
+          "at": 0.0,
+          "gain": 0.8,
+          "shake": true
+        }
+      ],
+      "hold": 0.1
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "seed": 4
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "voigt",
+          "x": 0.5,
+          "y": 2250,
+          "scale": 2.0,
+          "expr": "neutral",
+          "extra": {
+            "top": "shirt_tie",
+            "top_c": "#D9CFB8",
+            "top2": "#5A3A2A",
+            "hair": "short",
+            "pants_c": "#3A3A40"
+          }
+        }
+      ],
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Wilhelm Voigt, Schuster, 57 – viele Jahre davon im Gefängnis.",
+          "emotion": "sad",
+          "pause": 0.06,
+          "gap": 0.12,
+          "keywords": [
+            "Voigt,",
+            "Schuster",
+            "Gefängnis."
+          ],
+          "expr": {
+            "voigt": "sad"
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "gate/metal",
+          "line": 0,
+          "at": 3.0,
+          "gain": 0.5
+        }
+      ],
+      "hold": 0.1
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "seed": 4
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "voigt",
+          "x": 0.5,
+          "y": 2250,
+          "scale": 2.0,
+          "expr": "worried",
+          "extra": {
+            "top": "shirt_tie",
+            "top_c": "#D9CFB8",
+            "top2": "#5A3A2A",
+            "hair": "short",
+            "pants_c": "#3A3A40"
+          }
+        }
+      ],
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Beim Trödler: eine gebrauchte Hauptmanns-Uniform …",
+          "emotion": "sly",
+          "pause": 0.06,
+          "gap": 0.12,
+          "keywords": [
+            "Trödler",
+            "Hauptmanns-Uniform."
+          ]
+        },
+        {
+          "who": "erzaehler",
+          "text": "Zack. Herr Hauptmann.",
+          "emotion": "excited",
+          "pause": 0.06,
+          "gap": 0.12,
+          "punch": true,
+          "expr": {
+            "voigt": "sly"
+          },
+          "change": {
+            "voigt": {
+              "extra": {},
+              "pose": {
+                "r": "flex"
+              }
+            }
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "cloth/rustle",
+          "line": 1,
+          "at": 0.0,
+          "gain": 0.6
+        },
+        {
+          "id": "sting/soft",
+          "line": 1,
+          "at": 0.05,
+          "gain": 0.6,
+          "shake": true
+        }
+      ],
+      "hold": 0.1
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "seed": 3
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "soldat",
+          "x": 0.2,
+          "y": 2150,
+          "scale": 1.6,
+          "expr": "neutral"
+        },
+        {
+          "id": "soldat",
+          "x": 0.4,
+          "y": 2150,
+          "scale": 1.6,
+          "expr": "neutral"
+        },
+        {
+          "id": "voigt",
+          "x_from": 0.98,
+          "x": 0.72,
+          "y": 2200,
+          "scale": 1.75,
+          "walk": true,
+          "expr": "angry"
+        }
+      ],
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Er stoppt echte Soldaten. Übernimmt das Kommando.",
+          "emotion": "nervous",
+          "pause": 0.06,
+          "gap": 0.12,
+          "keywords": [
+            "Soldaten",
+            "Kommando."
+          ],
+          "change": {
+            "voigt": {
+              "pose": {
+                "l": "hips",
+                "r": "point"
+              }
+            }
+          },
+          "expr": {
+            "soldat": "shocked"
+          }
+        },
+        {
+          "who": "soldat",
+          "text": "Jawohl, Herr Hauptmann!",
+          "emotion": "excited",
+          "pause": 0.06,
+          "gap": 0.12,
+          "expr": {
+            "soldat": "happy"
+          },
+          "bid": {
+            "amount": "0,00 MARK",
+            "add": "EIN TRUPP SOLDATEN"
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "step/concrete",
+          "at": 0.1,
+          "gain": 0.45
+        },
+        {
+          "id": "step/concrete",
+          "at": 0.5,
+          "gain": 0.5
+        },
+        {
+          "id": "step/concrete",
+          "line": 2,
+          "at": 0.0,
+          "gain": 0.7
+        },
+        {
+          "id": "paper/card",
+          "line": 2,
+          "at": 0.3,
+          "gain": 0.5
+        }
+      ],
+      "hold": 0.15
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "seed": 3
+      },
+      "camera": "crash",
+      "cast": [
+        {
+          "id": "voigt",
+          "x": 0.6,
+          "y": 2980,
+          "scale": 3.0,
+          "expr": "sly",
+          "pose": {
+            "l": "hips",
+            "r": "point"
+          }
+        }
+      ],
+      "lines": [
+        {
+          "who": "voigt",
+          "text": "Ausweis? … Keiner fragt.",
+          "emotion": "whisper",
+          "pause": 0.06,
+          "gap": 0.12,
+          "punch": true,
+          "keywords": [
+            "fragt."
+          ],
+          "change": {
+            "voigt": {
+              "pose": {
+                "l": "hips",
+                "r": "cheek"
+              }
+            }
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "record/scratch",
+          "at": 0.0,
+          "gain": 0.5
+        },
+        {
+          "id": "pop/pluck",
+          "line": 0,
+          "at": 1.0,
+          "gain": 0.6
+        }
+      ],
+      "hold": 0.2
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "seed": 5
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "langerhans",
+          "x": 0.78,
+          "y": 2250,
+          "scale": 1.9,
+          "expr": "neutral"
+        },
+        {
+          "id": "soldat",
+          "x_from": -0.12,
+          "x": 0.12,
+          "y": 2150,
+          "scale": 1.6,
+          "walk": true,
+          "expr": "neutral"
+        },
+        {
+          "id": "voigt",
+          "x_from": 0.1,
+          "x": 0.4,
+          "y": 2200,
+          "scale": 1.75,
+          "walk": true,
+          "expr": "happy",
+          "pose": {
+            "l": "hips",
+            "r": "point"
+          }
+        }
+      ],
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Mit ihnen besetzt er das Rathaus. Bürgermeister Langerhans? Festgenommen.",
+          "emotion": "excited",
+          "pause": 0.06,
+          "gap": 0.12,
+          "keywords": [
+            "Rathaus.",
+            "Langerhans?"
+          ],
+          "expr": {
+            "langerhans": "shocked"
+          },
+          "bid": {
+            "amount": "0,00 MARK",
+            "add": "DAS RATHAUS"
+          }
+        },
+        {
+          "who": "langerhans",
+          "text": "Moment … ICH?!",
+          "emotion": "angry",
+          "pause": 0.06,
+          "gap": 0.12,
+          "punch": true,
+          "expr": {
+            "langerhans": "angry"
+          },
+          "bid": {
+            "amount": "0,00 MARK",
+            "add": "DER BÜRGERMEISTER"
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "step/tile",
+          "at": 0.1,
+          "gain": 0.45
+        },
+        {
+          "id": "step/tile",
+          "at": 0.5,
+          "gain": 0.5
+        },
+        {
+          "id": "gasp/breath",
+          "line": 0,
+          "at": 3.2,
+          "gain": 0.5
+        },
+        {
+          "id": "lock/latch",
+          "line": 1,
+          "at": 0.9,
+          "gain": 0.7,
+          "shake": true
+        }
+      ],
+      "hold": 0.15
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "seed": 1
+      },
+      "camera": "crash",
+      "cast": [
+        {
+          "id": "voigt",
+          "x": 0.6,
+          "y": 3000,
+          "scale": 3.0,
+          "expr": "worried",
+          "pose": {
+            "l": "hips",
+            "r": "point"
+          }
+        }
+      ],
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Er lässt sich die Stadtkasse geben …",
+          "emotion": "whisper",
+          "pause": 0.06,
+          "gap": 0.12,
+          "keywords": [
+            "Stadtkasse"
+          ]
+        },
+        {
+          "who": "erzaehler",
+          "text": "Dreitausendfünfhundertsiebenundfünfzig Mark fünfundvierzig!",
+          "emotion": "excited",
+          "pause": 0.06,
+          "gap": 0.12,
+          "punch": true,
+          "keywords": [
+            "Dreitausendfünfhundertsiebenundfünfzig",
+            "Mark",
+            "fünfundvierzig!"
+          ],
+          "expr": {
+            "voigt": "happy"
+          },
+          "change": {
+            "voigt": {
+              "pose": {
+                "l": "down",
+                "r": "hold"
+              },
+              "prop": "cash"
+            }
+          },
+          "bid": {
+            "amount": "3.557,45 MARK",
+            "add": "DIE STADTKASSE"
+          }
+        },
+        {
+          "who": "voigt",
+          "text": "Echter Hauptmann? … Keiner fragt.",
+          "emotion": "sly",
+          "pause": 0.06,
+          "gap": 0.12,
+          "punch": true,
+          "keywords": [
+            "fragt."
+          ],
+          "expr": {
+            "voigt": "sly"
+          },
+          "change": {
+            "voigt": {
+              "pose": {
+                "l": "cheek",
+                "r": "hold"
+              },
+              "prop": "cash"
+            }
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "drum/roll",
+          "line": 0,
+          "at": 0.2,
+          "gain": 0.45
+        },
+        {
+          "id": "win/fanfare",
+          "line": 1,
+          "at": 0.0,
+          "gain": 0.8,
+          "confetti": true,
+          "shake": true
+        },
+        {
+          "id": "coins/handful",
+          "line": 1,
+          "at": 0.3,
+          "gain": 0.55
+        },
+        {
+          "id": "pop/pluck",
+          "line": 2,
+          "at": 1.0,
+          "gain": 0.6
+        }
+      ],
+      "hold": 0.25
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "seed": 2
+      },
+      "camera": "push",
+      "tracker": false,
+      "cast": [
+        {
+          "id": "voigt",
+          "x": 0.5,
+          "y": 2250,
+          "scale": 2.0,
+          "expr": "shocked"
+        }
+      ],
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Zehn Tage später: geschnappt. Vier Jahre Gefängnis.",
+          "emotion": "shocked",
+          "pause": 0.06,
+          "gap": 0.12,
+          "keywords": [
+            "Zehn",
+            "Vier",
+            "Jahre"
+          ],
+          "expr": {
+            "voigt": "sad"
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "lock/key",
+          "line": 0,
+          "at": 0.9,
+          "gain": 0.6
+        },
+        {
+          "id": "gavel/strike",
+          "line": 0,
+          "at": 2.0,
+          "gain": 0.8,
+          "shake": true
+        }
+      ],
+      "hold": 0.15
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "seed": 6
+      },
+      "camera": "push",
+      "tracker": false,
+      "cast": [
+        {
+          "id": "kaiser",
+          "x": 0.5,
+          "y": 2600,
+          "scale": 2.5,
+          "expr": "neutral",
+          "pose": {
+            "r": "hold"
+          },
+          "prop": "bon"
+        }
+      ],
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Gnadengesuche aus vielen Ländern! Und der Kaiser? Soll gelacht haben.",
+          "emotion": "sly",
+          "pause": 0.06,
+          "gap": 0.12,
+          "keywords": [
+            "Gnadengesuche",
+            "Kaiser?",
+            "gelacht"
+          ],
+          "expr": {
+            "kaiser": "happy"
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "paper/card",
+          "at": 0.1,
+          "gain": 0.5
+        },
+        {
+          "id": "paper/card",
+          "at": 0.5,
+          "gain": 0.5
+        },
+        {
+          "id": "paper/card",
+          "at": 0.9,
+          "gain": 0.5
+        },
+        {
+          "id": "laugh/person",
+          "line": 0,
+          "at": 3.6,
+          "gain": 0.45
+        }
+      ],
+      "hold": 0.2
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "seed": 1
+      },
+      "camera": "push",
+      "tracker": false,
+      "cast": [
+        {
+          "id": "voigt",
+          "x_from": 0.3,
+          "x": 0.5,
+          "y": 2200,
+          "scale": 1.9,
+          "walk": true,
+          "expr": "happy",
+          "pose": {
+            "r": "wave"
+          }
+        }
+      ],
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "16. August 1908: begnadigt – frei!",
+          "emotion": "excited",
+          "pause": 0.06,
+          "gap": 0.12,
+          "keywords": [
+            "begnadigt",
+            "frei!"
+          ]
+        }
+      ],
+      "sfx": [
+        {
+          "id": "crowd/cheer",
+          "line": 0,
+          "at": 0.9,
+          "gain": 0.4,
+          "confetti": true
+        }
+      ],
+      "hold": 0.15
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "seed": 5
+      },
+      "camera": "pull",
+      "tracker": false,
+      "cast": [
+        {
+          "id": "voigt",
+          "x": 0.5,
+          "y": 2300,
+          "scale": 2.1,
+          "expr": "neutral",
+          "pose": {
+            "l": "hips",
+            "r": "point"
+          },
+          "extra": {
+            "skin": "#B9853F",
+            "hair_c": "#8C5E2A",
+            "hat_c": "#7A4F22",
+            "top_c": "#9A6630",
+            "top2": "#80532A",
+            "pants_c": "#7A4F22",
+            "shoe_c": "#5E3C1A",
+            "iris": "#5E3C1A"
+          }
+        }
+      ],
+      "lines": [
+        {
+          "who": "erzaehler",
+          "text": "Berühmt! Heute steht er in Bronze vorm Rathaus.",
+          "emotion": "happy",
+          "pause": 0.06,
+          "gap": 0.12,
+          "keywords": [
+            "Bronze"
+          ]
+        },
+        {
+          "who": "erzaehler",
+          "text": "Sein einziger Beweis? Die Uniform.",
+          "emotion": "sly",
+          "pause": 0.06,
+          "gap": 0.12,
+          "keywords": [
+            "Beweis?",
+            "Uniform."
+          ]
+        }
+      ],
+      "sfx": [
+        {
+          "id": "sting/soft",
+          "line": 0,
+          "at": 1.4,
+          "gain": 0.5
+        }
+      ],
+      "hold": 0.15
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "seed": 5
+      },
+      "camera": "crash",
+      "tracker": false,
+      "hold": 0.2,
+      "cast": [
+        {
+          "id": "voigt",
+          "x": 0.55,
+          "y": 2980,
+          "scale": 3.0,
+          "expr": "neutral",
+          "pose": {
+            "l": "hips",
+            "r": "cheek"
+          },
+          "extra": {
+            "skin": "#B9853F",
+            "hair_c": "#8C5E2A",
+            "hat_c": "#7A4F22",
+            "top_c": "#9A6630",
+            "top2": "#80532A",
+            "pants_c": "#7A4F22",
+            "shoe_c": "#5E3C1A",
+            "iris": "#5E3C1A"
+          }
+        }
+      ],
+      "lines": [
+        {
+          "who": "voigt",
+          "text": "Keiner fragt? … Dann frag ich euch.",
+          "emotion": "whisper",
+          "pause": 0.06,
+          "gap": 0.12,
+          "punch": true,
+          "keywords": [
+            "euch."
+          ],
+          "expr": {
+            "voigt": "sly"
+          },
+          "change": {
+            "voigt": {
+              "pose": {
+                "l": "hips",
+                "r": "point"
+              }
+            }
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "rise/reverse",
+          "at": 0.0,
+          "gain": 0.5,
+          "shake": true
+        }
+      ]
+    }
+  ],
+  "poll": {
+    "question": "HELD ODER VERBRECHER?",
+    "a": "HELD",
+    "b": "VERBRECHER",
+    "or": "ODER",
+    "cta": "Schreib's in die Kommentare",
+    "say": "Held … oder Verbrecher? Ab in die Kommentare!",
+    "emotion": "sly",
+    "voice": "voigt"
+  },
+  "comment_prompt": "Held oder Verbrecher: Was war Wilhelm Voigt für dich?",
+  "take_source": "elevenlabs",
+  "_notiz": "Testfolge Format 'Wahre Fakten-Storys' (16.12.2026). Fakten nur aus der geprüften Liste des Auftrags. Alle Figurenzeilen (Voigt, Soldaten, Langerhans) sind GESPIELTE Szenen, keine historischen Zitate. Kaiser: nur 'soll gelacht haben'. Kulisse: keine Rathaus-/1906-Kulisse vorhanden, daher neutrale 'street' (Wohnstraße). Noch keine Takes: vor der Produktion ElevenLabs-Takes erzeugen (take-Pfade fehlen absichtlich)."
+}
