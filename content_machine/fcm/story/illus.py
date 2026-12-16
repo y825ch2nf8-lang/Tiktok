@@ -5,6 +5,7 @@ figstyle.CHARS), Kulissen heißen `parking`, `street`, `bon` (siehe docs/STORY_F
 """
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Dict, Optional, Tuple
 
 import numpy as np
@@ -105,7 +106,27 @@ def heist(kind: str = "tresor", seed: int = 0, floor: float = 1900, k: float = 1
     return to_pil(surf), _empty(), _meta(floor=floor)
 
 
-SETS = {"parking": parking, "street": street, "bon": bon, "altstadt": altstadt, "heist": heist}
+PLATES = Path(__file__).resolve().parents[2] / "assets" / "plates"
+
+
+def plate(name: str, folder: str = "heist", floor: float = 1900, flip: bool = False) -> Tuple[Image.Image, Image.Image, Dict]:
+    """Fertig gerenderte 3D-Kulisse (Blender, fcm/story/plates_blender.py) als Hintergrund: assets/plates/<folder>/<name>.jpg.
+    Die Figuren sind schon im Bild – im Shot also meist kein cast."""
+    path = PLATES / folder / (name + ".jpg")
+    if not path.exists():
+        raise FileNotFoundError(f"3D-Kulisse fehlt: {path} (blender -b -P fcm/story/plates_blender.py -- job.json)")
+    im = Image.open(path).convert("RGB")
+    if im.size != (SW, SH):                               # auf die Leinwand füllen (Seitenverhältnis halten, mittig beschneiden)
+        f = max(SW / im.width, SH / im.height)
+        im = im.resize((round(im.width * f), round(im.height * f)), Image.LANCZOS)
+        x0, y0 = (im.width - SW) // 2, (im.height - SH) // 2
+        im = im.crop((x0, y0, x0 + SW, y0 + SH))
+    if flip:
+        im = im.transpose(Image.FLIP_LEFT_RIGHT)
+    return im.convert("RGBA"), _empty(), _meta(floor=floor)
+
+
+SETS = {"parking": parking, "street": street, "bon": bon, "altstadt": altstadt, "heist": heist, "plate": plate}
 
 
 # ------------------------------------------------------------------ Gebots-Tracker (Kassenbon)
