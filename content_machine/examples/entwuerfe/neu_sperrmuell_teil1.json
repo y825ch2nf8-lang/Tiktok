@@ -1,0 +1,502 @@
+{
+ "title": "POV: Du findest 20.000 € im Sperrmüll",
+ "title_variants": [
+  "POV: Du findest 20.000 € im Sperrmüll",
+  "POV: Dein Sperrmüll-Sessel ist voller Geld",
+  "POV: Der fieseste Nachbar wirft 20.000 € weg"
+ ],
+ "format": "dialog",
+ "style": "E",
+ "series": "Der Sperrmüll-Sessel",
+ "part": 1,
+ "hashtags": [
+  "#pov",
+  "#storytime",
+  "#sperrmüll",
+  "#nachbarn",
+  "#waswürdestdutun"
+ ],
+ "music": "curious",
+ "music_stop_on_punch": true,
+ "ambience": [
+  "city/distant"
+ ],
+ "characters": {
+  "ich": {
+   "name": "Du",
+   "color": "#FFFFFF",
+   "figure": {
+    "skin": "#EDC09A",
+    "hair": "short",
+    "hair_c": "#4A3222",
+    "iris": "#4A6A8A",
+    "top": "hoodie",
+    "top_c": "#4E9A5B",
+    "top2": "#F2F2F2",
+    "pants_c": "#2E3446",
+    "shoe_c": "#F2F2F2"
+   },
+   "voice": {
+    "edge": "de-DE-KillianNeural",
+    "piper_model": "models/voices/de-thorsten-low.onnx",
+    "pitch": 0.5,
+    "tempo": 1.04
+   }
+  },
+  "wendt": {
+   "name": "Frau Wendt",
+   "color": "#B266FF",
+   "figure": {
+    "skin": "#F2C7A8",
+    "hair": "wild",
+    "hair_c": "#C2410C",
+    "iris": "#5A7A3A",
+    "top": "cardigan",
+    "top_c": "#7B4BA8",
+    "top2": "#F3E8FF",
+    "pants_c": "#4A3A48",
+    "shoe_c": "#3A2A2A",
+    "glasses": true,
+    "skirt": true,
+    "old": true
+   },
+   "voice": {
+    "edge": "de-DE-KatjaNeural",
+    "edge_pitch": "+4Hz",
+    "piper_model": "models/voices/de-ramona-low.onnx",
+    "pitch": 1.0,
+    "tempo": 1.02
+   }
+  },
+  "grothe": {
+   "name": "Herr Grothe",
+   "color": "#FF8A3D",
+   "figure": {
+    "skin": "#E8B48C",
+    "hair": "bald",
+    "hair_c": "#8A8A90",
+    "iris": "#4A4A50",
+    "top": "vest",
+    "top_c": "#7A5C3E",
+    "top2": "#E8E0D0",
+    "pants_c": "#4A4F5A",
+    "shoe_c": "#2A2220",
+    "mustache": true
+   },
+   "voice": {
+    "edge": "de-DE-ConradNeural",
+    "piper_model": "models/voices/de-karlsson-low.onnx",
+    "pitch": -1.5,
+    "tempo": 1.0
+   }
+  }
+ },
+ "shots": [
+  {
+   "set": "street",
+   "set_args": {
+    "seed": 2
+   },
+   "camera": "push",
+   "cast": [
+    {
+     "id": "ich",
+     "x_from": 0.36,
+     "x": 0.5,
+     "y": 2150,
+     "scale": 1.5,
+     "walk": true,
+     "expr": "happy"
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Ich nehm nur einen alten Sessel vom Sperrmüll mit. Dann reißt das Polster …",
+     "emotion": "nervous",
+     "keywords": [
+      "Sperrmüll"
+     ],
+     "expr": {
+      "ich": "worried"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "step/concrete",
+     "at": 0.2,
+     "gain": 0.35
+    },
+    {
+     "id": "cloth/tear",
+     "line": 0,
+     "at": 3.4,
+     "gain": 0.7
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "set": "street",
+   "set_args": {
+    "seed": 2
+   },
+   "camera": "crash",
+   "cast": [
+    {
+     "id": "ich",
+     "x": 0.5,
+     "y": 3000,
+     "scale": 3.0,
+     "expr": "shocked",
+     "pose": {
+      "r": "hold"
+     },
+     "prop": "cash"
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Da drin stecken … zwanzigtausend Euro?!",
+     "emotion": "shocked",
+     "punch": true,
+     "keywords": [
+      "zwanzigtausend",
+      "Euro?!"
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "win/fanfare",
+     "at": 0.0,
+     "gain": 0.8,
+     "confetti": true,
+     "shake": true
+    },
+    {
+     "id": "coins/handful",
+     "at": 0.3,
+     "gain": 0.5
+    }
+   ],
+   "hold": 0.15
+  },
+  {
+   "set": "street",
+   "set_args": {
+    "seed": 4
+   },
+   "camera": "push",
+   "cast": [
+    {
+     "id": "wendt",
+     "x_from": 0.95,
+     "x": 0.68,
+     "y": 2150,
+     "scale": 1.9,
+     "walk": true,
+     "expr": "sly"
+    },
+    {
+     "id": "ich",
+     "x": 0.28,
+     "y": 2150,
+     "scale": 1.9,
+     "expr": "shocked",
+     "pose": {
+      "r": "hold"
+     },
+     "prop": "cash"
+    }
+   ],
+   "lines": [
+    {
+     "who": "wendt",
+     "text": "Ich hab nix gesehen.",
+     "emotion": "sly",
+     "punch": true
+    },
+    {
+     "who": "ich",
+     "text": "Frau Wendt. Sie stehen in meiner Hecke.",
+     "emotion": "sly",
+     "expr": {
+      "ich": "sly",
+      "wendt": "happy"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "twigs/snap",
+     "at": 0.1,
+     "gain": 0.5
+    }
+   ],
+   "hold": 0.15
+  },
+  {
+   "set": "street",
+   "set_args": {
+    "seed": 4
+   },
+   "camera": "crash",
+   "cast": [
+    {
+     "id": "wendt",
+     "x": 0.62,
+     "y": 2950,
+     "scale": 3.0,
+     "expr": "sly",
+     "pose": {
+      "r": "cheek"
+     }
+    },
+    {
+     "id": "ich",
+     "x": 0.12,
+     "y": 2600,
+     "scale": 2.3,
+     "back": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "wendt",
+     "text": "Der Sessel ist vom Grothe. Seine Mutter ist im Mai gestorben.",
+     "emotion": "whisper",
+     "keywords": [
+      "Grothe."
+     ]
+    },
+    {
+     "who": "ich",
+     "text": "Grothe?! Der Mann, der mich elfmal angezeigt hat?!",
+     "emotion": "angry",
+     "punch": true,
+     "keywords": [
+      "elfmal"
+     ]
+    },
+    {
+     "who": "wendt",
+     "text": "Zwölfmal. Einmal war ich das.",
+     "emotion": "happy",
+     "punch": true,
+     "expr": {
+      "wendt": "happy"
+     },
+     "keywords": [
+      "Zwölfmal."
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "rise/tension",
+     "line": 0,
+     "at": 0.2,
+     "gain": 0.4
+    },
+    {
+     "id": "sting/reveal",
+     "line": 1,
+     "at": 0.0,
+     "gain": 0.6,
+     "shake": true
+    }
+   ],
+   "hold": 0.15
+  },
+  {
+   "set": "street",
+   "set_args": {
+    "seed": 1
+   },
+   "camera": "push",
+   "cast": [
+    {
+     "id": "grothe",
+     "x_from": 0.05,
+     "x": 0.4,
+     "y": 2150,
+     "scale": 1.95,
+     "walk": true,
+     "expr": "angry",
+     "pose": {
+      "r": "point"
+     }
+    },
+    {
+     "id": "ich",
+     "x": 0.84,
+     "y": 2520,
+     "scale": 2.3,
+     "back": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "grothe",
+     "text": "Ihre Tonne steht schon wieder zwei Zentimeter auf meinem Gehweg!",
+     "emotion": "angry",
+     "keywords": [
+      "zwei",
+      "Zentimeter"
+     ]
+    },
+    {
+     "who": "grothe",
+     "text": "Den Sessel? Weg damit. Mama hat mir eh nie was hinterlassen.",
+     "emotion": "sad",
+     "expr": {
+      "grothe": "sad",
+      "ich": "sad"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "step/concrete",
+     "at": 0.1,
+     "gain": 0.45
+    },
+    {
+     "id": "step/concrete",
+     "at": 0.55,
+     "gain": 0.5
+    },
+    {
+     "id": "bin/lid",
+     "line": 0,
+     "at": 2.6,
+     "gain": 0.5
+    }
+   ],
+   "hold": 0.15
+  },
+  {
+   "set": "street",
+   "set_args": {
+    "seed": 1
+   },
+   "camera": "push",
+   "cast": [
+    {
+     "id": "ich",
+     "x": 0.5,
+     "y": 3000,
+     "scale": 3.0,
+     "expr": "shocked",
+     "pose": {
+      "r": "hold"
+     },
+     "prop": "cash"
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Zwischen den Scheinen ein Zettel: „Für meinen Jungen. Damit er endlich nett wird.“",
+     "emotion": "whisper",
+     "punch": true,
+     "keywords": [
+      "nett"
+     ],
+     "expr": {
+      "ich": "shocked"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "paper/card",
+     "line": 0,
+     "at": 0.0,
+     "gain": 0.6
+    }
+   ],
+   "hold": 0.15
+  },
+  {
+   "set": "street",
+   "set_args": {
+    "seed": 3
+   },
+   "camera": "push",
+   "cast": [
+    {
+     "id": "wendt",
+     "x": 0.18,
+     "y": 2200,
+     "scale": 1.7,
+     "expr": "sly"
+    },
+    {
+     "id": "grothe",
+     "x": 0.84,
+     "y": 2200,
+     "scale": 1.7,
+     "expr": "sad"
+    },
+    {
+     "id": "ich",
+     "x": 0.5,
+     "y": 2400,
+     "scale": 2.0,
+     "expr": "worried",
+     "pose": {
+      "r": "hold"
+     },
+     "prop": "cash"
+    }
+   ],
+   "lines": [
+    {
+     "who": "wendt",
+     "text": "Sperrmüll ist Sperrmüll, Kindchen. Nimm's als Schmerzensgeld für zwölf Anzeigen.",
+     "emotion": "sly"
+    },
+    {
+     "who": "ich",
+     "text": "Zwanzigtausend für mich … oder für den gemeinsten Mann der Straße.",
+     "emotion": "nervous",
+     "keywords": [
+      "Zwanzigtausend"
+     ]
+    },
+    {
+     "who": "wendt",
+     "text": "Und keine Sorge … ich hab nix gesehen. Noch nicht.",
+     "emotion": "whisper",
+     "punch": true,
+     "expr": {
+      "wendt": "sly",
+      "ich": "shocked"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "rise/tension",
+     "line": 1,
+     "at": 0.1,
+     "gain": 0.5
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "WAS MACHST DU?",
+  "a": "SELBST BEHALTEN",
+  "b": "DEM GROTHE GEBEN",
+  "or": "ODER",
+  "cta": "Teil 2 entscheidet ihr",
+  "say": "Behalten oder zurückgeben? Schreib's in die Kommentare – Teil 2 entscheidet ihr!",
+  "emotion": "excited",
+  "voice": "ich"
+ }
+}

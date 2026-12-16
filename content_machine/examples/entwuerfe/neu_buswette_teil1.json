@@ -1,0 +1,473 @@
+{
+ "title": "POV: Du wettest 1.000 € auf deinen Bus",
+ "title_variants": [
+  "POV: Du wettest 1.000 € auf deinen Bus",
+  "POV: Dein Bus ist pünktlich – du kriegst 1.000 €",
+  "POV: Die Busfahrerin schummelt für dich"
+ ],
+ "format": "dialog",
+ "style": "R",
+ "series": "Die Haltestellen-Wette",
+ "part": 1,
+ "hashtags": [
+  "#pov",
+  "#storytime",
+  "#bus",
+  "#wette",
+  "#waswürdestdutun"
+ ],
+ "music": "upbeat",
+ "music_stop_on_punch": true,
+ "ambience": [
+  "city/distant"
+ ],
+ "characters": {
+  "ich": {
+   "name": "Du",
+   "color": "#FFFFFF",
+   "figure": {
+    "skin": "#EDC09A",
+    "hair": "short",
+    "hair_c": "#2A1E18",
+    "iris": "#5A7A3A",
+    "top": "hoodie",
+    "top_c": "#E07A2F",
+    "top2": "#F2F2F2",
+    "pants_c": "#2E3446",
+    "shoe_c": "#F2F2F2"
+   },
+   "voice": {
+    "edge": "de-DE-KillianNeural",
+    "piper_model": "models/voices/de-thorsten-low.onnx",
+    "pitch": 0.5,
+    "tempo": 1.04
+   }
+  },
+  "kalle": {
+   "name": "Kalle",
+   "color": "#FFD23F",
+   "figure": {
+    "skin": "#E9B892",
+    "hair": "slick",
+    "hair_c": "#141414",
+    "iris": "#3A2A20",
+    "top": "suit",
+    "top_c": "#6B2D8C",
+    "top2": "#F2C230",
+    "pants_c": "#4E2068",
+    "shoe_c": "#1E1A1C",
+    "mustache": true,
+    "mustache_c": "#141414"
+   },
+   "voice": {
+    "edge": "de-DE-ConradNeural",
+    "edge_rate": "+6%",
+    "piper_model": "models/voices/de-karlsson-low.onnx",
+    "pitch": 0.5,
+    "tempo": 1.08
+   }
+  },
+  "ilse": {
+   "name": "Busfahrerin Ilse",
+   "color": "#4ADE80",
+   "figure": {
+    "skin": "#F2C7A8",
+    "hair": "ponytail",
+    "hair_c": "#E0B060",
+    "iris": "#4A6A8A",
+    "top": "uniform",
+    "top_c": "#1F6E5A",
+    "top2": "#F2C230",
+    "pants_c": "#24323A",
+    "shoe_c": "#1E1E24",
+    "tag": "LINIE 7"
+   },
+   "voice": {
+    "edge": "de-DE-AmalaNeural",
+    "piper_model": "models/voices/de-kerstin-low.onnx",
+    "pitch": -0.5,
+    "tempo": 1.04
+   }
+  }
+ },
+ "shots": [
+  {
+   "set": "street",
+   "set_args": {
+    "seed": 1,
+    "cam_x": -4.5
+   },
+   "camera": "push",
+   "cast": [
+    {
+     "id": "kalle",
+     "x": 0.64,
+     "y": 2150,
+     "scale": 1.9,
+     "expr": "sly",
+     "pose": {
+      "r": "point"
+     }
+    },
+    {
+     "id": "ich",
+     "x": 0.16,
+     "y": 2520,
+     "scale": 2.3,
+     "back": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Ein Fremder wettet tausend Euro, dass mein Bus zu spät kommt …",
+     "emotion": "nervous",
+     "keywords": [
+      "tausend",
+      "Euro"
+     ]
+    },
+    {
+     "who": "kalle",
+     "text": "Tausend, Kleiner. Ist der Siebener pünktlich, gehört's dir. Sonst mir.",
+     "emotion": "sly",
+     "expr": {
+      "kalle": "happy"
+     },
+     "punch": true
+    }
+   ],
+   "sfx": [
+    {
+     "id": "sting/reveal",
+     "line": 1,
+     "at": 0.0,
+     "gain": 0.6,
+     "shake": true
+    },
+    {
+     "id": "stopwatch/tick",
+     "line": 1,
+     "at": 0.4,
+     "gain": 0.4
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "set": "busstop",
+   "set_args": {
+    "cam_x": 0.0
+   },
+   "camera": "crash",
+   "cast": [
+    {
+     "id": "ilse",
+     "x": 0.72,
+     "y": 2300,
+     "scale": 1.5,
+     "expr": "happy",
+     "pose": {
+      "r": "wave"
+     }
+    },
+    {
+     "id": "ich",
+     "x": 0.22,
+     "y": 2300,
+     "scale": 1.5,
+     "expr": "shocked"
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Da ist er. Auf die Sekunde pünktlich?!",
+     "emotion": "shocked",
+     "punch": true
+    },
+    {
+     "who": "ilse",
+     "text": "Linie Sieben! Pünktlich wie immer!",
+     "emotion": "happy",
+     "expr": {
+      "ich": "happy"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "door/slide",
+     "at": 0.0,
+     "gain": 0.5
+    },
+    {
+     "id": "win/fanfare",
+     "at": 0.15,
+     "gain": 0.8,
+     "confetti": true,
+     "shake": true
+    }
+   ],
+   "hold": 0.15
+  },
+  {
+   "set": "street",
+   "set_args": {
+    "seed": 1,
+    "cam_x": -4.5
+   },
+   "camera": "crash",
+   "cast": [
+    {
+     "id": "kalle",
+     "x": 0.5,
+     "y": 2300,
+     "scale": 2.4,
+     "expr": "angry"
+    }
+   ],
+   "lines": [
+    {
+     "who": "kalle",
+     "text": "Pünktlich?! Der Siebener war noch NIE pünktlich!",
+     "emotion": "angry",
+     "punch": true
+    }
+   ],
+   "sfx": [
+    {
+     "id": "sting/reveal",
+     "at": 0.0,
+     "gain": 0.6,
+     "shake": true
+    }
+   ],
+   "hold": 0.15
+  },
+  {
+   "set": "street",
+   "set_args": {
+    "seed": 3,
+    "cam_x": 3
+   },
+   "camera": "push",
+   "cast": [
+    {
+     "id": "kalle",
+     "x": 0.66,
+     "y": 2150,
+     "scale": 1.9,
+     "expr": "sly",
+     "pose": {
+      "r": "point"
+     }
+    },
+    {
+     "id": "ich",
+     "x": 0.3,
+     "y": 2150,
+     "scale": 1.9,
+     "expr": "happy"
+    }
+   ],
+   "lines": [
+    {
+     "who": "kalle",
+     "text": "Na gut. Ich wette zehn Euro, du sagst jetzt: Danke.",
+     "emotion": "sly"
+    },
+    {
+     "who": "ich",
+     "text": "Danke! … Mist.",
+     "emotion": "happy",
+     "expr": {
+      "ich": "sad"
+     }
+    },
+    {
+     "who": "kalle",
+     "text": "Macht neunhundertneunzig.",
+     "emotion": "happy",
+     "punch": true,
+     "expr": {
+      "kalle": "happy"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "coin/drop",
+     "line": 2,
+     "at": 0.9,
+     "gain": 0.6
+    }
+   ],
+   "hold": 0.15
+  },
+  {
+   "set": "busstop",
+   "set_args": {
+    "cam_x": 0.0
+   },
+   "camera": "push",
+   "cast": [
+    {
+     "id": "ilse",
+     "x": 0.6,
+     "y": 2900,
+     "scale": 2.9,
+     "expr": "sly",
+     "pose": {
+      "r": "cheek"
+     }
+    },
+    {
+     "id": "ich",
+     "x": 0.14,
+     "y": 2600,
+     "scale": 2.3,
+     "back": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ilse",
+     "text": "Psst. Ich hab drei Haltestellen ausgelassen. Der Typ wettet jeden Tag gegen mich.",
+     "emotion": "whisper",
+     "keywords": [
+      "drei",
+      "Haltestellen"
+     ]
+    },
+    {
+     "who": "ich",
+     "text": "Sie haben WAS?!",
+     "emotion": "shocked"
+    },
+    {
+     "who": "ilse",
+     "text": "Oma Hilde an der Post winkt bestimmt noch.",
+     "emotion": "sly",
+     "punch": true,
+     "expr": {
+      "ilse": "happy"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "rise/tension",
+     "line": 0,
+     "at": 0.2,
+     "gain": 0.4
+    },
+    {
+     "id": "gasp/breath",
+     "line": 1,
+     "at": 0.0,
+     "gain": 0.7
+    }
+   ],
+   "hold": 0.15
+  },
+  {
+   "set": "busstop",
+   "set_args": {
+    "cam_x": 0.0
+   },
+   "camera": "crash",
+   "cast": [
+    {
+     "id": "kalle",
+     "x": 0.3,
+     "y": 2300,
+     "scale": 1.6,
+     "expr": "angry",
+     "pose": {
+      "r": "point"
+     }
+    },
+    {
+     "id": "ilse",
+     "x": 0.74,
+     "y": 2300,
+     "scale": 1.6,
+     "expr": "worried"
+    }
+   ],
+   "lines": [
+    {
+     "who": "kalle",
+     "text": "Ihr tuschelt doch! Ich wette zehn Euro, das war abgesprochen!",
+     "emotion": "angry",
+     "expr": {
+      "ilse": "shocked"
+     }
+    },
+    {
+     "who": "ilse",
+     "text": "Wenn das rauskommt, bin ich meinen Job los …",
+     "emotion": "nervous",
+     "expr": {
+      "ilse": "sad"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "car_horn/honk",
+     "line": 1,
+     "at": -0.3,
+     "gain": 0.4
+    }
+   ],
+   "hold": 0.15
+  },
+  {
+   "set": "street",
+   "set_args": {
+    "seed": 2,
+    "cam_x": 1.5
+   },
+   "camera": "push",
+   "cast": [
+    {
+     "id": "ich",
+     "x": 0.5,
+     "y": 2250,
+     "scale": 2.2,
+     "expr": "worried"
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Sag ich nix, behalt ich tausend Euro. Sag ich's, fliegt sie raus.",
+     "emotion": "nervous",
+     "keywords": [
+      "tausend",
+      "Euro."
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "heartbeat/pulse",
+     "at": 0.1,
+     "gain": 0.5
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "WAS SAGST DU?",
+  "a": "SCHWEIGEN",
+  "b": "ALLES SAGEN",
+  "or": "ODER",
+  "cta": "Teil 2 entscheidet ihr",
+  "say": "Schweigen oder alles sagen? Schreib's in die Kommentare – Teil 2 entscheidet ihr!",
+  "emotion": "excited",
+  "voice": "ich"
+ }
+}

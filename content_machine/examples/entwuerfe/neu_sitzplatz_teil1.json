@@ -1,0 +1,534 @@
+{
+ "title": "POV: Ein Fremder bietet dir 500 € für deinen Sitz",
+ "title_variants": [
+  "POV: Ein Fremder bietet dir 500 € für deinen Sitz",
+  "POV: Dein Sitzplatz im Zug wird versteigert",
+  "POV: Verspätung macht deinen Sitz 2.000 € wert"
+ ],
+ "series": "Der letzte Sitzplatz",
+ "part": 1,
+ "hashtags": [
+  "#pov",
+  "#storytime",
+  "#zug",
+  "#verspätung",
+  "#waswürdestdutun"
+ ],
+ "music": "curious",
+ "music_stop_on_punch": true,
+ "ambience": [
+  "room_tone/quiet"
+ ],
+ "pov_look": {
+  "skin": "#F2C29B",
+  "sleeve": "#6B8E4E"
+ },
+ "characters": {
+  "ich": {
+   "name": "Du",
+   "pov": true,
+   "color": "#FFFFFF",
+   "voice": {
+    "edge": "de-DE-KillianNeural",
+    "piper_model": "models/voices/de-thorsten-low.onnx",
+    "pitch": 0.5,
+    "tempo": 1.04
+   }
+  },
+  "wendel": {
+   "name": "Herr Wendel",
+   "color": "#FF9F43",
+   "look": {
+    "hair": "short",
+    "hair_color": "#1E1A18",
+    "top": "shirt_tie",
+    "top_color": "#F4F4F6",
+    "accent": "#C0392B",
+    "glasses": "square",
+    "glasses_color": "#222226",
+    "skin": "#EBC19C",
+    "build": 1.05
+   },
+   "voice": {
+    "edge": "de-DE-ConradNeural",
+    "piper_model": "models/voices/de-karlsson-low.onnx",
+    "pitch": -0.5,
+    "tempo": 1.08
+   }
+  },
+  "nele": {
+   "name": "Nele",
+   "color": "#5EEAD4",
+   "look": {
+    "hair": "ponytail",
+    "hair_color": "#E8C872",
+    "top": "uniform",
+    "top_color": "#3FA7A0",
+    "accent": "#E9F6F4",
+    "name_tag": "NELE",
+    "skin": "#F2C7A8",
+    "build": 0.92
+   },
+   "voice": {
+    "edge": "de-DE-AmalaNeural",
+    "piper_model": "models/voices/de-eva_k-x-low.onnx",
+    "pitch": 0.0,
+    "tempo": 0.96
+   }
+  },
+  "bodo": {
+   "name": "Opa Bodo",
+   "color": "#F7A8D8",
+   "look": {
+    "hair": "beanie",
+    "hair_color": "#D8D8DC",
+    "beanie_color": "#2D6CB5",
+    "pompom": "#F2EBDD",
+    "top": "cardigan",
+    "top_color": "#C8963E",
+    "accent": "#F1E6CF",
+    "mustache": true,
+    "glasses": "round",
+    "glasses_color": "#6A4A2A",
+    "skin": "#F0C3A0",
+    "build": 0.95
+   },
+   "voice": {
+    "edge": "de-DE-FlorianMultilingualNeural",
+    "edge_rate": "-8%",
+    "piper_model": "models/voices/de-thorsten-low.onnx",
+    "pitch": -2.5,
+    "tempo": 0.92
+   }
+  }
+ },
+ "shots": [
+  {
+   "set": "wagon",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "wendel",
+     "X": 0.0,
+     "z": 0.95,
+     "expr": "neutral"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "RE 17\n→ Hauptbahnhof"
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Rappelvoller Zug – und ich hab den letzten Sitz erwischt. Der Anzugtyp starrt mich an …",
+     "emotion": "nervous",
+     "expr": {
+      "wendel": "sly"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "cloth/rustle",
+     "at": 0.1,
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "set": "wagon",
+   "camera": "crash",
+   "hand": {
+    "prop": "cash",
+    "data": {
+     "label": "500"
+    }
+   },
+   "cast": [
+    {
+     "id": "wendel",
+     "X": 0.0,
+     "z": 0.72,
+     "expr": "sly"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "RE 17\n→ Hauptbahnhof"
+    }
+   ],
+   "lines": [
+    {
+     "who": "wendel",
+     "text": "Ich kauf dir den Sitz ab. Fünfhundert Euro. Sofort.",
+     "emotion": "sly",
+     "punch": true
+    },
+    {
+     "who": "ich",
+     "text": "Fünfhundert Euro?! Für einen Sitz, der klebt?!",
+     "emotion": "shocked",
+     "expr": {
+      "wendel": "happy"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "sting/reveal",
+     "line": 0,
+     "at": 0.0,
+     "gain": 0.7,
+     "shake": true
+    },
+    {
+     "id": "paper/card",
+     "line": 0,
+     "at": 1.2,
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "set": "display",
+   "set_args": {
+    "base": "wagon"
+   },
+   "camera": "crash",
+   "min": 1.8,
+   "screen": [
+    {
+     "at": 0,
+     "text": "RE 17\n→ Hauptbahnhof"
+    },
+    {
+     "at": 0.4,
+     "text": "VERSPÄTUNG\n+40 MIN",
+     "flash": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Moment … vierzig Minuten Verspätung? Dann ist mein Sitz ja Gold wert!",
+     "emotion": "excited",
+     "pause": 0.35
+    }
+   ],
+   "sfx": [
+    {
+     "id": "notify/pair",
+     "at": 0.2,
+     "gain": 0.7
+    },
+    {
+     "id": "error/fall",
+     "at": 0.5,
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "set": "wagon",
+   "camera": "push",
+   "hand": {
+    "prop": "cash",
+    "data": {
+     "label": "500"
+    }
+   },
+   "cast": [
+    {
+     "id": "wendel",
+     "X": -0.36,
+     "z": 1.05,
+     "expr": "worried"
+    },
+    {
+     "id": "bodo",
+     "X": 0.38,
+     "z": 1.05,
+     "expr": "happy",
+     "flip": true
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "VERSPÄTUNG\n+40 MIN"
+    }
+   ],
+   "lines": [
+    {
+     "who": "bodo",
+     "text": "Ich biete … ein gekochtes Ei.",
+     "emotion": "happy",
+     "punch": true,
+     "expr": {
+      "wendel": "shocked"
+     }
+    },
+    {
+     "who": "wendel",
+     "text": "Tausend! Bin ich um zehn nicht da, bin ich meinen Job los!",
+     "emotion": "angry",
+     "expr": {
+      "wendel": "angry",
+      "bodo": "sad"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "egg/crack",
+     "line": 0,
+     "at": 1.4,
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "set": "display",
+   "set_args": {
+    "base": "wagon"
+   },
+   "camera": "crash",
+   "min": 1.8,
+   "screen": [
+    {
+     "at": 0,
+     "text": "VERSPÄTUNG\n+40 MIN"
+    },
+    {
+     "at": 0.4,
+     "text": "VERSPÄTUNG\n+2 STD",
+     "flash": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Zwei Stunden?! Okay, Leute … die Auktion ist eröffnet!",
+     "emotion": "sly",
+     "pause": 0.35,
+     "punch": true
+    }
+   ],
+   "sfx": [
+    {
+     "id": "notify/pair",
+     "at": 0.2,
+     "gain": 0.7
+    },
+    {
+     "id": "win/fanfare",
+     "at": 0.5,
+     "gain": 0.8,
+     "confetti": true,
+     "shake": true
+    }
+   ]
+  },
+  {
+   "set": "wagon",
+   "camera": "crash",
+   "hand": {
+    "prop": "cash",
+    "data": {
+     "label": "2.000"
+    }
+   },
+   "cast": [
+    {
+     "id": "bodo",
+     "X": 0.45,
+     "z": 1.5,
+     "expr": "neutral",
+     "flip": true
+    },
+    {
+     "id": "wendel",
+     "X": -0.1,
+     "z": 0.75,
+     "expr": "happy"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "VERSPÄTUNG\n+2 STD"
+    }
+   ],
+   "lines": [
+    {
+     "who": "wendel",
+     "text": "Zweitausend! Bar! Mein letztes Wort!",
+     "emotion": "excited"
+    },
+    {
+     "who": "bodo",
+     "text": "Zwei Eier. Und Salz.",
+     "emotion": "sly",
+     "punch": true,
+     "pause": 0.3,
+     "expr": {
+      "bodo": "sly",
+      "wendel": "angry"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "coins/handful",
+     "at": 0.2,
+     "gain": 0.5
+    },
+    {
+     "id": "laugh/crowd",
+     "line": 1,
+     "at": 1.3,
+     "gain": 0.35
+    }
+   ]
+  },
+  {
+   "set": "doors",
+   "camera": "pull",
+   "cast": [
+    {
+     "id": "nele",
+     "x": 0.5,
+     "expr": "worried"
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "VERSPÄTUNG\n+2 STD"
+    }
+   ],
+   "lines": [
+    {
+     "who": "nele",
+     "text": "Sorry … sechzehn Stunden Intensivstation. Ich muss mich nur … kurz setzen.",
+     "emotion": "sad",
+     "expr": {
+      "nele": "sad"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "door/slide",
+     "at": 0.0,
+     "gain": 0.5
+    },
+    {
+     "id": "step/tile",
+     "at": 0.3,
+     "gain": 0.4
+    },
+    {
+     "id": "step/tile",
+     "at": 0.75,
+     "gain": 0.45
+    }
+   ]
+  },
+  {
+   "set": "wagon",
+   "camera": "push",
+   "hand": {
+    "prop": "cash",
+    "data": {
+     "label": "2.000"
+    }
+   },
+   "cast": [
+    {
+     "id": "bodo",
+     "X": 0.0,
+     "z": 1.7,
+     "expr": "sad"
+    },
+    {
+     "id": "wendel",
+     "X": -0.38,
+     "z": 1.05,
+     "expr": "sly"
+    },
+    {
+     "id": "nele",
+     "X": 0.38,
+     "z": 1.05,
+     "expr": "worried",
+     "flip": true
+    }
+   ],
+   "screen": [
+    {
+     "at": 0,
+     "text": "VERSPÄTUNG\n+2 STD"
+    },
+    {
+     "at": 2.6,
+     "text": "WEITERFAHRT\nIN 1 MIN",
+     "flash": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "wendel",
+     "text": "Psst. Zweitausend. Sie findet schon einen anderen Platz.",
+     "emotion": "whisper"
+    },
+    {
+     "who": "bodo",
+     "text": "Mein letztes Ei kriegt die Schwester. Und du?",
+     "emotion": "sad",
+     "expr": {
+      "bodo": "happy",
+      "nele": "happy"
+     }
+    },
+    {
+     "who": "ich",
+     "text": "Zweitausend Euro. Das ist meine Miete. Aber sie kippt gleich um …",
+     "emotion": "nervous",
+     "expr": {
+      "nele": "sad",
+      "wendel": "sly"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "notify/pair",
+     "line": 1,
+     "at": -0.4,
+     "gain": 0.6
+    },
+    {
+     "id": "rise/tension",
+     "line": 2,
+     "at": 0.1,
+     "gain": 0.5
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "WAS MACHST DU?",
+  "a": "GELD NEHMEN",
+  "b": "SITZ SCHENKEN",
+  "or": "ODER",
+  "cta": "Teil 2 entscheidet ihr",
+  "say": "Geld oder Pflegerin? Schreib's in die Kommentare – Teil 2 entscheidet ihr!",
+  "emotion": "excited",
+  "voice": "ich"
+ }
+}
