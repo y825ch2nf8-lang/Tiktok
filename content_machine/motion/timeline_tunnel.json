@@ -1,0 +1,167 @@
+[
+ {
+  "plate": "tresor_loch",
+  "camera": "crash",
+  "start": 0.35,
+  "end": 3.982,
+  "lines": [
+   {
+    "text": "45 Meter Tunnel – direkt unter einen Banktresor!",
+    "start": 0.41,
+    "end": 3.802,
+    "words": [
+     [
+      "45",
+      0.56,
+      1.227
+     ],
+     [
+      "Meter",
+      1.36,
+      1.56
+     ],
+     [
+      "Tunnel",
+      1.627,
+      1.893
+     ],
+     [
+      "–",
+      2.243,
+      2.333
+     ],
+     [
+      "direkt",
+      2.421,
+      2.643
+     ],
+     [
+      "unter",
+      2.71,
+      2.843
+     ],
+     [
+      "einen",
+      2.91,
+      3.043
+     ],
+     [
+      "Banktresor!",
+      3.11,
+      3.802
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "plate": "geld",
+  "camera": "push",
+  "start": 3.982,
+  "end": 6.742,
+  "lines": [
+   {
+    "text": "Geschätzte Beute: 10 Millionen Euro!",
+    "start": 4.162,
+    "end": 6.562,
+    "words": [
+     [
+      "Geschätzte",
+      4.219,
+      4.628
+     ],
+     [
+      "Beute:",
+      4.695,
+      5.162
+     ],
+     [
+      "10",
+      5.362,
+      5.562
+     ],
+     [
+      "Millionen",
+      5.628,
+      5.962
+     ],
+     [
+      "Euro!",
+      6.095,
+      6.562
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "plate": "insider",
+  "camera": "crash",
+  "start": 6.742,
+  "end": 9.252,
+  "lines": [
+   {
+    "text": "Rein. Raus. Weg.",
+    "start": 6.922,
+    "end": 9.022,
+    "words": [
+     [
+      "Rein.",
+      6.963,
+      7.597
+     ],
+     [
+      "Raus.",
+      7.83,
+      8.43
+     ],
+     [
+      "Weg.",
+      8.622,
+      9.022
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "plate": "bank_nacht",
+  "camera": "push",
+  "start": 9.252,
+  "end": 12.792,
+  "lines": [
+   {
+    "text": "Wahre Geschichte: Berlin-Steglitz, Januar 2013.",
+    "start": 9.312,
+    "end": 12.612,
+    "words": [
+     [
+      "Wahre",
+      9.337,
+      9.603
+     ],
+     [
+      "Geschichte:",
+      9.67,
+      10.278
+     ],
+     [
+      "Berlin-Steglitz,",
+      10.32,
+      11.27
+     ],
+     [
+      "Januar",
+      11.337,
+      11.603
+     ],
+     [
+      "2013.",
+      11.737,
+      12.612
+     ]
+    ]
+   }
+  ]
+ }
+]
