@@ -1,0 +1,565 @@
+{
+ "title": "POV: Ein Fremder winkt dich in die Lücke",
+ "title_variants": [
+  "POV: Ein Fremder winkt dich in die Lücke",
+  "POV: Er sagt seit 31 Jahren nie „Stopp“",
+  "POV: Keiner hat ihn eingestellt – er winkt dich ein"
+ ],
+ "format": "dialog",
+ "style": "E",
+ "series": "Kommt noch!",
+ "part": 1,
+ "hashtags": [
+  "#pov",
+  "#storytime",
+  "#einparken",
+  "#kommtnoch",
+  "#parkplatz"
+ ],
+ "music": "upbeat",
+ "music_stop_on_punch": true,
+ "ambience": [
+  "city/street"
+ ],
+ "characters": {
+  "ich": {
+   "name": "Du",
+   "color": "#FFFFFF",
+   "pov": true,
+   "figure": {
+    "skin": "#EDC09A",
+    "hair": "short",
+    "hair_c": "#3A2A20",
+    "iris": "#4A6A8A",
+    "top": "hoodie",
+    "top_c": "#3F6FB0",
+    "top2": "#F2F2F2",
+    "pants_c": "#2E3446",
+    "shoe_c": "#F2F2F2"
+   },
+   "voice": {
+    "edge": "de-DE-KillianNeural",
+    "piper_model": "models/voices/de-thorsten-low.onnx",
+    "pitch": 0.5,
+    "tempo": 1.04
+   }
+  },
+  "ewald": {
+   "name": "Ewald",
+   "color": "#FF8A1E",
+   "figure": {
+    "skin": "#E9B48E",
+    "hair": "hat",
+    "hair_c": "#6A4A32",
+    "hat_c": "#F4F1E8",
+    "hat_band": "#FF7A00",
+    "iris": "#4A5A3A",
+    "top": "vest",
+    "top_c": "#FF7A00",
+    "top2": "#E8F53A",
+    "pants_c": "#3A4250",
+    "shoe_c": "#2A2220",
+    "mustache": true,
+    "mustache_c": "#5A3A24",
+    "tag": "EWALD",
+    "back_text": "EINWEISER"
+   },
+   "voice": {
+    "edge": "de-DE-ConradNeural",
+    "edge_pitch": "+2Hz",
+    "piper_model": "models/voices/de-karlsson-low.onnx",
+    "pitch": -0.5,
+    "tempo": 1.06
+   }
+  },
+  "kessler": {
+   "name": "Frau Kessler",
+   "color": "#4FC3F7",
+   "figure": {
+    "skin": "#C98E66",
+    "hair": "bun",
+    "hair_c": "#2A1E1A",
+    "iris": "#3A2A20",
+    "top": "shirt_tie",
+    "top_c": "#2F4E7A",
+    "top2": "#D8413A",
+    "pants_c": "#2A2E3A",
+    "shoe_c": "#1E1A1C",
+    "glasses": true,
+    "tag": "LEITUNG"
+   },
+   "voice": {
+    "edge": "de-DE-AmalaNeural",
+    "piper_model": "models/voices/de-kerstin-low.onnx",
+    "pitch": 0.5,
+    "tempo": 1.05
+   }
+  }
+ },
+ "shots": [
+  {
+   "set": "parking",
+   "set_args": {
+    "kind": "day",
+    "seed": 1
+   },
+   "camera": "push",
+   "cast": [
+    {
+     "id": "ewald",
+     "x_from": 1.1,
+     "x": 0.55,
+     "y": 2150,
+     "scale": 1.7,
+     "run": true,
+     "walk": true,
+     "expr": "happy",
+     "pose": {
+      "l": "down",
+      "r": "down"
+     }
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Ich will nur einparken. Plötzlich springt ein Mann in Warnweste vors Auto!",
+     "emotion": "nervous",
+     "keywords": [
+      "Warnweste"
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "id": "turn_signal/tick",
+     "at": 0.0,
+     "gain": 0.35
+    },
+    {
+     "id": "tyres/screech",
+     "line": 0,
+     "at": 1.9,
+     "gain": 0.6
+    },
+    {
+     "id": "whistle/referee",
+     "line": 0,
+     "at": 3.2,
+     "gain": 0.55
+    }
+   ],
+   "hold": 0.1
+  },
+  {
+   "set": "parking",
+   "set_args": {
+    "kind": "day",
+    "seed": 1
+   },
+   "camera": "crash",
+   "cast": [
+    {
+     "id": "ewald",
+     "x": 0.5,
+     "y": 2980,
+     "scale": 3.0,
+     "expr": "happy",
+     "pose": {
+      "l": "down",
+      "r": "down"
+     }
+    }
+   ],
+   "lines": [
+    {
+     "who": "ewald",
+     "text": "Kommt noch, kommt noch!",
+     "emotion": "excited",
+     "punch": true,
+     "keywords": [
+      "Kommt",
+      "noch!"
+     ],
+     "change": {
+      "ewald": {
+       "pose": {
+        "l": "wave",
+        "r": "wave"
+       }
+      }
+     }
+    },
+    {
+     "who": "ewald",
+     "text": "Nur ein Einkaufswagen. Der stand eh doof.",
+     "emotion": "calm",
+     "punch": true,
+     "expr": {
+      "ewald": "sly"
+     },
+     "change": {
+      "ewald": {
+       "pose": {
+        "l": "down",
+        "r": "point"
+       }
+      }
+     },
+     "pause": 0.9
+    }
+   ],
+   "sfx": [
+    {
+     "id": "countdown/beep",
+     "line": 0,
+     "at": 0.1,
+     "gain": 0.4
+    },
+    {
+     "id": "countdown/beep",
+     "line": 0,
+     "at": 0.45,
+     "gain": 0.45
+    },
+    {
+     "id": "countdown/beep",
+     "line": 0,
+     "at": 0.7,
+     "gain": 0.5
+    },
+    {
+     "id": "countdown/beep",
+     "line": 0,
+     "at": 0.9,
+     "gain": 0.55
+    },
+    {
+     "id": "impact/car",
+     "line": 1,
+     "at": -0.75,
+     "gain": 0.85,
+     "shake": true
+    },
+    {
+     "id": "metal/drop",
+     "line": 1,
+     "at": -0.6,
+     "gain": 0.55
+    }
+   ],
+   "hold": 0.5
+  },
+  {
+   "set": "parking",
+   "set_args": {
+    "kind": "day",
+    "seed": 1
+   },
+   "camera": "push",
+   "cast": [
+    {
+     "id": "kessler",
+     "x_from": 0.85,
+     "x": 0.68,
+     "y": 2180,
+     "scale": 1.9,
+     "walk": true,
+     "expr": "angry",
+     "pose": {
+      "r": "point"
+     }
+    },
+    {
+     "id": "ewald",
+     "x": 0.3,
+     "y": 2180,
+     "scale": 1.9,
+     "expr": "happy",
+     "pose": {
+      "l": "hips",
+      "r": "hips"
+     }
+    }
+   ],
+   "lines": [
+    {
+     "who": "kessler",
+     "text": "Ewald! Wir haben Sie nie eingestellt!",
+     "emotion": "angry",
+     "keywords": [
+      "nie"
+     ]
+    },
+    {
+     "who": "ewald",
+     "text": "Und ich hab nie gekündigt.",
+     "emotion": "sly",
+     "punch": true,
+     "expr": {
+      "ewald": "sly",
+      "kessler": "shocked"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "bell/shop",
+     "at": 0.0,
+     "gain": 0.4
+    },
+    {
+     "id": "step/heels",
+     "at": 0.3,
+     "gain": 0.4
+    },
+    {
+     "id": "step/heels",
+     "at": 0.7,
+     "gain": 0.4
+    }
+   ],
+   "hold": 0.5
+  },
+  {
+   "set": "parking",
+   "set_args": {
+    "kind": "day",
+    "seed": 1
+   },
+   "camera": "crash",
+   "cast": [
+    {
+     "id": "ewald",
+     "x": 0.6,
+     "y": 2950,
+     "scale": 3.0,
+     "expr": "happy",
+     "pose": {
+      "l": "hips",
+      "r": "flex"
+     }
+    },
+    {
+     "id": "ich",
+     "x": 0.12,
+     "y": 2600,
+     "scale": 2.3,
+     "back": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Seit wann machen Sie das?",
+     "emotion": "whisper"
+    },
+    {
+     "who": "ewald",
+     "text": "Einunddreißig Jahre. Nicht ein einziges Mal „Stopp“ gesagt.",
+     "emotion": "excited",
+     "keywords": [
+      "Einunddreißig",
+      "Stopp"
+     ],
+     "expr": {
+      "ewald": "happy"
+     }
+    },
+    {
+     "who": "ich",
+     "text": "Und … Führerschein?",
+     "emotion": "nervous"
+    },
+    {
+     "who": "ewald",
+     "text": "Brauch ich nicht. Ich fahr ja nicht. Ich winke.",
+     "emotion": "happy",
+     "punch": true,
+     "expr": {
+      "ewald": "sly"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "rise/air",
+     "line": 1,
+     "at": 0.0,
+     "gain": 0.3
+    },
+    {
+     "id": "sting/soft",
+     "line": 3,
+     "at": 1.6,
+     "gain": 0.45
+    }
+   ],
+   "hold": 0.8
+  },
+  {
+   "set": "parking",
+   "set_args": {
+    "kind": "day",
+    "seed": 1
+   },
+   "camera": "pull",
+   "cast": [
+    {
+     "id": "kessler",
+     "x": 0.78,
+     "y": 2100,
+     "scale": 1.6,
+     "expr": "neutral",
+     "pose": {
+      "r": "cheek"
+     }
+    },
+    {
+     "id": "ewald",
+     "x": 0.33,
+     "y": 2200,
+     "scale": 1.95,
+     "expr": "happy",
+     "pose": {
+      "l": "down",
+      "r": "down"
+     }
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Hinter ihm setzt ein Lieferwagen zurück. Genau auf die Chefin zu.",
+     "emotion": "nervous",
+     "keywords": [
+      "Lieferwagen"
+     ]
+    },
+    {
+     "who": "ewald",
+     "text": "Kommt noch, kommt noch!",
+     "emotion": "excited",
+     "keywords": [
+      "Kommt",
+      "noch!"
+     ],
+     "change": {
+      "ewald": {
+       "pose": {
+        "l": "wave",
+        "r": "wave"
+       }
+      }
+     }
+    },
+    {
+     "who": "kessler",
+     "text": "Ewald?! Da steh ICH!",
+     "emotion": "shocked",
+     "punch": true,
+     "expr": {
+      "kessler": "shocked"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "truck/reverse",
+     "at": 0.2,
+     "gain": 0.45
+    },
+    {
+     "id": "rise/tension",
+     "line": 1,
+     "at": 0.0,
+     "gain": 0.5
+    }
+   ],
+   "hold": 0.4
+  },
+  {
+   "set": "parking",
+   "set_args": {
+    "kind": "day",
+    "seed": 1
+   },
+   "camera": "crash",
+   "cast": [
+    {
+     "id": "ewald",
+     "x": 0.5,
+     "y": 3000,
+     "scale": 3.0,
+     "expr": "worried",
+     "pose": {
+      "l": "wave",
+      "r": "wave"
+     }
+    }
+   ],
+   "lines": [
+    {
+     "who": "ewald",
+     "text": "Kommt noch … kommt … STOPP!",
+     "emotion": "shocked",
+     "punch": true,
+     "keywords": [
+      "STOPP!"
+     ],
+     "expr": {
+      "ewald": "shocked"
+     },
+     "change": {
+      "ewald": {
+       "pose": {
+        "l": "up",
+        "r": "up"
+       }
+      }
+     }
+    },
+    {
+     "who": "ich",
+     "text": "Der ganze Parkplatz ist still. Er hat Stopp gesagt.",
+     "emotion": "whisper",
+     "pause": 0.8,
+     "keywords": [
+      "Stopp"
+     ],
+     "expr": {
+      "ewald": "sad"
+     }
+    }
+   ],
+   "sfx": [
+    {
+     "id": "brake_drum/hit",
+     "line": 0,
+     "at": 1.5,
+     "gain": 0.5
+    },
+    {
+     "id": "gasp/breath",
+     "line": 0,
+     "at": 1.9,
+     "gain": 0.6,
+     "shake": true
+    }
+   ],
+   "hold": 0.8
+  }
+ ],
+ "poll": {
+  "question": "HÄTTE DER NOCH GEPASST?",
+  "a": "KOMMT NOCH",
+  "b": "KRACHT",
+  "or": "ODER",
+  "cta": "Ewald wettet seine Weste",
+  "say": "Das Stopp zählt nicht! Ich wette meine Weste: Der passt noch. Kommt noch oder kracht's? Ab in die Kommentare!",
+  "emotion": "angry",
+  "voice": "ewald"
+ },
+ "comment_prompt": "Ewald wettet seine Weste: Hätte der Lieferwagen noch gepasst? KOMMT NOCH oder KRACHT?",
+ "_notiz": "Meme-Serie (Entwurf 16.12.2026). Meme-Figur Ewald: Spruch „Kommt noch, kommt noch!“ (3x, zuletzt als Umkehrung „… STOPP!“), Geste beide Arme winken (pose l/r wave per change genau beim Spruch), Merkmal neonorange Warnweste mit gelben Seitenteilen, weißer Helm-Hut mit orangem Band, Schnurrbart, Rückenaufdruck EINWEISER. Serienmotor: Jede Folge weist Ewald etwas ein, das man nicht einweisen kann – und sagt nie Stopp. Alles frei erfunden."
+}
