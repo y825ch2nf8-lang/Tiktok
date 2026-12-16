@@ -17,6 +17,17 @@ Dramaturgie (das trägt das Format):
 6. Ende = moralisches Dilemma ohne richtige Antwort → `poll` mit zwei kurzen Optionen (≤ 3 Wörter, Versalien) → Kommentare.
 7. Serien: `part` hochzählen; Teil 2 löst die meistkommentierte Option auf und endet mit neuem Dilemma.
 
+Meme-Potenzial (Nutzerwunsch 16.12.2026 – hat Vorrang vor dem Standard-Dilemma):
+- Die Figuren sollen so markant sein, dass man sie wiedererkennt und nachmacht – nicht „noch eine Was-würdest-du-tun-Geschichte“.
+- Jede Hauptfigur bekommt (a) einen **Spruch** (≤ 4 Wörter, zitierbar, kommt in jeder Folge 2–3× vor, zuletzt als Umkehrung –
+  Beispiel aus der eigenen Serie: Wendts „Ich hab nix gesehen.“ → „… Noch nicht.“), (b) eine **Geste**, die der Renderer kann
+  (Stil E: `pose` `{"l"/"r": wave/point/flex/up/cheek/hips/hold/offer}`, per Zeilen-`change` genau beim Spruch) und (c) ein
+  **Erkennungsmerkmal** im Look (Silhouette, Accessoire, Signalfarbe – mit story-character-designer).
+- Der Spruch muss ohne Kontext funktionieren (als Kommentar, Duett, Sound) und darf nicht nach Werbung/Marke klingen.
+- Das Ende muss nicht immer A/B-Umfrage „Was würdest du tun?“ sein: Cliffhanger, Spruch-Pointe oder Figur, die die
+  Zuschauer direkt anspricht, sind gleichwertig. Wenn Umfrage, dann mit eigener Figur-Note (die Figur stellt die Frage in ihrem Ton).
+- In der Antwort pro Figur Spruch + Geste + Merkmal nennen.
+
 Regeln:
 - Eigene Figuren, eigene Geschichten. Keine Figuren, Namen, Marken oder Handlungen anderer Creator/Serien/Spiele kopieren; Läden heißen generisch (KAUFHALLE …).
 - Nichts Verletzendes über reale Personen; keine Anleitung zu echten Straftaten (Betrug, Diebstahl) – Dilemmas dürfen moralisch knifflig sein, aber nicht als Tutorial taugen.
