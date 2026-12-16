@@ -1,637 +1,647 @@
 {
- "title": "POV: Egal wie früh du bist – er ist schon da",
- "title_variants": [
-  "POV: Egal wie früh du bist – er ist schon da",
-  "POV: Du bist um 4 Uhr der Erste. Fast.",
-  "POV: Keiner weiß, wie dieser Opa das macht"
- ],
- "format": "dialog",
- "style": "E",
- "series": "Bin schon da",
- "part": 1,
- "hashtags": [
-  "#pov",
-  "#storytime",
-  "#binschonda",
-  "#busreise",
-  "#opa"
- ],
- "music": "curious",
- "music_stop_on_punch": true,
- "ambience": [
-  "city/distant"
- ],
- "characters": {
-  "ich": {
-   "name": "Du",
-   "color": "#FFFFFF",
-   "pov": true,
-   "figure": {
-    "skin": "#F0C8A4",
-    "hair": "ponytail",
-    "hair_c": "#5A3A24",
-    "iris": "#4A6A8A",
-    "top": "hoodie",
-    "top_c": "#8A5CC0",
-    "top2": "#F2F2F2",
-    "pants_c": "#2E3446",
-    "shoe_c": "#F2F2F2"
-   },
-   "voice": {
-    "edge": "de-DE-SeraphinaMultilingualNeural",
-    "piper_model": "models/voices/de-eva_k-x-low.onnx",
-    "pitch": 0.5,
-    "tempo": 1.05
-   }
+  "title": "POV: Egal wie früh du bist – er ist schon da",
+  "title_variants": [
+    "POV: Egal wie früh du bist – er ist schon da",
+    "POV: Du bist um 4 Uhr der Erste. Fast.",
+    "POV: Keiner weiß, wie dieser Opa das macht"
+  ],
+  "format": "dialog",
+  "style": "E",
+  "series": "Bin schon da",
+  "part": 1,
+  "hashtags": [
+    "#pov",
+    "#storytime",
+    "#binschonda",
+    "#busreise",
+    "#opa"
+  ],
+  "music": "curious",
+  "music_stop_on_punch": true,
+  "ambience": [
+    "city/distant"
+  ],
+  "characters": {
+    "ich": {
+      "name": "Du",
+      "color": "#FFFFFF",
+      "pov": true,
+      "figure": {
+        "skin": "#F0C8A4",
+        "hair": "ponytail",
+        "hair_c": "#5A3A24",
+        "iris": "#4A6A8A",
+        "top": "hoodie",
+        "top_c": "#8A5CC0",
+        "top2": "#F2F2F2",
+        "pants_c": "#2E3446",
+        "shoe_c": "#F2F2F2"
+      },
+      "voice": {
+        "edge": "de-DE-SeraphinaMultilingualNeural",
+        "piper_model": "models/voices/de-eva_k-x-low.onnx",
+        "pitch": 0.5,
+        "tempo": 1.05
+      }
+    },
+    "heinz": {
+      "name": "Opa Heinz",
+      "color": "#9BE15D",
+      "figure": {
+        "skin": "#EBC0A0",
+        "hair": "wild",
+        "hair_c": "#F2F2EE",
+        "beard": true,
+        "iris": "#3A6AA0",
+        "top": "hoodie",
+        "top_c": "#7ED321",
+        "top2": "#FFFFFF",
+        "pants_c": "#7ED321",
+        "shoe_c": "#FFFFFF",
+        "glasses": true,
+        "old": true
+      },
+      "voice": {
+        "edge": "de-DE-FlorianMultilingualNeural",
+        "edge_pitch": "-4Hz",
+        "piper_model": "models/voices/de-karlsson-low.onnx",
+        "pitch": -1.0,
+        "tempo": 1.0
+      }
+    },
+    "heinz2": {
+      "name": "Noch ein Heinz",
+      "color": "#5EEAD4",
+      "figure": {
+        "skin": "#EBC0A0",
+        "hair": "wild",
+        "hair_c": "#F2F2EE",
+        "beard": true,
+        "iris": "#3A6AA0",
+        "top": "hoodie",
+        "top_c": "#7ED321",
+        "top2": "#FFFFFF",
+        "pants_c": "#7ED321",
+        "shoe_c": "#FFFFFF",
+        "glasses": true,
+        "old": true
+      },
+      "voice": {
+        "edge": "de-DE-FlorianMultilingualNeural",
+        "edge_pitch": "-2Hz",
+        "piper_model": "models/voices/de-karlsson-low.onnx",
+        "pitch": -0.5,
+        "tempo": 0.96
+      }
+    },
+    "baumgart": {
+      "name": "Frau Baumgart",
+      "color": "#FF6FA8",
+      "figure": {
+        "skin": "#F2C7A8",
+        "hair": "bun",
+        "hair_c": "#B0503A",
+        "iris": "#4A4A50",
+        "top": "uniform",
+        "top_c": "#D8413A",
+        "top2": "#F6C440",
+        "pants_c": "#2A2E3A",
+        "shoe_c": "#1E1A1C",
+        "tag": "REISE"
+      },
+      "voice": {
+        "edge": "de-DE-KatjaNeural",
+        "piper_model": "models/voices/de-ramona-low.onnx",
+        "pitch": 1.0,
+        "tempo": 1.05
+      }
+    }
   },
-  "heinz": {
-   "name": "Opa Heinz",
-   "color": "#9BE15D",
-   "figure": {
-    "skin": "#EBC0A0",
-    "hair": "wild",
-    "hair_c": "#F2F2EE",
-    "beard": true,
-    "iris": "#3A6AA0",
-    "top": "hoodie",
-    "top_c": "#7ED321",
-    "top2": "#FFFFFF",
-    "pants_c": "#7ED321",
-    "shoe_c": "#FFFFFF",
-    "glasses": true,
-    "old": true
-   },
-   "voice": {
-    "edge": "de-DE-FlorianMultilingualNeural",
-    "edge_pitch": "-4Hz",
-    "piper_model": "models/voices/de-karlsson-low.onnx",
-    "pitch": -1.0,
-    "tempo": 1.0
-   }
-  },
-  "heinz2": {
-   "name": "Noch ein Heinz",
-   "color": "#5EEAD4",
-   "figure": {
-    "skin": "#EBC0A0",
-    "hair": "wild",
-    "hair_c": "#F2F2EE",
-    "beard": true,
-    "iris": "#3A6AA0",
-    "top": "hoodie",
-    "top_c": "#7ED321",
-    "top2": "#FFFFFF",
-    "pants_c": "#7ED321",
-    "shoe_c": "#FFFFFF",
-    "glasses": true,
-    "old": true
-   },
-   "voice": {
-    "edge": "de-DE-FlorianMultilingualNeural",
-    "edge_pitch": "-2Hz",
-    "piper_model": "models/voices/de-karlsson-low.onnx",
-    "pitch": -0.5,
-    "tempo": 0.96
-   }
-  },
-  "baumgart": {
-   "name": "Frau Baumgart",
-   "color": "#FF6FA8",
-   "figure": {
-    "skin": "#F2C7A8",
-    "hair": "bun",
-    "hair_c": "#B0503A",
-    "iris": "#4A4A50",
-    "top": "uniform",
-    "top_c": "#D8413A",
-    "top2": "#F6C440",
-    "pants_c": "#2A2E3A",
-    "shoe_c": "#1E1A1C",
-    "tag": "REISE"
-   },
-   "voice": {
-    "edge": "de-DE-KatjaNeural",
-    "piper_model": "models/voices/de-ramona-low.onnx",
-    "pitch": 1.0,
-    "tempo": 1.05
-   }
+  "shots": [
+    {
+      "set": "parking",
+      "set_args": {
+        "kind": "dusk",
+        "bus": true,
+        "seed": 2
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "ich",
+          "x_from": 0.2,
+          "x": 0.42,
+          "y": 2150,
+          "scale": 1.6,
+          "walk": true,
+          "expr": "happy",
+          "prop": "case"
+        }
+      ],
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Vier Uhr morgens. Busreise. Diesmal bin ich garantiert die Erste!",
+          "emotion": "sly",
+          "keywords": [
+            "Vier",
+            "Uhr"
+          ],
+          "expr": {
+            "ich": "sly"
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "step/concrete",
+          "at": 0.2,
+          "gain": 0.35
+        },
+        {
+          "id": "step/concrete",
+          "at": 0.7,
+          "gain": 0.35
+        },
+        {
+          "id": "clock/mechanical",
+          "line": 0,
+          "at": 0.0,
+          "gain": 0.3
+        }
+      ],
+      "hold": 0.3
+    },
+    {
+      "set": "parking",
+      "set_args": {
+        "kind": "dusk",
+        "bus": true,
+        "seed": 2
+      },
+      "camera": "crash",
+      "cast": [
+        {
+          "id": "heinz",
+          "x": 0.58,
+          "y": 2950,
+          "scale": 3.0,
+          "expr": "sly",
+          "pose": {
+            "l": "down",
+            "r": "down"
+          }
+        },
+        {
+          "id": "ich",
+          "x": 0.12,
+          "y": 2600,
+          "scale": 2.3,
+          "back": true
+        }
+      ],
+      "lines": [
+        {
+          "who": "heinz",
+          "text": "Bin schon da.",
+          "emotion": "sly",
+          "punch": true,
+          "keywords": [
+            "schon",
+            "da."
+          ],
+          "change": {
+            "heinz": {
+              "pose": {
+                "l": "hips",
+                "r": "flex"
+              }
+            }
+          }
+        },
+        {
+          "who": "ich",
+          "text": "Moment … seit wann stehen Sie hier?!",
+          "emotion": "shocked"
+        },
+        {
+          "who": "heinz",
+          "text": "Seit Dienstag.",
+          "emotion": "happy",
+          "punch": true,
+          "keywords": [
+            "Dienstag."
+          ],
+          "expr": {
+            "heinz": "happy"
+          },
+          "change": {
+            "heinz": {
+              "pose": {
+                "l": "down",
+                "r": "down"
+              }
+            }
+          },
+          "pause": 0.45
+        }
+      ],
+      "sfx": [
+        {
+          "id": "sting/reveal",
+          "line": 0,
+          "at": 0.0,
+          "gain": 0.7,
+          "shake": true
+        },
+        {
+          "id": "knuckles/crack",
+          "line": 0,
+          "at": 0.9,
+          "gain": 0.45
+        }
+      ],
+      "hold": 0.9
+    },
+    {
+      "set": "parking",
+      "set_args": {
+        "kind": "dusk",
+        "bus": true,
+        "crowd": 3,
+        "seed": 2
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "baumgart",
+          "x_from": 0.95,
+          "x": 0.72,
+          "y": 2180,
+          "scale": 1.85,
+          "walk": true,
+          "expr": "neutral",
+          "pose": {
+            "r": "hold"
+          },
+          "prop": "bon"
+        },
+        {
+          "id": "ich",
+          "x": 0.3,
+          "y": 2180,
+          "scale": 1.85,
+          "expr": "angry",
+          "prop": "case"
+        }
+      ],
+      "lines": [
+        {
+          "who": "baumgart",
+          "text": "Herr Heinz? Seit vierzig Jahren dabei. Der stand hier schon, als hier Acker war.",
+          "emotion": "calm",
+          "punch": true,
+          "keywords": [
+            "Acker"
+          ],
+          "expr": {
+            "baumgart": "sly"
+          }
+        },
+        {
+          "who": "ich",
+          "text": "Okay, Opa. Wer zuerst im Bus ist, kriegt vorne rechts!",
+          "emotion": "angry",
+          "keywords": [
+            "vorne",
+            "rechts!"
+          ],
+          "expr": {
+            "ich": "angry"
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "paper/card",
+          "line": 0,
+          "at": 0.1,
+          "gain": 0.4
+        },
+        {
+          "id": "rise/tension",
+          "line": 1,
+          "at": 0.4,
+          "gain": 0.45
+        }
+      ],
+      "hold": 0.5
+    },
+    {
+      "set": "parking",
+      "set_args": {
+        "kind": "dusk",
+        "bus": true,
+        "crowd": 3,
+        "seed": 2
+      },
+      "camera": "pull",
+      "cast": [
+        {
+          "id": "ich",
+          "x": 0.5,
+          "y": 2950,
+          "scale": 3.0,
+          "expr": "nervous",
+          "prop": "case",
+          "pose": {
+            "l": "down",
+            "r": "down"
+          }
+        }
+      ],
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Ich dreh mich nur kurz zum Koffer um …",
+          "emotion": "nervous",
+          "expr": {
+            "ich": "worried"
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "bag/drop",
+          "line": 0,
+          "at": 2.6,
+          "gain": 0.5
+        },
+        {
+          "id": "door/slide",
+          "line": 0,
+          "at": 3.6,
+          "gain": 0.55
+        }
+      ],
+      "hold": 0.3
+    },
+    {
+      "set": "parking",
+      "set_args": {
+        "kind": "dusk",
+        "bus": true,
+        "crowd": 3,
+        "seed": 2
+      },
+      "camera": "crash",
+      "cast": [
+        {
+          "id": "heinz",
+          "x": 0.5,
+          "y": 2980,
+          "scale": 3.0,
+          "expr": "sly",
+          "pose": {
+            "l": "down",
+            "r": "down"
+          }
+        },
+        {
+          "id": "ich",
+          "x": 0.88,
+          "y": 2600,
+          "scale": 2.3,
+          "back": true
+        }
+      ],
+      "lines": [
+        {
+          "who": "heinz",
+          "text": "Bin schon da.",
+          "emotion": "calm",
+          "punch": true,
+          "keywords": [
+            "schon",
+            "da."
+          ],
+          "change": {
+            "heinz": {
+              "pose": {
+                "l": "hips",
+                "r": "flex"
+              }
+            }
+          }
+        },
+        {
+          "who": "ich",
+          "text": "Das waren ZWEI Sekunden! Sie sind vierundachtzig!",
+          "emotion": "angry",
+          "keywords": [
+            "ZWEI",
+            "vierundachtzig!"
+          ]
+        },
+        {
+          "who": "heinz",
+          "text": "Ich brauch eine.",
+          "emotion": "sly",
+          "punch": true,
+          "keywords": [
+            "eine."
+          ],
+          "expr": {
+            "heinz": "happy"
+          },
+          "pause": 0.45
+        }
+      ],
+      "sfx": [
+        {
+          "id": "whoosh/heavy",
+          "line": 0,
+          "at": -0.3,
+          "gain": 0.6
+        },
+        {
+          "id": "level_up/fanfare",
+          "line": 0,
+          "at": 0.2,
+          "gain": 0.55,
+          "confetti": true,
+          "shake": true
+        }
+      ],
+      "hold": 0.8
+    },
+    {
+      "set": "parking",
+      "set_args": {
+        "kind": "dusk",
+        "bus": true,
+        "crowd": 3,
+        "seed": 2
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "heinz2",
+          "x_from": -0.1,
+          "x": 0.26,
+          "y": 2200,
+          "scale": 1.9,
+          "run": true,
+          "walk": true,
+          "expr": "worried"
+        },
+        {
+          "id": "heinz",
+          "x": 0.72,
+          "y": 2200,
+          "scale": 1.9,
+          "expr": "happy",
+          "pose": {
+            "l": "hips",
+            "r": "flex"
+          }
+        }
+      ],
+      "lines": [
+        {
+          "who": "heinz2",
+          "text": "Bin … gleich … da!",
+          "emotion": "nervous",
+          "punch": true,
+          "keywords": [
+            "gleich"
+          ],
+          "expr": {
+            "heinz": "shocked"
+          },
+          "pause": 0.6
+        },
+        {
+          "who": "ich",
+          "text": "Moment … es gibt ZWEI von euch?!",
+          "emotion": "shocked",
+          "keywords": [
+            "ZWEI"
+          ],
+          "expr": {
+            "heinz2": "shocked"
+          }
+        },
+        {
+          "who": "heinz",
+          "text": "Psst. Frag lieber, wo der Dritte ist.",
+          "emotion": "whisper",
+          "punch": true,
+          "keywords": [
+            "Dritte"
+          ],
+          "expr": {
+            "heinz": "sly",
+            "heinz2": "sly"
+          },
+          "change": {
+            "heinz": {
+              "pose": {
+                "l": "down",
+                "r": "cheek"
+              }
+            }
+          },
+          "pause": 0.4
+        }
+      ],
+      "sfx": [
+        {
+          "id": "breath/pant",
+          "at": 0.0,
+          "gain": 0.45
+        },
+        {
+          "id": "gasp/breath",
+          "line": 1,
+          "at": 0.0,
+          "gain": 0.6,
+          "shake": true
+        },
+        {
+          "id": "secret/reveal",
+          "line": 2,
+          "at": 1.6,
+          "gain": 0.5
+        }
+      ],
+      "hold": 0.9
+    },
+    {
+      "set": "parking",
+      "set_args": {
+        "kind": "dusk",
+        "bus": true,
+        "crowd": 3,
+        "seed": 2
+      },
+      "camera": "crash",
+      "cast": [
+        {
+          "id": "heinz",
+          "x": 0.5,
+          "y": 3000,
+          "scale": 3.0,
+          "expr": "sly",
+          "pose": {
+            "l": "hips",
+            "r": "point"
+          }
+        }
+      ],
+      "lines": [
+        {
+          "who": "heinz",
+          "text": "Und du am Handy? Scroll ruhig weiter … wir sind schon da.",
+          "emotion": "excited",
+          "punch": true,
+          "keywords": [
+            "vier",
+            "Uhr.",
+            "wir"
+          ],
+          "expr": {
+            "heinz": "happy"
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "whistle/person",
+          "line": 0,
+          "at": 0.0,
+          "gain": 0.45
+        },
+        {
+          "id": "sting/soft",
+          "line": 0,
+          "at": 4.6,
+          "gain": 0.45
+        }
+      ],
+      "hold": 1.2
+    }
+  ],
+  "comment_prompt": "Hat Heinz den Platz verdient – oder geschummelt? Und wo ist der Dritte?",
+  "_notiz": "Meme-Serie (Entwurf 16.12.2026), Ende ohne Umfrage: Cliffhanger („wo ist der Dritte?“) + Heinz spricht die Zuschauer direkt an (Wette). Meme-Figur Opa Heinz: Spruch „Bin schon da.“ (2x, Umkehrung durch den Zwilling „Bin … gleich … da!“), Geste Bizeps-Flex rechts + Hand in der Hüfte links (per change genau beim Spruch), Merkmal neongrüner Jogginganzug mit weißen Schuhen, weiße Einstein-Locken mit Vollbart und Brille. Motiv frei nach dem gemeinfreien Märchen vom Hasen und Igel. Alles frei erfunden.",
+  "poll": {
+    "question": "HAT HEINZ DEN PLATZ VERDIENT?",
+    "a": "GEWONNEN",
+    "b": "GESCHUMMELT",
+    "or": "ODER",
+    "cta": "Heinz ist schon in den Kommentaren",
+    "say": "Treue oder Trick – hab ich den Platz verdient? Ich bin eh schon da.",
+    "emotion": "sly",
+    "voice": "heinz"
   }
- },
- "shots": [
-  {
-   "set": "parking",
-   "set_args": {
-    "kind": "dusk",
-    "bus": true,
-    "seed": 2
-   },
-   "camera": "push",
-   "cast": [
-    {
-     "id": "ich",
-     "x_from": 0.2,
-     "x": 0.42,
-     "y": 2150,
-     "scale": 1.6,
-     "walk": true,
-     "expr": "happy",
-     "prop": "case"
-    }
-   ],
-   "lines": [
-    {
-     "who": "ich",
-     "text": "Vier Uhr morgens, Busreise an die Ostsee. Diesmal bin ich garantiert die Erste …",
-     "emotion": "sly",
-     "keywords": [
-      "Vier",
-      "Uhr"
-     ],
-     "expr": {
-      "ich": "sly"
-     }
-    }
-   ],
-   "sfx": [
-    {
-     "id": "step/concrete",
-     "at": 0.2,
-     "gain": 0.35
-    },
-    {
-     "id": "step/concrete",
-     "at": 0.7,
-     "gain": 0.35
-    },
-    {
-     "id": "clock/mechanical",
-     "line": 0,
-     "at": 0.0,
-     "gain": 0.3
-    }
-   ],
-   "hold": 0.3
-  },
-  {
-   "set": "parking",
-   "set_args": {
-    "kind": "dusk",
-    "bus": true,
-    "seed": 2
-   },
-   "camera": "crash",
-   "cast": [
-    {
-     "id": "heinz",
-     "x": 0.58,
-     "y": 2950,
-     "scale": 3.0,
-     "expr": "sly",
-     "pose": {
-      "l": "down",
-      "r": "down"
-     }
-    },
-    {
-     "id": "ich",
-     "x": 0.12,
-     "y": 2600,
-     "scale": 2.3,
-     "back": true
-    }
-   ],
-   "lines": [
-    {
-     "who": "heinz",
-     "text": "Bin schon da.",
-     "emotion": "sly",
-     "punch": true,
-     "keywords": [
-      "schon",
-      "da."
-     ],
-     "change": {
-      "heinz": {
-       "pose": {
-        "l": "hips",
-        "r": "flex"
-       }
-      }
-     }
-    },
-    {
-     "who": "ich",
-     "text": "Moment … seit wann stehen Sie hier?!",
-     "emotion": "shocked"
-    },
-    {
-     "who": "heinz",
-     "text": "Seit Dienstag.",
-     "emotion": "happy",
-     "punch": true,
-     "keywords": [
-      "Dienstag."
-     ],
-     "expr": {
-      "heinz": "happy"
-     },
-     "change": {
-      "heinz": {
-       "pose": {
-        "l": "down",
-        "r": "down"
-       }
-      }
-     },
-     "pause": 0.45
-    }
-   ],
-   "sfx": [
-    {
-     "id": "sting/reveal",
-     "line": 0,
-     "at": 0.0,
-     "gain": 0.7,
-     "shake": true
-    },
-    {
-     "id": "knuckles/crack",
-     "line": 0,
-     "at": 0.9,
-     "gain": 0.45
-    }
-   ],
-   "hold": 0.9
-  },
-  {
-   "set": "parking",
-   "set_args": {
-    "kind": "dusk",
-    "bus": true,
-    "crowd": 3,
-    "seed": 2
-   },
-   "camera": "push",
-   "cast": [
-    {
-     "id": "baumgart",
-     "x_from": 0.95,
-     "x": 0.72,
-     "y": 2180,
-     "scale": 1.85,
-     "walk": true,
-     "expr": "neutral",
-     "pose": {
-      "r": "hold"
-     },
-     "prop": "bon"
-    },
-    {
-     "id": "ich",
-     "x": 0.3,
-     "y": 2180,
-     "scale": 1.85,
-     "expr": "angry",
-     "prop": "case"
-    }
-   ],
-   "lines": [
-    {
-     "who": "baumgart",
-     "text": "Herr Heinz? Seit vierzig Jahren dabei. Der stand hier, als hier noch Acker war.",
-     "emotion": "calm",
-     "punch": true,
-     "keywords": [
-      "Acker"
-     ],
-     "expr": {
-      "baumgart": "sly"
-     }
-    },
-    {
-     "who": "ich",
-     "text": "Okay, Opa. Wer zuerst im Bus sitzt, kriegt den Platz vorne rechts!",
-     "emotion": "angry",
-     "keywords": [
-      "vorne",
-      "rechts!"
-     ],
-     "expr": {
-      "ich": "angry"
-     }
-    }
-   ],
-   "sfx": [
-    {
-     "id": "paper/card",
-     "line": 0,
-     "at": 0.1,
-     "gain": 0.4
-    },
-    {
-     "id": "rise/tension",
-     "line": 1,
-     "at": 0.4,
-     "gain": 0.45
-    }
-   ],
-   "hold": 0.5
-  },
-  {
-   "set": "parking",
-   "set_args": {
-    "kind": "dusk",
-    "bus": true,
-    "crowd": 3,
-    "seed": 2
-   },
-   "camera": "pull",
-   "cast": [
-    {
-     "id": "ich",
-     "x": 0.5,
-     "y": 2950,
-     "scale": 3.0,
-     "expr": "nervous",
-     "prop": "case",
-     "pose": {
-      "l": "down",
-      "r": "down"
-     }
-    }
-   ],
-   "lines": [
-    {
-     "who": "ich",
-     "text": "Ich dreh mich nur ganz kurz zu meinem Koffer um. Zwei Sekunden, höchstens …",
-     "emotion": "nervous",
-     "expr": {
-      "ich": "worried"
-     }
-    }
-   ],
-   "sfx": [
-    {
-     "id": "bag/drop",
-     "line": 0,
-     "at": 2.6,
-     "gain": 0.5
-    },
-    {
-     "id": "door/slide",
-     "line": 0,
-     "at": 3.6,
-     "gain": 0.55
-    }
-   ],
-   "hold": 0.3
-  },
-  {
-   "set": "parking",
-   "set_args": {
-    "kind": "dusk",
-    "bus": true,
-    "crowd": 3,
-    "seed": 2
-   },
-   "camera": "crash",
-   "cast": [
-    {
-     "id": "heinz",
-     "x": 0.5,
-     "y": 2980,
-     "scale": 3.0,
-     "expr": "sly",
-     "pose": {
-      "l": "down",
-      "r": "down"
-     }
-    },
-    {
-     "id": "ich",
-     "x": 0.88,
-     "y": 2600,
-     "scale": 2.3,
-     "back": true
-    }
-   ],
-   "lines": [
-    {
-     "who": "heinz",
-     "text": "Bin schon da.",
-     "emotion": "calm",
-     "punch": true,
-     "keywords": [
-      "schon",
-      "da."
-     ],
-     "change": {
-      "heinz": {
-       "pose": {
-        "l": "hips",
-        "r": "flex"
-       }
-      }
-     }
-    },
-    {
-     "who": "ich",
-     "text": "Das waren ZWEI Sekunden! Sie sind vierundachtzig!",
-     "emotion": "angry",
-     "keywords": [
-      "ZWEI",
-      "vierundachtzig!"
-     ]
-    },
-    {
-     "who": "heinz",
-     "text": "Ich brauch eine.",
-     "emotion": "sly",
-     "punch": true,
-     "keywords": [
-      "eine."
-     ],
-     "expr": {
-      "heinz": "happy"
-     },
-     "pause": 0.45
-    }
-   ],
-   "sfx": [
-    {
-     "id": "whoosh/heavy",
-     "line": 0,
-     "at": -0.3,
-     "gain": 0.6
-    },
-    {
-     "id": "level_up/fanfare",
-     "line": 0,
-     "at": 0.2,
-     "gain": 0.55,
-     "confetti": true,
-     "shake": true
-    }
-   ],
-   "hold": 0.8
-  },
-  {
-   "set": "parking",
-   "set_args": {
-    "kind": "dusk",
-    "bus": true,
-    "crowd": 3,
-    "seed": 2
-   },
-   "camera": "push",
-   "cast": [
-    {
-     "id": "heinz2",
-     "x_from": -0.1,
-     "x": 0.26,
-     "y": 2200,
-     "scale": 1.9,
-     "run": true,
-     "walk": true,
-     "expr": "worried"
-    },
-    {
-     "id": "heinz",
-     "x": 0.72,
-     "y": 2200,
-     "scale": 1.9,
-     "expr": "happy",
-     "pose": {
-      "l": "hips",
-      "r": "flex"
-     }
-    }
-   ],
-   "lines": [
-    {
-     "who": "heinz2",
-     "text": "Bin … gleich … da!",
-     "emotion": "nervous",
-     "punch": true,
-     "keywords": [
-      "gleich"
-     ],
-     "expr": {
-      "heinz": "shocked"
-     },
-     "pause": 0.6
-    },
-    {
-     "who": "ich",
-     "text": "Moment … es gibt ZWEI von euch?! Gleicher Anzug, gleicher Bart?!",
-     "emotion": "shocked",
-     "keywords": [
-      "ZWEI"
-     ],
-     "expr": {
-      "heinz2": "shocked"
-     }
-    },
-    {
-     "who": "heinz",
-     "text": "Psst. Frag lieber, wo der Dritte ist.",
-     "emotion": "whisper",
-     "punch": true,
-     "keywords": [
-      "Dritte"
-     ],
-     "expr": {
-      "heinz": "sly",
-      "heinz2": "sly"
-     },
-     "change": {
-      "heinz": {
-       "pose": {
-        "l": "down",
-        "r": "cheek"
-       }
-      }
-     },
-     "pause": 0.4
-    }
-   ],
-   "sfx": [
-    {
-     "id": "breath/pant",
-     "at": 0.0,
-     "gain": 0.45
-    },
-    {
-     "id": "gasp/breath",
-     "line": 1,
-     "at": 0.0,
-     "gain": 0.6,
-     "shake": true
-    },
-    {
-     "id": "secret/reveal",
-     "line": 2,
-     "at": 1.6,
-     "gain": 0.5
-    }
-   ],
-   "hold": 0.9
-  },
-  {
-   "set": "parking",
-   "set_args": {
-    "kind": "dusk",
-    "bus": true,
-    "crowd": 3,
-    "seed": 2
-   },
-   "camera": "crash",
-   "cast": [
-    {
-     "id": "heinz",
-     "x": 0.5,
-     "y": 3000,
-     "scale": 3.0,
-     "expr": "sly",
-     "pose": {
-      "l": "hips",
-      "r": "point"
-     }
-    }
-   ],
-   "lines": [
-    {
-     "who": "heinz",
-     "text": "Und du am Handy? Morgen, vier Uhr. Wetten, wir sind vor dir da?",
-     "emotion": "excited",
-     "punch": true,
-     "keywords": [
-      "vier",
-      "Uhr.",
-      "wir"
-     ],
-     "expr": {
-      "heinz": "happy"
-     }
-    }
-   ],
-   "sfx": [
-    {
-     "id": "whistle/person",
-     "line": 0,
-     "at": 0.0,
-     "gain": 0.45
-    },
-    {
-     "id": "sting/soft",
-     "line": 0,
-     "at": 4.6,
-     "gain": 0.45
-    }
-   ],
-   "hold": 1.9
-  }
- ],
- "comment_prompt": "Schreib „Bin schon da“, wenn du vor Heinz hier warst – und wo ist der Dritte?",
- "_notiz": "Meme-Serie (Entwurf 16.12.2026), Ende ohne Umfrage: Cliffhanger („wo ist der Dritte?“) + Heinz spricht die Zuschauer direkt an (Wette). Meme-Figur Opa Heinz: Spruch „Bin schon da.“ (2x, Umkehrung durch den Zwilling „Bin … gleich … da!“), Geste Bizeps-Flex rechts + Hand in der Hüfte links (per change genau beim Spruch), Merkmal neongrüner Jogginganzug mit weißen Schuhen, weiße Einstein-Locken mit Vollbart und Brille. Motiv frei nach dem gemeinfreien Märchen vom Hasen und Igel. Alles frei erfunden."
 }
