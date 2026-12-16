@@ -96,7 +96,15 @@ def altstadt(kind: str = "rathaus", seed: int = 0, floor: float = 1900, k: float
     return to_pil(surf), _empty(), _meta(floor=floor)
 
 
-SETS = {"parking": parking, "street": street, "bon": bon, "altstadt": altstadt}
+def heist(kind: str = "tresor", seed: int = 0, floor: float = 1900, k: float = 1.0) -> Tuple[Image.Image, Image.Image, Dict]:
+    """Bankraub (Fakten-Storys): tiefgarage | tunnel | tresor | strasse_nacht."""
+    surf = skia.Surface(SW, SH)
+    with surf as cv:
+        F.heist(cv, SW, SH, floor, k, kind, seed)
+    return to_pil(surf), _empty(), _meta(floor=floor)
+
+
+SETS = {"parking": parking, "street": street, "bon": bon, "altstadt": altstadt, "heist": heist}
 
 
 # ------------------------------------------------------------------ Gebots-Tracker (Kassenbon)

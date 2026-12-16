@@ -1556,3 +1556,105 @@ def altstadt(cv, W, H, floor, k=1.0, kind="rathaus", seed=0):
         _gaslamp(cv, W * 0.06, base + 20 * k, k)
         _gaslamp(cv, W * 0.94, base + 20 * k, k)
     _cobble(cv, W, H, base, k, seed)
+
+
+# ------------------------------------------------------------------ Heist (Bankraub-Fakten-Storys)
+def heist(cv, W, H, floor, k=1.0, kind="tresor", seed=0):
+    """Bankraub-Kulissen: kind = tiefgarage | tunnel | tresor | strasse_nacht."""
+    if kind == "tunnel":
+        cv.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Color=col("#2A1E16")))
+        cx, cy = W / 2, floor - 520 * k
+        for i, (rx, c_) in enumerate(((760, "#5A4130"), (600, "#4A3426"), (450, "#3A291D"), (310, "#2C1F16"), (180, "#1E150F"))):
+            cv.drawPath(oval(cx, cy, rx * k * 0.62, rx * k * 0.78), skia.Paint(AntiAlias=True, Color=col(c_)))
+        for i, s in enumerate((1.0, 0.72, 0.5)):                 # Holzstützen
+            hw, hh = 470 * k * s, 600 * k * s
+            y0 = cy + hh * 0.55
+            for side in (-1, 1):
+                _part(cv, rrect(cx + side * hw - 18 * k * s, y0 - hh, cx + side * hw + 18 * k * s, y0, 4), "#8A6236", 3)
+            _part(cv, rrect(cx - hw - 30 * k * s, y0 - hh - 30 * k * s, cx + hw + 30 * k * s, y0 - hh + 6, 4), "#9A6E3E", 3)
+        _ln(cv, smooth([(cx - 420 * k, cy - 300 * k), (cx - 120 * k, cy - 170 * k), (cx + 30 * k, cy - 80 * k)], closed=False), 3, "#1E1A1C")
+        for (x, y) in ((cx - 380 * k, cy - 280 * k), (cx - 220 * k, cy - 205 * k), (cx - 90 * k, cy - 140 * k)):
+            g = skia.GradientShader.MakeRadial(skia.Point(x, y + 20), 160 * k, [col("#FFD98A", 120), col("#FFD98A", 0)])
+            cv.drawCircle(x, y + 20, 160 * k, skia.Paint(AntiAlias=True, Shader=g))
+            cv.drawCircle(x, y + 16, 14 * k, skia.Paint(AntiAlias=True, Color=col("#FFF1C2")))
+        _part(cv, rrect(-20, floor - 60 * k, W + 20, H + 20, 0), "#6B4E36", 3, 0.9)
+        for i in range(14):                                       # Erdklumpen
+            x = (i * 173 + seed * 61) % W
+            cv.drawPath(oval(x, floor + 60 * k + (i * 37) % 140, 26 * k, 14 * k), skia.Paint(AntiAlias=True, Color=col("#4E3826")))
+        _part(cv, rrect(W * 0.66, floor - 120 * k, W * 0.66 + 150 * k, floor - 10 * k, 10), "#C9C2B2", 3)   # Eimer
+        _part(cv, poly([(W * 0.2, floor - 20 * k), (W * 0.25, floor - 260 * k), (W * 0.27, floor - 258 * k), (W * 0.23, floor - 18 * k)]), "#7A5A3A", 2.5)
+        _part(cv, poly([(W * 0.18, floor - 10 * k), (W * 0.27, floor - 10 * k), (W * 0.25, floor + 40 * k), (W * 0.2, floor + 40 * k)]), "#9AA3AD", 3)
+        return
+    if kind == "tresor":
+        cv.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Color=col("#C7CDD3")))
+        top, bot = 140 * k, floor - 80 * k
+        fw, fh = 118 * k, 92 * k
+        cols, rows = int(W // fw) + 1, int((bot - top) // fh)
+        import random
+        rnd = random.Random(seed + 7)
+        for r_ in range(rows):
+            for c_ in range(cols):
+                x, y = c_ * fw + 6, top + r_ * fh
+                box = rrect(x, y, x + fw - 10, y + fh - 10, 4)
+                if rnd.random() < 0.22:                           # aufgebrochen
+                    cv.drawPath(box, skia.Paint(AntiAlias=True, Color=col("#2A2D33")))
+                    _ln(cv, box, 2.5)
+                    door = poly([(x + fw - 10, y), (x + fw + 22, y + 10), (x + fw + 22, y + fh - 20), (x + fw - 10, y + fh - 10)])
+                    _part(cv, door, "#A9B1BA", 2.5)
+                else:
+                    _part(cv, box, "#B3BBC4", 2.5, 0.9)
+                    cv.drawCircle(x + fw * 0.75, y + fh * 0.5, 9 * k, skia.Paint(AntiAlias=True, Color=col("#6E7782")))
+                    _part(cv, rrect(x + 14 * k, y + fh * 0.36, x + 52 * k, y + fh * 0.6, 3), "#E9ECEF", 1.8)
+        _part(cv, rrect(-20, bot, W + 20, H + 20, 0), "#8C949C", 3, 0.92)
+        hole = oval(W * 0.5, bot + 120 * k, 230 * k, 70 * k)      # Loch im Boden
+        cv.drawPath(hole, skia.Paint(AntiAlias=True, Color=col("#120D0A")))
+        _ln(cv, hole, 4)
+        for a in range(10):
+            import math as _m
+            ang = a / 10 * 2 * _m.pi
+            x1, y1 = W * 0.5 + _m.cos(ang) * 235 * k, bot + 120 * k + _m.sin(ang) * 74 * k
+            x2, y2 = W * 0.5 + _m.cos(ang) * 300 * k, bot + 120 * k + _m.sin(ang) * 100 * k
+            _ln(cv, smooth([(x1, y1), (x2, y2)], closed=False), 3)
+        for i in range(9):
+            x = (i * 151 + seed * 41) % W
+            cv.drawPath(oval(x, bot + 260 * k + (i * 29) % 100, 30 * k, 10 * k), skia.Paint(AntiAlias=True, Color=col("#6A5A4A")))
+        return
+    if kind == "tiefgarage":
+        cv.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Color=col("#8E959C")))
+        ceil = 520 * k
+        _part(cv, rrect(-20, -20, W + 20, ceil, 0), "#6E757C", 3)
+        for x in (W * 0.22, W * 0.62):                           # Neonröhren
+            g = skia.GradientShader.MakeRadial(skia.Point(x + 90 * k, ceil + 20), 380 * k, [col("#E9FFF4", 110), col("#E9FFF4", 0)])
+            cv.drawCircle(x + 90 * k, ceil + 20, 380 * k, skia.Paint(AntiAlias=True, Shader=g))
+            _part(cv, rrect(x, ceil - 6, x + 180 * k, ceil + 18 * k, 8), "#F4FFF9", 2.5)
+        for x in (W * 0.05, W * 0.92):                           # Säulen
+            _part(cv, rrect(x - 50 * k, ceil, x + 50 * k, floor, 0), "#A7ADB3", 3)
+            for j in range(6):
+                y = ceil + 60 * k + j * 140 * k
+                cv.drawPath(poly([(x - 50 * k, y), (x + 50 * k, y - 40 * k), (x + 50 * k, y), (x - 50 * k, y + 40 * k)]),
+                            skia.Paint(AntiAlias=True, Color=col("#E8C33A")))
+        _sign(cv, "P  -1", W * 0.5, ceil + 160 * k, k, "#2E6DA4", "#FFFFFF", 56)
+        _part(cv, rrect(-20, floor - 60 * k, W + 20, H + 20, 0), "#5E6369", 3, 0.95)
+        for x in range(0, int(W), int(330 * k)):
+            _ln(cv, smooth([(x + 40 * k, floor - 50 * k), (x - 120 * k, H)], closed=False), 7 * k, "#F2F2EE")
+        _car(cv, W * 0.52, floor - 70 * k, 0.95 * k, "#3B3F46")
+        return
+    # strasse_nacht: Bankfassade bei Nacht, Blaulicht
+    sky(cv, W, H, floor, "night")
+    for i in range(30):
+        cv.drawCircle((i * 197 + seed * 31) % W, (i * 89) % int(floor * 0.4), 2.2, skia.Paint(AntiAlias=True, Color=col("#F2F4FF", 200)))
+    base = floor - 70 * k
+    _part(cv, rrect(W * 0.08, base - 1000 * k, W * 0.92, base, 0), "#5B6173")
+    for r_ in range(3):
+        for c_ in range(4):
+            x, y = W * 0.13 + c_ * W * 0.2, base - 920 * k + r_ * 230 * k
+            lit = (r_ * 4 + c_ + seed) % 5 == 0
+            _part(cv, rrect(x, y, x + 140 * k, y + 150 * k, 4), "#F6D98A" if lit else "#2C3247", 3)
+    _sign(cv, "BANK", W * 0.5, base - 270 * k, k, "#1E2333", "#E9ECF5", 60)
+    _part(cv, rrect(W * 0.38, base - 230 * k, W * 0.62, base, 6), "#2C3247", 3.5)
+    _part(cv, rrect(-20, base, W + 20, floor + 95 * k, 0), "#4A4E58", 3)
+    _part(cv, rrect(-20, floor + 95 * k, W + 20, H + 20, 0), "#2E3038", 3, 0.95)
+    for x, c_ in ((W * 0.15, "#3D7BFF"), (W * 0.85, "#3D7BFF")):
+        g = skia.GradientShader.MakeRadial(skia.Point(x, floor - 300 * k), 420 * k, [col(c_, 120), col(c_, 0)])
+        cv.drawCircle(x, floor - 300 * k, 420 * k, skia.Paint(AntiAlias=True, Shader=g))
+    _lamp(cv, W * 0.04, base, base - 520 * k)
