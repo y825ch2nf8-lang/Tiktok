@@ -340,7 +340,7 @@ def figure(pt: Painter, c: dict, st: dict, cx: float = CW / 2):
         if c["top"] in ("vest", "uniform"):
             pt.part(op(body, rrect(cx - wt, t - 10, cx + wt, b - (b - t) * 0.08, 0), INTER), top2 or c["top_c"])
             if c.get("back_text") and not isinstance(pt, Collector):
-                f = skia.Font(skia.Typeface(FONT, skia.FontStyle.Bold()), (b - t) * 0.085)
+                f = skia.Font(skia.Typeface(FONT, skia.FontStyle.Bold()), (b - t) * c.get("back_text_size", 0.085))
                 w = f.measureText(c["back_text"])
                 pt.cv.drawString(c["back_text"], cx - w / 2, t + (b - t) * 0.36, f, skia.Paint(AntiAlias=True, Color=col("#FFFFFF")))
         pt.line(smooth([(cx, t + 30), (cx, b - 20)], closed=False), dark(c["top_c"], 0.7), 2, 120)
@@ -1559,7 +1559,7 @@ def altstadt(cv, W, H, floor, k=1.0, kind="rathaus", seed=0):
 
 
 # ------------------------------------------------------------------ Heist (Bankraub-Fakten-Storys)
-def heist(cv, W, H, floor, k=1.0, kind="tresor", seed=0):
+def heist(cv, W, H, floor, k=1.0, kind="tresor", seed=0, rauch=False, blaulicht=True):
     """Bankraub-Kulissen: kind = tiefgarage | tunnel | tresor | strasse_nacht."""
     if kind == "tunnel":
         cv.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Color=col("#2A1E16")))
@@ -1618,6 +1618,13 @@ def heist(cv, W, H, floor, k=1.0, kind="tresor", seed=0):
         for i in range(9):
             x = (i * 151 + seed * 41) % W
             cv.drawPath(oval(x, bot + 260 * k + (i * 29) % 100, 30 * k, 10 * k), skia.Paint(AntiAlias=True, Color=col("#6A5A4A")))
+        if rauch:                                                  # Rauch aus dem Loch
+            for i in range(9):
+                cx_, cy_ = W * (0.3 + 0.05 * i + ((i * 37) % 11) / 100), bot - 120 * k - i * 150 * k
+                r_ = (120 + i * 26) * k
+                cv.drawPath(_crown(cx_, cy_, r_), skia.Paint(AntiAlias=True, Color=col("#4A4A50", 150 - i * 10)))
+            g = skia.GradientShader.MakeRadial(skia.Point(W * 0.5, bot + 100 * k), 420 * k, [col("#FF8A2A", 170), col("#FF8A2A", 0)])
+            cv.drawCircle(W * 0.5, bot + 100 * k, 420 * k, skia.Paint(AntiAlias=True, Shader=g))
         return
     if kind == "tiefgarage":
         cv.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Color=col("#8E959C")))
@@ -1654,7 +1661,7 @@ def heist(cv, W, H, floor, k=1.0, kind="tresor", seed=0):
     _part(cv, rrect(W * 0.38, base - 230 * k, W * 0.62, base, 6), "#2C3247", 3.5)
     _part(cv, rrect(-20, base, W + 20, floor + 95 * k, 0), "#4A4E58", 3)
     _part(cv, rrect(-20, floor + 95 * k, W + 20, H + 20, 0), "#2E3038", 3, 0.95)
-    for x, c_ in ((W * 0.15, "#3D7BFF"), (W * 0.85, "#3D7BFF")):
+    for x, c_ in (((W * 0.15, "#3D7BFF"), (W * 0.85, "#3D7BFF")) if blaulicht else ()):
         g = skia.GradientShader.MakeRadial(skia.Point(x, floor - 300 * k), 420 * k, [col(c_, 120), col(c_, 0)])
         cv.drawCircle(x, floor - 300 * k, 420 * k, skia.Paint(AntiAlias=True, Shader=g))
     _lamp(cv, W * 0.04, base, base - 520 * k)
