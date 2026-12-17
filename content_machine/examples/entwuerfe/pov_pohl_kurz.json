@@ -31,8 +31,8 @@
         "hair": "short",
         "hair_c": "#3A2A20",
         "iris": "#4A6A8A",
-        "top": "hoodie",
-        "top_c": "#2FA36B",
+        "top": "tee",
+        "top_c": "#8A93A6",
         "top2": "#F2F2F2",
         "pants_c": "#2E3446",
         "shoe_c": "#F2F2F2"
@@ -42,11 +42,7 @@
         "piper_model": "models/voices/de-thorsten-low.onnx",
         "pitch": 0.5,
         "tempo": 1.04,
-        "elevenlabs": {
-          "voice_id": "TODO",
-          "name": "TODO",
-          "model": "eleven_v4"
-        }
+        "elevenlabs": "VJ6RlQD1le620taxztQk"
       }
     },
     "pohl": {
@@ -74,11 +70,7 @@
         "piper_model": "models/voices/de-karlsson-low.onnx",
         "pitch": -0.5,
         "tempo": 0.98,
-        "elevenlabs": {
-          "voice_id": "TODO",
-          "name": "TODO",
-          "model": "eleven_v4"
-        }
+        "elevenlabs": "ePq0nhpHQHo8zKNrjiFX"
       }
     },
     "mira": {
@@ -103,11 +95,7 @@
         "piper_model": "models/voices/de-kerstin-low.onnx",
         "pitch": 0.5,
         "tempo": 1.1,
-        "elevenlabs": {
-          "voice_id": "TODO",
-          "name": "TODO",
-          "model": "eleven_v4"
-        }
+        "elevenlabs": "zSZt1oqqaKBGI3MI8LHm"
       }
     }
   },
@@ -148,7 +136,8 @@
           "emotion": "nervous",
           "keywords": [
             "POHL"
-          ]
+          ],
+          "take": "../../assets/voice_takes/pov_pohl_kurz/l01_ich.mp3"
         },
         {
           "who": "pohl",
@@ -170,7 +159,8 @@
                 "r": "point"
               }
             }
-          }
+          },
+          "take": "../../assets/voice_takes/pov_pohl_kurz/l02_pohl.mp3"
         }
       ],
       "sfx": [
@@ -223,7 +213,8 @@
         {
           "who": "ich",
           "text": "Wer … sind Sie?!",
-          "emotion": "shocked"
+          "emotion": "shocked",
+          "take": "../../assets/voice_takes/pov_pohl_kurz/l03_ich.mp3"
         },
         {
           "who": "pohl",
@@ -243,7 +234,8 @@
                 "r": "hips"
               }
             }
-          }
+          },
+          "take": "../../assets/voice_takes/pov_pohl_kurz/l04_pohl.mp3"
         }
       ],
       "sfx": [
@@ -302,7 +294,8 @@
           "emotion": "excited",
           "keywords": [
             "Zweiundvierzig"
-          ]
+          ],
+          "take": "../../assets/voice_takes/pov_pohl_kurz/l05_mira.mp3"
         },
         {
           "who": "ich",
@@ -311,7 +304,8 @@
           "expr": {
             "mira": "neutral",
             "pohl": "neutral"
-          }
+          },
+          "take": "../../assets/voice_takes/pov_pohl_kurz/l06_ich.mp3"
         },
         {
           "who": "mira",
@@ -331,7 +325,8 @@
                 "r": "up"
               }
             }
-          }
+          },
+          "take": "../../assets/voice_takes/pov_pohl_kurz/l07_mira.mp3"
         },
         {
           "who": "pohl",
@@ -353,7 +348,8 @@
                 "r": "point"
               }
             }
-          }
+          },
+          "take": "../../assets/voice_takes/pov_pohl_kurz/l08_pohl.mp3"
         }
       ],
       "sfx": [
@@ -432,7 +428,8 @@
               },
               "expr": "worried"
             }
-          }
+          },
+          "take": "../../assets/voice_takes/pov_pohl_kurz/l09_ich.mp3"
         },
         {
           "who": "pohl",
@@ -449,7 +446,8 @@
                 "r": "down"
               }
             }
-          }
+          },
+          "take": "../../assets/voice_takes/pov_pohl_kurz/l10_pohl.mp3"
         }
       ],
       "sfx": [
@@ -483,8 +481,12 @@
     "cta": "Teil 2: Ich hol ihn mir.",
     "say": "Teil 2? Liegt bei mir. Folgen und kommentieren!",
     "emotion": "nervous",
-    "voice": "pohl"
+    "voice": "pohl",
+    "take": "../../assets/voice_takes/pov_pohl_kurz/poll_pohl.mp3"
   },
   "comment_prompt": "Pohl hat deinen Hoodie, du hast sein Paket. Zurückgeben – oder: Liegt bei mir?",
-  "_notiz": "Meme-Serie (Entwurf 17.12.2026), Stil E, nur Kulisse street (Wohnstraße). Meme-Figur Herr Pohl (Haus 14): Spruch „Liegt bei mir.“ (2x von Pohl, 1x von dir geklaut, Umkehrung durch Pohl „Liegt … bei DIR?!“); Geste rechte Hand zeigt seitlich auf seine Haustür, linke Hand in der Hüfte (pose l hips / r point per change genau beim Spruch); Merkmal Glatze + großer Schnurrbart + runde Brille + lila Strickjacke + knallorange Hausschuhe, Rückenaufdruck ANNAHME. Zweitfigur Mira (Zustellerin, generisch, keine Marke): Spruch „Klingeln kostet extra.“, Geste Hand in der Hüfte + Arm hoch, Merkmal orange Mütze zu petrolfarbener Uniform. Pakete selbst sind nicht im Bild (Stil E hat kein Paket-Requisit; Requisit case gibt es nur in Stil R) – laufen über Ton (tape/peel, keys/jingle) und Dialog. Hoodie-Gag: dein Hoodie ist grün (#2FA36B, POV-Figur), Pohl trägt ihn ab Shot 4 per cast-extra. Serienmotor: Pohl hat alles von allen; jede Folge will jemand etwas zurück und Pohl findet einen Grund, es zu behalten. Teil 2: du gehst in Pohls Wohnung. Alles frei erfunden. Noch keine Takes/Voice-IDs (TODO)."
+  "_notiz": "Meme-Serie (Entwurf 17.12.2026), Stil E, nur Kulisse street (Wohnstraße). Meme-Figur Herr Pohl (Haus 14): Spruch „Liegt bei mir.“ (2x von Pohl, 1x von dir geklaut, Umkehrung durch Pohl „Liegt … bei DIR?!“); Geste rechte Hand zeigt seitlich auf seine Haustür, linke Hand in der Hüfte (pose l hips / r point per change genau beim Spruch); Merkmal Glatze + großer Schnurrbart + runde Brille + lila Strickjacke + knallorange Hausschuhe, Rückenaufdruck ANNAHME. Zweitfigur Mira (Zustellerin, generisch, keine Marke): Spruch „Klingeln kostet extra.“, Geste Hand in der Hüfte + Arm hoch, Merkmal orange Mütze zu petrolfarbener Uniform. Pakete selbst sind nicht im Bild (Stil E hat kein Paket-Requisit; Requisit case gibt es nur in Stil R) – laufen über Ton (tape/peel, keys/jingle) und Dialog. Hoodie-Gag: dein Hoodie ist grün (#2FA36B, POV-Figur), Pohl trägt ihn ab Shot 4 per cast-extra. Serienmotor: Pohl hat alles von allen; jede Folge will jemand etwas zurück und Pohl findet einen Grund, es zu behalten. Teil 2: du gehst in Pohls Wohnung. Alles frei erfunden. Noch keine Takes/Voice-IDs (TODO).",
+  "take_source": "elevenlabs",
+  "take_tempo": 1.1,
+  "take_max_pause": 0.18
 }
