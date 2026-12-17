@@ -1,0 +1,268 @@
+{
+ "title": "POV: Dein arbeitsloser Kumpel hat mehr Zeit als du",
+ "title_variants": [
+  "POV: Dein arbeitsloser Kumpel hat mehr Zeit als du",
+  "POV: Dein Kumpel hat Zeit. Seit 4 Monaten.",
+  "POV: Jeder hat einen Timo. Du bist sein Sofa."
+ ],
+ "format": "dialog",
+ "style": "E",
+ "series": "Ich hab Zeit.",
+ "part": 1,
+ "hashtags": [
+  "#ichhabzeit",
+  "#pov",
+  "#kumpel",
+  "#mitbewohner",
+  "#storytime"
+ ],
+ "music": "upbeat",
+ "music_stop_on_punch": true,
+ "ambience": [
+  "room/indoor"
+ ],
+ "characters": {
+  "ich": {
+   "name": "Du",
+   "color": "#FFFFFF",
+   "pov": true,
+   "figure": {
+    "skin": "#EDC09A",
+    "hair": "short",
+    "hair_c": "#3A2A20",
+    "iris": "#4A6A8A",
+    "top": "tee",
+    "top_c": "#8A93A6",
+    "top2": "#F2F2F2",
+    "pants_c": "#2E3446",
+    "shoe_c": "#F2F2F2"
+   },
+   "voice": {
+    "edge": "de-DE-KillianNeural",
+    "piper_model": "models/voices/de-thorsten-low.onnx",
+    "pitch": 0.5,
+    "tempo": 1.04,
+    "elevenlabs": "VJ6RlQD1le620taxztQk"
+   }
+  },
+  "timo": {
+   "name": "Timo",
+   "color": "#7CD957",
+   "figure": {
+    "skin": "#E8B48E",
+    "hair": "messy",
+    "hair_c": "#6B4A2A",
+    "iris": "#4A3A2A",
+    "top": "robe",
+    "top_c": "#F2A0B8",
+    "top2": "#FFFFFF",
+    "pants_c": "#3A6AA8",
+    "shoe_c": "#FFFFFF",
+    "tag": "TIMO",
+    "back_text": "DEINS"
+   },
+   "voice": {
+    "edge": "de-DE-FlorianMultilingualNeural",
+    "pitch": -0.2,
+    "tempo": 0.95
+   }
+  }
+ },
+ "shots": [
+  {
+   "set": "flat",
+   "set_args": {
+    "kind": "morning"
+   },
+   "camera": "push",
+   "note": "7:02 Uhr. Timo liegt in DEINEM Bademantel auf DEINEM Sofa, Füße auf dem Tisch, isst DEINE Cornflakes aus dem Topf.",
+   "cast": [
+    {
+     "id": "timo",
+     "x": 0.6,
+     "y": 2300,
+     "scale": 2.0,
+     "expr": "happy",
+     "pose": {
+      "l": "head",
+      "r": "head"
+     }
+    },
+    {
+     "id": "ich",
+     "x": 0.14,
+     "y": 2620,
+     "scale": 2.3,
+     "back": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Timo! Montag, sieben Uhr – in MEINEM Bademantel?!",
+     "emotion": "angry",
+     "keywords": [
+      "MEINEM",
+      "Bademantel?!"
+     ]
+    },
+    {
+     "who": "timo",
+     "text": "Ich hab Zeit.",
+     "emotion": "smug",
+     "punch": true,
+     "keywords": [
+      "Zeit."
+     ]
+    },
+    {
+     "who": "ich",
+     "text": "Du wohnst seit vier Monaten auf meinem Sofa!",
+     "emotion": "angry",
+     "keywords": [
+      "vier",
+      "Monaten"
+     ]
+    },
+    {
+     "who": "timo",
+     "text": "Ich bin in der Bewerbungsphase.",
+     "emotion": "proud",
+     "keywords": [
+      "Bewerbungsphase."
+     ],
+     "note": "Laptop: Bewerbung_FINAL_final2.docx – 0 Wörter – zuletzt gespeichert 2023"
+    }
+   ],
+   "sticker": "Markier deinen Timo 👇"
+  },
+  {
+   "set": "flat",
+   "set_args": {
+    "kind": "night"
+   },
+   "camera": "crash",
+   "note": "21:48 Uhr. Du kommst kaputt rein, Timo unverändert, nur mehr Chipskrümel.",
+   "cast": [
+    {
+     "id": "timo",
+     "x": 0.6,
+     "y": 2300,
+     "scale": 2.0,
+     "expr": "happy"
+    },
+    {
+     "id": "ich",
+     "x": 0.14,
+     "y": 2620,
+     "scale": 2.3,
+     "back": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Wann suchst du endlich Arbeit?!",
+     "emotion": "sad",
+     "keywords": [
+      "Arbeit?!"
+     ]
+    },
+    {
+     "who": "timo",
+     "text": "Ich hab Zeit.",
+     "emotion": "smug",
+     "punch": true,
+     "keywords": [
+      "Zeit."
+     ]
+    }
+   ]
+  },
+  {
+   "set": "flat",
+   "set_args": {
+    "kind": "morning"
+   },
+   "camera": "crash",
+   "note": "Stempel '20 JAHRE SPÄTER': Du grau mit Kaffee, Timo unverändert – gleiche Pose, gleiche Cornflakes.",
+   "cast": [
+    {
+     "id": "timo",
+     "x": 0.6,
+     "y": 2300,
+     "scale": 2.0,
+     "expr": "happy",
+     "pose": {
+      "l": "head",
+      "r": "head"
+     }
+    },
+    {
+     "id": "ich",
+     "x": 0.14,
+     "y": 2620,
+     "scale": 2.3,
+     "back": true
+    }
+   ],
+   "lines": [],
+   "hold": 1.0,
+   "stamp": "20 JAHRE SPÄTER"
+  },
+  {
+   "set": "street",
+   "set_args": {
+    "kind": "rain"
+   },
+   "camera": "push",
+   "note": "Friedhof, Regen. Grabstein: 'HIER RUHST DU. HATTEST NIE ZEIT.' Timo liegt AUF dem Grab im Bademantel 'DEINS', Arme hinter dem Kopf, Füße hoch, Schnittchen auf dem Bauch.",
+   "cast": [
+    {
+     "id": "timo",
+     "x": 0.55,
+     "y": 2400,
+     "scale": 2.2,
+     "expr": "sad",
+     "pose": {
+      "l": "head",
+      "r": "head"
+     }
+    }
+   ],
+   "lines": [
+    {
+     "who": "timo",
+     "text": "Du hattest nie Zeit.",
+     "emotion": "sad",
+     "punch": true,
+     "keywords": [
+      "nie",
+      "Zeit."
+     ]
+    },
+    {
+     "who": "timo",
+     "text": "Dein Sofa ist jetzt frei.",
+     "emotion": "sly",
+     "keywords": [
+      "frei."
+     ]
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "WER LEBT RICHTIG?",
+  "a": "TIMO",
+  "b": "DU",
+  "or": "ODER",
+  "cta": "Teil 2: Timo muss arbeiten.",
+  "say": "Timo oder du? Schreib's in die Kommentare. Folg mir – ich hab Zeit.",
+  "emotion": "sly",
+  "voice": "timo",
+  "loop_to_shot": 0
+ },
+ "comment_prompt": "Markier deinen Timo 👇",
+ "_notiz": "Kurzformat ≤28 s. Catchphrase 'Ich hab Zeit.' 3× + Umkehr 'Er hatte keine Zeit.'. Geste: Arme hinter dem Kopf, Füße hoch. Look: rosa Bademantel mit 'DEINS'."
+}
