@@ -58,11 +58,12 @@ for l in SC['lines']:
         y = filt(x, 160, 4600, 2)
         y = verb(y, 1.4, .32, .3, lo=250, hi=4200); g, pan = .95, .12
     else:                # 'hollow': deine eigene Stimme von draußen durch den Briefschlitz, falsch und hohl
-        y = librosa.effects.pitch_shift(x.astype(np.float32), sr=SR, n_steps=-1.6).astype(float)
-        d = sec(.0065); c = y.copy()
-        for k in range(1, 6): c[d * k:] += y[:-d * k] * (.62 ** k)   # Kammfilter = Metall-Röhre
-        y = filt(c, 220, 2600, 3) * .7
-        y = verb(y, .6, .12, .35, lo=300, hi=2400); g, pan = 4.4, -.05
+        # nur leicht verfremdet, damit man DEINE Stimme wiedererkennt (Nutzer-Feedback: vorher „random“)
+        y = librosa.effects.pitch_shift(x.astype(np.float32), sr=SR, n_steps=-.4).astype(float)
+        d = sec(.0045); c = y.copy()
+        for k in range(1, 3): c[d * k:] += y[:-d * k] * (.32 ** k)    # leichter Metallschimmer vom Briefschlitz
+        y = filt(c, 150, 3800, 2) * .8
+        y = verb(y, .5, .08, .22, lo=250, hi=3200); g, pan = 2.1, -.05
     if y.ndim == 1: y = np.stack([y, y], 1)
     put(vo, y, l['t'], g, pan)
     if l['id'] == 'c': put(vo, y, l['t'] + .012, .0)   # exakt dieselbe Aufnahme wie Zeile a (maschinell)

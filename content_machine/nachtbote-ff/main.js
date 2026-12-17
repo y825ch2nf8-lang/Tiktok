@@ -337,7 +337,7 @@ function hook(text, y, col = '#fff', size = 76, a = 1) {
   ox.lineJoin = 'round'; ox.lineWidth = s * .21; ox.strokeStyle = '#000'; ox.strokeText(text, W / 2, y);
   ox.fillStyle = col; ox.fillText(text, W / 2, y); ox.textAlign = 'left'; ox.globalAlpha = 1;
 }
-const WHO = { bote: 'BOTE', du: 'DU', beh: 'BEHRENS', echo: 'DEINE STIMME' };
+const WHO = { bote: 'BOTE', du: 'DU', beh: 'BEHRENS', echo: 'DEINE STIMME (DRAUSSEN)' };
 function poll(t) {
   // Klare Entscheidung: Wem glaubst du? Zettel (= drinnen bleiben) oder Behrens (= rübergehen)
   const a = eo(seg(t, E.poll, E.poll + .5));
@@ -443,6 +443,8 @@ function render(t) {
   if (t >= E.tap - .05 && t < E.tap + .45) { const k = seg(t, E.tap - .05, E.tap + .45); ox.fillStyle = `rgba(255,255,255,${.55 * (1 - k)})`; ox.beginPath(); ox.arc(TAPX, TAPY, 34 + 30 * k, 0, 7); ox.fill(); }
   if (t < 2.0) { hook('DU HAST NICHTS BESTELLT.', 440); hook('DER ABSENDER BIST DU.', 540, '#ffd23a'); }
   if (t >= E.thermal[0] + .15 && t < E.crouch[0]) { const a = seg(t, E.thermal[0] + .15, E.thermal[0] + .35); hook('ER HAT KEINE', 430, '#fff', 76, a); hook('KÖRPERWÄRME.', 520, '#8fd0ff', 76, a); }
+  // Brücke zu „DER ABSENDER BIST DU.“: draußen spricht jemand mit DEINER Stimme
+  { const lf = SC.lines.find(l => l.id === 'f'); if (t >= lf.t - .05 && t < E.tiltDown[0] + .3) { const a = seg(t, lf.t - .05, lf.t + .15); hook('ER SPRICHT MIT', 430, '#fff', 76, a); hook('DEINER STIMME.', 520, '#ffd23a', 76, a); } }
   if (t >= E.pickup[1] && t < E.tiltUp[0]) hook('GEH NICHT ZU BEHRENS.', 430, '#fff', 70, seg(t, E.pickup[1], E.pickup[1] + .2));
   if (t >= E.countdown0 && t < E.lightOff) box608(`LICHT AUS IN 00:00:0${Math.min(9, Math.ceil(E.lightOff - t))}`, 440, 40);
   if (t >= E.tiltUp[1] && t < E.poll) box608('GLEICH ENTSCHEIDEST DU ↓', 440, 36, false, seg(t, E.tiltUp[1], E.tiltUp[1] + .3));
@@ -455,7 +457,7 @@ function render(t) {
 // Position der Wärmebild-Taste im 1080er-Bild (OSD 540×960 ×2, siehe osd.js btn)
 const TAPX = (34 + 67) * 2, TAPY = (Math.round(SH * .56) + 15) * 2;
 
-const T0 = +(Q.get('t0') || 0);   // ?t0=… rendert nur das Ende neu (Nachdreh)
-window.DUR = SC.dur - T0; window.render = (t) => render(t + T0); window.dbg = { camera, scene, vhs, bote, beh };
+const T0 = +(Q.get('t0') || 0), T1 = +(Q.get('t1') || SC.dur);   // ?t0=…&t1=… rendert nur einen Ausschnitt neu (Nachdreh)
+window.DUR = T1 - T0; window.render = (t) => render(t + T0); window.dbg = { camera, scene, vhs, bote, beh };
 render(0);
 window.READY = true;

@@ -107,3 +107,9 @@ Teil 2 beginnt mit dem Ergebnis der Umfrage („Ihr habt gewählt: …“).
   - Die Endkarte steht 1,5 s länger, die Folge dauert jetzt 32,7 s.
   - Neu gerendert wurde nur das Ende ab 26 s (`?t0=26`) und angesetzt.
   - Lehre für die nächsten Folgen: Jede Antwort der Umfrage nennt, was **du** dann tust.
+- **Nutzer-Feedback zu „Ist von dir.“ (17.12.2026):** „Das deine Stimme ‚Ist von dir‘ ist auch random.“ Die Ursache: Die Stimme war so stark verfremdet (−1,6 Halbtöne, Metall-Kammfilter), dass man sie nicht als deine erkannte. Außerdem gab es im Bild keine Brücke zum Aufkleber „ABSENDER: DU“. Die Änderungen:
+  - Die Stimme ist nur noch leicht verfremdet (−0,4 Halbtöne, schwacher Schimmer vom Briefschlitz). Sie ist so laut wie deine anderen Zeilen (−22 dB).
+  - Große Schrift ab 15,6 s: **ER SPRICHT MIT / DEINER STIMME.** (Gelb wie „DER ABSENDER BIST DU.“ am Anfang.)
+  - Der Untertitel lautet jetzt „DEINE STIMME (DRAUSSEN): Ist von dir.“
+  - Neu gerendert wurde nur 14,5–17,5 s (`?t0=14.5&t1=17.5`) und eingesetzt.
+  - Lehre: Ein Twist, der auf einer Stimme beruht, braucht zusätzlich Text im Bild. Man darf sich nicht darauf verlassen, dass jemand die Stimme wiedererkennt.
