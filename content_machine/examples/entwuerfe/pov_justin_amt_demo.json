@@ -1,0 +1,285 @@
+{
+ "title": "POV: Dein arbeitsloser Kumpel Justin kennt das Amt besser als du",
+ "title_variants": [
+  "POV: Dein arbeitsloser Kumpel hat mehr Zeit als du",
+  "POV: Dein Kumpel hat Zeit. Seit 4 Monaten.",
+  "POV: Jeder hat einen Justin. Du bist sein Sofa."
+ ],
+ "format": "dialog",
+ "style": "E",
+ "series": "Ich hab Zeit.",
+ "part": 1,
+ "hashtags": [
+  "#ichhabzeit",
+  "#pov",
+  "#kumpel",
+  "#mitbewohner",
+  "#storytime"
+ ],
+ "music": "upbeat",
+ "music_stop_on_punch": true,
+ "ambience": [
+  "room/indoor"
+ ],
+ "characters": {
+  "ich": {
+   "name": "Du",
+   "color": "#FFFFFF",
+   "pov": true,
+   "figure": {
+    "skin": "#EDC09A",
+    "hair": "short",
+    "hair_c": "#3A2A20",
+    "iris": "#4A6A8A",
+    "top": "tee",
+    "top_c": "#8A93A6",
+    "top2": "#F2F2F2",
+    "pants_c": "#2E3446",
+    "shoe_c": "#F2F2F2"
+   },
+   "voice": {
+    "edge": "de-DE-KillianNeural",
+    "piper_model": "models/voices/de-thorsten-low.onnx",
+    "pitch": 0.5,
+    "tempo": 1.04,
+    "elevenlabs": "VJ6RlQD1le620taxztQk"
+   }
+  },
+  "justin": {
+   "name": "Justin",
+   "color": "#7CD957",
+   "figure": {
+    "skin": "#E8B48E",
+    "hair": "messy",
+    "hair_c": "#6B4A2A",
+    "iris": "#4A3A2A",
+    "top": "robe",
+    "top_c": "#F2A0B8",
+    "top2": "#FFFFFF",
+    "pants_c": "#3A6AA8",
+    "shoe_c": "#FFFFFF",
+    "tag": "JUSTIN",
+    "back_text": "DEINS"
+   },
+   "voice": {
+    "edge": "de-DE-FlorianMultilingualNeural",
+    "pitch": -0.2,
+    "tempo": 0.95
+   }
+  }
+ },
+ "shots": [
+  {
+   "set": "flat",
+   "set_args": {
+    "kind": "morning"
+   },
+   "camera": "push",
+   "note": "7:02 Uhr. Justin liegt in DEINEM Bademantel auf DEINEM Sofa, Füße auf dem Tisch, isst DEINE Cornflakes aus dem Topf.",
+   "cast": [
+    {
+     "id": "justin",
+     "x": 0.6,
+     "y": 2300,
+     "scale": 2.0,
+     "expr": "happy",
+     "pose": {
+      "l": "head",
+      "r": "head"
+     }
+    },
+    {
+     "id": "ich",
+     "x": 0.14,
+     "y": 2620,
+     "scale": 2.3,
+     "back": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Justin! Montag, sieben Uhr – in MEINEM Bademantel?!",
+     "emotion": "angry",
+     "keywords": [
+      "MEINEM",
+      "Bademantel?!"
+     ]
+    },
+    {
+     "who": "justin",
+     "text": "Ich hab Zeit.",
+     "emotion": "smug",
+     "punch": true,
+     "keywords": [
+      "Zeit."
+     ]
+    },
+    {
+     "who": "ich",
+     "text": "Du wohnst seit vier Monaten auf meinem Sofa!",
+     "emotion": "angry",
+     "keywords": [
+      "vier",
+      "Monaten"
+     ]
+    },
+    {
+     "who": "justin",
+     "text": "Steht auch so im Antrag.",
+     "emotion": "proud",
+     "keywords": [
+      "Antrag."
+     ],
+     "note": "Formular: 'Wohnsituation: Sofa (Kumpel)' – angekreuzt, gestempelt"
+    }
+   ],
+   "sticker": "Markier deinen Justin 👇"
+  },
+  {
+   "set": "flat",
+   "set_args": {
+    "kind": "night"
+   },
+   "camera": "crash",
+   "note": "21:48 Uhr. Ein Brief vom Amt liegt auf dem Tisch – Poststempel 2019.",
+   "cast": [
+    {
+     "id": "justin",
+     "x": 0.6,
+     "y": 2300,
+     "scale": 2.0,
+     "expr": "happy"
+    },
+    {
+     "id": "ich",
+     "x": 0.14,
+     "y": 2620,
+     "scale": 2.3,
+     "back": true
+    }
+   ],
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Da ist ein Brief vom Amt!",
+     "emotion": "shocked",
+     "keywords": [
+      "Amt!"
+     ]
+    },
+    {
+     "who": "justin",
+     "text": "Die haben auch Zeit.",
+     "emotion": "smug",
+     "punch": true,
+     "keywords": [
+      "Zeit."
+     ]
+    },
+    {
+     "who": "ich",
+     "text": "Wann suchst du endlich Arbeit?!",
+     "emotion": "sad",
+     "keywords": [
+      "Arbeit?!"
+     ]
+    },
+    {
+     "who": "justin",
+     "text": "Termin ist in acht Wochen.",
+     "emotion": "happy",
+     "keywords": [
+      "acht",
+      "Wochen."
+     ]
+    }
+   ]
+  },
+  {
+   "set": "flat",
+   "set_args": {
+    "kind": "morning"
+   },
+   "camera": "crash",
+   "note": "Stempel '20 JAHRE SPÄTER': Du grau mit Kaffee. Justin unverändert, an der Wand eine gerahmte Wartenummer 'Nr. 4711 – seit 20 Jahren'.",
+   "cast": [
+    {
+     "id": "justin",
+     "x": 0.6,
+     "y": 2300,
+     "scale": 2.0,
+     "expr": "happy",
+     "pose": {
+      "l": "head",
+      "r": "head"
+     }
+    },
+    {
+     "id": "ich",
+     "x": 0.14,
+     "y": 2620,
+     "scale": 2.3,
+     "back": true
+    }
+   ],
+   "lines": [],
+   "hold": 1.0,
+   "stamp": "20 JAHRE SPÄTER"
+  },
+  {
+   "set": "street",
+   "set_args": {
+    "kind": "rain"
+   },
+   "camera": "push",
+   "note": "Friedhof, Regen. Grabstein: 'HIER RUHST DU. HATTEST NIE ZEIT.' Justin liegt AUF dem Grab im Bademantel 'DEINS', Arme hinter dem Kopf, Füße hoch, Schnittchen auf dem Bauch.",
+   "cast": [
+    {
+     "id": "justin",
+     "x": 0.55,
+     "y": 2400,
+     "scale": 2.2,
+     "expr": "sad",
+     "pose": {
+      "l": "head",
+      "r": "head"
+     }
+    }
+   ],
+   "lines": [
+    {
+     "who": "justin",
+     "text": "Du hattest nie Zeit.",
+     "emotion": "sad",
+     "punch": true,
+     "keywords": [
+      "nie",
+      "Zeit."
+     ]
+    },
+    {
+     "who": "justin",
+     "text": "Das Amt kondoliert übrigens. Per Post. Kommt 2049.",
+     "emotion": "sly",
+     "keywords": [
+      "2049."
+     ]
+    }
+   ]
+  }
+ ],
+ "poll": {
+  "question": "WER LEBT RICHTIG?",
+  "a": "JUSTIN",
+  "b": "DU",
+  "or": "ODER",
+  "cta": "Teil 2: Justin muss arbeiten.",
+  "say": "Justin oder du? Schreib's in die Kommentare. Folg mir – ich hab Zeit.",
+  "emotion": "sly",
+  "voice": "justin",
+  "loop_to_shot": 0
+ },
+ "comment_prompt": "Markier deinen Justin 👇",
+ "_notiz": "DEMO-Variante mit Amt-Witzen (Witz zielt auf die Bürokratie, nicht auf Leistungsbezieher). Nicht produziert."
+}
