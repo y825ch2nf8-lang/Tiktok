@@ -19,6 +19,11 @@ from . import cartoon as C
 W, H = C.W, C.H
 
 
+# TikTok-Sicherheitszone: rechts liegen ab ~85 % Breite Profilbild/Herz/Teilen → Text in x 100…920
+SAFE_W = 820
+SAFE_CX = 510
+
+
 def ease(x: float) -> float:
     x = min(1.0, max(0.0, x))
     return 1 - (1 - x) ** 3
@@ -159,9 +164,9 @@ class StoryRenderer:
         # Großbuchstaben sind breiter und das aktive Wort wächst um 12 % → sonst kleben Wörter aneinander
         gap = int(size * (0.36 if self.p.get("caption_upper") else 0.22))
         total = sum(im.width for im in ims) - 16 * (len(ims) - 1) + gap * (len(ims) - 1)
-        fit = min(1.0, (W - 80) / max(1, total))
+        fit = min(1.0, SAFE_W / max(1, total))
         cy = int(H * cy_rel)
-        x = W / 2 - total * fit / 2
+        x = SAFE_CX - total * fit / 2
         pop = 0.82 + 0.18 * back((t - ch["start"]) / 0.12)
         for im, k in zip(ims, scales):
             f = fit * k * (pop if pop < 1 else 1)
@@ -396,10 +401,10 @@ class StoryRenderer:
                     k = 0.82 + 0.18 * back((t - ch["start"]) / 0.12)
                     if k != 1:
                         im = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.BILINEAR)
-                    if im.width > W - 80:
-                        f = (W - 80) / im.width
+                    if im.width > SAFE_W:
+                        f = SAFE_W / im.width
                         im = im.resize((int(im.width * f), int(im.height * f)), Image.BILINEAR)
-                    frame.alpha_composite(im, (int(W / 2 - im.width / 2), int(H * cy_rel - im.height / 2)))
+                    frame.alpha_composite(im, (int(SAFE_CX - im.width / 2), int(H * cy_rel - im.height / 2)))
                     return
 
     def tracker(self, frame: Image.Image, t: float):
@@ -485,7 +490,7 @@ class StoryRenderer:
             u = back((lt - 0.35 - i * 0.25) / 0.35)
             if lt < 0.35 + i * 0.25:
                 continue
-            bw, bh = 940, 170
+            bw, bh = SAFE_W, 170
             btn = Image.new("RGBA", (bw + 20, bh + 30), (0, 0, 0, 0))
             d = ImageDraw.Draw(btn)
             d.rounded_rectangle([6, 18, bw + 6, bh + 18], 44, fill=(10, 10, 14, 120))
@@ -498,7 +503,7 @@ class StoryRenderer:
                 f = font("black", f.size - 4)
             d.text((175 + (bw - 175) / 2, 85), txt, font=f, fill=(255, 255, 255), anchor="mm",
                    stroke_width=3, stroke_fill=(16, 14, 20))
-            x = int(W / 2 - bw / 2 + (1 - u) * (W if i else -W))
+            x = int(SAFE_CX - bw / 2 + (1 - u) * (W if i else -W))
             frame.alpha_composite(btn, (x, int(H * y - bh / 2)))
         if lt > 0.75:
             o = self.text_img(po.get("or", "ODER"), 76, (255, 212, 59, 255), 9)

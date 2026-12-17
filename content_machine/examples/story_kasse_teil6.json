@@ -130,11 +130,7 @@
    ],
    "screen": [
     {
-     "at": 0,
-     "text": "ZU JANA\nGEHALTEN"
-    },
-    {
-     "at": 0.4,
+     "at": 0.0,
      "text": "−1.000.000 €",
      "flash": true
     }
@@ -164,7 +160,11 @@
      "emotion": "happy",
      "take": "assets/voice_takes/story_kasse6/l02_jana.mp3"
     }
-   ]
+   ],
+   "set_args": {
+    "sign": "right",
+    "display_x": -120
+   }
   },
   {
    "set": "aisle",
@@ -228,7 +228,11 @@
      "emotion": "sad",
      "take": "assets/voice_takes/story_kasse6/l05_jana.mp3"
     }
-   ]
+   ],
+   "set_args": {
+    "sign": "right",
+    "display_x": -120
+   }
   },
   {
    "set": "aisle",
@@ -270,7 +274,9 @@
       "GEWINN …",
       "… ODER −1 MIO"
      ]
-    }
+    },
+    "dx": -170,
+    "dy": 90
    },
    "cast": [
     {
@@ -286,7 +292,8 @@
      "take": "assets/voice_takes/story_kasse6/l07_gerda.mp3",
      "gain": 1.5
     }
-   ]
+   ],
+   "caption_y": 0.55
   },
   {
    "set": "checkout",
@@ -311,7 +318,11 @@
      "take": "assets/voice_takes/story_kasse6/l09_ich.mp3",
      "pause": 0.3
     }
-   ]
+   ],
+   "set_args": {
+    "sign": "right",
+    "display_x": -120
+   }
   }
  ],
  "poll": {

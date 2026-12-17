@@ -287,6 +287,17 @@ def chunks(words, max_words=3, max_chars=18) -> List[Dict]:
             cur = []
     if cur:
         out.append(cur)
+    # Mindeststandzeit ~20 Frames: zu kurze Häppchen (ohne Satzende) mit dem nächsten zusammenlegen
+    i = 0
+    while i + 1 < len(out):
+        c, n = out[i], out[i + 1]
+        short = n[0][1] - c[0][1] < 0.67
+        joined = " ".join(x[0] for x in c + n)
+        if short and not re.search(r"[.!?…]$", c[-1][0]) and len(joined) <= 22 and len(c) + len(n) <= 4:
+            out[i] = c + n
+            del out[i + 1]
+            continue
+        i += 1
     res = []
     for i, c in enumerate(out):
         end = out[i + 1][0][1] if i + 1 < len(out) else c[-1][2] + 0.25

@@ -491,7 +491,8 @@ def aisle(seed: int = 3, sign: str = "LAGER", store: str = "KAUFHALLE") -> Tuple
     return p.done(), Image.new("RGBA", (SW, SH), (0, 0, 0, 0)), meta
 
 
-def checkout(store: str = "KAUFHALLE", seed: int = 5) -> Tuple[Image.Image, Image.Image, Dict]:
+def checkout(store: str = "KAUFHALLE", seed: int = 5, sign: str = "center",
+             display_x: int = 0) -> Tuple[Image.Image, Image.Image, Dict]:
     """Blick über das Kassenband auf die Kassiererin. Display rechts (Inhalt kommt als Overlay)."""
     rnd = random.Random(seed)
     p = Pen(SW, SH, (232, 228, 216, 255))
@@ -500,8 +501,12 @@ def checkout(store: str = "KAUFHALLE", seed: int = 5) -> Tuple[Image.Image, Imag
     for x in (120, 520, 920):
         p.rrect((x, 120, x + 200, 170), 8, (255, 255, 252), ol=4)
     # Firmenschild
-    p.rrect((260, 260, 950, 390), 18, (40, 150, 90))
-    p.text((605, 325), store, 72, (255, 255, 255))
+    if sign == "right":                                 # Platz oben links für den Bon-Tracker
+        p.rrect((540, 260, 1060, 390), 18, (40, 150, 90))
+        p.text((800, 325), store, 66, (255, 255, 255))
+    else:
+        p.rrect((260, 260, 950, 390), 18, (40, 150, 90))
+        p.text((605, 325), store, 72, (255, 255, 255))
     # Hintergrundregal frontal
     p.rrect((-20, 560, SW + 20, 1330), 6, (70, 74, 84))
     for row in range(5):
@@ -527,9 +532,10 @@ def checkout(store: str = "KAUFHALLE", seed: int = 5) -> Tuple[Image.Image, Imag
     fg.rrect((800, 1450, 1000, 1560), 10, (60, 70, 80))
     fg.rrect((815, 1462, 985, 1545), 6, (120, 200, 220), ol=3)
     # Display-Säule
-    fg.rrect((1040, 1000, 1080, 1420), 8, (80, 84, 94))
-    fg.rrect((860, 700, 1190, 1000), 24, (60, 64, 74))
-    meta = {"screen": (885, 725, 1165, 975), "cast_default": {"x": 0.47, "y": 1900, "scale": 0.72}}
+    dx = int(display_x)                                 # negativ = Display weiter ins Bild (Text nicht angeschnitten)
+    fg.rrect((1040 + dx, 1000, 1080 + dx, 1420), 8, (80, 84, 94))
+    fg.rrect((860 + dx, 700, 1190 + dx, 1000), 24, (60, 64, 74))
+    meta = {"screen": (885 + dx, 725, 1165 + dx, 975), "cast_default": {"x": 0.47, "y": 1900, "scale": 0.72}}
     return p.done(), fg.done(), meta
 
 
@@ -822,6 +828,8 @@ def draw_screen(size: Tuple[int, int], text: str, flash: bool = False, on: bool 
     n = len(lines)
     for i, s in enumerate(lines):
         size = min(h / (n + 0.6) * 0.8, w / max(4, len(s)) * 1.6)
+        while size > 12 and font("black", int(size)).getlength(s) > w * 0.88:   # nie über den Rand
+            size *= 0.94
         p.text((w / 2, h * (i + 0.5 + 0.3) / (n + 0.6)), s, size, fg)
     im = p.done()
     glow = im.filter(ImageFilter.GaussianBlur(6))
