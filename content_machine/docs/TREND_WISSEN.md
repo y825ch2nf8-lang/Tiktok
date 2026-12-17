@@ -4,7 +4,7 @@ _Automatisch erzeugt aus `data/trends/wissen.json` mit `python tools/trend_wisse
 
 **Pflicht für jeden Agenten:** Vor Ideen, Skripten, Schnitt, Captions oder Posting diese Datei lesen. Was du lernst (neue Zahlen, ein Vorbild-Video, ein Flop), mit `trend_wissen.py add` eintragen. Hält eine Erkenntnis nicht mehr, `widerlegen`. Jede Zeile braucht einen Beleg. Nichts erfinden.
 
-Stand: 2026-12-17 · 18 aktive Erkenntnisse · 0 im Archiv
+Stand: 2026-12-17 · 19 aktive Erkenntnisse · 0 im Archiv
 
 ## Formate, die gerade laufen
 
@@ -67,6 +67,9 @@ Stand: 2026-12-17 · 18 aktive Erkenntnisse · 0 im Archiv
   - gültig bis 2027-01-16 · gilt für: pov_storys
 - **T018** [mittel] Ende als Dilemma in zwei Wörtern mit Stabreim ('SCHREIEN ODER SCHWEIGEN?'); Caption mit gezieltem Teilen-Aufruf ('Schick das jemandem, der immer die Tür aufmacht') und 'Teil 2 kommt – folg mir'. Shares (2.562) deutlich höher als Kommentare (344).
   - Beleg (2026-12-17, vom Nutzer geschicktes Video/Konto, selbst angesehen): @eine.etage.tiefer4 'Gegenüber · Teil 1' (13.11.2026): 1,5 Mio. Aufrufe, 39,7K Likes, 344 Kommentare, 2.562 Shares, 80 s; am 17.12.2026 vom Nutzer geschickt, Bild für Bild angesehen
+  - gültig bis 2027-01-16 · gilt für: pov_storys
+- **T019** [schwach] Kommentar-Mehrheit kippt nach mehreren gleichen Wahlen: Nach 4 Folgen 'Geld nehmen' wählte die Mehrheit bei Kasse T5 erstmals Loyalität ('ZU JANA HALTEN'), als das Geld-Angebot als Betrug (Spielgeld) entlarvt war. Ein Folgeteil darf den Running Gag brechen – Bruch im Hook sichtbar machen.
+  - Beleg (2026-12-17, eigene Kennzahlen (TikTok-Analyse des Nutzers)): Kasse T5, Umfrage JANA ÜBERREDEN / ZU JANA HALTEN: Mehrheit ZU JANA HALTEN (laut Nutzer, 17.12.2026); T1–T4 jeweils Geld-Option gewählt (Notizen in examples/story_kasse_teil2–5.json)
   - gültig bis 2027-01-16 · gilt für: pov_storys
 
 ## Posting & Verteilung

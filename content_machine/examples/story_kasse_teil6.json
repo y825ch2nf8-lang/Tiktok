@@ -102,11 +102,11 @@
    }
   }
  },
- "title": "POV: Du hältst zu Jana – jetzt gehört dir eine Million",
+ "title": "POV: Du hältst zu Jana – und schuldest Brandt 1 Million",
  "title_variants": [
-  "POV: Du hältst zu Jana – jetzt gehört dir eine Million",
-  "POV: Zum ersten Mal nimmst du NICHT das Geld",
-  "POV: Hälfte-Hälfte heißt auch Hälfte der Schulden"
+  "POV: Du hältst zu Jana – und schuldest Brandt 1 Million",
+  "POV: Zum 1. Mal NICHT das Geld – jetzt hast du 1 Mio. Schulden",
+  "POV: Du bist treu – und Brandt hat eine Uhr gestellt"
  ],
  "part": 6,
  "hashtags": [
@@ -116,7 +116,7 @@
   "#teil6",
   "#waswürdestdutun"
  ],
- "comment_prompt": "Omas letzter Bon oder Brandts Euro – was nimmst du?",
+ "comment_prompt": "Bon oder Brandt? Ein Wort reicht.",
  "title_y": 0.36,
  "shots": [
   {
@@ -125,124 +125,86 @@
    "cast": [
     {
      "id": "jana",
-     "expr": "shocked"
+     "expr": "happy"
     }
    ],
    "screen": [
     {
      "at": 0,
-     "text": "3,80 €"
-    }
-   ],
-   "lines": [
-    {
-     "who": "ich",
-     "text": "Kein Deal, Brandt. Ich halt zu Jana!",
-     "emotion": "excited",
-     "take": "assets/voice_takes/story_kasse6/l01_ich.mp3",
-     "punch": true
+     "text": "ZU JANA\nGEHALTEN"
     },
     {
-     "who": "jana",
-     "text": "Du nimmst NICHT das Geld?! Zum ersten Mal?!",
-     "emotion": "happy",
-     "take": "assets/voice_takes/story_kasse6/l02_jana.mp3",
-     "expr": {
-      "jana": "happy"
-     }
-    }
-   ],
-   "sfx": [
-    {
-     "id": "whoosh/soft",
-     "at": 0.0,
-     "gain": 0.6
-    }
-   ]
-  },
-  {
-   "set": "aisle",
-   "camera": "push",
-   "cast": [
-    {
-     "id": "brandt",
-     "X": 0.12,
-     "z": 0.72,
-     "expr": "angry"
-    }
-   ],
-   "lines": [
-    {
-     "who": "brandt",
-     "text": "Fein. Dann geht ihr eben zusammen unter.",
-     "emotion": "angry",
-     "take": "assets/voice_takes/story_kasse6/l03_brandt.mp3"
-    }
-   ]
-  },
-  {
-   "set": "aisle",
-   "camera": "push",
-   "cast": [
-    {
-     "id": "gerda",
-     "expr": "sly"
-    }
-   ],
-   "lines": [
-    {
-     "who": "gerda",
-     "text": "Hälfte-Hälfte, Kindchen. Dir gehört jetzt die halbe Kaufhalle.",
-     "emotion": "sly",
-     "take": "assets/voice_takes/story_kasse6/l04_gerda.mp3"
-    },
-    {
-     "who": "ich",
-     "text": "Die Hälfte vom Laden?!",
-     "emotion": "excited",
-     "take": "assets/voice_takes/story_kasse6/l05_ich.mp3"
-    },
-    {
-     "who": "gerda",
-     "text": "Und die Hälfte der Schulden. Eine Million.",
-     "emotion": "sly",
-     "take": "assets/voice_takes/story_kasse6/l06_gerda.mp3",
-     "punch": true
-    }
-   ]
-  },
-  {
-   "set": "display",
-   "camera": "crash",
-   "screen": [
-    {
-     "at": 0,
-     "text": "1/2 KAUFHALLE"
-    },
-    {
-     "at": 0.3,
+     "at": 0.4,
      "text": "−1.000.000 €",
      "flash": true
-    }
-   ],
-   "lines": [
-    {
-     "who": "ich",
-     "text": "EINE MILLION?!",
-     "emotion": "shocked",
-     "take": "assets/voice_takes/story_kasse6/l07_ich.mp3",
-     "punch": true
     }
    ],
    "sfx": [
     {
      "id": "sting/reveal",
-     "at": 0.3,
+     "at": 0.4,
      "gain": 0.85,
      "shake": true
     }
    ],
-   "hold": 0.4
+   "lines": [
+    {
+     "who": "ich",
+     "text": "Ich halt zu Jana. Hälfte-Hälfte!",
+     "emotion": "excited",
+     "take": "assets/voice_takes/story_kasse6/l01_ich.mp3",
+     "bid": {
+      "amount": "−1.000.000 €",
+      "add": "1/2 KAUFHALLE"
+     }
+    },
+    {
+     "who": "jana",
+     "text": "Zum ersten Mal NICHT das Geld?!",
+     "emotion": "happy",
+     "take": "assets/voice_takes/story_kasse6/l02_jana.mp3"
+    }
+   ]
+  },
+  {
+   "set": "aisle",
+   "camera": "crash",
+   "cast": [
+    {
+     "id": "brandt",
+     "X": 0.12,
+     "z": 0.72,
+     "expr": "sly"
+    }
+   ],
+   "lines": [
+    {
+     "who": "brandt",
+     "text": "Tick tack, Junge. Die Million schuldet ihr MIR.",
+     "emotion": "sly",
+     "take": "assets/voice_takes/story_kasse6/l03_brandt.mp3",
+     "punch": true,
+     "bid": {
+      "amount": "−1.000.000 €",
+      "add": "GLÄUBIGER: BRANDT"
+     }
+    },
+    {
+     "who": "ich",
+     "text": "DIR?!",
+     "emotion": "shocked",
+     "take": "assets/voice_takes/story_kasse6/l04_ich.mp3",
+     "punch": true
+    }
+   ],
+   "sfx": [
+    {
+     "id": "heartbeat/pulse",
+     "line": 0,
+     "at": 0.0,
+     "gain": 0.4
+    }
+   ]
   },
   {
    "set": "checkout",
@@ -256,23 +218,15 @@
    "screen": [
     {
      "at": 0,
-     "text": "PFÄNDUNG\n08:00 UHR"
+     "text": "PFÄNDUNG"
     }
    ],
    "lines": [
     {
      "who": "jana",
-     "text": "Und morgen um acht kommt der Gerichtsvollzieher.",
+     "text": "In fünfzehn Minuten lässt er pfänden. Auch meine Pfandbons.",
      "emotion": "sad",
-     "take": "assets/voice_takes/story_kasse6/l08_jana.mp3"
-    }
-   ],
-   "sfx": [
-    {
-     "id": "heartbeat/pulse",
-     "line": 0,
-     "at": 0.0,
-     "gain": 0.4
+     "take": "assets/voice_takes/story_kasse6/l05_jana.mp3"
     }
    ]
   },
@@ -290,15 +244,15 @@
      "id": "brandt",
      "X": 0.12,
      "z": 0.72,
-     "expr": "sly"
+     "expr": "happy"
     }
    ],
    "lines": [
     {
      "who": "brandt",
-     "text": "Verkauft mir alles. Für einen Euro. Die Schulden nehm ich mit.",
-     "emotion": "whisper",
-     "take": "assets/voice_takes/story_kasse6/l09_brandt.mp3"
+     "text": "Oder verkauft mir alles. Ein Euro. Bar auf die Hand.",
+     "emotion": "sly",
+     "take": "assets/voice_takes/story_kasse6/l06_brandt.mp3"
     }
    ]
   },
@@ -313,8 +267,8 @@
       "Kasse 1",
       "1987",
       "",
-      "GEWINN",
-      "???"
+      "GEWINN …",
+      "… ODER −1 MIO"
      ]
     }
    },
@@ -327,15 +281,34 @@
    "lines": [
     {
      "who": "gerda",
-     "text": "Oder du löst meinen allerletzten Bon ein. Was draufsteht? Verrat ich nicht.",
+     "text": "Oder mein allerletzter Bon, Kindchen. Rettung – oder die nächste Million.",
      "emotion": "whisper",
-     "take": "assets/voice_takes/story_kasse6/l10_gerda.mp3"
+     "take": "assets/voice_takes/story_kasse6/l07_gerda.mp3"
+    }
+   ]
+  },
+  {
+   "set": "checkout",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "jana",
+     "expr": "sad"
+    }
+   ],
+   "lines": [
+    {
+     "who": "jana",
+     "text": "Nimm den Euro. Wegen mir sollst du nicht pleite sein.",
+     "emotion": "sad",
+     "take": "assets/voice_takes/story_kasse6/l08_jana.mp3"
     },
     {
      "who": "ich",
-     "text": "Ein Euro … oder Omas letzter Bon?",
+     "text": "Brandts Euro … oder Omas Bon?",
      "emotion": "nervous",
-     "take": "assets/voice_takes/story_kasse6/l11_ich.mp3"
+     "take": "assets/voice_takes/story_kasse6/l09_ich.mp3",
+     "pause": 0.3
     }
    ]
   }
@@ -345,10 +318,20 @@
   "a": "OMAS LETZTER BON",
   "b": "BRANDTS 1 EURO",
   "or": "ODER",
-  "cta": "Teil 7 entscheidet ihr",
-  "say": "Omas letzter Bon oder Brandts Euro? Schreib's in die Kommentare!",
+  "cta": "Teil 7 entscheidet ihr – folg mir",
+  "say": "Bon oder Brandt? Schreib's in die Kommentare!",
   "emotion": "excited",
-  "take": "assets/voice_takes/story_kasse6/l12_poll_ich.mp3"
+  "take": "assets/voice_takes/story_kasse6/l10_poll_ich.mp3"
  },
- "_notiz": "Teil 6 nach Kommentar-Mehrheit 'ZU JANA HALTEN' zu Teil 5 (laut Nutzer 17.12.2026). Bricht den Running Gag: zum ersten Mal nicht das Geld. Hook nennt das Ergebnis zuerst, Pfändung 08:00 als tickende Uhr, Stabreim-Frage 'BON ODER BRANDT?' (Trend T015–T018)."
+ "_notiz": "Teil 6 nach Kommentar-Mehrheit 'ZU JANA HALTEN' zu Teil 5 (laut Nutzer 17.12.2026). Bricht den Running Gag: zum ersten Mal nicht das Geld. Hook nennt das Ergebnis zuerst, Pfändung 08:00 als tickende Uhr, Stabreim-Frage 'BON ODER BRANDT?' (Trend T015–T018). Nach Prüfung durch story-virality-analyst (66/100) umgeschrieben: Schulden ab Bild 0, Brandt als Gläubiger vor Sekunde 8, Countdown-Tracker 'PFÄNDUNG IN', Jana wünscht sich den Euro (50/50).",
+ "caption_share": "Schick das jemandem, der immer zu seinen Leuten hält.",
+ "tracker": {
+  "x": 40,
+  "y": 200,
+  "w": 360,
+  "clock_start": 900,
+  "clock_rate": 4,
+  "label": "PFÄNDUNG IN",
+  "head": "DEINE HÄLFTE"
+ }
 }

@@ -334,6 +334,25 @@
           "text": "@eine.etage.tiefer4 'Gegenüber · Teil 1' (13.11.2026): 1,5 Mio. Aufrufe, 39,7K Likes, 344 Kommentare, 2.562 Shares, 80 s; am 17.12.2026 vom Nutzer geschickt, Bild für Bild angesehen"
         }
       ]
+    },
+    {
+      "id": "T019",
+      "datum": "2026-12-17",
+      "art": "serie",
+      "erkenntnis": "Kommentar-Mehrheit kippt nach mehreren gleichen Wahlen: Nach 4 Folgen 'Geld nehmen' wählte die Mehrheit bei Kasse T5 erstmals Loyalität ('ZU JANA HALTEN'), als das Geld-Angebot als Betrug (Spielgeld) entlarvt war. Ein Folgeteil darf den Running Gag brechen – Bruch im Hook sichtbar machen.",
+      "staerke": "schwach",
+      "konto": null,
+      "gilt_fuer": [
+        "pov_storys"
+      ],
+      "gueltig_bis": "2027-01-16",
+      "belege": [
+        {
+          "datum": "2026-12-17",
+          "quelle": "eigene_daten",
+          "text": "Kasse T5, Umfrage JANA ÜBERREDEN / ZU JANA HALTEN: Mehrheit ZU JANA HALTEN (laut Nutzer, 17.12.2026); T1–T4 jeweils Geld-Option gewählt (Notizen in examples/story_kasse_teil2–5.json)"
+        }
+      ]
     }
   ],
   "archiv": []
