@@ -405,8 +405,11 @@ class StoryRenderer:
     def tracker(self, frame: Image.Image, t: float):
         """Gebots-Tracker (Kassenbon) oben links: Stand je Zeitpunkt, Pop beim neuen Gebot, Countdown läuft."""
         tr = self.p.get("tracker")
-        if not tr or not self._illus or not tr.get("steps"):
+        if not tr or not tr.get("steps"):
             return
+        drawer = self._illus if (self._illus and hasattr(self._illus, "tracker")) else None
+        if drawer is None:                                  # Standard-Comicstil: Tracker trotzdem zeichnen
+            from . import illus as drawer
         steps = [s_ for s_ in tr["steps"] if s_["at"] <= t]
         if not steps:
             return
@@ -422,7 +425,7 @@ class StoryRenderer:
         if key not in self._screens:
             if len([k for k in self._screens if k and k[0] == "tracker"]) > 40:
                 self._screens = {k: v for k, v in self._screens.items() if not (k and k[0] == "tracker")}
-            self._screens[key] = self._illus.tracker(cur["amount"], items, clock, int(tr.get("w", 360)),
+            self._screens[key] = drawer.tracker(cur["amount"], items, clock, int(tr.get("w", 360)),
                                                      tr.get("label", "LADENSCHLUSS IN"), tr.get("head", "HÖCHSTGEBOT"))
         im = self._screens[key]
         age = t - cur["at"]
