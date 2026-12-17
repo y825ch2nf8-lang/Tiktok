@@ -1,0 +1,351 @@
+{
+ "dur": 31.2,
+ "ev": {
+  "bell": 0.0,
+  "countdown0": 2.0,
+  "lightOff": 10.25,
+  "sticker": [
+   5.6,
+   7.55
+  ],
+  "behDoor": [
+   7.25,
+   7.9
+  ],
+  "keys1": 7.4,
+  "tap": 11.05,
+  "thermal": [
+   11.25,
+   17.0
+  ],
+  "crouch": [
+   14.7,
+   15.35
+  ],
+  "slot": 15.4,
+  "tiltDown": [
+   17.0,
+   17.6
+  ],
+  "torch": 17.05,
+  "pickup": [
+   17.7,
+   18.35
+  ],
+  "tiltUp": [
+   20.55,
+   21.1
+  ],
+  "lightOn": 20.85,
+  "behOpen": [
+   20.9,
+   21.6
+  ],
+  "keys2": 23.0,
+  "poll": 26.6,
+  "clockJump": 30.6,
+  "end": 31.2
+ },
+ "lines": [
+  {
+   "id": "a",
+   "file": "l01_bote_fuer",
+   "t": 0.55,
+   "who": "bote",
+   "cap": "Ist für dich.",
+   "fx": "door",
+   "d": 1.306,
+   "words": [
+    [
+     "Ist",
+     0.16,
+     0.4
+    ],
+    [
+     "für",
+     0.48,
+     0.56
+    ],
+    [
+     "dich.",
+     0.64,
+     1.28
+    ]
+   ]
+  },
+  {
+   "id": "b",
+   "file": "l02_du_nix",
+   "t": 2.25,
+   "who": "du",
+   "cap": "Ich hab nix bestellt.",
+   "fx": "close",
+   "d": 1.802,
+   "words": [
+    [
+     "Ich",
+     0.16,
+     0.32
+    ],
+    [
+     "hab",
+     0.4,
+     0.48
+    ],
+    [
+     "nix",
+     0.56,
+     0.8
+    ],
+    [
+     "bestellt.",
+     0.92,
+     1.76
+    ]
+   ]
+  },
+  {
+   "id": "c",
+   "file": "l01_bote_fuer",
+   "t": 4.15,
+   "who": "bote",
+   "cap": "Ist für dich.",
+   "fx": "door",
+   "d": 1.306,
+   "words": [
+    [
+     "Ist",
+     0.16,
+     0.4
+    ],
+    [
+     "für",
+     0.48,
+     0.56
+    ],
+    [
+     "dich.",
+     0.64,
+     1.28
+    ]
+   ]
+  },
+  {
+   "id": "d",
+   "file": "l04_beh_machnicht",
+   "t": 7.95,
+   "who": "beh",
+   "cap": "Mach nicht auf, Schätzchen.",
+   "fx": "hall",
+   "d": 1.959,
+   "words": [
+    [
+     "Mach",
+     0.08,
+     0.32
+    ],
+    [
+     "nicht",
+     0.4,
+     0.64
+    ],
+    [
+     "auf,",
+     0.72,
+     1
+    ],
+    [
+     "Schätzchen.",
+     1.04,
+     1.92
+    ]
+   ]
+  },
+  {
+   "id": "e",
+   "file": "l05_beh_mna",
+   "t": 11.55,
+   "who": "beh",
+   "cap": "Mach. Nicht. Auf.",
+   "fx": "hall",
+   "d": 3.004,
+   "words": [
+    [
+     "Mach.",
+     0.32,
+     0.96
+    ],
+    [
+     "Nicht.",
+     1.2,
+     1.92
+    ],
+    [
+     "Auf.",
+     2.16,
+     2.96
+    ]
+   ]
+  },
+  {
+   "id": "f",
+   "file": "l06_du_vondir",
+   "t": 15.65,
+   "who": "echo",
+   "cap": "Ist von dir.",
+   "fx": "hollow",
+   "d": 1.489,
+   "words": [
+    [
+     "Ist",
+     0.16,
+     0.4
+    ],
+    [
+     "von",
+     0.52,
+     0.64
+    ],
+    [
+     "dir.",
+     0.72,
+     1.44
+    ]
+   ]
+  },
+  {
+   "id": "g",
+   "file": "l07_du_schrift",
+   "t": 18.45,
+   "who": "du",
+   "cap": "Das ist meine Schrift.",
+   "fx": "close",
+   "d": 2.038,
+   "words": [
+    [
+     "Das",
+     0.16,
+     0.32
+    ],
+    [
+     "ist",
+     0.44,
+     0.56
+    ],
+    [
+     "meine",
+     0.72,
+     1.12
+    ],
+    [
+     "Schrift.",
+     1.2,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "h",
+   "file": "l08_beh_jetzt",
+   "t": 21.15,
+   "who": "beh",
+   "cap": "Jetzt mach auf, Schätzchen.",
+   "fx": "hall",
+   "d": 2.116,
+   "words": [
+    [
+     "Jetzt",
+     0.081,
+     0.321
+    ],
+    [
+     "mach",
+     0.401,
+     0.561
+    ],
+    [
+     "auf,",
+     0.721,
+     1.001
+    ],
+    [
+     "Schätzchen.",
+     1.041,
+     2.081
+    ]
+   ]
+  },
+  {
+   "id": "i",
+   "file": "l09_beh_b",
+   "t": 23.45,
+   "who": "beh",
+   "cap": "Seit wann machst du dein B so?",
+   "fx": "hall",
+   "d": 2.508,
+   "words": [
+    [
+     "Seit",
+     0.313,
+     0.48
+    ],
+    [
+     "wann",
+     0.56,
+     0.8
+    ],
+    [
+     "machst",
+     0.88,
+     1.04
+    ],
+    [
+     "du",
+     1.08,
+     1.12
+    ],
+    [
+     "dein",
+     1.2,
+     1.52
+    ],
+    [
+     "B",
+     1.68,
+     1.84
+    ],
+    [
+     "so?",
+     1.92,
+     2.56
+    ]
+   ]
+  },
+  {
+   "id": "j",
+   "file": "l10_beh_poll",
+   "t": 26.05,
+   "who": "beh",
+   "cap": "Bleiben … oder Behrens?",
+   "fx": "hall",
+   "d": 3.788,
+   "words": [
+    [
+     "Bleiben",
+     0.24,
+     0.88
+    ],
+    [
+     "oder",
+     1.44,
+     1.84
+    ],
+    [
+     "Behrens?",
+     2.08,
+     3.04
+    ]
+   ]
+  }
+ ]
+}

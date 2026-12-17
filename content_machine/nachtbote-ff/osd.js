@@ -78,6 +78,13 @@ export function drawOSD(cv, o) {
     cr(); x.strokeStyle = '#f4f4ee'; x.lineWidth = 2; cr();
     text(x, val, cx - width(val, 4) / 2, cy + r + 10, 4, o.crossCol || '#f4f4ee');
   }
+  // Taste in der Kamera-App (Modus-Wechsel), wird beim Tippen gelb umrandet
+  if (o.btn) {
+    const bw = width(o.btn.label, 2) + 28, bx = 34, by = Math.round(H * .56);
+    x.fillStyle = 'rgba(0,0,0,.72)'; x.fillRect(bx, by, bw, 30);
+    x.strokeStyle = o.btn.on ? '#ffd23a' : 'rgba(244,244,238,.7)'; x.lineWidth = o.btn.on ? 3 : 2; x.strokeRect(bx + 1, by + 1, bw - 2, 28);
+    text(x, o.btn.label, bx + 14, by + 8, 2, o.btn.on ? '#ffd23a' : '#f4f4ee');
+  }
   if (o.scale) {
     const sx = W - 46, sy = Math.round(H * .3), sh = Math.round(H * .3);
     const g = x.createLinearGradient(0, sy, 0, sy + sh);
