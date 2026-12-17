@@ -283,7 +283,8 @@
      "who": "gerda",
      "text": "Oder mein allerletzter Bon, Kindchen. Rettung – oder die nächste Million.",
      "emotion": "whisper",
-     "take": "assets/voice_takes/story_kasse6/l07_gerda.mp3"
+     "take": "assets/voice_takes/story_kasse6/l07_gerda.mp3",
+     "gain": 1.5
     }
    ]
   },
