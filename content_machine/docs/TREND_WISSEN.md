@@ -4,7 +4,7 @@ _Automatisch erzeugt aus `data/trends/wissen.json` mit `python tools/trend_wisse
 
 **Pflicht für jeden Agenten:** Vor Ideen, Skripten, Schnitt, Captions oder Posting diese Datei lesen. Was du lernst (neue Zahlen, ein Vorbild-Video, ein Flop), mit `trend_wissen.py add` eintragen. Hält eine Erkenntnis nicht mehr, `widerlegen`. Jede Zeile braucht einen Beleg. Nichts erfinden.
 
-Stand: 2026-12-17 · 14 aktive Erkenntnisse · 0 im Archiv
+Stand: 2026-12-17 · 18 aktive Erkenntnisse · 0 im Archiv
 
 ## Formate, die gerade laufen
 
@@ -20,12 +20,21 @@ Stand: 2026-12-17 · 14 aktive Erkenntnisse · 0 im Archiv
 - **T004** [stark] Ich-Perspektive-Thriller im deutschen Alltag (Schule, Klassenfahrt, Bus, Zimmer) mit Zeitdruck/Countdown und Überlebens-Dilemma läuft.
   - Beleg (2026-12-17, vom Nutzer geschicktes Video/Konto, selbst angesehen · @humanlabbzz): Konto 29,9K Follower/788K Likes/65 Videos; Top: 1,8 Mio., 907K, 755K, 650K, 529K
   - gültig bis 2027-01-16 · gilt für: pov_storys
+- **T016** [mittel] Handy-Oberflächen erzählen die Story: Kamera-App mit Zoom und Gesichtserkennung, Benachrichtigungen, Haus-App (Haustür geöffnet von Whg. 08), Aufzug-Tracker, Notruf. Dazu ein ständig sichtbarer Countdown ('POLIZEI IN 05:48') als tickende Uhr.
+  - Beleg (2026-12-17, vom Nutzer geschicktes Video/Konto, selbst angesehen): @eine.etage.tiefer4 'Gegenüber · Teil 1' (13.11.2026): 1,5 Mio. Aufrufe, 39,7K Likes, 344 Kommentare, 2.562 Shares, 80 s; am 17.12.2026 vom Nutzer geschickt, Bild für Bild angesehen
+  - gültig bis 2027-01-16 · gilt für: pov_storys
+- **T017** [mittel] Schnitt etwa jede Sekunde; Untertitel 2–3 Wörter in fetten Großbuchstaben, ein Schlüsselwort gelb; Du-Erzählstimme; Twist durch Zurückspulen des eigenen Videos ('Sekunde drei … hinter ihm geht jemand raus').
+  - Beleg (2026-12-17, vom Nutzer geschicktes Video/Konto, selbst angesehen): @eine.etage.tiefer4 'Gegenüber · Teil 1' (13.11.2026): 1,5 Mio. Aufrufe, 39,7K Likes, 344 Kommentare, 2.562 Shares, 80 s; am 17.12.2026 vom Nutzer geschickt, Bild für Bild angesehen
+  - gültig bis 2027-01-16 · gilt für: pov_storys
 
 ## Hooks & erste Sekunden
 
 - **T012** [mittel] Einfacher Hook mit einer kleinen Figur, Pastell, klarer Stimmung schlägt technischen, vollen Hook.
   - Beleg (2026-12-11, eigene Kennzahlen (TikTok-Analyse des Nutzers)): Kletterer-Hook 646 Aufrufe/30 Likes/9 Saves vs. Blaupause 307/4/1
   - gültig bis 2027-02-09 · gilt für: nightnotes
+- **T015** [mittel] Hook = das Ergebnis zuerst, als Text ab Bild 0: 'DU HAST EINEN MORD GEFILMT. ER HAT DEIN HANDY GESEHEN.' Erst danach erzählen, wie es dazu kam.
+  - Beleg (2026-12-17, vom Nutzer geschicktes Video/Konto, selbst angesehen): @eine.etage.tiefer4 'Gegenüber · Teil 1' (13.11.2026): 1,5 Mio. Aufrufe, 39,7K Likes, 344 Kommentare, 2.562 Shares, 80 s; am 17.12.2026 vom Nutzer geschickt, Bild für Bild angesehen
+  - gültig bis 2027-01-16 · gilt für: pov_storys
 
 ## Länge & Tempo
 
@@ -55,6 +64,9 @@ Stand: 2026-12-17 · 14 aktive Erkenntnisse · 0 im Archiv
   - gültig bis 2027-01-14 · gilt für: pov_storys
 - **T006** [mittel] Fester Folgen-Ablauf: 'TEIL N'-Badge oben, Recap, Banner 'Gleich entscheidest du ↓' im letzten Drittel, Endkarte 'Was machst du?' mit 2 Knöpfen + 'Schreib es in die Kommentare'.
   - Beleg (2026-12-17, vom Nutzer geschicktes Video/Konto, selbst angesehen · @humanlabbzz): in beiden angesehenen Top-Videos identisch
+  - gültig bis 2027-01-16 · gilt für: pov_storys
+- **T018** [mittel] Ende als Dilemma in zwei Wörtern mit Stabreim ('SCHREIEN ODER SCHWEIGEN?'); Caption mit gezieltem Teilen-Aufruf ('Schick das jemandem, der immer die Tür aufmacht') und 'Teil 2 kommt – folg mir'. Shares (2.562) deutlich höher als Kommentare (344).
+  - Beleg (2026-12-17, vom Nutzer geschicktes Video/Konto, selbst angesehen): @eine.etage.tiefer4 'Gegenüber · Teil 1' (13.11.2026): 1,5 Mio. Aufrufe, 39,7K Likes, 344 Kommentare, 2.562 Shares, 80 s; am 17.12.2026 vom Nutzer geschickt, Bild für Bild angesehen
   - gültig bis 2027-01-16 · gilt für: pov_storys
 
 ## Posting & Verteilung

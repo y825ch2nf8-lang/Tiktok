@@ -258,6 +258,82 @@
           "text": "Nutzerregel + TikTok-Richtlinien/Urheberrecht"
         }
       ]
+    },
+    {
+      "id": "T015",
+      "datum": "2026-12-17",
+      "art": "hook",
+      "erkenntnis": "Hook = das Ergebnis zuerst, als Text ab Bild 0: 'DU HAST EINEN MORD GEFILMT. ER HAT DEIN HANDY GESEHEN.' Erst danach erzählen, wie es dazu kam.",
+      "staerke": "mittel",
+      "konto": null,
+      "gilt_fuer": [
+        "pov_storys"
+      ],
+      "gueltig_bis": "2027-01-16",
+      "belege": [
+        {
+          "datum": "2026-12-17",
+          "quelle": "referenz_vom_nutzer",
+          "text": "@eine.etage.tiefer4 'Gegenüber · Teil 1' (13.11.2026): 1,5 Mio. Aufrufe, 39,7K Likes, 344 Kommentare, 2.562 Shares, 80 s; am 17.12.2026 vom Nutzer geschickt, Bild für Bild angesehen"
+        }
+      ]
+    },
+    {
+      "id": "T016",
+      "datum": "2026-12-17",
+      "art": "format",
+      "erkenntnis": "Handy-Oberflächen erzählen die Story: Kamera-App mit Zoom und Gesichtserkennung, Benachrichtigungen, Haus-App (Haustür geöffnet von Whg. 08), Aufzug-Tracker, Notruf. Dazu ein ständig sichtbarer Countdown ('POLIZEI IN 05:48') als tickende Uhr.",
+      "staerke": "mittel",
+      "konto": null,
+      "gilt_fuer": [
+        "pov_storys"
+      ],
+      "gueltig_bis": "2027-01-16",
+      "belege": [
+        {
+          "datum": "2026-12-17",
+          "quelle": "referenz_vom_nutzer",
+          "text": "@eine.etage.tiefer4 'Gegenüber · Teil 1' (13.11.2026): 1,5 Mio. Aufrufe, 39,7K Likes, 344 Kommentare, 2.562 Shares, 80 s; am 17.12.2026 vom Nutzer geschickt, Bild für Bild angesehen"
+        }
+      ]
+    },
+    {
+      "id": "T017",
+      "datum": "2026-12-17",
+      "art": "format",
+      "erkenntnis": "Schnitt etwa jede Sekunde; Untertitel 2–3 Wörter in fetten Großbuchstaben, ein Schlüsselwort gelb; Du-Erzählstimme; Twist durch Zurückspulen des eigenen Videos ('Sekunde drei … hinter ihm geht jemand raus').",
+      "staerke": "mittel",
+      "konto": null,
+      "gilt_fuer": [
+        "pov_storys"
+      ],
+      "gueltig_bis": "2027-01-16",
+      "belege": [
+        {
+          "datum": "2026-12-17",
+          "quelle": "referenz_vom_nutzer",
+          "text": "@eine.etage.tiefer4 'Gegenüber · Teil 1' (13.11.2026): 1,5 Mio. Aufrufe, 39,7K Likes, 344 Kommentare, 2.562 Shares, 80 s; am 17.12.2026 vom Nutzer geschickt, Bild für Bild angesehen"
+        }
+      ]
+    },
+    {
+      "id": "T018",
+      "datum": "2026-12-17",
+      "art": "serie",
+      "erkenntnis": "Ende als Dilemma in zwei Wörtern mit Stabreim ('SCHREIEN ODER SCHWEIGEN?'); Caption mit gezieltem Teilen-Aufruf ('Schick das jemandem, der immer die Tür aufmacht') und 'Teil 2 kommt – folg mir'. Shares (2.562) deutlich höher als Kommentare (344).",
+      "staerke": "mittel",
+      "konto": null,
+      "gilt_fuer": [
+        "pov_storys"
+      ],
+      "gueltig_bis": "2027-01-16",
+      "belege": [
+        {
+          "datum": "2026-12-17",
+          "quelle": "referenz_vom_nutzer",
+          "text": "@eine.etage.tiefer4 'Gegenüber · Teil 1' (13.11.2026): 1,5 Mio. Aufrufe, 39,7K Likes, 344 Kommentare, 2.562 Shares, 80 s; am 17.12.2026 vom Nutzer geschickt, Bild für Bild angesehen"
+        }
+      ]
     }
   ],
   "archiv": []
