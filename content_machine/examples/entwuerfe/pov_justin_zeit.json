@@ -12,8 +12,8 @@
  "hashtags": [
   "#ichhabzeit",
   "#pov",
+  "#zocker",
   "#kumpel",
-  "#mitbewohner",
   "#storytime"
  ],
  "music": "upbeat",
@@ -59,7 +59,8 @@
     "pants_c": "#3A6AA8",
     "shoe_c": "#FFFFFF",
     "tag": "DEINS",
-    "back_text": "DEINS"
+    "back_text": "DEINS",
+    "headset": true
    },
    "voice": {
     "edge": "de-DE-FlorianMultilingualNeural",
@@ -75,7 +76,7 @@
     "kind": "morning"
    },
    "camera": "push",
-   "note": "7:02 Uhr. Justin liegt in DEINEM Bademantel auf DEINEM Sofa, Füße auf dem Tisch, isst DEINE Cornflakes aus dem Topf.",
+   "note": "7:02 Uhr. Justin zockt seit der Nacht: Headset auf, Controller in der Hand, Energydose-Turm, Fernseher zeigt eigenes Spiel 'RUNDE 312 – SIEG!'. DEIN rosa Bademantel 'DEINS'. Füße auf dem Tisch.",
    "cast": [
     {
      "id": "justin",
@@ -131,7 +132,7 @@
      "keywords": [
       "Antrag."
      ],
-     "note": "Formular: 'Wohnsituation: Sofa (Kumpel)' – angekreuzt, gestempelt"
+     "note": "Antrag im Bild: 'Beruf: Profi-Zocker (in Ausbildung)' – angekreuzt, gestempelt"
     }
    ],
    "sticker": "Markier deinen Justin 👇"
@@ -142,7 +143,7 @@
     "kind": "night"
    },
    "camera": "crash",
-   "note": "21:48 Uhr. Ein Brief vom Amt liegt auf dem Tisch – Poststempel 2019.",
+   "note": "21:48 Uhr. Justin zockt noch immer. Der Brief vom Amt (Poststempel 2019) liegt UNTER der Energydose als Untersetzer.",
    "cast": [
     {
      "id": "justin",
@@ -189,7 +190,7 @@
     "kind": "morning"
    },
    "camera": "crash",
-   "note": "Stempel '20 JAHRE SPÄTER': Du grau mit Kaffee. Justin unverändert, an der Wand eine gerahmte Wartenummer 'Nr. 4711 – seit 20 Jahren'.",
+   "note": "Stempel '20 JAHRE SPÄTER': Du grau mit Kaffee. Justin unverändert am Zocken, auf dem TV 'WARTESCHLANGE: PLATZ 1', an der Wand gerahmt die Amt-Wartenummer 'Nr. 4711 – seit 20 Jahren'.",
    "cast": [
     {
      "id": "justin",
@@ -230,7 +231,7 @@
     "kind": "rain"
    },
    "camera": "push",
-   "note": "Friedhof, Regen. Grabstein: 'HIER RUHST DU. MUSSTE NOCH KURZ WAS.' Justin liegt AUF dem Grab im Bademantel ('DEINS' auf der Brust), Hände hinter dem Kopf, Füße hoch, Schnittchen auf dem Bauch.",
+   "note": "Friedhof, Regen. Grabstein 'HIER RUHST DU. MUSSTE NOCH KURZ WAS.' Justin liegt auf dem Grab, zockt auf einer Handkonsole. Auf dem Display: 'SPIELER 2 HAT DAS SPIEL VERLASSEN.'",
    "cast": [
     {
      "id": "justin",
@@ -271,12 +272,12 @@
   "a": "JUSTIN",
   "b": "DU",
   "or": "ODER",
-  "cta": "Teil 2: Justin muss arbeiten.",
+  "cta": "Teil 2: Justin wird Streamer.",
   "say": "Justin oder du? Schreib's in die Kommentare – ich hab Zeit.",
   "emotion": "sly",
   "voice": "justin",
   "loop_to_shot": 0
  },
  "comment_prompt": "Markier deinen Justin 👇",
- "_notiz": "Kurzformat. Amt-Witze zielen auf Bürokratie, nicht auf Leistungsbezieher. Catchphrase 'Ich hab Zeit.' / 'Die haben auch Zeit.' / Umkehr 'Du hattest nie Zeit.'"
+ "_notiz": "Kurzformat. Amt-Witze zielen auf Bürokratie, nicht auf Leistungsbezieher. Catchphrase 'Ich hab Zeit.' / 'Die haben auch Zeit.' / Umkehr 'Du hattest nie Zeit.' Justin ist Zocker (Gamer): Headset, Controller, Energydosen. Nur eigene, erfundene Spiele – keine echten Spiele/Marken."
 }
