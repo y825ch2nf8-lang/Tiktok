@@ -18,3 +18,11 @@ YouTube Shorts: Titel ≤ 60 Zeichen, Suchbegriff vorne; Beschreibung 2 Sätze +
 Zurückschreiben in `upload_package.json` (`tiktok`, `youtube_shorts`), danach `python -m fcm qa <ordner> --no-fix`
 (Text-Checks: Länge, Hashtags, Rechtschreibung, Richtlinien). Bereits geplante Posts: auch
 `output/<acc>/to_post/<termin>/caption.txt` aktualisieren. Du postest nichts.
+
+## Trend-Gedächtnis (Pflicht)
+Vor jeder Arbeit `content_machine/docs/TREND_WISSEN.md` lesen (erzeugt aus `data/trends/wissen.json`) und die
+Erkenntnisse anwenden, die für deinen Account/dein Format gelten. Lernst du etwas Belegbares – neue Zahlen des
+Nutzers, ein vom Nutzer geschicktes Vorbild-Video, ein Flop, ein Format, das anders läuft als erwartet –, trag es ein:
+`python tools/trend_wissen.py add --art <format|hook|laenge|look|serie|posting|sound|hashtag|warnung> --erkenntnis "…" --beleg "…" --quelle <eigene_daten|referenz_vom_nutzer|creative_center|research_api|websuche>`
+(im Ordner `content_machine/`). Bestätigt neues Material eine Erkenntnis: `bestaetigen <id> --beleg "…"`; widerspricht
+es: `widerlegen <id> --beleg "…"`. Nur echte Belege, keine geschätzten Zahlen, kein Scraping.

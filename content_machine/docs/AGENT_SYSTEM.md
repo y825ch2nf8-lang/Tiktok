@@ -94,3 +94,11 @@ Ausgabe, Playbook und Posting-Register. Täglich automatisch: siehe README („T
   Center manuell → `data/trends/tiktok_manual.txt`.
 - **Watchtime/Retention** liefert die Display API nicht – dafür den TikTok-Studio-Export importieren.
 - Es werden keine Kennzahlen erfunden: ohne echte Daten lernt die Optimierung nichts und sagt das.
+
+## Trend-Gedächtnis (gemeinsames Lernen)
+
+`data/trends/wissen.json` → `docs/TREND_WISSEN.md` (Werkzeug `tools/trend_wissen.py`). Jeder Agent liest es vor der
+Arbeit und schreibt belegte Erkenntnisse hinein. Einträge haben Art, Stärke (stark/mittel/schwach), Quelle, Belege
+und ein Ablaufdatum: ohne neuen Beleg laufen sie ab und `check` meldet sie zur Prüfung; drei Belege machen „mittel“
+zu „stark“; Widerlegtes wandert ins Archiv. Quellen: eigene Kennzahlen, vom Nutzer geschickte Vorbilder,
+Creative-Center-Liste des Nutzers, TikTok Research API (mit Token), Websuche nur als Gegencheck. Kein Scraping.

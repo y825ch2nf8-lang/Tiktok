@@ -1,0 +1,264 @@
+{
+  "version": 1,
+  "eintraege": [
+    {
+      "id": "T001",
+      "datum": "2026-12-17",
+      "art": "serie",
+      "erkenntnis": "Kommentar-entschiedene Folgeteile können Teil 1 weit übertreffen – Recap 'Ihr habt gewählt: X' am Anfang jeder Folge.",
+      "staerke": "stark",
+      "konto": "@humanlabbzz",
+      "gilt_fuer": [
+        "pov_storys"
+      ],
+      "gueltig_bis": "2027-01-31",
+      "belege": [
+        {
+          "datum": "2026-12-17",
+          "quelle": "referenz_vom_nutzer",
+          "text": "Ebene 47: T1 58K → T3 907K; Mutprobe-App: T1 92K → T2 650K (öffentliche Zahlen am 17.12.2026)"
+        }
+      ]
+    },
+    {
+      "id": "T002",
+      "datum": "2026-12-15",
+      "art": "serie",
+      "erkenntnis": "A/B-Umfrage am Ende treibt Kommentare stark – bei uns das beste Kommentar-Verhältnis.",
+      "staerke": "stark",
+      "konto": null,
+      "gilt_fuer": [
+        "pov_storys"
+      ],
+      "gueltig_bis": "2027-01-29",
+      "belege": [
+        {
+          "datum": "2026-12-15",
+          "quelle": "eigene_daten",
+          "text": "Kasse T1 nach 3 Tagen: 123,0K Aufrufe / 7.232 Likes / 801 Kommentare / 560 Saves (Screenshots des Nutzers 15.12.2026)"
+        }
+      ]
+    },
+    {
+      "id": "T003",
+      "datum": "2026-12-15",
+      "art": "serie",
+      "erkenntnis": "Bei uns verlieren Folgeteile Reichweite gegenüber Teil 1 (anders als bei @humanlabbzz) – Folgeteile brauchen eigenen starken Hook, nicht nur Fortsetzung.",
+      "staerke": "mittel",
+      "konto": null,
+      "gilt_fuer": [
+        "pov_storys"
+      ],
+      "gueltig_bis": "2027-01-14",
+      "belege": [
+        {
+          "datum": "2026-12-15",
+          "quelle": "eigene_daten",
+          "text": "Kasse T1 123K, T2 51,9K, T3 20,5K, T4 3,4K nach 4 h (15.12.2026 17:29)"
+        }
+      ]
+    },
+    {
+      "id": "T004",
+      "datum": "2026-12-17",
+      "art": "format",
+      "erkenntnis": "Ich-Perspektive-Thriller im deutschen Alltag (Schule, Klassenfahrt, Bus, Zimmer) mit Zeitdruck/Countdown und Überlebens-Dilemma läuft.",
+      "staerke": "stark",
+      "konto": "@humanlabbzz",
+      "gilt_fuer": [
+        "pov_storys"
+      ],
+      "gueltig_bis": "2027-01-16",
+      "belege": [
+        {
+          "datum": "2026-12-17",
+          "quelle": "referenz_vom_nutzer",
+          "text": "Konto 29,9K Follower/788K Likes/65 Videos; Top: 1,8 Mio., 907K, 755K, 650K, 529K"
+        }
+      ]
+    },
+    {
+      "id": "T005",
+      "datum": "2026-12-17",
+      "art": "look",
+      "erkenntnis": "Echte Ich-Kamera: eigene Hände/Ärmel im Bild, Fischauge, starke Ober-/Untersicht; handgezeichnete wacklige Tusche, gedämpfte Farben, Körnung; Handy-Nachrichten als UI-Einblendung.",
+      "staerke": "mittel",
+      "konto": "@humanlabbzz",
+      "gilt_fuer": [
+        "pov_storys"
+      ],
+      "gueltig_bis": "2027-01-16",
+      "belege": [
+        {
+          "datum": "2026-12-17",
+          "quelle": "referenz_vom_nutzer",
+          "text": "Frames aus 'Ebene 47 T3' und '12 Stunden keine Gesetze T1' am 17.12.2026 angesehen"
+        }
+      ]
+    },
+    {
+      "id": "T006",
+      "datum": "2026-12-17",
+      "art": "serie",
+      "erkenntnis": "Fester Folgen-Ablauf: 'TEIL N'-Badge oben, Recap, Banner 'Gleich entscheidest du ↓' im letzten Drittel, Endkarte 'Was machst du?' mit 2 Knöpfen + 'Schreib es in die Kommentare'.",
+      "staerke": "mittel",
+      "konto": "@humanlabbzz",
+      "gilt_fuer": [
+        "pov_storys"
+      ],
+      "gueltig_bis": "2027-01-16",
+      "belege": [
+        {
+          "datum": "2026-12-17",
+          "quelle": "referenz_vom_nutzer",
+          "text": "in beiden angesehenen Top-Videos identisch"
+        }
+      ]
+    },
+    {
+      "id": "T007",
+      "datum": "2026-12-17",
+      "art": "laenge",
+      "erkenntnis": "Story-Thriller tragen 60–165 s; die 30-s-Regel gilt nicht für jedes Format – Länge pro Format testen.",
+      "staerke": "mittel",
+      "konto": "@humanlabbzz",
+      "gilt_fuer": [
+        "pov_storys"
+      ],
+      "gueltig_bis": "2027-01-16",
+      "belege": [
+        {
+          "datum": "2026-12-17",
+          "quelle": "referenz_vom_nutzer",
+          "text": "Top-Videos 62–149 s; 'Klassenfahrt T2' 149 s = 529K"
+        }
+      ]
+    },
+    {
+      "id": "T008",
+      "datum": "2026-12-14",
+      "art": "laenge",
+      "erkenntnis": "Unsere Storys verlieren die meisten Zuschauer in Sekunde 1 – der allererste Frame muss schon die Spannung zeigen.",
+      "staerke": "mittel",
+      "konto": null,
+      "gilt_fuer": [
+        "pov_storys"
+      ],
+      "gueltig_bis": "2027-01-13",
+      "belege": [
+        {
+          "datum": "2026-12-14",
+          "quelle": "eigene_daten",
+          "text": "Kasse T2: größter Absprung bei 0:01, Ø 28,9 s von 59 s, 13,7 % ganz angesehen"
+        }
+      ]
+    },
+    {
+      "id": "T009",
+      "datum": "2026-12-14",
+      "art": "format",
+      "erkenntnis": "'Du bist der Richter'-Dilemma ohne richtige Antwort + Gerechtigkeits-Twist, offene Frage am Ende – viral auch bei winzigem Konto.",
+      "staerke": "stark",
+      "konto": "@curious.orbit0",
+      "gilt_fuer": [],
+      "gueltig_bis": "2027-01-13",
+      "belege": [
+        {
+          "datum": "2026-12-14",
+          "quelle": "referenz_vom_nutzer",
+          "text": "1,8 Mio. Aufrufe, 6.723 Kommentare bei 2.388 Followern (14.12.2026)"
+        }
+      ]
+    },
+    {
+      "id": "T010",
+      "datum": "2026-12-14",
+      "art": "format",
+      "erkenntnis": "Abgebrochener Trend-Satz ('In this town, every—') + Welt-Twist + Endlos-Schleife bringt Likes/Shares/Saves, aber kaum Kommentare.",
+      "staerke": "stark",
+      "konto": "@neyroblox23",
+      "gilt_fuer": [],
+      "gueltig_bis": "2027-01-13",
+      "belege": [
+        {
+          "datum": "2026-12-14",
+          "quelle": "referenz_vom_nutzer",
+          "text": "6,4 Mio. Aufrufe, 1,2 Mio. Likes, 88,6K Shares, nur 2.159 Kommentare (14.12.2026)"
+        }
+      ]
+    },
+    {
+      "id": "T011",
+      "datum": "2026-12-14",
+      "art": "format",
+      "erkenntnis": "'Imagine you…'-Story mit einer Du-Erzählstimme, steigendem Tracker (Gebot/Countdown) und ungelöstem Rätsel, Ende 'A oder B?'.",
+      "staerke": "stark",
+      "konto": "@shydeeyoo",
+      "gilt_fuer": [],
+      "gueltig_bis": "2027-01-13",
+      "belege": [
+        {
+          "datum": "2026-12-14",
+          "quelle": "referenz_vom_nutzer",
+          "text": "4,3 Mio. Aufrufe, 12,6K Kommentare, 50,9 s (14.12.2026)"
+        }
+      ]
+    },
+    {
+      "id": "T012",
+      "datum": "2026-12-11",
+      "art": "hook",
+      "erkenntnis": "Einfacher Hook mit einer kleinen Figur, Pastell, klarer Stimmung schlägt technischen, vollen Hook.",
+      "staerke": "mittel",
+      "konto": null,
+      "gilt_fuer": [
+        "nightnotes"
+      ],
+      "gueltig_bis": "2027-02-09",
+      "belege": [
+        {
+          "datum": "2026-12-11",
+          "quelle": "eigene_daten",
+          "text": "Kletterer-Hook 646 Aufrufe/30 Likes/9 Saves vs. Blaupause 307/4/1"
+        }
+      ]
+    },
+    {
+      "id": "T013",
+      "datum": "2026-12-14",
+      "art": "posting",
+      "erkenntnis": "Folgeteile als Video-Antwort auf den Top-Kommentar des Vorteils posten + Playlist.",
+      "staerke": "mittel",
+      "konto": null,
+      "gilt_fuer": [
+        "pov_storys"
+      ],
+      "gueltig_bis": "2027-02-12",
+      "belege": [
+        {
+          "datum": "2026-12-14",
+          "quelle": "eigene_daten",
+          "text": "Ablauf vom Nutzer so gewünscht; Wirkung noch nicht gemessen"
+        }
+      ]
+    },
+    {
+      "id": "T014",
+      "datum": "2026-12-15",
+      "art": "warnung",
+      "erkenntnis": "Keine echten Marken/Spielenamen (#roblox etc.), keine Kopie fremder Figuren/Storys – nur Mechaniken übernehmen.",
+      "staerke": "stark",
+      "konto": null,
+      "gilt_fuer": [],
+      "gueltig_bis": "2027-02-13",
+      "belege": [
+        {
+          "datum": "2026-12-15",
+          "quelle": "eigene_daten",
+          "text": "Nutzerregel + TikTok-Richtlinien/Urheberrecht"
+        }
+      ]
+    }
+  ],
+  "archiv": []
+}
