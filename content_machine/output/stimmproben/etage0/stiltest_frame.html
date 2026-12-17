@@ -1,0 +1,68 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920;
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const src=document.createElement('canvas');src.width=W;src.height=H;const g=src.getContext('2d');
+const INK='#23201d';
+function wob(pts,close){ // ink path with wobble, drawn twice
+  for(let pass=0;pass<2;pass++){g.beginPath();
+    pts.forEach((p,i)=>{const x=p[0]+(rnd()-.5)*3.5,y=p[1]+(rnd()-.5)*3.5;i?g.lineTo(x,y):g.moveTo(x,y)});
+    if(close)g.closePath();g.strokeStyle=INK;g.lineWidth=pass?2.2:4.5;g.lineJoin='round';g.lineCap='round';g.stroke();}
+}
+function seg(a,b,n=8){const P=[];for(let i=0;i<=n;i++)P.push([a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]);return P}
+function poly(pts,fill){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=fill;g.fill();
+  for(let i=0;i<pts.length;i++)wob(seg(pts[i],pts[(i+1)%pts.length]))}
+// one-point perspective elevator, vanishing at (540,820)
+const BW=[300,520,780,1240]; // back wall x0,y0,x1,y1
+poly([[0,0],[W,0],[BW[2],BW[1]],[BW[0],BW[1]]],'#8f8c84');   // ceiling
+poly([[0,0],[BW[0],BW[1]],[BW[0],BW[3]],[0,H]],'#a9a69c');   // left wall
+poly([[W,0],[W,H],[BW[2],BW[3]],[BW[2],BW[1]]],'#9e9b91');   // right wall
+poly([[0,H],[BW[0],BW[3]],[BW[2],BW[3]],[W,H]],'#6d6a62');   // floor
+poly([[BW[0],BW[1]],[BW[2],BW[1]],[BW[2],BW[3]],[BW[0],BW[3]]],'#b8b4a8'); // doors
+wob(seg([540,BW[1]],[540,BW[3]]));
+// floor tiles
+for(let i=1;i<7;i++){const t=i/7;wob(seg([0+(BW[0])*t, H+(BW[3]-H)*t],[W+(BW[2]-W)*t,H+(BW[3]-H)*t]))}
+// ceiling neon
+poly([[380,250],[700,250],[660,330],[420,330]],'#e9efd8');
+// floor display above doors
+poly([[470,440],[610,440],[610,505],[470,505]],'#1b1a18');
+g.fillStyle='#e0402c';g.font='bold 52px monospace';g.textAlign='center';g.fillText('0',540,492);
+// stains
+g.globalAlpha=.25;for(let i=0;i<40;i++){g.beginPath();g.arc(rnd()*W,rnd()*H,rnd()*30+6,0,7);g.fillStyle='#5a5348';g.fill()}g.globalAlpha=1;
+// button panel right wall
+poly([[870,760],[990,730],[990,1290],[870,1250]],'#c9c4b6');
+const labels=['12','11','10','9','8','7','6','5','4','3','2','1','E','0'];
+labels.forEach((l,i)=>{const col=i%2,row=Math.floor(i/2),x=905+col*48,y=800+row*64+col*-6;
+ g.beginPath();g.ellipse(x,y,17,20,0,0,7);g.fillStyle=l==='0'?'#e0402c':'#efece2';g.fill();wob([[x-17,y],[x,y-20],[x+17,y],[x,y+20]],true);
+ g.fillStyle=INK;g.font='bold 16px sans-serif';g.fillText(l,x,y+6)});
+// YOUR arm (dark blue hoodie sleeve) reaching to the button '7'
+poly([[1080,1920],[760,1920],[880,1300],[960,1240],[1080,1350]],'#33415c');
+poly([[880,1300],[960,1240],[985,1270],[905,1330]],'#28344a');
+poly([[905,1180],[960,1150],[985,1250],[915,1290]],'#e8b996'); // hand
+poly([[940,1120],[958,1112],[968,1160],[950,1166]],'#e8b996'); // index finger
+// left hand holding phone
+poly([[0,1920],[0,1500],[180,1420],[300,1560],[260,1920]],'#33415c');
+poly([[140,1300],[330,1270],[360,1560],[170,1590]],'#161616');
+poly([[160,1318],[318,1292],[343,1540],[188,1566]],'#2b5e8f');
+g.fillStyle='#fff';g.font='bold 30px sans-serif';g.fillText('7. OG',252,1440);
+poly([[130,1450],[200,1420],[215,1560],[150,1600]],'#e8b996');
+// barrel distort into main canvas
+const c=document.getElementById('c').getContext('2d');
+const s=g.getImageData(0,0,W,H).data,out=c.createImageData(W,H),o=out.data;
+const k=0.32,cx=W/2,cy=H*0.47,R=Math.hypot(W/2,H/2);
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=(x-cx)/R,dy=(y-cy)/R,r2=dx*dx+dy*dy,f=1+k*r2;
+ let sx=cx+dx*R/f*1.0,sy=cy+dy*R/f*1.0; sx=Math.round(cx+(sx-cx)*1.22); sy=Math.round(cy+(sy-cy)*1.22);
+ const di=(y*W+x)*4; if(sx<0||sy<0||sx>=W||sy>=H){o[di+3]=255;continue}
+ const si=(sy*W+sx)*4; const n=(rnd()-.5)*26; o[di]=s[si]+n;o[di+1]=s[si+1]+n;o[di+2]=s[si+2]+n;o[di+3]=255;}
+c.putImageData(out,0,0);
+// vignette
+const v=c.createRadialGradient(cx,cy,300,cx,cy,1150);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=v;c.fillRect(0,0,W,H);
+// UI overlay (not distorted)
+function pill(x,y,w,h,f){c.beginPath();c.roundRect(x,y,w,h,h/2);c.fillStyle=f;c.fill()}
+pill(470,235,140,46,'rgba(30,30,30,.8)');c.fillStyle='#fff';c.font='800 24px sans-serif';c.textAlign='center';c.fillText('TEIL 1',540,266);
+c.beginPath();c.roundRect(110,310,860,150,26);c.fillStyle='rgba(245,245,245,.95)';c.fill();
+c.textAlign='left';c.fillStyle='#555';c.font='600 22px sans-serif';c.fillText('NACHRICHTEN',150,350);c.fillText('jetzt',870,350);
+c.fillStyle='#111';c.font='800 30px sans-serif';c.fillText('Oma Hilde',150,392);c.font='500 28px sans-serif';c.fillText('Wo bleibst du? Kuchen wird kalt 🍰',150,432);
+c.textAlign='center';c.font='900 64px sans-serif';c.lineWidth=12;c.strokeStyle='#111';c.strokeText('Etage null.',540,1360);c.fillStyle='#9FD3F0';c.fillText('Etage null.',540,1360);
+</script></body></html>

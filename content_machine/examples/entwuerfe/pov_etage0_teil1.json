@@ -1,0 +1,84 @@
+{
+  "title": "POV: Du drückst 7. Der Aufzug fährt auf Etage 0.",
+  "title_variants": [
+    "POV: Du drückst 7. Der Aufzug fährt auf Etage 0.",
+    "POV: Zwei Omas sagen „Da bist du ja.“ – eine lügt",
+    "POV: Dein Aufzug fährt tiefer als der Keller"
+  ],
+  "format": "dialog",
+  "style": "K",
+  "series": "Etage 0",
+  "part": 1,
+  "hashtags": ["#etage0", "#pov", "#aufzug", "#duentscheidest", "#storytime"],
+  "music": "tension",
+  "music_stop_on_punch": true,
+  "ambience": ["elevator/hum"],
+  "look": "Ich-Kamera: deine Hände/Ärmel im Bild, Fischauge, Tusche-Linien, gedämpfte Farben, Körnung; Handy-Nachrichten als Einblendung; Badge 'TEIL 1' oben",
+  "characters": {
+    "ich": {"name": "Du", "pov": true, "voice": {"elevenlabs": "VJ6RlQD1le620taxztQk"}, "note": "Spruch: „Ich wollte nur Kuchen.“ (2×); Geste: hämmert mit dem Daumen auf die 7"},
+    "aufzug": {"name": "Aufzug", "color": "#9FD3F0", "note": "flache, freundliche Ansagestimme, vor jeder Ansage ein 'Ding'; Spruch: „Bitte aussteigen.“ (2×); Geste: Licht flackert bei jeder Ansage; am Ende flüstert er zum ersten Mal"},
+    "bodo": {"name": "Hausmeister Bodo", "color": "#F2C230", "note": "grauer Kittel, riesiger Schlüsselbund (ein Schlüssel mit roter '0'-Marke), zu breites Lächeln, steht immer zu nah; Spruch: „Da bist du ja.“; Geste: klimpert mit dem Schlüsselbund; redet knapp und zufrieden („Weiß ich.“)"},
+    "oma": {"name": "Oma Hilde", "color": "#F28AB0", "note": "zweimal da: im Handy (flüstert, kurze Befehle, ohne 'Schatz') und im Flur (warm, sagt 'Schatz', hält Kuchenteller mit Pflaumenkuchen). Gleiche Stimme, gleiche Strickjacke. Die Flur-Oma sagt Bodos Spruch = Twist"}
+  },
+  "shots": [
+    {
+      "set": "aufzug",
+      "camera": "pov_fisheye",
+      "note": "FRAME 0 schon voller Spannung: dein Daumen hämmert auf '7', Anzeige springt trotzdem E → K → 0 (die 0 rot, es gibt keinen Knopf dafür). Ruck, Licht flackert. Handy-Einblendung oben: 'Oma Hilde: Wo bleibst du? Kuchen wird kalt 🍰'.",
+      "sfx": [{"id": "impact/deep", "at": 0.0, "shake": true}],
+      "lines": [
+        {"who": "ich", "text": "Moment… ich hab Sieben gedrückt!", "emotion": "nervous", "keywords": ["Sieben"]},
+        {"who": "aufzug", "text": "Etage null. Bitte aussteigen.", "emotion": "calm", "punch": true, "keywords": ["null."], "note": "Ding vorher, Licht flackert"}
+      ]
+    },
+    {
+      "set": "flur_etage0",
+      "camera": "pov_fisheye_low",
+      "note": "Tür geht auf: endloser Betonflur, Neonröhren flackern. Bodo steht direkt vor der Tür, viel zu nah, Untersicht. An der Wand Kalender 'NOVEMBER 1987'.",
+      "sfx": [{"id": "keys/jingle", "line": 0, "at": 0.0}],
+      "lines": [
+        {"who": "bodo", "text": "Da bist du ja.", "emotion": "happy", "punch": true, "keywords": ["ja."], "note": "klimpert mit dem Schlüsselbund"},
+        {"who": "ich", "text": "Ich wollte nur Kuchen. Bei Oma, Siebter.", "emotion": "nervous", "keywords": ["Kuchen."]},
+        {"who": "bodo", "text": "Weiß ich. Die wohnt jetzt hier unten.", "emotion": "sly", "keywords": ["hier", "unten."], "note": "hält den Schlüssel mit der roten 0 hoch"}
+      ]
+    },
+    {
+      "set": "flur_etage0",
+      "camera": "pov_fisheye_shake",
+      "note": "Handy vibriert in deiner Hand: Anruf 'Oma Hilde'. Großaufnahme Display: oben links 'KEIN NETZ' – der Anruf kommt trotzdem durch.",
+      "sfx": [{"id": "phone/vibrate", "at": 0.0}],
+      "lines": [
+        {"who": "oma", "text": "Steig nicht aus! Ich bin oben!", "emotion": "whisper", "keywords": ["nicht", "oben!"], "note": "aus dem Handy, gehetzt geflüstert, kein 'Schatz'"},
+        {"who": "ich", "text": "Oma? Ich hab hier gar kein Netz…", "emotion": "shocked", "keywords": ["Netz…"], "note": "Kamera kippt auf das Display 'KEIN NETZ'"}
+      ]
+    },
+    {
+      "set": "flur_etage0",
+      "camera": "pov_fisheye_low",
+      "note": "Hinter Bodo geht eine Wohnungstür auf, warmes Licht: Oma Hilde, gleiche Strickjacke, hält den Pflaumenkuchen. Bodo tritt lächelnd zur Seite und klimpert. Banner 'GLEICH ENTSCHEIDEST DU ↓'.",
+      "sfx": [{"id": "sting/reveal", "line": 0, "at": 0.0, "shake": true}],
+      "lines": [
+        {"who": "oma", "text": "Da bist du ja, Schatz! Kuchen ist warm.", "emotion": "happy", "punch": true, "keywords": ["Da", "bist", "du", "ja,"], "note": "Bodos Spruch aus ihrem Mund – Bodo nickt zufrieden"}
+      ]
+    },
+    {
+      "set": "aufzug",
+      "camera": "pov_fisheye_shake",
+      "note": "Rückblick zur Aufzugtür: Türanzeige 'TÜR SCHLIESST IN 5 … 4 …', die Stockwerksanzeige blinkt '↓ −1'. Deine Hand schwebt zwischen Tür und Flur.",
+      "sfx": [{"id": "countdown/beep", "at": 0.0}],
+      "lines": [
+        {"who": "aufzug", "text": "Letzte Chance. Bitte aussteigen.", "emotion": "calm", "keywords": ["Letzte", "Chance."], "note": "Ding, Licht flackert"},
+        {"who": "ich", "text": "Ich wollte nur Kuchen!", "emotion": "nervous", "keywords": ["Kuchen!"], "note": "fast weinerlich, Daumen hämmert wieder auf die 7"},
+        {"who": "aufzug", "text": "Tür zu heißt: weiter runter.", "emotion": "whisper", "keywords": ["weiter", "runter."], "note": "zum ersten Mal geflüstert, kein Ding, Licht geht kurz aus"}
+      ]
+    }
+  ],
+  "poll": {
+    "question": "WAS MACHST DU?",
+    "a": "AUSSTEIGEN",
+    "b": "TÜR ZU",
+    "say": "Aussteigen oder Tür zu? Schreib's in die Kommentare – bevor sie zugeht.",
+    "cta": "Teil 2: Welche Oma ist echt?",
+    "loop_to_shot": 0
+  }
+}
