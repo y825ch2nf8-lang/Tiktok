@@ -1,0 +1,742 @@
+{
+  "title": "POV: Dein Paket liegt beim Nachbarn – den keiner kennt",
+  "title_variants": [
+    "POV: Dein Paket liegt beim Nachbarn – den keiner kennt",
+    "POV: Herr Pohl nimmt ALLES an. Auch deinen Hoodie.",
+    "POV: Der Zusteller klingelt nie – Herr Pohl schon"
+  ],
+  "format": "dialog",
+  "style": "E",
+  "series": "Liegt bei mir.",
+  "part": 1,
+  "hashtags": [
+    "#pov",
+    "#storytime",
+    "#nachbarn",
+    "#paket",
+    "#liegtbeimir"
+  ],
+  "music": "upbeat",
+  "music_stop_on_punch": true,
+  "ambience": [
+    "city/street"
+  ],
+  "characters": {
+    "ich": {
+      "name": "Du",
+      "color": "#FFFFFF",
+      "pov": true,
+      "figure": {
+        "skin": "#EDC09A",
+        "hair": "short",
+        "hair_c": "#3A2A20",
+        "iris": "#4A6A8A",
+        "top": "hoodie",
+        "top_c": "#2FA36B",
+        "top2": "#F2F2F2",
+        "pants_c": "#2E3446",
+        "shoe_c": "#F2F2F2"
+      },
+      "voice": {
+        "edge": "de-DE-KillianNeural",
+        "piper_model": "models/voices/de-thorsten-low.onnx",
+        "pitch": 0.5,
+        "tempo": 1.04,
+        "elevenlabs": {
+          "voice_id": "TODO",
+          "name": "TODO",
+          "model": "eleven_v4"
+        }
+      }
+    },
+    "pohl": {
+      "name": "Herr Pohl",
+      "color": "#B98CFF",
+      "figure": {
+        "skin": "#EBBE98",
+        "hair": "bald",
+        "hair_c": "#7A6A5A",
+        "iris": "#5A4A3A",
+        "top": "cardigan",
+        "top_c": "#8E5BC8",
+        "top2": "#F6E7C8",
+        "pants_c": "#C9B48E",
+        "shoe_c": "#FF6A2A",
+        "mustache": true,
+        "mustache_c": "#6B5A4A",
+        "glasses": true,
+        "tag": "POHL",
+        "back_text": "ANNAHME"
+      },
+      "voice": {
+        "edge": "de-DE-ConradNeural",
+        "edge_rate": "-4%",
+        "piper_model": "models/voices/de-karlsson-low.onnx",
+        "pitch": -0.5,
+        "tempo": 0.98,
+        "elevenlabs": {
+          "voice_id": "TODO",
+          "name": "TODO",
+          "model": "eleven_v4"
+        }
+      }
+    },
+    "mira": {
+      "name": "Mira",
+      "color": "#FFC83D",
+      "figure": {
+        "skin": "#C98E66",
+        "hair": "beanie",
+        "hair_c": "#2A1E1A",
+        "hat_c": "#FF7A1A",
+        "iris": "#3A2A20",
+        "top": "uniform",
+        "top_c": "#1F7A8C",
+        "top2": "#FF7A1A",
+        "pants_c": "#26303A",
+        "shoe_c": "#F2F2F2",
+        "tag": "MIRA",
+        "back_text": "ZUSTELLUNG"
+      },
+      "voice": {
+        "edge": "de-DE-AmalaNeural",
+        "piper_model": "models/voices/de-kerstin-low.onnx",
+        "pitch": 0.5,
+        "tempo": 1.1,
+        "elevenlabs": {
+          "voice_id": "TODO",
+          "name": "TODO",
+          "model": "eleven_v4"
+        }
+      }
+    }
+  },
+  "shots": [
+    {
+      "set": "street",
+      "set_args": {
+        "kind": "day",
+        "seed": 2
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "pohl",
+          "x_from": 1.15,
+          "x": 0.64,
+          "y": 2150,
+          "scale": 1.75,
+          "walk": true,
+          "expr": "happy",
+          "pose": {
+            "l": "down",
+            "r": "down"
+          }
+        },
+        {
+          "id": "ich",
+          "x": 0.14,
+          "y": 2620,
+          "scale": 2.3,
+          "back": true
+        }
+      ],
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Mein Hoodie: „Abgegeben bei POHL.“ Ich kenn keinen Pohl!",
+          "emotion": "nervous",
+          "keywords": [
+            "POHL."
+          ]
+        },
+        {
+          "who": "pohl",
+          "text": "Liegt bei mir.",
+          "emotion": "sly",
+          "punch": true,
+          "keywords": [
+            "Liegt",
+            "bei",
+            "mir."
+          ],
+          "expr": {
+            "pohl": "sly"
+          },
+          "change": {
+            "pohl": {
+              "pose": {
+                "l": "hips",
+                "r": "point"
+              }
+            }
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "phone/vibrate",
+          "at": 0.0,
+          "gain": 0.45
+        },
+        {
+          "id": "step/concrete",
+          "at": 1.2,
+          "gain": 0.35
+        },
+        {
+          "id": "step/concrete",
+          "at": 1.7,
+          "gain": 0.35
+        },
+        {
+          "id": "sting/reveal",
+          "line": 1,
+          "at": 0.0,
+          "gain": 0.8,
+          "shake": true
+        }
+      ],
+      "hold": 0.3
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "kind": "day",
+        "seed": 2
+      },
+      "camera": "crash",
+      "cast": [
+        {
+          "id": "pohl",
+          "x": 0.5,
+          "y": 2980,
+          "scale": 3.0,
+          "expr": "happy",
+          "pose": {
+            "l": "down",
+            "r": "down"
+          }
+        }
+      ],
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Wer … sind Sie?!",
+          "emotion": "shocked"
+        },
+        {
+          "who": "pohl",
+          "text": "Pohl. Haus 14. Ich nehme Pakete an.",
+          "emotion": "happy",
+          "keywords": [
+            "14"
+          ],
+          "change": {
+            "pohl": {
+              "pose": {
+                "l": "down",
+                "r": "wave"
+              }
+            }
+          }
+        },
+        {
+          "who": "ich",
+          "text": "Von wem?",
+          "emotion": "nervous"
+        },
+        {
+          "who": "pohl",
+          "text": "Von der ganzen Straße.",
+          "emotion": "sly",
+          "punch": true,
+          "expr": {
+            "pohl": "sly"
+          },
+          "keywords": [
+            "ganzen",
+            "Straße."
+          ],
+          "change": {
+            "pohl": {
+              "pose": {
+                "l": "hips",
+                "r": "hips"
+              }
+            }
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "whoosh/soft",
+          "at": 0.0,
+          "gain": 0.5
+        },
+        {
+          "id": "keys/jingle",
+          "line": 1,
+          "at": 0.6,
+          "gain": 0.4
+        },
+        {
+          "id": "sting/soft",
+          "line": 3,
+          "at": 1.3,
+          "gain": 0.5
+        }
+      ],
+      "hold": 0.3
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "kind": "day",
+        "seed": 2
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "mira",
+          "x_from": -0.2,
+          "x": 0.3,
+          "y": 2170,
+          "scale": 1.85,
+          "walk": true,
+          "run": true,
+          "expr": "happy",
+          "pose": {
+            "l": "down",
+            "r": "down"
+          }
+        },
+        {
+          "id": "pohl",
+          "x": 0.72,
+          "y": 2170,
+          "scale": 1.85,
+          "expr": "happy",
+          "pose": {
+            "l": "down",
+            "r": "down"
+          }
+        }
+      ],
+      "lines": [
+        {
+          "who": "mira",
+          "text": "Herr Pohl! Zweiundvierzig Pakete. Wie immer.",
+          "emotion": "excited",
+          "keywords": [
+            "Zweiundvierzig"
+          ]
+        },
+        {
+          "who": "ich",
+          "text": "Ich war ZU HAUSE! Warum klingeln Sie nie?!",
+          "emotion": "angry",
+          "expr": {
+            "mira": "neutral",
+            "pohl": "neutral"
+          }
+        },
+        {
+          "who": "mira",
+          "text": "Klingeln kostet extra.",
+          "emotion": "sly",
+          "punch": true,
+          "expr": {
+            "mira": "sly"
+          },
+          "keywords": [
+            "extra."
+          ],
+          "change": {
+            "mira": {
+              "pose": {
+                "l": "hips",
+                "r": "up"
+              }
+            }
+          }
+        },
+        {
+          "who": "pohl",
+          "text": "Liegt bei mir.",
+          "emotion": "happy",
+          "punch": true,
+          "expr": {
+            "pohl": "happy"
+          },
+          "keywords": [
+            "Liegt",
+            "bei",
+            "mir."
+          ],
+          "change": {
+            "pohl": {
+              "pose": {
+                "l": "hips",
+                "r": "point"
+              }
+            }
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "step/concrete",
+          "at": 0.1,
+          "gain": 0.4
+        },
+        {
+          "id": "step/concrete",
+          "at": 0.4,
+          "gain": 0.4
+        },
+        {
+          "id": "step/concrete",
+          "at": 0.7,
+          "gain": 0.4
+        },
+        {
+          "id": "tick/metal",
+          "line": 2,
+          "at": 1.0,
+          "gain": 0.5
+        },
+        {
+          "id": "laugh/crowd",
+          "line": 3,
+          "at": 1.1,
+          "gain": 0.3
+        }
+      ],
+      "hold": 0.3
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "kind": "day",
+        "seed": 2
+      },
+      "camera": "crash",
+      "cast": [
+        {
+          "id": "pohl",
+          "x": 0.55,
+          "y": 2960,
+          "scale": 3.0,
+          "expr": "happy",
+          "pose": {
+            "l": "down",
+            "r": "down"
+          }
+        },
+        {
+          "id": "ich",
+          "x": 0.14,
+          "y": 2620,
+          "scale": 2.3,
+          "back": true
+        }
+      ],
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Moment … ist das MEIN Hoodie?!",
+          "emotion": "shocked",
+          "keywords": [
+            "MEIN",
+            "Hoodie?!"
+          ],
+          "change": {
+            "pohl": {
+              "extra": {
+                "top": "hoodie",
+                "top_c": "#2FA36B",
+                "top2": "#F2F2F2"
+              },
+              "expr": "worried"
+            }
+          }
+        },
+        {
+          "who": "pohl",
+          "text": "Ich trag ihn nur ein.",
+          "emotion": "calm",
+          "punch": true,
+          "expr": {
+            "pohl": "sly"
+          },
+          "change": {
+            "pohl": {
+              "pose": {
+                "l": "cheek",
+                "r": "down"
+              }
+            }
+          }
+        },
+        {
+          "who": "pohl",
+          "text": "Zwei Minuten Bäcker. Nichts anfassen!",
+          "emotion": "excited",
+          "pause": 0.5,
+          "expr": {
+            "pohl": "happy"
+          },
+          "change": {
+            "pohl": {
+              "pose": {
+                "l": "down",
+                "r": "point"
+              }
+            }
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "record/scratch",
+          "line": 0,
+          "at": 0.4,
+          "gain": 0.5
+        },
+        {
+          "id": "cloth/rustle",
+          "line": 0,
+          "at": 0.5,
+          "gain": 0.5
+        },
+        {
+          "id": "laugh/crowd",
+          "line": 1,
+          "at": 1.1,
+          "gain": 0.35
+        },
+        {
+          "id": "door/shut",
+          "line": 2,
+          "at": 1.8,
+          "gain": 0.45
+        }
+      ],
+      "hold": 0.3
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "kind": "day",
+        "seed": 2
+      },
+      "camera": "push",
+      "cast": [
+        {
+          "id": "mira",
+          "x_from": 1.2,
+          "x": 0.62,
+          "y": 2170,
+          "scale": 1.85,
+          "walk": true,
+          "run": true,
+          "expr": "worried",
+          "pose": {
+            "l": "down",
+            "r": "down"
+          }
+        },
+        {
+          "id": "ich",
+          "x": 0.14,
+          "y": 2620,
+          "scale": 2.3,
+          "back": true
+        }
+      ],
+      "lines": [
+        {
+          "who": "ich",
+          "text": "Er ist weg. Der Schlüssel steckt noch.",
+          "emotion": "whisper",
+          "keywords": [
+            "Schlüssel"
+          ]
+        },
+        {
+          "who": "mira",
+          "text": "Paket für Pohl. „Nur persönlich.“ Er ist nicht da?!",
+          "emotion": "nervous",
+          "keywords": [
+            "persönlich."
+          ]
+        },
+        {
+          "who": "mira",
+          "text": "Egal. Sie sind ja auch 'ne Person.",
+          "emotion": "happy",
+          "punch": true,
+          "expr": {
+            "mira": "happy"
+          },
+          "keywords": [
+            "Person."
+          ],
+          "change": {
+            "mira": {
+              "pose": {
+                "l": "hips",
+                "r": "up"
+              }
+            }
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "rise/tension",
+          "line": 0,
+          "at": 0.0,
+          "gain": 0.4
+        },
+        {
+          "id": "keys/jingle",
+          "line": 0,
+          "at": 1.0,
+          "gain": 0.45
+        },
+        {
+          "id": "step/concrete",
+          "line": 1,
+          "at": -0.5,
+          "gain": 0.4
+        },
+        {
+          "id": "tape/peel",
+          "line": 2,
+          "at": 1.5,
+          "gain": 0.5
+        }
+      ],
+      "hold": 0.3
+    },
+    {
+      "set": "street",
+      "set_args": {
+        "kind": "day",
+        "seed": 2
+      },
+      "camera": "crash",
+      "cast": [
+        {
+          "id": "pohl",
+          "x": 0.62,
+          "y": 2960,
+          "scale": 3.0,
+          "expr": "worried",
+          "pose": {
+            "l": "down",
+            "r": "down"
+          },
+          "extra": {
+            "top": "hoodie",
+            "top_c": "#2FA36B",
+            "top2": "#F2F2F2"
+          }
+        },
+        {
+          "id": "ich",
+          "x": 0.14,
+          "y": 2620,
+          "scale": 2.3,
+          "back": true,
+          "pose": {
+            "l": "down",
+            "r": "down"
+          }
+        }
+      ],
+      "lines": [
+        {
+          "who": "pohl",
+          "text": "Wo ist mein Paket?!",
+          "emotion": "nervous"
+        },
+        {
+          "who": "ich",
+          "text": "Liegt bei mir.",
+          "emotion": "sly",
+          "punch": true,
+          "keywords": [
+            "Liegt",
+            "bei",
+            "mir."
+          ],
+          "expr": {
+            "pohl": "shocked"
+          },
+          "change": {
+            "ich": {
+              "pose": {
+                "l": "hips",
+                "r": "point"
+              }
+            }
+          }
+        },
+        {
+          "who": "pohl",
+          "text": "Liegt … bei DIR?!",
+          "emotion": "shocked",
+          "punch": true,
+          "keywords": [
+            "DIR?!"
+          ],
+          "change": {
+            "pohl": {
+              "pose": {
+                "l": "cheek",
+                "r": "cheek"
+              }
+            }
+          }
+        }
+      ],
+      "sfx": [
+        {
+          "id": "step/concrete",
+          "at": 0.0,
+          "gain": 0.45
+        },
+        {
+          "id": "win/fanfare",
+          "line": 1,
+          "at": 0.9,
+          "gain": 0.6,
+          "confetti": true
+        },
+        {
+          "id": "gasp/breath",
+          "line": 2,
+          "at": 0.0,
+          "gain": 0.6,
+          "shake": true
+        }
+      ],
+      "hold": 0.4
+    }
+  ],
+  "poll": {
+    "question": "„NUR PERSÖNLICH“ – WAS MACHST DU?",
+    "a": "TAUSCH GEGEN HOODIE",
+    "b": "LIEGT BEI MIR",
+    "or": "ODER",
+    "cta": "Teil 2: Der Schlüssel steckt noch.",
+    "say": "Tauschen – oder liegt es jetzt bei dir? Ab in die Kommentare!",
+    "emotion": "nervous",
+    "voice": "pohl"
+  },
+  "comment_prompt": "Pohl hat deinen Hoodie, du hast sein Paket. Zurückgeben – oder: Liegt bei mir?",
+  "_notiz": "Meme-Serie (Entwurf 17.12.2026), Stil E, nur Kulisse street (Wohnstraße). Meme-Figur Herr Pohl (Haus 14): Spruch „Liegt bei mir.“ (2x von Pohl, 1x von dir geklaut, Umkehrung durch Pohl „Liegt … bei DIR?!“); Geste rechte Hand zeigt seitlich auf seine Haustür, linke Hand in der Hüfte (pose l hips / r point per change genau beim Spruch); Merkmal Glatze + großer Schnurrbart + runde Brille + lila Strickjacke + knallorange Hausschuhe, Rückenaufdruck ANNAHME. Zweitfigur Mira (Zustellerin, generisch, keine Marke): Spruch „Klingeln kostet extra.“, Geste Hand in der Hüfte + Arm hoch, Merkmal orange Mütze zu petrolfarbener Uniform. Pakete selbst sind nicht im Bild (Stil E hat kein Paket-Requisit; Requisit case gibt es nur in Stil R) – laufen über Ton (tape/peel, keys/jingle) und Dialog. Hoodie-Gag: dein Hoodie ist grün (#2FA36B, POV-Figur), Pohl trägt ihn ab Shot 4 per cast-extra. Serienmotor: Pohl hat alles von allen; jede Folge will jemand etwas zurück und Pohl findet einen Grund, es zu behalten. Teil 2: du gehst in Pohls Wohnung. Alles frei erfunden. Noch keine Takes/Voice-IDs (TODO)."
+}
