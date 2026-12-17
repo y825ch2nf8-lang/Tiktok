@@ -89,3 +89,13 @@ Teil 2 beginnt mit dem Ergebnis der Umfrage („Ihr habt gewählt: …“).
 3. **Dilemma:** Bei 24 s liegt der Zettel noch in deiner Hand, Behrens kann ihn also nicht gesehen haben. Angepinnter Kommentar: „Woher weiß Behrens, was auf dem Zettel steht?“
 4. **Zeiten:** Wärmebild 12,0–16,0, dabei tippt der Daumen im OSD auf WÄRMEBILD. Hocke und Briefschlitz 16,0–18,5, Zettel 18,5–22,0. Behrens ab 22,0 in drei Teilen, Umfrage 27,5–29,5. Die Klingel am Ende fällt weg.
 5. **Titel:** „POV: Mach um 23:47 nie die Tür auf.“ als Haupttitel (Titel 1 hat 68 Zeichen und verrät den Aufkleber).
+
+## Produktion (17.12.2026)
+
+- Takes (ElevenLabs eleven_v4, je 2 Takes, 942 Credits): l01 t1, l02 t1, l04 t2, l05 t2, l06 t1, l07 t1, l08 t2, l09 t1, l10 t1. Ausgewählt nach Länge, Pegel und Pausen; ein Abhören war nicht möglich. Die Dateien liegen in `assets/voice_takes/nachtbote1/`.
+- Die Zeitleiste steht in `nachtbote-ff/score.py` → `score.json` und gilt für Bild und Ton gleichermaßen. Die tatsächliche Länge ist **31,2 s** statt 29,5 s, weil die Takes länger sind.
+- Abweichungen vom Skript:
+  - Der Daumen-Tipp ist als Touch-Punkt der Bildschirmaufnahme umgesetzt.
+  - Beim Blick nach unten schaltet das Handy auf Taschenlampe (Modus LICHT).
+  - Das Banner „Gleich entscheidest du ↓“ läuft erst ab 21,1 s.
+  - Das „B“ auf dem Zettel hat einen Querstrich oben: Das ist dein B.
