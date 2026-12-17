@@ -339,19 +339,23 @@ function hook(text, y, col = '#fff', size = 76, a = 1) {
 }
 const WHO = { bote: 'BOTE', du: 'DU', beh: 'BEHRENS', echo: 'DEINE STIMME' };
 function poll(t) {
+  // Klare Entscheidung: Wem glaubst du? Zettel (= drinnen bleiben) oder Behrens (= rübergehen)
   const a = eo(seg(t, E.poll, E.poll + .5));
-  ox.fillStyle = `rgba(0,0,0,${.55 * a})`; ox.fillRect(0, 0, W, H);
-  const y0 = 760 + 40 * (1 - a);
-  hook('BLEIBEN ODER', y0, '#fff', 92, a); hook('BEHRENS?', y0 + 100, '#ffd23a', 92, a);
-  ['BLEIBEN', 'ZU BEHRENS'].forEach((s, i) => {
-    const bw = 360, bh = 116, bx = 168 + i * (bw + 24), by = y0 + 190;
-    const pulse = 1 + .03 * Math.sin((t - E.poll) * 5 + i * Math.PI) * seg(t, E.poll + .5, E.poll + 1);
-    ox.globalAlpha = a; ox.save(); ox.translate(bx + bw / 2, by + bh / 2); ox.scale(pulse, pulse);
-    ox.fillStyle = i ? '#ffd23a' : '#f4f4ee'; ox.beginPath(); ox.roundRect(-bw / 2, -bh / 2, bw, bh, 26); ox.fill();
+  ox.fillStyle = `rgba(0,0,0,${.62 * a})`; ox.fillRect(0, 0, W, H);
+  const y0 = 600 + 40 * (1 - a);
+  hook('WEM GLAUBST DU?', y0, '#fff', 96, a);
+  [['DEM ZETTEL', 'Du bleibst in der Wohnung.', '#f4f4ee'], ['BEHRENS', 'Du gehst zu ihr rüber.', '#ffd23a']].forEach(([h1, h2, col], i) => {
+    const bw = 740, bh = 170, cx = 510, cy = y0 + 175 + i * 195;
+    const k = eo(seg(t, E.poll + .15 + i * .15, E.poll + .55 + i * .15));
+    const pulse = 1 + .025 * Math.sin((t - E.poll) * 5 + i * Math.PI) * seg(t, E.poll + 1, E.poll + 1.5);
+    ox.globalAlpha = a * k; ox.save(); ox.translate(cx + 60 * (1 - k) * (i ? 1 : -1), cy); ox.scale(pulse, pulse);
+    ox.fillStyle = col; ox.beginPath(); ox.roundRect(-bw / 2, -bh / 2, bw, bh, 30); ox.fill();
     ox.lineWidth = 8; ox.strokeStyle = '#000'; ox.stroke();
-    ox.fillStyle = '#111'; ox.font = '46px InterB'; ox.textAlign = 'center'; ox.textBaseline = 'middle'; ox.fillText(s, 0, 4); ox.restore();
+    ox.fillStyle = '#111'; ox.textAlign = 'center'; ox.textBaseline = 'middle';
+    ox.font = '64px InterB'; ox.fillText(h1, 0, -24);
+    ox.font = '36px InterBold'; ox.fillText(h2, 0, 40); ox.restore();
   });
-  box608('SCHREIB ES IN DIE KOMMENTARE ↓', y0 + 395, 38, false, a * seg(t, E.poll + .5, E.poll + .9), 520);
+  box608('KOMMENTIERE: ZETTEL ODER BEHRENS', y0 + 565, 36, false, a * seg(t, E.poll + .8, E.poll + 1.1), 520);
   ox.globalAlpha = 1;
 }
 const fmtClock = (t) => { if (t >= E.clockJump) return '23:47:12'; const s = 12 + Math.floor(t); return `23:${47 + Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -451,6 +455,7 @@ function render(t) {
 // Position der Wärmebild-Taste im 1080er-Bild (OSD 540×960 ×2, siehe osd.js btn)
 const TAPX = (34 + 67) * 2, TAPY = (Math.round(SH * .56) + 15) * 2;
 
-window.DUR = SC.dur; window.render = render; window.dbg = { camera, scene, vhs, bote, beh };
+const T0 = +(Q.get('t0') || 0);   // ?t0=… rendert nur das Ende neu (Nachdreh)
+window.DUR = SC.dur - T0; window.render = (t) => render(t + T0); window.dbg = { camera, scene, vhs, bote, beh };
 render(0);
 window.READY = true;

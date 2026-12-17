@@ -1,5 +1,5 @@
 {
- "dur": 31.2,
+ "dur": 32.7,
  "ev": {
   "bell": 0.0,
   "countdown0": 2.0,
@@ -43,8 +43,8 @@
   ],
   "keys2": 23.0,
   "poll": 26.6,
-  "clockJump": 30.6,
-  "end": 31.2
+  "clockJump": 32.1,
+  "end": 32.7
  },
  "lines": [
   {

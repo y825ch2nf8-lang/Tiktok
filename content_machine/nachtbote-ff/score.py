@@ -25,7 +25,7 @@ EV = {
     'crouch': [14.7, 15.35], 'slot': 15.4,
     'tiltDown': [17.0, 17.6], 'torch': 17.05, 'pickup': [17.7, 18.35],
     'tiltUp': [20.55, 21.1], 'lightOn': 20.85, 'behOpen': [20.9, 21.6], 'keys2': 23.0,
-    'poll': 26.6, 'clockJump': 30.6, 'end': 31.2,
+    'poll': 26.6, 'clockJump': 32.1, 'end': 32.7,
 }
 out = {'dur': EV['end'], 'ev': EV, 'lines': []}
 for i, f, t, who, cap, fx in LINES:

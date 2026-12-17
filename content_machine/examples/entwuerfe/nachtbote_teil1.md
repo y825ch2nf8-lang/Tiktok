@@ -99,3 +99,11 @@ Teil 2 beginnt mit dem Ergebnis der Umfrage („Ihr habt gewählt: …“).
   - Beim Blick nach unten schaltet das Handy auf Taschenlampe (Modus LICHT).
   - Das Banner „Gleich entscheidest du ↓“ läuft erst ab 21,1 s.
   - Das „B“ auf dem Zettel hat einen Querstrich oben: Das ist dein B.
+- **Nutzer-Feedback zum Ende (17.12.2026):** „Das Ende versteht man nicht, für was man abstimmt.“ Darum ist die Umfrage jetzt eine klare Frage:
+  - Frage: **WEM GLAUBST DU?**
+  - **DEM ZETTEL** – „Du bleibst in der Wohnung.“
+  - **BEHRENS** – „Du gehst zu ihr rüber.“
+  - Aufruf: „KOMMENTIERE: ZETTEL ODER BEHRENS“
+  - Die Endkarte steht 1,5 s länger, die Folge dauert jetzt 32,7 s.
+  - Neu gerendert wurde nur das Ende ab 26 s (`?t0=26`) und angesetzt.
+  - Lehre für die nächsten Folgen: Jede Antwort der Umfrage nennt, was **du** dann tust.
