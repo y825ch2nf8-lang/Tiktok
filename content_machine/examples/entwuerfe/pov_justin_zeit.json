@@ -1,9 +1,9 @@
 {
- "title": "POV: Dein Kumpel Justin kennt das Amt besser als du",
+ "title": "POV: Jeder hat einen Justin. Du bist sein Sofa.",
  "title_variants": [
-  "POV: Dein arbeitsloser Kumpel hat mehr Zeit als du",
-  "POV: Dein Kumpel hat Zeit. Seit 4 Monaten.",
-  "POV: Jeder hat einen Justin. Du bist sein Sofa."
+  "POV: Jeder hat einen Justin. Du bist sein Sofa.",
+  "POV: Justin hat Zeit. Das Amt auch.",
+  "POV: Dein Kumpel wartet seit 20 Jahren aufs Amt"
  ],
  "format": "dialog",
  "style": "E",
@@ -58,7 +58,7 @@
     "top2": "#FFFFFF",
     "pants_c": "#3A6AA8",
     "shoe_c": "#FFFFFF",
-    "tag": "JUSTIN",
+    "tag": "DEINS",
     "back_text": "DEINS"
    },
    "voice": {
@@ -149,7 +149,11 @@
      "x": 0.6,
      "y": 2300,
      "scale": 2.0,
-     "expr": "happy"
+     "expr": "happy",
+     "pose": {
+      "l": "head",
+      "r": "head"
+     }
     },
     {
      "id": "ich",
@@ -175,23 +179,6 @@
      "punch": true,
      "keywords": [
       "Zeit."
-     ]
-    },
-    {
-     "who": "ich",
-     "text": "Wann suchst du endlich Arbeit?!",
-     "emotion": "sad",
-     "keywords": [
-      "Arbeit?!"
-     ]
-    },
-    {
-     "who": "justin",
-     "text": "Termin ist in acht Wochen.",
-     "emotion": "happy",
-     "keywords": [
-      "acht",
-      "Wochen."
      ]
     }
    ]
@@ -223,7 +210,17 @@
      "back": true
     }
    ],
-   "lines": [],
+   "lines": [
+    {
+     "who": "justin",
+     "text": "Gleich bin ich dran.",
+     "emotion": "proud",
+     "punch": true,
+     "keywords": [
+      "dran."
+     ]
+    }
+   ],
    "hold": 1.0,
    "stamp": "20 JAHRE SPÄTER"
   },
@@ -233,7 +230,7 @@
     "kind": "rain"
    },
    "camera": "push",
-   "note": "Friedhof, Regen. Grabstein: 'HIER RUHST DU. HATTEST NIE ZEIT.' Justin liegt AUF dem Grab im Bademantel 'DEINS', Arme hinter dem Kopf, Füße hoch, Schnittchen auf dem Bauch.",
+   "note": "Friedhof, Regen. Grabstein: 'HIER RUHST DU. MUSSTE NOCH KURZ WAS.' Justin liegt AUF dem Grab im Bademantel ('DEINS' auf der Brust), Hände hinter dem Kopf, Füße hoch, Schnittchen auf dem Bauch.",
    "cast": [
     {
      "id": "justin",
@@ -260,7 +257,7 @@
     },
     {
      "who": "justin",
-     "text": "Das Amt kondoliert übrigens. Per Post. Kommt 2049.",
+     "text": "Beileid vom Amt kommt 2049.",
      "emotion": "sly",
      "keywords": [
       "2049."
@@ -275,11 +272,11 @@
   "b": "DU",
   "or": "ODER",
   "cta": "Teil 2: Justin muss arbeiten.",
-  "say": "Justin oder du? Schreib's in die Kommentare. Folg mir – ich hab Zeit.",
+  "say": "Justin oder du? Schreib's in die Kommentare – ich hab Zeit.",
   "emotion": "sly",
   "voice": "justin",
   "loop_to_shot": 0
  },
  "comment_prompt": "Markier deinen Justin 👇",
- "_notiz": "DEMO-Variante mit Amt-Witzen (Witz zielt auf die Bürokratie, nicht auf Leistungsbezieher). Nicht produziert."
+ "_notiz": "Kurzformat. Amt-Witze zielen auf Bürokratie, nicht auf Leistungsbezieher. Catchphrase 'Ich hab Zeit.' / 'Die haben auch Zeit.' / Umkehr 'Du hattest nie Zeit.'"
 }
