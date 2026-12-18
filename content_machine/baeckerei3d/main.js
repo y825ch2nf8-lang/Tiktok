@@ -322,6 +322,9 @@ function render(t) {
   const up = eo(seg(t, S.t0 + .05, S.t0 + .4));
   const jolt = shot === 1 ? shakeAt(t, 5.6, .3, .02) : 0;
   pov.scale.setScalar(.82); pov.position.set(-.04 + jolt * Math.sin(t * 70), -.185 - (1 - up) * .2 + Math.sin(t * 2.1) * .003, -.42); pov.rotation.set(-.32, .12, .06 + Math.sin(t * 1.7) * .01);
+  const blurred = t >= POLL || Q.get('poll') === '1';
+  renderer.domElement.style.filter = blurred ? 'blur(10px) brightness(.5)' : 'none';
+  renderer.domElement.style.transform = blurred ? 'scale(1.03)' : 'none'; // keine dunklen Ränder vom Weichzeichner
   effect.render(scene, camera);
   drawOverlay(t);
 }
@@ -388,40 +391,36 @@ function confetti(t) {
     ov.fillStyle = cols[i % cols.length]; ov.globalAlpha = 1 - seg(d, 1.2, 1.6); ov.fillRect(-16, -9, 32, 18); ov.restore();
   }
 }
-function arrowSign(x, y, w, h, dir, title, sub, icon) {
-  ov.save(); ov.translate(x, y);
-  ov.beginPath(); const tip = 46;
-  if (dir < 0) { ov.moveTo(tip, 0); ov.lineTo(w, 0); ov.lineTo(w, h); ov.lineTo(tip, h); ov.lineTo(0, h / 2); }
-  else { ov.moveTo(0, 0); ov.lineTo(w - tip, 0); ov.lineTo(w, h / 2); ov.lineTo(w - tip, h); ov.lineTo(0, h); }
-  ov.closePath(); ov.fillStyle = '#ffd12e'; ov.fill(); ov.lineWidth = 8; ov.strokeStyle = '#141414'; ov.stroke();
-  const ix = dir < 0 ? tip + 20 : 26; icon(ix, 22);
-  ov.textAlign = 'left'; ov.fillStyle = '#141414'; ov.font = '50px InterB'; ov.fillText(title, ix + 104, 74);
-  ov.font = '30px InterBold'; ov.fillStyle = '#5a4a10'; ov.fillText(sub, ix + 106, 118);
+// Umfrage genau wie Kasse Teil 1 (fcm/story/render.py poll): Bild dahinter weich + dunkel,
+// „WAS WÜRDEST DU TUN?“ federt rein, A (blau) von links, B (rot) von rechts, „ODER“ gelb, CTA pulsiert.
+const backE = x => { x = clamp(x, 0, 1); const c = 1.70158; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+function shadowText(txt, x, y, size, fill, lw) {
+  ov.save(); ov.font = `${size}px InterB`; ov.textAlign = 'center'; ov.textBaseline = 'middle'; ov.lineJoin = 'round';
+  ov.filter = 'blur(3px)'; ov.fillStyle = ov.strokeStyle = 'rgba(0,0,0,.6)'; ov.lineWidth = lw * 2; ov.strokeText(txt, x + 4, y + 6); ov.fillText(txt, x + 4, y + 6);
+  ov.filter = 'none'; ov.lineWidth = lw * 2; ov.strokeStyle = '#100e14'; ov.strokeText(txt, x, y); ov.fillStyle = fill; ov.fillText(txt, x, y);
   ov.restore();
 }
+const POLL_A = 'BÄCKEREI BEHALTEN', POLL_B = 'BIGGI GEBEN';
 function poll(t) {
-  const a = eo(seg(t, POLL, POLL + .35)), b = eo(seg(t, POLL + .25, POLL + .6)), c = eo(seg(t, POLL + .45, POLL + .8));
-  ov.fillStyle = `rgba(0,0,0,${.32 * a})`; ov.fillRect(0, 0, W, H);
-  ov.save(); ov.translate(0, (1 - a) * -700);
-  ov.fillStyle = '#7a4a26'; ov.strokeStyle = '#141414'; ov.lineWidth = 8; ov.beginPath(); ov.rect(510, 640, 60, 760); ov.fill(); ov.stroke();
-  ov.save(); ov.translate(540, 560); ov.rotate(-.03 + Math.sin(t * 3) * .01 * (1 - seg(t, POLL, POLL + 2)));
-  ov.fillStyle = '#d7262b'; ov.beginPath(); ov.roundRect(-400, -130, 800, 260, 22); ov.fill(); ov.lineWidth = 10; ov.stroke();
-  ov.strokeStyle = '#fff'; ov.lineWidth = 5; ov.beginPath(); ov.roundRect(-382, -112, 764, 224, 14); ov.stroke();
-  ov.textAlign = 'center'; outlined('BACKEN ODER', 0, -12, 88, '#ffffff', 'InterB', 10); outlined('ABGEBEN?', 0, 84, 88, '#ffd12e', 'InterB', 10);
-  ov.restore(); ov.restore();
-  ov.save(); ov.translate((1 - b) * -1100, 0);
-  arrowSign(88, 760, 820, 150, -1, 'ICH NEHM SIE', 'Du wirst Bäcker – ab 3 Uhr früh', (x, y) => { // Schlüssel
-    ov.strokeStyle = '#141414'; ov.lineWidth = 12; ov.beginPath(); ov.arc(x + 30, y + 52, 22, 0, 7); ov.stroke(); ov.beginPath(); ov.moveTo(x + 52, y + 52); ov.lineTo(x + 96, y + 52); ov.lineTo(x + 96, y + 70); ov.stroke(); });
-  ov.restore();
-  ov.save(); ov.globalAlpha = b; ov.translate(540, 958); ov.fillStyle = '#141414'; ov.beginPath(); ov.roundRect(-80, -34, 160, 64, 12); ov.fill(); ov.fillStyle = '#fff'; ov.font = '38px InterB'; ov.textAlign = 'center'; ov.fillText('ODER', 0, 13); ov.restore();
-  ov.save(); ov.translate((1 - c) * 1100, 0);
-  arrowSign(176, 1020, 820, 150, 1, 'BIGGI KRIEGT SIE', 'Du schenkst sie ihr weiter', (x, y) => { // Herz
-    ov.fillStyle = '#e8457a'; ov.strokeStyle = '#141414'; ov.lineWidth = 6; ov.beginPath(); ov.moveTo(x + 46, y + 96);
-    ov.bezierCurveTo(x - 10, y + 56, x + 14, y + 6, x + 46, y + 34); ov.bezierCurveTo(x + 78, y + 6, x + 102, y + 56, x + 46, y + 96); ov.fill(); ov.stroke(); });
-  ov.restore();
-  const d = eo(seg(t, POLL + .8, POLL + 1.1)); ov.save(); ov.globalAlpha = d; ov.textAlign = 'center';
-  outlined('Schreib NEHMEN oder BIGGI', 540, 1290, 50, '#ffffff', 'InterB', 11);
-  outlined('Mehrheit entscheidet Teil 2', 540, 1352, 36, '#ffd12e', 'InterB', 8); ov.restore();
+  const lt = t - POLL;
+  const k = .6 + .4 * backE(lt / .3);
+  ov.font = '104px InterB'; const qf = Math.min(1, (W - 60) / (ov.measureText('WAS WÜRDEST DU TUN?').width + 22)) * k;
+  ov.save(); ov.translate(540, H * .27); ov.scale(qf, qf); shadowText('WAS WÜRDEST DU TUN?', 0, 0, 104, '#ffffff', 11); ov.restore();
+  [['A', '#2e6ce6', .42, POLL_A], ['B', '#de3434', .58, POLL_B]].forEach(([key, col, y, txt], i) => {
+    if (lt < .35 + i * .25) return;
+    const u = backE((lt - .35 - i * .25) / .35), bw = 930, bh = 165;
+    const x = 540 - bw / 2 + (1 - u) * (i ? W : -W), yy = H * y - bh / 2;
+    ov.save(); ov.translate(x, yy);
+    ov.fillStyle = 'rgba(10,10,14,.47)'; ov.beginPath(); ov.roundRect(6, 18, bw, bh, 44); ov.fill();
+    ov.fillStyle = col; ov.strokeStyle = '#100e14'; ov.lineWidth = 7; ov.beginPath(); ov.roundRect(0, 0, bw, bh, 44); ov.fill(); ov.stroke();
+    ov.fillStyle = '#fff'; ov.lineWidth = 6; ov.beginPath(); ov.arc(85, bh / 2, 58, 0, 7); ov.fill(); ov.stroke();
+    ov.fillStyle = col; ov.font = '74px InterB'; ov.textAlign = 'center'; ov.textBaseline = 'middle'; ov.fillText(key, 85, bh / 2 + 3);
+    let fs = 70; ov.font = `${fs}px InterB`; while (ov.measureText(txt).width > bw - 220 && fs > 40) { fs -= 4; ov.font = `${fs}px InterB`; }
+    ov.lineWidth = 6; ov.lineJoin = 'round'; ov.strokeText(txt, 175 + (bw - 175) / 2, bh / 2 + 3); ov.fillStyle = '#fff'; ov.fillText(txt, 175 + (bw - 175) / 2, bh / 2 + 3);
+    ov.restore();
+  });
+  if (lt > .75) shadowText('ODER', 540, H * .5, 76, '#ffd43b', 9);
+  if (lt > 1.2) { const pz = 1 + .04 * Math.sin(lt * 6); ov.save(); ov.translate(540, H * .69); ov.scale(pz, pz); shadowText('Schreib es in die Kommentare', 0, 0, 58, '#ffffff', 7); ov.restore(); }
 }
 function drawOverlay(t) {
   ov.clearRect(0, 0, W, H);
