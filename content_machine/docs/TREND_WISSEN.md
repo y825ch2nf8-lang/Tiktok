@@ -4,7 +4,7 @@ _Automatisch erzeugt aus `data/trends/wissen.json` mit `python tools/trend_wisse
 
 **Pflicht für jeden Agenten:** Vor Ideen, Skripten, Schnitt, Captions oder Posting diese Datei lesen. Was du lernst (neue Zahlen, ein Vorbild-Video, ein Flop), mit `trend_wissen.py add` eintragen. Hält eine Erkenntnis nicht mehr, `widerlegen`. Jede Zeile braucht einen Beleg. Nichts erfinden.
 
-Stand: 2026-12-17 · 19 aktive Erkenntnisse · 0 im Archiv
+Stand: 2026-12-18 · 20 aktive Erkenntnisse · 0 im Archiv
 
 ## Formate, die gerade laufen
 
@@ -83,3 +83,6 @@ Stand: 2026-12-17 · 19 aktive Erkenntnisse · 0 im Archiv
 - **T014** [stark] Keine echten Marken/Spielenamen (#roblox etc.), keine Kopie fremder Figuren/Storys – nur Mechaniken übernehmen.
   - Beleg (2026-12-15, eigene Kennzahlen (TikTok-Analyse des Nutzers)): Nutzerregel + TikTok-Richtlinien/Urheberrecht
   - gültig bis 2027-02-13
+- **T020** [mittel] Zu viele Mechaniken in einer Folge (beim Nachtbote u. a. Found Footage, Wärmebild, Zettel) machen die Story unverständlich; der Nutzer will Kasse-Klarheit: ein Alltagsort, ein Geld-/Wert-Wow in 1–3 s, höchstens ein Geheimnis, klare A/B-Wahl mit Preis auf beiden Seiten.
+  - Beleg (2026-12-18, eigene Kennzahlen (TikTok-Analyse des Nutzers)): Nutzer zum Nachtbote T1 (Nach 22 Uhr): 'Die stiry versteht man nicht'; direkt danach: 'Mach eine ganz neue story wie die kasse, die waren spannend und hat am besten performt' (18.12.2026, über den Koordinator weitergegeben); Kasse T1 = 123K Aufrufe (T002)
+  - gültig bis 2027-01-17 · gilt für: pov_storys
