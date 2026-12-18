@@ -89,6 +89,46 @@ mesh(new THREE.PlaneGeometry(1.2, 2.3), noLine(toon('#f7e7b8')), [2.15, 1.15, -2
 const openTex = ctex(256, 96, (g, w, h) => { g.fillStyle = '#d93b3b'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '64px InterB'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('OFFEN', w / 2, h / 2 + 3); });
 box(.46, .18, .02, toon('#d93b3b'), [.56, 1.55, .06], door); mesh(new THREE.PlaneGeometry(.44, .16), noLine(new THREE.MeshBasicMaterial({ map: openTex })), [.56, 1.55, .075], door, false);
 mesh(new THREE.ConeGeometry(.06, .09, 12, 1, true), toon('#e3b43a', { side: THREE.DoubleSide }), [1.7, 2.18, -2.25]);
+// ---------- Vorderfront (neuer Anfang: du kommst von draußen rein) ----------
+// Fassade bei z 3.4 mit Eingangstür (x -0.6 … 0.6) und zwei Schaufenstern; wirft keinen Schatten nach innen.
+const facade = toon('#e8cc98'), facadeD = toon('#b98a52');
+const FZ = 3.4;
+for (const [x0, x1, y0, y1] of [[-4, -2.2, 0, 3.6], [-2.2, -0.85, 0, .8], [-2.2, -0.85, 2.2, 3.6], [-0.85, -0.6, 0, 3.6], [-0.6, 0.6, 2.3, 3.6],
+  [0.6, 0.85, 0, 3.6], [0.85, 2.2, 0, .8], [0.85, 2.2, 2.2, 3.6], [2.2, 4, 0, 3.6]])
+  mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, .12), facade, [(x0 + x1) / 2, (y0 + y1) / 2, FZ], scene, false);
+for (const sx of [-1, 1]) {
+  mesh(new THREE.PlaneGeometry(1.35, 1.4), noLine(toon('#cfeaf2', { transparent: true, opacity: .28, depthWrite: false })), [sx * 1.525, 1.5, FZ + .02], scene, false);
+  box(1.45, .08, .2, facadeD, [sx * 1.525, .8, FZ + .06]).castShadow = false; // Fensterbank
+}
+box(1.36, .1, .16, woodD, [0, 2.35, FZ + .02]).castShadow = false;
+const fSign = new THREE.Group(); fSign.position.set(0, 2.92, FZ + .08); scene.add(fSign);
+box(2.7, .5, .06, toon('#6b3f20'), [0, 0, 0], fSign).castShadow = false;
+mesh(new THREE.PlaneGeometry(2.6, .47), noLine(new THREE.MeshBasicMaterial({ map: signTex })), [0, 0, .035], fSign, false);
+// Markise über den Schaufenstern (rot-creme gestreift)
+const awnTex = ctex(512, 64, (g, w, h) => { for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#f4ead2' : '#d6453a'; g.fillRect(i * 32, 0, 32, h); } });
+for (const sx of [-1, 1]) { const a = mesh(new THREE.BoxGeometry(1.6, .03, .55), toon('#ffffff', { map: awnTex }), [sx * 1.525, 2.42, FZ + .3], scene, false); a.rotation.x = .38; }
+// Gehweg draußen
+const paveTex = ctex(256, 256, (g, w, h) => { g.fillStyle = '#a9a39a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#8a847b'; g.lineWidth = 4; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); } }, [8, 4]);
+mesh(new THREE.PlaneGeometry(10, 5), noLine(toon('#ffffff', { map: paveTex })), [0, .004, FZ + 2.56], scene, false).rotation.x = -Math.PI / 2;
+// Eingangstür: Scharnier links (x -0.6), öffnet nach innen
+const fdoor = new THREE.Group(); fdoor.position.set(-0.6, 0, FZ); scene.add(fdoor);
+mesh(new THREE.PlaneGeometry(1.12, 2.22), noLine(toon('#cfeaf2', { transparent: true, opacity: .35, depthWrite: false, side: THREE.DoubleSide })), [.6, 1.15, 0], fdoor, false);
+box(.06, 2.28, .05, woodD, [1.17, 1.15, 0], fdoor); box(.06, 2.28, .05, woodD, [.03, 1.15, 0], fdoor);
+box(1.2, .07, .05, woodD, [.6, .04, 0], fdoor); box(1.2, .07, .05, woodD, [.6, 2.26, 0], fdoor);
+box(.04, .32, .04, toon('#d9b23c'), [1.04, 1.05, .05], fdoor);
+const fOpen = ctex(256, 96, (g, w, h) => { g.fillStyle = '#d93b3b'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '64px InterB'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('OFFEN', w / 2, h / 2 + 3); });
+mesh(new THREE.PlaneGeometry(.44, .16), noLine(new THREE.MeshBasicMaterial({ map: fOpen })), [.6, .78, .04], fdoor, false);
+const fBell = new THREE.Group(); fBell.position.set(.35, 2.27, FZ - .12); scene.add(fBell);
+mesh(new THREE.ConeGeometry(.06, .09, 12, 1, true), toon('#e3b43a', { side: THREE.DoubleSide }), [0, -.08, 0], fBell);
+// Beistelltisch hinter der Theke – Kurts Koffer steht schon gepackt da (Vorahnung)
+box(.6, .06, .45, wood, [0.05, .92, -1.75]); for (const [dx, dz] of [[-.25, -.18], [.25, -.18], [-.25, .18], [.25, .18]]) box(.05, .9, .05, woodD, [0.05 + dx, .45, -1.75 + dz]);
+const shelfCase = new THREE.Group(); shelfCase.position.set(0.05, 1.11, -1.75); shelfCase.rotation.y = .25; scene.add(shelfCase);
+mesh(new RoundedBoxGeometry(.42, .3, .13, 3, .03), toon('#8a3b2a'), [0, 0, 0], shelfCase);
+box(.43, .025, .135, toon('#5a2418'), [0, .03, 0], shelfCase);
+mesh(new THREE.TorusGeometry(.045, .012, 6, 14, Math.PI), toon('#2a2a2a'), [0, .15, 0], shelfCase);
+box(.07, .09, .005, toon('#ffffff'), [.12, .02, .07], shelfCase); // Kofferanhänger
+// Brötchen, das Biggi dir auf die Theke legt
+const myRoll = mesh(new THREE.SphereGeometry(.07, 14, 10), roll, [0, 1.06, .42]); myRoll.scale.set(1.15, .7, .95);
 // Hängelampen
 for (const x of [-1.3, .9]) {
   box(.012, .5, .012, toon('#333'), [x, 2.95, -0.2]);
@@ -241,9 +281,20 @@ const gold = toon('#e8b93a'), copper = toon('#c8743a');
 [[-.02, .021, .0, gold], [.018, .025, -.012, gold], [.0, .03, .02, copper]].forEach(([x, y, z, m], i) => { const c = mesh(new THREE.CylinderGeometry(i < 2 ? .022 : .018, i < 2 ? .022 : .018, .005, 20), m, [x, y + i * .004, z], coinG); c.rotation.z = (i - 1) * .12; });
 const sl2 = mesh(new THREE.CapsuleGeometry(.05, .34, 6, 12), toon('#3C6E9E'), [.03, -.03, .22], coinG); sl2.rotation.x = Math.PI / 2 - .2;
 
+// Drück-Hand (neuer Anfang): flache Hand drückt die Glastür auf
+const pushG = new THREE.Group(); camera.add(pushG);
+mesh(new THREE.SphereGeometry(.05, 14, 10), pskin, [0, 0, 0], pushG).scale.set(1.05, 1.15, .42);
+for (let i = 0; i < 4; i++) { const f = mesh(new THREE.CapsuleGeometry(.012, .05, 4, 8), pskin, [-.034 + i * .023, .075 + (i === 1 || i === 2 ? .008 : 0), 0], pushG); f.rotation.z = (i - 1.5) * .06; }
+const pth = mesh(new THREE.CapsuleGeometry(.014, .04, 4, 8), pskin, [-.062, .01, .01], pushG); pth.rotation.z = .9;
+const psl = mesh(new THREE.CapsuleGeometry(.05, .34, 6, 12), toon('#3C6E9E'), [.08, -.2, .12], pushG); psl.rotation.set(.7, 0, -.4);
+
 // ---------- Drehbuch (Zeiten in s, aus den echten Takes: assets/voice_takes/story_baeckerei1) ----------
 const LINES = [[0.35, 1.649, "biggi", [["Darf's", 0.35, 0.702], ["noch", 0.702, 0.937], ["was", 0.937, 1.113], ["sein?", 1.113, 1.348]]], [1.774, 3.335, "kurt", [["Ja.", 1.774, 2.149], ["Für", 2.503, 2.718], ["dich:", 2.718, 3.006]]], [3.335, 4.455, "kurt", [["die", 3.335, 3.547], ["Bäckerei.", 3.547, 4.11]]], [4.455, 5.588, "kurt", [["Geschenkt!", 4.455, 5.135]]], [6.353, 7.707, "ich", [["Moment", 6.353, 6.775], ["…", 6.966, 7.202], ["was?!", 7.202, 7.555]]], [7.707, 9.609, "ich", [["Für", 7.707, 8.005], ["ein", 8.005, 8.302], ["Brötchen?!", 8.302, 9.096]]], [9.6, 12.403, "kurt", [["Jeden", 9.6, 10.074], ["Morgen", 10.074, 10.643], ["sagst", 10.643, 11.116], ["nur", 11.116, 11.401], ["du", 11.401, 11.59], ["Danke.", 11.59, 12.064]]], [12.403, 14.426, "kurt", [["Hauptsache", 12.403, 13.329], ["knusprig!", 13.329, 14.07]]], [14.45, 16.1, "biggi", [["Zwanzig", 14.45, 15.247], ["Jahre!", 15.247, 15.816]]], [16.1, 17.996, "biggi", [["Mir", 16.1, 16.288], ["hast", 16.288, 16.538], ["du", 16.538, 16.663], ["sie", 16.663, 16.85], ["versprochen!", 16.85, 17.538]]], [18.05, 20.159, "kurt", [["Hauptsache", 18.05, 19.039], ["knusprig.", 19.039, 19.83]]], [20.25, 21.73, "biggi", [["Darf's", 20.25, 20.685], ["noch", 20.685, 20.976], ["was", 20.976, 21.193], ["sein?", 21.193, 21.484]]], [21.73, 23.796, "biggi", [["Mein", 21.73, 21.991], ["Lebenstraum", 21.991, 22.708], ["vielleicht?", 22.708, 23.36]]], [23.85, 26.087, "kurt", [["Ab", 23.85, 24.06], ["drei", 24.06, 24.48], ["Uhr", 24.48, 24.795], ["backst", 24.795, 25.426], ["du.", 25.426, 25.636]]], [26.087, 27.971, "kurt", [["Hauptsache", 26.087, 26.787], ["…", 27.162, 27.333], ["weg!", 27.333, 27.59]]], [28.3, 29.748, "biggi", [["Darf", 28.3, 28.539], ["ICH", 28.539, 28.718], ["noch", 28.718, 28.957], ["was", 28.957, 29.137], ["sein?", 29.137, 29.376]]], [29.748, 31.219, "biggi", [["Ab", 29.748, 29.883], ["in", 29.883, 30.018], ["die", 30.018, 30.221], ["Kommentare!", 30.221, 30.898]]]];
-const DUR = 32.4, GESCHENKT = 4.455, POLL = 28.2;
+const DUR = 32.4, GESCHENKT = 4.455, POLL = 28.2; // Zeiten der Hauptszene (ab Ende des Anfangs)
+// Neuer Anfang (0 … OFF): du kommst rein, bestellst, zahlst. Danach läuft die Hauptszene mit t - OFF.
+const OFF = 4.75, TOTAL = OFF + DUR;
+const INTRO_LINES = [[0.334, 1.218, "ich", [["Morgen,", 0.334, 0.6], ["Biggi!", 0.636, 1.018]]], [1.218, 2.5, "ich", [["Ein", 1.218, 1.291], ["Brötchen,", 1.364, 1.827], ["wie", 2.018, 2.091], ["immer.", 2.236, 2.42]]],
+  [2.5, 4.45, "biggi", [["Fünfundvierzig", 2.5, 3.093], ["Cent,", 3.241, 3.759], ["Schätzchen.", 3.833, 4.407]]], [4.45, OFF + .3, "ich", [["Danke!", 4.45, 5.05]]]];
 const SHOTS = [ // Kamera-Pos von→bis, Blickziel, fov; crash = schneller Ruck nach vorn
   { t0: 0, t1: 5.6, a: [0.05, 1.64, 2.45], b: [0.05, 1.62, 2.2], look: [0.0, 1.36, -0.6], fov: 60, coins: true },
   { t0: 5.6, t1: 9.55, a: [0.32, 1.62, 1.6], b: [0.34, 1.62, 1.45], look: [0.42, 1.55, -0.6], fov: 54, bon: true, crash: true },
@@ -254,7 +305,7 @@ const SHOTS = [ // Kamera-Pos von→bis, Blickziel, fov; crash = schneller Ruck 
   { t0: 23.8, t1: POLL, a: [0.45, 1.6, 1.2], b: [1.05, 1.8, 2.6], look: [0.42, 1.58, -0.55], lookB: [1.75, 1.15, -1.8], fov: 58 },
   { t0: POLL, t1: DUR, a: [-0.1, 1.62, 1.75], b: [-0.12, 1.62, 1.6], look: [-0.25, 1.45, -0.6], fov: 56 },
 ];
-const talking = (who, t) => LINES.some(L => L[2] === who && L[3].some(w => t >= w[1] - .03 && t < w[2]));
+const talking = (who, t, L0 = LINES) => L0.some(L => L[2] === who && L[3].some(w => t >= w[1] - .03 && t < w[2]));
 const shakeAt = (t, t0, d, a) => (t >= t0 && t < t0 + d ? (1 - seg(t, t0, t0 + d)) * a : 0);
 // Kurts Abgang: Wegpunkte [t, x, z]
 const WALK = [[26.15, 0.42, -0.55], [26.9, 1.75, -0.75], [27.45, 2.15, -1.6], [27.75, 2.15, -2.1], [28.15, 2.15, -3.0]];
@@ -267,7 +318,7 @@ function walkPos(t) {
   const z = WALK[WALK.length - 1]; return [z[1], z[2], Math.PI];
 }
 
-function render(t) {
+function renderMain(t) {
   const S = SHOTS.find(s => t >= s.t0 && t < s.t1) || SHOTS[SHOTS.length - 1], shot = SHOTS.indexOf(S);
   const k = S.lookB ? eio(seg(t, S.t0 + 1.4, S.t0 + 3.4)) * .92 + seg(t, S.t0, S.t1) * .08 : eio(seg(t, S.t0, S.t1)), crash = S.crash ? eo(seg(t, S.t0, S.t0 + .22)) : 1;
   const p = S.a.map((v, i) => lerp(v, S.b[i], k));
@@ -282,8 +333,7 @@ function render(t) {
   biggi.g.position.set(shot === 0 || shot === 6 ? -0.6 : shot === 7 ? -0.25 : -0.62, 0, -0.55);
   biggi.g.rotation.y = shot === 0 || shot === 6 ? .25 : .05;
   biggi.body.scale.y = breathe(0);
-  if (t < .35) setPose(biggi, 'down', 'down');
-  else if (t < 14.4) setPose(biggi, 'hips', 'offer', pk(.35), ['down', 'down']);
+  if (t < 14.4) setPose(biggi, 'hips', 'offer'); // Pose schließt an den Anfang an
   else if (t < 20.2) setPose(biggi, 'down', 'point', pk(14.4), ['hips', 'offer']);
   else if (t < 23.8) setPose(biggi, 'hips', 'offer', pk(20.2), ['down', 'point']);
   else if (t < POLL) setPose(biggi, 'hips', 'hips', pk(23.8), ['hips', 'offer']);
@@ -309,7 +359,7 @@ function render(t) {
   else if (t < 23.8) setPose(kurt, 'down', 'up', pk(18.0), ['down', 'flex']);
   else if (walking) { setPose(kurt, 'hold', 'down'); kurt.arms[1].sh.rotation.x = -stride * .4; }
   else setPose(kurt, 'hold', 'down', pk(23.8), ['down', 'up']);
-  kase.visible = t >= 23.8; keys.visible = t < 23.8;
+  kase.visible = t >= 23.8; keys.visible = t < 23.8; shelfCase.visible = t < 23.8; pushG.visible = false; fdoor.rotation.y = 0;
   const kEx = t < 9.6 ? 'happy' : t < 18 ? 'sly' : t < 23.8 ? 'happy' : 'sly';
   kurt.head.rotation.set(t >= 23.8 && t < 26.1 ? .12 : 0, Math.sin(t * .8 + 1) * .05, talking('kurt', t) ? Math.sin(t * 5) * .03 : 0);
   kurt.body.rotation.x = t >= 23.8 && t < 26.1 ? .12 : 0; // beugt sich zum Flüstern vor
@@ -319,23 +369,72 @@ function render(t) {
   // ---- POV-Hände
   pov.visible = shot <= 1; bonG.visible = !!S.bon; coinG.visible = !!S.coins;
   coinG.position.set(.07, .045 + Math.sin(t * 1.9) * .003 - (t > 1.65 ? eo(seg(t, 1.65, 2.05)) * .02 : 0), -.05); coinG.rotation.set(.95, -.25, .08);
-  const up = eo(seg(t, S.t0 + .05, S.t0 + .4));
+  const up = shot === 0 ? 1 : eo(seg(t, S.t0 + .05, S.t0 + .4)); // Einstellung 0 schließt an den Anfang an: Hand ist schon oben
   const jolt = shot === 1 ? shakeAt(t, 5.6, .3, .02) : 0;
   pov.scale.setScalar(.82); pov.position.set(-.04 + jolt * Math.sin(t * 70), -.185 - (1 - up) * .2 + Math.sin(t * 2.1) * .003, -.42); pov.rotation.set(-.32, .12, .06 + Math.sin(t * 1.7) * .01);
   const blurred = t >= POLL || Q.get('poll') === '1';
   renderer.domElement.style.filter = blurred ? 'blur(10px) brightness(.5)' : 'none';
   renderer.domElement.style.transform = blurred ? 'scale(1.03)' : 'none'; // keine dunklen Ränder vom Weichzeichner
   effect.render(scene, camera);
+  drawOverlay(t + OFF);
+}
+
+// ---------- Neuer Anfang: draußen → Tür auf → rein → bestellen → zahlen ----------
+function renderIntro(t) {
+  // Kamera: von draußen ran (0 … 1.0), Tür aufdrücken, rein und zur Theke laufen (1.05 … 2.65), dann wie Einstellung 0
+  const END = SHOTS[0].a, LOOK = SHOTS[0].look;
+  const zA = lerp(6.4, 4.05, eio(seg(t, 0, 1.0))), zB = lerp(4.05, END[2], eio(seg(t, 1.05, 2.65)));
+  const z = t < 1.05 ? zA : zB, walk = seg(t, .05, 2.65) * (1 - seg(t, 2.4, 2.65));
+  const ph = t * 11.5, bob = Math.abs(Math.sin(ph)) * .022 * walk, sway = Math.sin(ph) * .01 * walk;
+  const push = shakeAt(t, .78, .25, .006);
+  camera.position.set(END[0] + sway + Math.sin(t * 61) * push, END[1] - .015 * walk + bob + Math.sin(t * 1.3) * .004, z);
+  camera.fov = SHOTS[0].fov; camera.updateProjectionMatrix();
+  camera.lookAt(LOOK[0] + sway * 2, lerp(1.5, LOOK[1], eio(seg(t, .4, 2.8))), LOOK[2]);
+  // Tür + Glöckchen
+  const dOpen = eo(seg(t, .72, 1.15)); fdoor.rotation.y = 1.5 * dOpen;
+  fBell.rotation.z = Math.sin((t - .8) * 22) * .5 * Math.exp(-Math.max(0, t - .8) * 2.2) * (t > .8 ? 1 : 0);
+  door.rotation.y = 0;
+  // Drück-Hand: kommt hoch, drückt die Tür (0.5 … 1.25), verschwindet beim Reingehen
+  const hu = eo(seg(t, .45, .78)) * (1 - eio(seg(t, 1.05, 1.35)));
+  pushG.visible = hu > .01; pushG.scale.setScalar(.62); pushG.position.set(.075, -.075 - (1 - hu) * .22, -.42 + eo(seg(t, .72, .95)) * -.05); pushG.rotation.set(.08, -.1, .05);
+  // Münzhand ab „Fünfundvierzig Cent“, bei „Danke!“ ein Stück nach vorn (zahlen)
+  const cu = eo(seg(t, 2.75, 3.15)), give = eo(seg(t, 4.35, 4.6)) * (1 - eo(seg(t, 4.6, OFF)) * .6);
+  pov.visible = cu > .01; bonG.visible = false; coinG.visible = true;
+  coinG.position.set(.07, .045 + Math.sin(t * 1.9) * .003 + give * .01, -.05 - give * .03); coinG.rotation.set(.95, -.25, .08);
+  pov.scale.setScalar(.82); pov.position.set(-.04, -.185 - (1 - cu) * .2 + Math.sin(t * 2.1) * .003, -.42); pov.rotation.set(-.32, .12, .06 + Math.sin(t * 1.7) * .01);
+  // Brötchen: Biggi legt es auf die Theke (2.55 … 3.0)
+  const rk = eio(seg(t, 2.55, 3.0)); myRoll.visible = t > 2.5;
+  myRoll.position.set(lerp(-0.42, 0, rk), lerp(1.3, 1.06, rk) + Math.sin(rk * Math.PI) * .12, lerp(-0.25, .42, rk));
+  // Figuren wie in Einstellung 0
+  const breathe = s => 1 + Math.sin(t * 2.2 + s) * .006, pk = a => eo(seg(t, a, a + .15));
+  biggi.g.visible = true; biggi.g.position.set(-0.6, 0, -0.55); biggi.g.rotation.y = .25; biggi.body.scale.y = breathe(0);
+  if (t < 0.5) setPose(biggi, 'down', 'down');
+  else if (t < 2.45) setPose(biggi, 'down', 'up', pk(.5), ['down', 'down']);                // winkt dir zu
+  else if (t < 3.1) setPose(biggi, 'down', 'offer', pk(2.45), ['down', 'up']);              // legt das Brötchen hin
+  else setPose(biggi, 'hips', 'offer', pk(3.1), ['down', 'offer']);
+  biggi.arms[1].el.rotation.x += t > .5 && t < 2.45 ? Math.sin(t * 9) * .25 : 0;
+  biggi.head.rotation.set(0, Math.sin(t * .9) * .05, talking('biggi', t, INTRO_LINES) ? Math.sin(t * 6) * .03 : 0);
+  setFace(biggi, 'happy', talking('biggi', t, INTRO_LINES), t);
+  kurt.g.visible = true; kurt.g.position.set(0.62, 0, -0.55); kurt.g.rotation.y = -.25; kurt.body.scale.y = breathe(1.3);
+  kurt.legs.forEach(l => l.rotation.x = 0); kurt.g.position.y = 0; kurt.body.rotation.x = 0;
+  if (t < 4.35) { setPose(kurt, 'flex', 'flex'); for (const A of kurt.arms) A.el.rotation.x += Math.sin(t * 7 + A.s) * .18; } // knetet grinsend im Hintergrund
+  else setPose(kurt, 'down', 'up', pk(4.35), ['flex', 'flex']); // holt die Schlüssel raus (Anschluss an die Hauptszene)
+  kurt.head.rotation.set(0, Math.sin(t * .8 + 1) * .05 - .15, 0);
+  setFace(kurt, 'sly', false, t + 1.1);
+  kase.visible = false; keys.visible = t >= 4.35; shelfCase.visible = true;
+  renderer.domElement.style.filter = 'none'; renderer.domElement.style.transform = 'none';
+  effect.render(scene, camera);
   drawOverlay(t);
 }
+function render(t) { if (t < OFF) renderIntro(t); else renderMain(t - OFF); }
 
 // ---------- Overlay: Titelkarte, Untertitel, Umfrage ----------
 const ov = document.getElementById('ov').getContext('2d');
 function outlined(txt, x, y, size, fill, font = 'InterB', lw = 12) {
   ov.font = `${size}px ${font}`; ov.lineJoin = 'round'; ov.lineWidth = lw; ov.strokeStyle = '#111'; ov.strokeText(txt, x, y); ov.fillStyle = fill; ov.fillText(txt, x, y);
 }
-function titleCard(t) {
-  const a = eo(seg(t, 0, .3)) * (1 - seg(t, 3.3, 3.6)); if (a <= 0) return;
+function titleCard(t) { // globale Zeit: bleibt bis kurz vor „Geschenkt!“
+  const tEnd = OFF + GESCHENKT; const a = eo(seg(t, 0, .3)) * (1 - seg(t, tEnd - .3, tEnd)); if (a <= 0) return;
   const y = 236 - (1 - a) * 300, x = 54, w = 972, h = 236;
   ov.save(); ov.globalAlpha = Math.min(1, a * 1.5);
   ov.fillStyle = 'rgba(22,24,28,.94)'; ov.beginPath(); ov.roundRect(x, y, w, h, 26); ov.fill();
@@ -349,8 +448,8 @@ function titleCard(t) {
   ov.fillText('und kriegst ', x + 28, y + 222 - 2 + 6); const wd = ov.measureText('und kriegst ').width; ov.fillStyle = '#ff4a4a'; ov.fillText('die Bäckerei.', x + 28 + wd, y + 226);
   ov.restore();
 }
-function subtitle(t) {
-  const L = LINES.find(l => t >= l[0] && t < l[1]); if (!L) return;
+function subtitle(t, L0 = LINES) {
+  const L = L0.find(l => t >= l[0] && t < l[1]); if (!L) return;
   const c = CH[L[2]], pop = 1 + (1 - eo(seg(t, L[0], L[0] + .12))) * .25;
   ov.save(); ov.translate(540, 1250); ov.scale(pop, pop); ov.letterSpacing = '1px';
   // Sprecher-Name klein darüber, damit klar ist, wer redet
@@ -422,15 +521,24 @@ function poll(t) {
   if (lt > .75) shadowText('ODER', 540, H * .5, 76, '#ffd43b', 9);
   if (lt > 1.2) { const pz = 1 + .04 * Math.sin(lt * 6); ov.save(); ov.translate(540, H * .69); ov.scale(pz, pz); shadowText('Schreib es in die Kommentare', 0, 0, 58, '#ffffff', 7); ov.restore(); }
 }
-function drawOverlay(t) {
+function introPill(tg) { // „7:00 UHR · WIE JEDEN MORGEN“ unter der Titelkarte
+  const a = eo(seg(tg, .35, .65)) * (1 - seg(tg, OFF - .25, OFF)); if (a <= 0) return;
+  ov.save(); ov.globalAlpha = a; ov.font = '38px InterB'; ov.textAlign = 'center'; ov.letterSpacing = '3px';
+  const txt = '7:00 UHR · WIE JEDEN MORGEN', w = ov.measureText(txt).width + 64;
+  ov.fillStyle = 'rgba(20,20,24,.82)'; ov.beginPath(); ov.roundRect(540 - w / 2, 500, w, 70, 35); ov.fill();
+  ov.fillStyle = '#ffe9a8'; ov.fillText(txt, 540, 548); ov.restore();
+}
+function drawOverlay(tg) { // tg = globale Zeit; Hauptszene läuft in t = tg - OFF
+  const t = tg - OFF;
   ov.clearRect(0, 0, W, H);
   if (Q.get('clean') === '1') return; // für das Cover
-  confetti(t);
+  if (t >= 0) confetti(t);
   if (t >= POLL || Q.get('poll') === '1') { poll(Math.max(t, Q.get('poll') === '1' ? POLL + 2 : t)); return; }
-  titleCard(t); actionLine(t); subtitle(t);
+  titleCard(tg);
+  if (t < 0) { introPill(tg); subtitle(tg, INTRO_LINES); } else { actionLine(t); subtitle(t); }
 }
 
-const T0 = +(Q.get('t0') || 0), T1 = +(Q.get('t1') || DUR);
+const T0 = +(Q.get('t0') || 0), T1 = +(Q.get('t1') || TOTAL);
 window.DUR = T1 - T0; window.render = t => render(t + T0); window.dbg = { camera, scene, kurt, biggi };
 render(T0);
 window.READY = true;
