@@ -444,8 +444,9 @@ function titleCard(t) { // globale Zeit: bleibt bis kurz vor „Geschenkt!“
   ov.fillStyle = '#9aa0a6'; ov.font = '28px InterBold'; ov.textAlign = 'right'; ov.fillText('jetzt', x + w - 28, y + 60);
   ov.textAlign = 'left'; ov.fillStyle = '#ffd34a'; ov.beginPath(); ov.moveTo(x + 28, y + 88); ov.lineTo(x + 148, y + 88); ov.lineTo(x + 170, y + 110); ov.lineTo(x + 148, y + 132); ov.lineTo(x + 28, y + 132); ov.fill();
   ov.fillStyle = '#1a1a1a'; ov.font = '32px InterB'; ov.fillText('POV', x + 48, y + 122);
-  ov.font = '44px InterB'; ov.fillStyle = '#fff'; ov.fillText('Du zahlst 45 Cent', x + 28, y + 182);
-  ov.fillText('und kriegst ', x + 28, y + 222 - 2 + 6); const wd = ov.measureText('und kriegst ').width; ov.fillStyle = '#ff4a4a'; ov.fillText('die Bäckerei.', x + 28 + wd, y + 226);
+  // verrät den Twist nicht (Nutzer: die Box darf die Überraschung nicht vorwegnehmen)
+  ov.font = '44px InterB'; ov.fillStyle = '#fff'; ov.fillText('Du holst dein Brötchen.', x + 28, y + 182);
+  ov.fillStyle = '#ff4a4a'; ov.fillText('Heute läuft was anders …', x + 28, y + 226);
   ov.restore();
 }
 function subtitle(t, L0 = LINES) {
