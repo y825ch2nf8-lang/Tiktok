@@ -7,5 +7,6 @@ Musik in diesem Ordner: eigene Kompositionen (Code-Partitur *.py), gerendert mit
 pfandportal_theme.mp3 – Partitur pfandportal_theme.py (d-Moll, 104 BPM, 24 Takte), Dez. 2026.
 huss_montage.mp3 – Partitur huss_montage.py (c-Moll, 120 BPM, 32 Takte, Trainings-Montage für „In dieser Stadt“), Dez. 2026.
 kasse_theme.mp3 – Partitur kasse_theme.py (g-Moll, 116 BPM, 24 Takte, „Kassen-Schleicher“ für die Serie „Die Oma an der Kasse“), Dez. 2026.
+baeckerei_theme.mp3 – Partitur baeckerei_theme.py (F-Dur, 128 BPM, 18 Takte, „Brötchen-Hüpfer“ für die Serie „Bäckerei Kurt“), Dez. 2026.
 Neu rendern: REAL_MUSIC_SAMPLES=content_machine/models/real_music python3 content_machine/assets/scores/<name>.py
 (Samples laden: python3 .claude/skills/real-music/tools/fetch.py --skip-musicbox)
