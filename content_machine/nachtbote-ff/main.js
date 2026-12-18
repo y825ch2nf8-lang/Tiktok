@@ -209,8 +209,8 @@ const stickTex = cv(640, 420, (x, w, h) => {
   x.fillStyle = '#efeadb'; x.fillRect(0, 0, w, h);
   x.fillStyle = 'rgba(0,0,0,.06)'; for (let i = 0; i < 30; i++) x.fillRect(0, R() * h, w, 1);
   x.fillStyle = '#c3201b'; x.fillRect(0, 0, w, 54); x.fillStyle = '#fff'; x.font = 'bold 34px Mono'; x.textAlign = 'center'; x.fillText('SENDUNG · ZUSTELLUNG', w / 2, 40);
-  x.fillStyle = '#111'; x.font = 'bold 62px Mono'; x.fillText('ABSENDER: DU', w / 2, 170);
-  x.font = 'bold 40px Mono'; x.fillText('VERSANDT:', w / 2, 262); x.font = 'bold 54px Mono'; x.fillText('MORGEN 23:47', w / 2, 330);
+  x.fillStyle = '#111'; x.font = 'bold 56px Mono'; x.fillText('ABSENDER:', w / 2, 150);
+  x.font = 'bold 150px Mono'; x.fillText('DU', w / 2, 320);
   for (let i = 0; i < 46; i++) { const bw = 2 + (i * 7 % 5); x.fillRect(70 + i * 11, 360, bw, 44); }
 });
 const sticker = new THREE.Mesh(new THREE.PlaneGeometry(.32, .21), std({ map: stickTex, roughness: .7, emissiveMap: stickTex, emissive: new THREE.Color(1, 1, 1), emissiveIntensity: .18 }));
@@ -344,7 +344,7 @@ function poll(t) {
   ox.fillStyle = `rgba(0,0,0,${.62 * a})`; ox.fillRect(0, 0, W, H);
   const y0 = 600 + 40 * (1 - a);
   hook('WEM GLAUBST DU?', y0, '#fff', 96, a);
-  [['DEM ZETTEL', 'Du bleibst in der Wohnung.', '#f4f4ee'], ['BEHRENS', 'Du gehst zu ihr rüber.', '#ffd23a']].forEach(([h1, h2, col], i) => {
+  [['DEM ZETTEL', 'Du bleibst drin. Er kommt wieder.', '#f4f4ee'], ['BEHRENS', 'Du gehst zu ihr rüber.', '#ffd23a']].forEach(([h1, h2, col], i) => {
     const bw = 740, bh = 170, cx = 510, cy = y0 + 175 + i * 195;
     const k = eo(seg(t, E.poll + .15 + i * .15, E.poll + .55 + i * .15));
     const pulse = 1 + .025 * Math.sin((t - E.poll) * 5 + i * Math.PI) * seg(t, E.poll + 1, E.poll + 1.5);
@@ -392,7 +392,7 @@ function render(t) {
   beh.position.set(lerp(.9, .58, dB), 1.22 - .03 * Math.abs(Math.sin(t * 2.2)) * dB, lerp(ZB - .32, ZB + .18, dB));
   const keys = Math.max(t >= E.keys1 ? Math.exp(-(t - E.keys1) * 2.5) : 0, t >= E.keys2 ? Math.exp(-(t - E.keys2) * 2) : 0, t < E.poll ? dB * .15 : 0);
   const pose = t >= E.behOpen[0] + .2 ? 'wave' : (t >= L.d.t - .3 && t < E.thermal[1]) ? 'point' : 'rest';
-  const bo = { t, pose, smile: t >= E.behOpen[0], mouth: mouth(t, ['d', 'e', 'h', 'i', 'j']), keys, look: pose === 'point' ? -4 : 0 };
+  const bo = { t, pose, smile: t >= E.behOpen[0], mouth: mouth(t, ['d', 'e', 'h']), keys, look: pose === 'point' ? -4 : 0 };
   drawBeh(behCv.getContext('2d'), bo, false); drawBeh(behMaskCv.getContext('2d'), bo, true);
   behTex.needsUpdate = true; behMask.needsUpdate = true;
   beh.material.emissiveIntensity = LIGHT_ON(t) ? (dB ? .55 : .25) : .1;
@@ -441,18 +441,21 @@ function render(t) {
   ox.font = '30px InterBold'; ox.fillStyle = 'rgba(255,255,255,.8)'; ox.textAlign = 'left'; ox.textBaseline = 'alphabetic'; ox.fillText('NACH 22 UHR · TEIL 1', 120, 1445);
   // Tipp-Anzeige (Touch der Bildschirmaufnahme) auf der Wärmebild-Taste
   if (t >= E.tap - .05 && t < E.tap + .45) { const k = seg(t, E.tap - .05, E.tap + .45); ox.fillStyle = `rgba(255,255,255,${.55 * (1 - k)})`; ox.beginPath(); ox.arc(TAPX, TAPY, 34 + 30 * k, 0, 7); ox.fill(); }
-  if (t < 2.0) { hook('DU HAST NICHTS BESTELLT.', 440); hook('DER ABSENDER BIST DU.', 540, '#ffd23a'); }
-  if (t >= E.thermal[0] + .15 && t < E.crouch[0]) { const a = seg(t, E.thermal[0] + .15, E.thermal[0] + .35); hook('ER HAT KEINE', 430, '#fff', 76, a); hook('KÖRPERWÄRME.', 520, '#8fd0ff', 76, a); }
-  // Brücke zu „DER ABSENDER BIST DU.“: draußen spricht jemand mit DEINER Stimme
-  { const lf = SC.lines.find(l => l.id === 'f'); if (t >= lf.t - .05 && t < E.tiltDown[0] + .3) { const a = seg(t, lf.t - .05, lf.t + .15); hook('ER SPRICHT MIT', 430, '#fff', 76, a); hook('DEINER STIMME.', 520, '#ffd23a', 76, a); } }
-  if (t >= E.pickup[1] && t < E.tiltUp[0]) hook('GEH NICHT ZU BEHRENS.', 430, '#fff', 70, seg(t, E.pickup[1], E.pickup[1] + .2));
-  if (t >= E.countdown0 && t < E.lightOff) box608(`LICHT AUS IN 00:00:0${Math.min(9, Math.ceil(E.lightOff - t))}`, 440, 40);
-  if (t >= E.tiltUp[1] && t < E.poll) box608('GLEICH ENTSCHEIDEST DU ↓', 440, 36, false, seg(t, E.tiltUp[1], E.tiltUp[1] + .3));
+  // v3 Story-Zeilen (Nutzer: „Die Story versteht man nicht“): jeder Beat sagt in ≤6 Wörtern, was passiert
+  const story = (t0, t1, l1, l2, c2 = '#ffd23a') => { if (t >= t0 && t < t1) { const a = seg(t, t0, t0 + .2); if (l2) { hook(l1, 430, '#fff', 76, a); hook(l2, 520, c2, 76, a); } else hook(l1, 470, c2, 76, a); } };
+  story(0, E.sticker[0], 'DU HAST NICHTS', 'BESTELLT.');
+  story(E.sticker[0] + .35, L.d.t, 'DAS PAKET', 'IST VON DIR?!');
+  story(L.d.t, E.lightOff, 'FRAU BEHRENS:', 'MACH NICHT AUF!');
+  story(E.thermal[0] + .15, E.crouch[0], 'ER IST', 'KEIN MENSCH.', '#8fd0ff');
+  story(L.f.t - .05, E.tiltDown[0] + .3, 'ER HAT', 'DEINE STIMME.');
+  story(E.pickup[1], E.tiltUp[0], 'DEINE SCHRIFT.');
+  story(E.behOpen[0], E.poll, 'PLÖTZLICH SOLLST', 'DU RÜBERKOMMEN.');
+  if (t >= E.countdown0 && t < E.lightOff) box608(`LICHT AUS IN 00:00:0${Math.min(9, Math.ceil(E.lightOff - t))}`, 625, 34);
   const sfx = [[0, .9, '[KLINGEL]'], [E.keys1, E.keys1 + .8, '[SCHLÜSSEL KLIMPERN]'], [E.lightOff, E.thermal[0], '[KLICK] [LICHT AUS]'], [E.thermal[0], E.thermal[0] + .9, '[WÄRMEBILD AN]'],
     [13.0, 14.2, '[DEIN ATEM]'], [E.slot, E.slot + .8, '[BRIEFSCHLITZ]'], [E.lightOn, E.lightOn + .7, '[KLICK] [LICHT AN]'], [E.keys2, E.keys2 + .6, '[SCHLÜSSEL]']];
   for (const [a, b, s] of sfx) if (t >= a && t < b) box608(s, 1210, 36);
   if (t >= E.poll) poll(t);
-  for (const l of SC.lines) if (t >= l.t && t < l.t + l.d + .35) { const s = `${WHO[l.who]}: ${l.cap}`; box608(s, 1290, s.length > 30 ? 34 : s.length > 22 ? 38 : 42, l.who === 'du' || l.who === 'echo', 1, 500); }
+  for (const l of SC.lines) if (l.id !== 'g' && t >= l.t && t < l.t + l.d + .35) { const s = `${WHO[l.who]}: ${l.cap}`; box608(s, 1290, s.length > 30 ? 34 : s.length > 22 ? 38 : 42, l.who === 'du' || l.who === 'echo', 1, 500); }
 }
 // Position der Wärmebild-Taste im 1080er-Bild (OSD 540×960 ×2, siehe osd.js btn)
 const TAPX = (34 + 67) * 2, TAPY = (Math.round(SH * .56) + 15) * 2;

@@ -113,3 +113,12 @@ Teil 2 beginnt mit dem Ergebnis der Umfrage („Ihr habt gewählt: …“).
   - Der Untertitel lautet jetzt „DEINE STIMME (DRAUSSEN): Ist von dir.“
   - Neu gerendert wurde nur 14,5–17,5 s (`?t0=14.5&t1=17.5`) und eingesetzt.
   - Lehre: Ein Twist, der auf einer Stimme beruht, braucht zusätzlich Text im Bild. Man darf sich nicht darauf verlassen, dass jemand die Stimme wiedererkennt.
+- **Nutzer-Feedback „Die Story versteht man nicht“ (18.12.2026) → Fassung v3:** Die Diagnose: sechs unerklärte Rätsel in 30 s, und keine Zeile sagt, was passiert. Der story-virality-analyst hat die Kürzung geprüft (vorher „abgelehnt“, mit seinen Zeilen voraussichtlich freigabefähig). Die Änderungen:
+  - Gestrichen wurden „VERSANDT: MORGEN“ (der Aufkleber zeigt jetzt nur ABSENDER: DU), „Seit wann machst du dein B so?“ und „Bleiben … oder Behrens?“.
+  - Jeder Beat hat eine Story-Zeile oben: DU HAST NICHTS BESTELLT. → DAS PAKET IST VON DIR?! → FRAU BEHRENS: MACH NICHT AUF! → ER IST KEIN MENSCH. → ER HAT DEINE STIMME. → DEINE SCHRIFT. → PLÖTZLICH SOLLST DU RÜBERKOMMEN.
+  - Der Name „Behrens“ steht jetzt auch im Bild, damit Zettel, Story-Zeile und Umfrage zusammenpassen.
+  - Bei „DEINE SCHRIFT.“ entfällt der Untertitel „Das ist meine Schrift“, damit nicht drei Texte gleichzeitig im Bild stehen.
+  - Der Countdown ist nach unten gerückt (y 625). Das Banner „Gleich entscheidest du“ ist entfallen.
+  - In der Umfrage hat Bleiben einen Preis: „Du bleibst drin. Er kommt wieder.“ (laut Analyst sonst 60/40 für Bleiben).
+  - Umfrage ab 23,6 s, Länge 29,2 s statt 32,7 s. Die Folge wurde komplett neu gerendert, neue Stimmen waren nicht nötig.
+  - Lehre: Pro Folge höchstens ein bis zwei Rätsel. Jeder Beat bekommt eine Zeile Text, die sagt, was gerade passiert.

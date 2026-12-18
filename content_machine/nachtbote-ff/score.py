@@ -14,8 +14,7 @@ LINES = [
     ('f', 'l06_du_vondir', 15.65, 'echo', 'Ist von dir.', 'hollow'),
     ('g', 'l07_du_schrift', 18.45, 'du', 'Das ist meine Schrift.', 'close'),
     ('h', 'l08_beh_jetzt', 21.15, 'beh', 'Jetzt mach auf, Schätzchen.', 'hall'),
-    ('i', 'l09_beh_b', 23.45, 'beh', 'Seit wann machst du dein B so?', 'hall'),
-    ('j', 'l10_beh_poll', 26.05, 'beh', 'Bleiben … oder Behrens?', 'hall'),
+    # v3 (Nutzer: „Die Story versteht man nicht“): B-Satz und „Bleiben … oder Behrens?“ gestrichen
 ]
 EV = {
     'bell': 0.0, 'countdown0': 2.0, 'lightOff': 10.25,
@@ -25,7 +24,7 @@ EV = {
     'crouch': [14.7, 15.35], 'slot': 15.4,
     'tiltDown': [17.0, 17.6], 'torch': 17.05, 'pickup': [17.7, 18.35],
     'tiltUp': [20.55, 21.1], 'lightOn': 20.85, 'behOpen': [20.9, 21.6], 'keys2': 23.0,
-    'poll': 26.6, 'clockJump': 32.1, 'end': 32.7,
+    'poll': 23.6, 'clockJump': 28.6, 'end': 29.2,
 }
 out = {'dur': EV['end'], 'ev': EV, 'lines': []}
 for i, f, t, who, cap, fx in LINES:

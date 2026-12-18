@@ -1,5 +1,5 @@
 {
- "dur": 32.7,
+ "dur": 29.2,
  "ev": {
   "bell": 0.0,
   "countdown0": 2.0,
@@ -42,9 +42,9 @@
    21.6
   ],
   "keys2": 23.0,
-  "poll": 26.6,
-  "clockJump": 32.1,
-  "end": 32.7
+  "poll": 23.6,
+  "clockJump": 28.6,
+  "end": 29.2
  },
  "lines": [
   {
@@ -272,78 +272,6 @@
      "Schätzchen.",
      1.041,
      2.081
-    ]
-   ]
-  },
-  {
-   "id": "i",
-   "file": "l09_beh_b",
-   "t": 23.45,
-   "who": "beh",
-   "cap": "Seit wann machst du dein B so?",
-   "fx": "hall",
-   "d": 2.508,
-   "words": [
-    [
-     "Seit",
-     0.313,
-     0.48
-    ],
-    [
-     "wann",
-     0.56,
-     0.8
-    ],
-    [
-     "machst",
-     0.88,
-     1.04
-    ],
-    [
-     "du",
-     1.08,
-     1.12
-    ],
-    [
-     "dein",
-     1.2,
-     1.52
-    ],
-    [
-     "B",
-     1.68,
-     1.84
-    ],
-    [
-     "so?",
-     1.92,
-     2.56
-    ]
-   ]
-  },
-  {
-   "id": "j",
-   "file": "l10_beh_poll",
-   "t": 26.05,
-   "who": "beh",
-   "cap": "Bleiben … oder Behrens?",
-   "fx": "hall",
-   "d": 3.788,
-   "words": [
-    [
-     "Bleiben",
-     0.24,
-     0.88
-    ],
-    [
-     "oder",
-     1.44,
-     1.84
-    ],
-    [
-     "Behrens?",
-     2.08,
-     3.04
     ]
    ]
   }
