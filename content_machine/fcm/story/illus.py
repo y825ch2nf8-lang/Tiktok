@@ -126,7 +126,20 @@ def plate(name: str, folder: str = "heist", floor: float = 1900, flip: bool = Fa
     return im.convert("RGBA"), _empty(), _meta(floor=floor)
 
 
-SETS = {"parking": parking, "street": street, "bon": bon, "altstadt": altstadt, "heist": heist, "plate": plate}
+def baeckerei(name: str = "BÄCKEREI KURT", price: str = "BRÖTCHEN 0,45 €", seed: int = 0, floor: float = 1900,
+              counter: float = 1430, k: float = 1.0) -> Tuple[Image.Image, Image.Image, Dict]:
+    """Bäckerei von der Kundenseite: Regal/Schild/Tür hinten, Theke mit Glasvitrine als Vordergrund (Oberkante `counter`)."""
+    surf = skia.Surface(SW, SH)
+    with surf as cv:
+        F.baeckerei(cv, SW, SH, floor, k, name, price, seed)
+    fgs = skia.Surface(SW, SH)
+    with fgs as cv:
+        cv.clear(skia.ColorTRANSPARENT)
+        F.baeckerei_fg(cv, SW, SH, counter, k, seed)
+    return to_pil(surf), to_pil(fgs), _meta(floor=floor)
+
+
+SETS = {"baeckerei": baeckerei, "parking": parking, "street": street, "bon": bon, "altstadt": altstadt, "heist": heist, "plate": plate}
 
 
 # ------------------------------------------------------------------ Gebots-Tracker (Kassenbon)

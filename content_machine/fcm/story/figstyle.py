@@ -519,6 +519,8 @@ def back_head(pt, c, st, cx, hy, rx, ry):
         pt.part(oval(cx, hy - ry * 0.25, rx * 0.16, rx * 0.12), "#F6C440")
     elif kind == "bun":
         pt.part(oval(cx, hy - ry * 0.78, rx * 0.4, ry * 0.32), dark(h, 0.95))
+    elif kind == "toque":
+        toque(pt, c, cx, hy, rx, ry)
     elif kind == "hat":
         brim = oval(cx, hy - ry * 0.5, rx * 1.35, ry * 0.22)
         pt.part(brim, c.get("hat_c", "#4A4A52"))
@@ -602,10 +604,29 @@ def mustache(pt, c, cx, hy, rx, ry):
     pt.part(must, h)
 
 
+def toque(pt, c, cx, hy, rx, ry):
+    """Hohe weiße Bäckermütze: Band, plissierter Schaft, aufgebauschter Kopf."""
+    hc = c.get("hat_c", "#FFFFFF")
+    puff = oval(cx, hy - ry * 1.72, rx * 1.08, ry * 0.42)
+    for dx in (-0.62, 0.0, 0.62):
+        puff = op(puff, oval(cx + dx * rx, hy - ry * 1.86, rx * 0.5, ry * 0.36), UNION)
+    pt.part(puff, hc)
+    body = poly([(cx - rx * 0.86, hy - ry * 0.62), (cx + rx * 0.86, hy - ry * 0.62), (cx + rx * 0.98, hy - ry * 1.62), (cx - rx * 0.98, hy - ry * 1.62)])
+    pt.part(body, hc)
+    if not isinstance(pt, Collector):
+        for k in range(-3, 4):
+            x0, x1 = cx + k * rx * 0.24, cx + k * rx * 0.27
+            pt.line(smooth([(x0, hy - ry * 0.7), (x1, hy - ry * 1.55)], closed=False), dark(hc, 0.82), 2.5, 200)
+    pt.part(rrect(cx - rx * 0.92, hy - ry * 0.78, cx + rx * 0.92, hy - ry * 0.5, ry * 0.08), c.get("hat_band", dark(hc, 0.94)))
+
+
 def front_hair(pt, c, st, cx, hy, rx, ry):
     h = c["hair_c"]
     if c["hair"] in ("short", "slick"):
         _fringe_hair(pt, c, cx, hy, rx, ry, part=c["hair"] == "slick")
+    elif c["hair"] == "toque":
+        _fringe_hair(pt, c, cx, hy, rx, ry, part=True)
+        toque(pt, c, cx, hy, rx, ry)
     elif c["hair"] == "hat":
         _fringe_hair(pt, c, cx, hy, rx, ry, part=True)
         hc = c.get("hat_c", "#4A4A52")
@@ -1665,3 +1686,137 @@ def heist(cv, W, H, floor, k=1.0, kind="tresor", seed=0, rauch=False, blaulicht=
         g = skia.GradientShader.MakeRadial(skia.Point(x, floor - 300 * k), 420 * k, [col(c_, 120), col(c_, 0)])
         cv.drawCircle(x, floor - 300 * k, 420 * k, skia.Paint(AntiAlias=True, Shader=g))
     _lamp(cv, W * 0.04, base, base - 520 * k)
+
+
+# ------------------------------------------------------------------ Bäckerei (POV-Serie „Darf's noch was sein?“)
+def _broetchen(cv, x, y, k, kind=0):
+    """Gebäck in der Vitrine/im Korb: 0 Brötchen, 1 Brezel, 2 Croissant, 3 Kuchenstück, 4 Laib."""
+    if kind == 0:
+        b = oval(x, y, 46 * k, 30 * k)
+        _part(cv, b, "#D99A4E", 2.5, 0.8)
+        _ln(cv, smooth([(x - 20 * k, y - 4 * k), (x + 22 * k, y - 10 * k)], closed=False), 2.5, "#F4D7A0")
+    elif kind == 1:
+        P = skia.Path()
+        P.addCircle(x - 20 * k, y + 4 * k, 22 * k); P.addCircle(x + 20 * k, y + 4 * k, 22 * k)
+        ring = op(op(oval(x - 20 * k, y + 4 * k, 30 * k, 26 * k), oval(x + 20 * k, y + 4 * k, 30 * k, 26 * k), UNION), P, DIFF)
+        ring = op(ring, oval(x, y - 26 * k, 30 * k, 12 * k), UNION)
+        _part(cv, ring, "#9A5A26", 2.5, 0.78)
+        for i in range(5):
+            cv.drawCircle(x - 30 * k + i * 15 * k, y - 22 * k + (i % 2) * 6 * k, 2.6 * k, skia.Paint(AntiAlias=True, Color=col("#FFFFFF")))
+    elif kind == 2:
+        cr = smooth([(x - 58 * k, y + 14 * k), (x - 30 * k, y - 22 * k), (x, y - 30 * k), (x + 30 * k, y - 22 * k), (x + 58 * k, y + 14 * k), (x, y + 6 * k)])
+        _part(cv, cr, "#E3A448", 2.5, 0.8)
+        for dx in (-26, 0, 26):
+            _ln(cv, smooth([(x + dx * k, y - 26 * k), (x + dx * 1.2 * k, y + 6 * k)], closed=False), 2.2, "#A8662A")
+    elif kind == 3:
+        sl = poly([(x - 50 * k, y + 22 * k), (x + 50 * k, y + 22 * k), (x + 50 * k, y - 20 * k), (x - 50 * k, y - 34 * k)])
+        _part(cv, sl, "#F3E1B8", 2.5, 0.85)
+        _part(cv, poly([(x - 50 * k, y - 34 * k), (x + 50 * k, y - 20 * k), (x + 50 * k, y - 6 * k), (x - 50 * k, y - 20 * k)]), "#D8354A", 2.2)
+        cv.drawCircle(x + 10 * k, y - 34 * k, 9 * k, skia.Paint(AntiAlias=True, Color=col("#C8203A")))
+    else:
+        lb = oval(x, y, 78 * k, 40 * k)
+        _part(cv, lb, "#B9733A", 2.8, 0.78)
+        for dx in (-34, -6, 22):
+            _ln(cv, smooth([(x + dx * k, y - 24 * k), (x + (dx + 18) * k, y + 18 * k)], closed=False), 3, "#E7C48A")
+
+
+def baeckerei(cv, W, H, floor, k=1.0, name="BÄCKEREI KURT", price="BRÖTCHEN 0,45 €", seed=0):
+    """Hintergrund: warmer Verkaufsraum hinter der Theke – Fliesenwand, Brotregal mit Körben, Schild, Kreidetafel,
+    Ladentür mit Glöckchen rechts, Hängelampen. Die Theke/Vitrine kommt als Vordergrund (baeckerei_fg)."""
+    cv.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Color=col("#F3E4C6")))
+    tile = 86 * k                                                    # Fliesen (Metro-Fliesen, creme)
+    for r_ in range(int(H / (tile * 0.5)) + 1):
+        y = r_ * tile * 0.5
+        off = (r_ % 2) * tile * 0.5
+        for c_ in range(-1, int(W / tile) + 2):
+            x = c_ * tile + off
+            t_ = rrect(x + 3, y + 3, x + tile - 3, y + tile * 0.5 - 3, 6)
+            cv.drawPath(t_, skia.Paint(AntiAlias=True, Color=col("#F8EEDA")))
+            _ln(cv, t_, 1.4, "#E2CFA8")
+    _part(cv, rrect(-20, 150 * k, W + 20, 330 * k, 0), "#7A4A2A", 3.5, 0.85)       # Holzbalken mit Schild
+    _sign(cv, name, W * 0.42, 280 * k, k, "#2F5B3A", "#F6E7B8", 70)
+    for x in (W * 0.18, W * 0.62):                                    # Hängelampen
+        _ln(cv, smooth([(x, 330 * k), (x, 470 * k)], closed=False), 3)
+        g = skia.GradientShader.MakeRadial(skia.Point(x, 540 * k), 420 * k, [col("#FFD98A", 120), col("#FFD98A", 0)])
+        cv.drawCircle(x, 540 * k, 420 * k, skia.Paint(AntiAlias=True, Shader=g))
+        _part(cv, poly([(x - 70 * k, 540 * k), (x + 70 * k, 540 * k), (x + 28 * k, 470 * k), (x - 28 * k, 470 * k)]), "#2F5B3A", 3)
+        cv.drawPath(oval(x, 548 * k, 34 * k, 12 * k), skia.Paint(AntiAlias=True, Color=col("#FFF4C8")))
+    # Brotregal (Holz) mit drei Böden, Körbe mit Laiben und Brötchen
+    sl, sr = W * 0.06, W * 0.74
+    top, bot = 610 * k, floor - 240 * k
+    _part(cv, rrect(sl, top, sr, bot, 6), "#8C5A32", 3.5, 0.82)
+    cv.drawPath(rrect(sl + 22 * k, top + 22 * k, sr - 22 * k, bot - 10 * k, 4), skia.Paint(AntiAlias=True, Color=col("#5E3A20")))
+    rows = 3
+    rh = (bot - top - 30 * k) / rows
+    for r_ in range(rows):
+        by = top + 22 * k + (r_ + 1) * rh
+        _part(cv, rrect(sl + 10 * k, by - 18 * k, sr - 10 * k, by + 6 * k, 3), "#A86E3E", 2.8)
+        nb = 3
+        bw = (sr - sl - 80 * k) / nb
+        for b_ in range(nb):
+            bx = sl + 40 * k + b_ * bw + bw / 2
+            basket = poly([(bx - bw * 0.42, by - 120 * k), (bx + bw * 0.42, by - 120 * k), (bx + bw * 0.36, by - 18 * k), (bx - bw * 0.36, by - 18 * k)])
+            kind = (r_ * 3 + b_ + seed) % 5
+            if kind == 3:
+                kind = 0
+            for j in range(3):                                       # Gebäck ragt aus dem Korb
+                _broetchen(cv, bx - bw * 0.22 + j * bw * 0.22, by - 128 * k - (j % 2) * 16 * k, 0.9 * k, kind)
+            _part(cv, basket, "#C8924E", 2.8, 0.82)
+            for i in range(4):
+                yy = by - 105 * k + i * 24 * k
+                _ln(cv, smooth([(bx - bw * 0.4, yy), (bx + bw * 0.4, yy)], closed=False), 2, "#9A6A34")
+    # Kreidetafel links oben am Regal
+    bx0, by0 = W * 0.07, 380 * k
+    _part(cv, rrect(bx0, by0, bx0 + 330 * k, by0 + 200 * k, 10), "#8C5A32", 3.5)
+    cv.drawPath(rrect(bx0 + 16 * k, by0 + 16 * k, bx0 + 314 * k, by0 + 184 * k, 6), skia.Paint(AntiAlias=True, Color=col("#2C3330")))
+    words = price.split(" ", 1)
+    text(cv, words[0], bx0 + 165 * k, by0 + 88 * k, 46 * k, "#F4F1E6", "black")
+    if len(words) > 1:
+        text(cv, words[1], bx0 + 165 * k, by0 + 152 * k, 54 * k, "#F6D35A", "black")
+    # Ladentür rechts (Glas, Glöckchen)
+    dl, dr = W * 0.78, W * 0.98
+    dtop = 520 * k
+    _part(cv, rrect(dl, dtop, dr, floor + 40 * k, 6), "#2F5B3A", 3.5, 0.82)
+    glass = rrect(dl + 26 * k, dtop + 30 * k, dr - 26 * k, floor - 300 * k, 4)
+    sh = skia.GradientShader.MakeLinear([skia.Point(dl, dtop), skia.Point(dr, floor)], [col("#BFE3F4"), col("#8FC2DE")])
+    cv.drawPath(glass, skia.Paint(AntiAlias=True, Shader=sh))
+    cv.drawPath(op(glass, moved(glass, 26 * k, 26 * k), DIFF), skia.Paint(AntiAlias=True, Color=col("#E6F6FF", 200)))
+    _ln(cv, glass, 3)
+    text(cv, "OFFEN", (dl + dr) / 2, dtop + 160 * k, 34 * k, "#C8203A", "black")
+    _part(cv, rrect(dl + 30 * k, floor - 250 * k, dl + 70 * k, floor - 150 * k, 8), "#D9B24A", 2.5)   # Griff
+    bx_ = (dl + dr) / 2                                              # Glöckchen über der Tür
+    _ln(cv, smooth([(bx_, dtop - 70 * k), (bx_, dtop - 30 * k)], closed=False), 3)
+    _part(cv, smooth([(bx_ - 26 * k, dtop + 6 * k), (bx_ - 18 * k, dtop - 32 * k), (bx_, dtop - 40 * k), (bx_ + 18 * k, dtop - 32 * k), (bx_ + 26 * k, dtop + 6 * k)]), "#E6BE3A", 3)
+    cv.drawCircle(bx_, dtop + 10 * k, 7 * k, skia.Paint(AntiAlias=True, Color=col("#9A7A1A")))
+    _part(cv, rrect(-20, floor - 240 * k, W + 20, H + 20, 0), "#B98A5A", 3, 0.9)     # Boden hinter der Theke (Holz)
+    for i in range(8):
+        y = floor - 200 * k + i * 70 * k
+        _ln(cv, smooth([(-20, y), (W + 20, y)], closed=False), 2, "#9A6E44")
+
+
+def baeckerei_fg(cv, W, H, top, k=1.0, seed=0):
+    """Vordergrund: Theke mit Glasvitrine (Oberkante bei `top`), Gebäck auf Tabletts, Holzsockel."""
+    vb = top + 330 * k                                                # Unterkante Glas = Oberkante Sockel
+    _part(cv, rrect(-30, vb, W + 30, H + 30, 0), "#8C5A32", 4, 0.82)   # Holzsockel
+    for x in range(0, int(W) + 1, int(200 * k)):
+        cv.drawPath(rrect(x + 16 * k, vb + 40 * k, x + 184 * k, H, 6), skia.Paint(AntiAlias=True, Color=col("#7A4C2A")))
+        _ln(cv, rrect(x + 16 * k, vb + 40 * k, x + 184 * k, H, 6), 2.5, "#5E3A20")
+    _part(cv, rrect(-30, vb - 18 * k, W + 30, vb + 22 * k, 4), "#C9C2B2", 3)  # Ablage
+    # Glasscheibe (halbtransparent, Figuren dahinter bleiben sichtbar)
+    glass = rrect(-30, top, W + 30, vb - 18 * k, 0)
+    cv.drawPath(glass, skia.Paint(AntiAlias=True, Color=col("#DFF2F8", 95)))
+    for (x0, w0) in ((0.08, 0.06), (0.45, 0.03), (0.7, 0.05)):        # Spiegelungen
+        cv.drawPath(poly([(W * x0, top), (W * (x0 + w0), top), (W * (x0 + w0) - 120 * k, vb - 18 * k), (W * x0 - 120 * k, vb - 18 * k)]),
+                    skia.Paint(AntiAlias=True, Color=col("#FFFFFF", 70)))
+    # Tabletts mit Gebäck in der Vitrine
+    for row, (ty, kinds) in enumerate(((top + 150 * k, (1, 0, 2, 1, 0, 2, 1)), (top + 280 * k, (3, 0, 3, 2, 0, 3, 0)))):
+        _part(cv, rrect(-30, ty, W + 30, ty + 16 * k, 3), "#B8BEC4", 2.5)
+        n = len(kinds)
+        for i, kd in enumerate(kinds):
+            x = (i + 0.5 + (row * 0.35)) * W / n
+            _broetchen(cv, x, ty - 30 * k, 1.05 * k, kd)
+            if i % 2 == 0:
+                _part(cv, rrect(x - 38 * k, ty - 92 * k, x + 38 * k, ty - 62 * k, 4), "#FFFFFF", 2)
+                text(cv, ("0,45", "1,20", "1,60", "2,90", "0,45", "2,90", "1,20")[(i + row) % 7], x, ty - 68 * k, 22 * k, "#1A1420", "black")
+    _part(cv, rrect(-30, top - 22 * k, W + 30, top + 4 * k, 4), "#E9E4D8", 3)  # Glaskante oben
+    _ln(cv, glass, 3)

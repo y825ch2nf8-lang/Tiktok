@@ -42,7 +42,7 @@
    "color": "#FFE08A",
    "figure": {
     "skin": "#F0C2A0",
-    "hair": "hat",
+    "hair": "toque",
     "hair_c": "#E8E8E4",
     "hat_c": "#FFFFFF",
     "hat_band": "#F2F2F2",
@@ -99,7 +99,7 @@
    "cast": [
     {
      "id": "biggi",
-     "x": 0.38,
+     "x": 0.34,
      "y": 2080,
      "scale": 1.8,
      "expr": "happy",
@@ -110,7 +110,7 @@
     },
     {
      "id": "kurt",
-     "x": 0.74,
+     "x": 0.68,
      "y": 2080,
      "scale": 1.85,
      "expr": "happy",
@@ -434,7 +434,7 @@
    "cast": [
     {
      "id": "biggi",
-     "x": 0.3,
+     "x": 0.28,
      "y": 2080,
      "scale": 1.8,
      "expr": "angry",
@@ -517,5 +517,6 @@
   "voice": "biggi"
  },
  "comment_prompt": "Ehrlich: Nimmst du die 400.000-€-Bäckerei – oder kriegt Biggi sie nach 20 Jahren?",
- "_notiz": "Neue POV-Serie „Darf's noch was sein?“ (Entwurf 18.12.2026, story-writer). Alles frei erfunden, keine Marke. KULISSE NEU NÖTIG: set „baeckerei“ (Stil E/skia) – Blick über die Theke: Glasvitrine mit Brötchen/Brezeln/Kuchen im Vordergrund (fg-Ebene, verdeckt die Figuren ab Hüfte bei y≈2080, scale 1.8), dahinter Brotregal aus Holz mit Körben, Schild oben „BÄCKEREI KURT“ (set_args.name), kleine Kreidetafel „BRÖTCHEN 0,45 €“ (set_args.price), rechts die Ladentür mit Glöckchen (Kurt läuft in Shot 6 nach rechts raus). Requisiten vorhanden (keys, case, bon). Figuren-Wunsch an story-character-designer: Kurt hohe weiße Bäckermütze (Toque) statt Hut, Mehlstaub auf Ärmeln; Biggi pinker Kittel, blonder Turm-Dutt, große Brille. Meme-Figuren: Kurt – Spruch „Hauptsache knusprig.“ (S2, S4; Umkehrung S6 „Hauptsache … weg!“), Geste r=flex (Knet-Arm) genau beim Spruch; Biggi – Spruch „Darf's noch was sein?“ (S1 freundlich, S5 sarkastisch, Endkarte; Umkehrung im Poll-Say „Darf ICH noch was sein?“), Geste l=hips + r=offer (eine Hand in der Hüfte, die andere hält hin). Ein Geheimnis: Warum flieht Kurt? Serienmotor: Teil 2 löst es auf (gegenüber eröffnet die Brötchen-Fabrik, 10 Cent pro Brötchen) – Zweig NEHMEN: 3 Uhr morgens, du allein, Biggi sauer; der Fabrik-Chef bietet dir 200.000 € → VERKAUFEN / WEITERBACKEN. Zweig ÜBERLASSEN: Biggi ist Chefin, stellt dich als Aushilfe ein („Darf's noch wer sein?“), das Fabrik-Angebot geht an sie, sie lässt DICH entscheiden. Teil 3: Kurt kommt zurück („Hauptsache …“), sein Geheimrezept ist der neue Einsatz. | 18.12.2026 story-virality-analyst: 76/100 abgelehnt → 6 Änderungen eingebaut (Titel mit 45 Cent, Kurt spricht DICH an, Bon WERT 400.000 €, Stammkunde-Grund, „Lebenstraum“ statt „Job“, Poll BACKEN ODER ABGEBEN?)."
+ "_notiz": "Neue POV-Serie „Darf's noch was sein?“ (Entwurf 18.12.2026, story-writer). Alles frei erfunden, keine Marke. KULISSE NEU NÖTIG: set „baeckerei“ (Stil E/skia) – Blick über die Theke: Glasvitrine mit Brötchen/Brezeln/Kuchen im Vordergrund (fg-Ebene, verdeckt die Figuren ab Hüfte bei y≈2080, scale 1.8), dahinter Brotregal aus Holz mit Körben, Schild oben „BÄCKEREI KURT“ (set_args.name), kleine Kreidetafel „BRÖTCHEN 0,45 €“ (set_args.price), rechts die Ladentür mit Glöckchen (Kurt läuft in Shot 6 nach rechts raus). Requisiten vorhanden (keys, case, bon). Figuren-Wunsch an story-character-designer: Kurt hohe weiße Bäckermütze (Toque) statt Hut, Mehlstaub auf Ärmeln; Biggi pinker Kittel, blonder Turm-Dutt, große Brille. Meme-Figuren: Kurt – Spruch „Hauptsache knusprig.“ (S2, S4; Umkehrung S6 „Hauptsache … weg!“), Geste r=flex (Knet-Arm) genau beim Spruch; Biggi – Spruch „Darf's noch was sein?“ (S1 freundlich, S5 sarkastisch, Endkarte; Umkehrung im Poll-Say „Darf ICH noch was sein?“), Geste l=hips + r=offer (eine Hand in der Hüfte, die andere hält hin). Ein Geheimnis: Warum flieht Kurt? Serienmotor: Teil 2 löst es auf (gegenüber eröffnet die Brötchen-Fabrik, 10 Cent pro Brötchen) – Zweig NEHMEN: 3 Uhr morgens, du allein, Biggi sauer; der Fabrik-Chef bietet dir 200.000 € → VERKAUFEN / WEITERBACKEN. Zweig ÜBERLASSEN: Biggi ist Chefin, stellt dich als Aushilfe ein („Darf's noch wer sein?“), das Fabrik-Angebot geht an sie, sie lässt DICH entscheiden. Teil 3: Kurt kommt zurück („Hauptsache …“), sein Geheimrezept ist der neue Einsatz. | 18.12.2026 story-virality-analyst: 76/100 abgelehnt → 6 Änderungen eingebaut (Titel mit 45 Cent, Kurt spricht DICH an, Bon WERT 400.000 €, Stammkunde-Grund, „Lebenstraum“ statt „Job“, Poll BACKEN ODER ABGEBEN?).",
+ "title_y": 0.08
 }
