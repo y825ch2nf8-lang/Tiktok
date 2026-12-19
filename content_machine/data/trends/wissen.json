@@ -372,6 +372,40 @@
           "text": "Nutzer zum Nachtbote T1 (Nach 22 Uhr): 'Die stiry versteht man nicht'; direkt danach: 'Mach eine ganz neue story wie die kasse, die waren spannend und hat am besten performt' (18.12.2026, über den Koordinator weitergegeben); Kasse T1 = 123K Aufrufe (T002)"
         }
       ]
+    },
+    {
+      "id": "T021",
+      "datum": "2026-12-19",
+      "art": "format",
+      "erkenntnis": "Kasse T1 ist unser einziger Viral-Treffer (5,9 Likes pro 100 Aufrufe), neue Serien danach (Kontrolleur, Bäckerei) nur ca. 2 Likes pro 100. Das Rezept dahinter: ein Bargeld-Glück, das jemand anderem zusteht, landet durch dessen Nettigkeit bei dir, und die Person steht daneben. Ein Gewinn, der eigentlich eine Last ist (Bäckerei ab 3 Uhr), zündet nicht.",
+      "staerke": "mittel",
+      "konto": null,
+      "gilt_fuer": [],
+      "gueltig_bis": "2027-01-18",
+      "belege": [
+        {
+          "datum": "2026-12-19",
+          "quelle": "eigene_daten",
+          "text": "Kasse T1 123K Aufrufe, 801 Kommentare; Kontrolleur/Bäckerei ca. 2 Likes/100 Aufrufe (Zahlen des Nutzers, vom Koordinator am 19.12.2026 weitergegeben)"
+        }
+      ]
+    },
+    {
+      "id": "T022",
+      "datum": "2026-12-19",
+      "art": "laenge",
+      "erkenntnis": "Ø Wiedergabe unserer Kasse-Folgen liegt absolut bei ca. 28-29 s, egal ob das Video 52 s (T1) oder 59 s (T2) lang ist; die Zuschauer bleiben also etwa 28 s. Neue Folgen auf 28-32 s zu planen ist darum begründet (Wirkung auf Vollansichten noch nicht gemessen).",
+      "staerke": "mittel",
+      "konto": null,
+      "gilt_fuer": [],
+      "gueltig_bis": "2027-01-18",
+      "belege": [
+        {
+          "datum": "2026-12-19",
+          "quelle": "eigene_daten",
+          "text": "Kasse T1 51,6 s: Ø 27,9 s, 19,2 % ganz angesehen, 123K Aufrufe; Kasse T2 59 s: Ø 28,9 s, 13,7 % ganz angesehen (Zahlen des Nutzers, T1-Werte vom Koordinator am 19.12.2026 weitergegeben, T2 siehe T008)"
+        }
+      ]
     }
   ],
   "archiv": []

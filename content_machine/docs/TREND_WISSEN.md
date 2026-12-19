@@ -4,7 +4,7 @@ _Automatisch erzeugt aus `data/trends/wissen.json` mit `python tools/trend_wisse
 
 **Pflicht für jeden Agenten:** Vor Ideen, Skripten, Schnitt, Captions oder Posting diese Datei lesen. Was du lernst (neue Zahlen, ein Vorbild-Video, ein Flop), mit `trend_wissen.py add` eintragen. Hält eine Erkenntnis nicht mehr, `widerlegen`. Jede Zeile braucht einen Beleg. Nichts erfinden.
 
-Stand: 2026-12-18 · 20 aktive Erkenntnisse · 0 im Archiv
+Stand: 2026-12-19 · 22 aktive Erkenntnisse · 0 im Archiv
 
 ## Formate, die gerade laufen
 
@@ -26,6 +26,9 @@ Stand: 2026-12-18 · 20 aktive Erkenntnisse · 0 im Archiv
 - **T017** [mittel] Schnitt etwa jede Sekunde; Untertitel 2–3 Wörter in fetten Großbuchstaben, ein Schlüsselwort gelb; Du-Erzählstimme; Twist durch Zurückspulen des eigenen Videos ('Sekunde drei … hinter ihm geht jemand raus').
   - Beleg (2026-12-17, vom Nutzer geschicktes Video/Konto, selbst angesehen): @eine.etage.tiefer4 'Gegenüber · Teil 1' (13.11.2026): 1,5 Mio. Aufrufe, 39,7K Likes, 344 Kommentare, 2.562 Shares, 80 s; am 17.12.2026 vom Nutzer geschickt, Bild für Bild angesehen
   - gültig bis 2027-01-16 · gilt für: pov_storys
+- **T021** [mittel] Kasse T1 ist unser einziger Viral-Treffer (5,9 Likes pro 100 Aufrufe), neue Serien danach (Kontrolleur, Bäckerei) nur ca. 2 Likes pro 100. Das Rezept dahinter: ein Bargeld-Glück, das jemand anderem zusteht, landet durch dessen Nettigkeit bei dir, und die Person steht daneben. Ein Gewinn, der eigentlich eine Last ist (Bäckerei ab 3 Uhr), zündet nicht.
+  - Beleg (2026-12-19, eigene Kennzahlen (TikTok-Analyse des Nutzers)): Kasse T1 123K Aufrufe, 801 Kommentare; Kontrolleur/Bäckerei ca. 2 Likes/100 Aufrufe (Zahlen des Nutzers, vom Koordinator am 19.12.2026 weitergegeben)
+  - gültig bis 2027-01-18
 
 ## Hooks & erste Sekunden
 
@@ -44,6 +47,9 @@ Stand: 2026-12-18 · 20 aktive Erkenntnisse · 0 im Archiv
 - **T007** [mittel] Story-Thriller tragen 60–165 s; die 30-s-Regel gilt nicht für jedes Format – Länge pro Format testen.
   - Beleg (2026-12-17, vom Nutzer geschicktes Video/Konto, selbst angesehen · @humanlabbzz): Top-Videos 62–149 s; 'Klassenfahrt T2' 149 s = 529K
   - gültig bis 2027-01-16 · gilt für: pov_storys
+- **T022** [mittel] Ø Wiedergabe unserer Kasse-Folgen liegt absolut bei ca. 28-29 s, egal ob das Video 52 s (T1) oder 59 s (T2) lang ist; die Zuschauer bleiben also etwa 28 s. Neue Folgen auf 28-32 s zu planen ist darum begründet (Wirkung auf Vollansichten noch nicht gemessen).
+  - Beleg (2026-12-19, eigene Kennzahlen (TikTok-Analyse des Nutzers)): Kasse T1 51,6 s: Ø 27,9 s, 19,2 % ganz angesehen, 123K Aufrufe; Kasse T2 59 s: Ø 28,9 s, 13,7 % ganz angesehen (Zahlen des Nutzers, T1-Werte vom Koordinator am 19.12.2026 weitergegeben, T2 siehe T008)
+  - gültig bis 2027-01-18
 
 ## Look & Animation
 
