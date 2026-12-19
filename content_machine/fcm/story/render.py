@@ -163,7 +163,8 @@ class StoryRenderer:
             scales.append(k)
         # Großbuchstaben sind breiter und das aktive Wort wächst um 12 % → sonst kleben Wörter aneinander
         gap = int(size * (0.36 if self.p.get("caption_upper") else 0.22))
-        total = sum(im.width for im in ims) - 16 * (len(ims) - 1) + gap * (len(ims) - 1)
+        # Platz für das wachsende aktive Wort mit einrechnen (Slot × k), sonst überlappt es bei engem Fit
+        total = sum((im.width - 16) * k for im, k in zip(ims, scales)) + 16 + gap * (len(ims) - 1)
         fit = min(1.0, SAFE_W / max(1, total))
         cy = int(H * cy_rel)
         x = SAFE_CX - total * fit / 2
@@ -171,7 +172,7 @@ class StoryRenderer:
         for im, k in zip(ims, scales):
             f = fit * k * (pop if pop < 1 else 1)
             wim = im if f == 1 else im.resize((max(1, int(im.width * f)), max(1, int(im.height * f))), Image.BILINEAR)
-            slot = (im.width - 16) * fit
+            slot = (im.width - 16) * fit * k
             frame.alpha_composite(wim, (int(x + slot / 2 - wim.width / 2 + 8 * fit), int(cy - wim.height / 2)))
             x += slot + gap * fit
 
