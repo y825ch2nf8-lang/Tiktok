@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Tür 4 – Part 1</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow:hidden}
+  #stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"Inter","DejaVu Sans",sans-serif}
+  #gl{position:absolute;left:0;top:0;width:1080px;height:1920px}
+  #grain{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:.085;mix-blend-mode:overlay;image-rendering:pixelated;pointer-events:none}
+  #vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 62% at 50% 48%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+  #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+
+  /* Titelkarte */
+  #title{position:absolute;left:60px;right:60px;top:130px;padding:34px 40px 36px;background:#fff;border-radius:34px;
+    box-shadow:0 14px 0 rgba(0,0,0,.35);text-align:center;transform-origin:50% 0}
+  #title .tag{display:inline-block;background:#d7263d;color:#fff;font-weight:900;font-size:34px;letter-spacing:4px;padding:6px 20px;border-radius:12px;margin-bottom:16px}
+  #title .l{font-weight:900;font-size:58px;line-height:1.12;color:#111}
+  #title .l.s{font-weight:800;color:#d7263d}
+
+  /* Untertitel */
+  #sub{position:absolute;left:60px;right:60px;top:1300px;text-align:center;font-weight:900;font-size:66px;line-height:1.18;
+    paint-order:stroke fill;-webkit-text-stroke:11px #000;letter-spacing:.5px;text-shadow:0 5px 0 rgba(0,0,0,.6)}
+  #sub span{display:inline-block;margin:0 9px;transition:none}
+  #sub .spk{display:block;font-size:34px;letter-spacing:5px;-webkit-text-stroke:8px #000;margin-bottom:6px}
+
+  .badge{position:absolute;top:110px;font-weight:900;font-size:40px;padding:10px 24px;border-radius:14px;letter-spacing:2px}
+  #night{left:56px;background:rgba(10,18,40,.82);color:#9fc6ff;border:3px solid #9fc6ff}
+  #part{right:56px;background:#d7263d;color:#fff}
+
+  /* Endkarte */
+  #end{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,8,16,.72)}
+  #end .q{font-weight:900;font-size:110px;color:#fff;-webkit-text-stroke:0;margin-bottom:60px;text-shadow:0 8px 0 #000}
+  #end .btn{width:860px;border-radius:40px;padding:34px 40px;margin:18px 0;color:#fff;text-align:left;box-shadow:0 12px 0 rgba(0,0,0,.45)}
+  #end .btn b{display:block;font-size:84px;font-weight:900;line-height:1}
+  #end .btn i{display:block;font-style:normal;font-size:50px;font-weight:700;opacity:.95;margin-top:10px}
+  #end .a{background:#d7263d} #end .b{background:#2a6df4}
+  #end .hint{font-weight:800;font-size:50px;color:#fff;margin-top:56px}
+  #end .hint2{font-weight:700;font-size:40px;color:#9fc6ff;margin-top:16px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <canvas id="grain" width="270" height="480"></canvas>
+  <div id="vignette"></div>
+  <div id="title">
+    <div class="tag">TÜR 4</div>
+    <div class="l">POV: Du ziehst in eine WG.</div>
+    <div class="l s">180 € statt 360.</div>
+    <div class="l">Irgendwo ist ein Haken …</div>
+  </div>
+  <div id="sub"></div>
+  <div id="night" class="badge">NACHT 1 · 03:12</div>
+  <div id="part" class="badge">TEIL 1</div>
+  <div id="end">
+    <div class="q">WAS SAGST DU?</div>
+    <div class="btn a"><b>A · LÜGEN</b><i>„Konnte nicht schlafen.“</i></div>
+    <div class="btn b"><b>B · FRAGEN</b><i>„Wer ist da drin?“</i></div>
+    <div class="hint">Schreib A oder B in die Kommentare 👇</div>
+    <div class="hint2">Teil 2 kommt nach eurer Mehrheit</div>
+  </div>
+  <div id="fade"></div>
+</div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module" src="scene.js"></script>
+</body>
+</html>
