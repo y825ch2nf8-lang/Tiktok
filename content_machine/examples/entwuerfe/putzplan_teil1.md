@@ -23,7 +23,7 @@ Der Preis von A ist sichtbar: Hinter jedem durchgestrichenen Namen steht „✓ 
 
 | Zeit | Szene | Wer: Text | Text im Bild |
 |---|---|---|---|
-| 0–1,5 | Du kommst rein und drückst den Lichtschalter. Das Neon flackert an. Der Putzplan hängt schon unscharf an der Pinnwand. | Du: „Fünfzehn Sekunden Licht. Reicht immer.“ | 23:41 · NEUER PUTZPLAN |
+| 0–1,5 | Du kommst rein und drückst den Lichtschalter. Das Neon flackert an. Der Putzplan hängt schon unscharf an der Pinnwand. | Du: „Fünfzehn Sekunden Licht. Reicht immer.“ | 23:47 · NEUER PUTZPLAN |
 | 1,5–4 | Nahaufnahme Plan: Nowak, Demir, Seidel sind rot durchgestrichen, dahinter klein „✓ geputzt“. Darunter steht dein Name. | Du: „Nowak. Demir. Seidel. Durchgestrichen … und jetzt ich?“ | DIESE WOCHE: DU |
 | 4–7 | Schwenk zum Klingelbrett: drei leere Schilder | Du (leise): „Die Klingeln … sind leer.“ | WER DRAN WAR, IST WEG |
 | 7–12 | Schlüssel klimpern. Grabowski tritt aus dem Schatten und tippt 2× auf den Plan. | Grabowski: „Plan ist Plan.“ / Du: „Und wenn ich putze?“ / Grabowski: „Geputzt haben die auch.“ | DER HAUSMEISTER |
