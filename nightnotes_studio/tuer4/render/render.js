@@ -20,7 +20,7 @@ function serve() {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('[page]', m.text()); });
   page.on('pageerror', e => { console.log('[pageerror]', e.message); process.exit(1); });
-  await page.goto(`http://localhost:${port}/scene.html`);
+  await page.goto(`http://localhost:${port}/scene.html${process.env.QS ? "?" + process.env.QS : ""}`);
   await page.waitForFunction('window.READY === true', null, { timeout: 60000 });
   const stage = await page.$('#stage');
   if (mode === 'preview') {

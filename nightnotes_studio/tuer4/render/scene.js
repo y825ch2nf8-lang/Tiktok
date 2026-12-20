@@ -2,6 +2,14 @@
 // Alles deterministisch: renderAt(t) zeichnet exakt den Frame zur Zeit t (Sekunden).
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from './node_modules/three/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from './node_modules/three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from './node_modules/three/examples/jsm/postprocessing/RenderPass.js';
+import { GTAOPass } from './node_modules/three/examples/jsm/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from './node_modules/three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from './node_modules/three/examples/jsm/postprocessing/OutputPass.js';
+import { makeMaterials, makeMalte as makeMalte2, updateMalteGeometry, makeDuCrouch, makePovHand as makePovHand2 } from './characters.js';
+const Q = new URLSearchParams(location.search);
 
 const TL = await (await fetch('timeline.json')).json();
 const W = 1080, H = 1920;
@@ -45,6 +53,20 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0b0d14);
 const camera = new THREE.PerspectiveCamera(72, W / H, 0.02, 60);
 scene.add(camera);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.3;
+const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
+const composer = new EffectComposer(renderer, rt); composer.setPixelRatio(1); composer.setSize(W, H);
+composer.addPass(new RenderPass(scene, camera));
+const USE_AO = Q.get('ao') !== '0';
+const gtao = new GTAOPass(scene, camera, W, H);
+gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 1.0, scale: 1.0, samples: 12 });
+gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
+gtao.blendIntensity = 0.9;
+if (USE_AO) composer.addPass(gtao);
+const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.22, 0.5, 0.96); composer.addPass(bloom);
+composer.addPass(new OutputPass());
 
 // ---------- Materialien ----------
 function makeGrad(steps) {
@@ -54,7 +76,7 @@ function makeGrad(steps) {
   t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t;
 }
 const GRAD = makeGrad([70, 135, 200, 255]);
-const toon = (color, o = {}) => new THREE.MeshToonMaterial({ color, gradientMap: GRAD, ...o });
+const toon = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.78, metalness: 0, ...o });
 const outlineCache = {};
 function outlineMat(th) {
   const key = th.toFixed(4);
@@ -64,7 +86,7 @@ function outlineMat(th) {
   m.customProgramCacheKey = () => 'ol' + key;
   return (outlineCache[key] = m);
 }
-function ol(mesh, th = 0.006) { const o = new THREE.Mesh(mesh.geometry, outlineMat(th)); mesh.add(o); return mesh; }
+function ol(mesh, th = 0.006) { return mesh; } // v2: keine Cartoon-Outlines mehr
 function mesh(geo, mat, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1, outline = 0, shadow = true, recv = true } = {}) {
   const m = new THREE.Mesh(geo, mat);
   m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.scale.set(sx, sy, sz);
@@ -281,7 +303,7 @@ const door4 = new THREE.Group(); door4.position.set(-0.45, 0, HALL_END + 0.03); 
   door4.add(mesh(new THREE.BoxGeometry(0.08, 2.13, 0.08), M.frame, { x: -0.04, y: 1.065, z: fz, outline: 0.004 }));
   door4.add(mesh(new THREE.BoxGeometry(0.08, 2.13, 0.08), M.frame, { x: 0.94, y: 1.065, z: fz, outline: 0.004 }));
   // Mond-Aufkleber
-  door4.add(mesh(new THREE.PlaneGeometry(0.2, 0.2), new THREE.MeshToonMaterial({ map: texMoon, transparent: true, gradientMap: GRAD }), { x: 0.45, y: 1.58, z: 0.04, shadow: false }));
+  door4.add(mesh(new THREE.PlaneGeometry(0.2, 0.2), new THREE.MeshStandardMaterial({ map: texMoon, transparent: true, roughness: 0.6 }), { x: 0.45, y: 1.58, z: 0.04, shadow: false }));
   // Schieberiegel
   door4.add(mesh(new THREE.BoxGeometry(0.2, 0.05, 0.02), M.metal, { x: 0.8, y: 1.25, z: 0.035 }));
   door4.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.26, 12), M.metal, { x: 0.86, y: 1.25, z: 0.05, rz: Math.PI / 2 }));
@@ -336,7 +358,7 @@ const frontDoor = doorPanel(0.95, 2.08, toon(0x6b4630)); frontDoor.position.set(
   fr.add(mesh(new RoundedBoxGeometry(0.66, 1.85, 0.62, 3, 0.05), M.fridge, { y: 0.925, outline: 0.006 }));
   fr.add(mesh(new THREE.BoxGeometry(0.6, 0.006, 0.02), toon(0xbfc5c9), { y: 1.25, z: 0.315, shadow: false }));
   fr.add(mesh(new THREE.BoxGeometry(0.03, 0.45, 0.04), M.metal, { x: 0.26, y: 1.5, z: 0.34 }));
-  fr.add(mesh(new THREE.PlaneGeometry(0.2, 0.25), toon(0xffffff, { map: texRules }), { x: -0.04, y: 1.5, z: 0.313, rz: 0.03, shadow: false }));
+  fr.add(mesh(new THREE.PlaneGeometry(0.2, 0.25), toon(0xb4b4b4, { map: texRules }), { x: -0.04, y: 1.5, z: 0.313, rz: 0.03, shadow: false }));
   fr.add(mesh(new THREE.SphereGeometry(0.016, 12, 8), M.red, { x: -0.04, y: 1.615, z: 0.322 }));
   fr.add(mesh(new THREE.PlaneGeometry(0.09, 0.105), toon(0xffffff, { map: texPhoto }), { x: 0.17, y: 1.62, z: 0.313, rz: -0.12, shadow: false }));
   fr.add(mesh(new THREE.SphereGeometry(0.012, 12, 8), toon(0x2a6df4), { x: 0.17, y: 1.67, z: 0.321 }));
@@ -402,82 +424,9 @@ function makeHandFingers(mat, scale = 1, outline = 0.003) {
   th.add(mesh(new THREE.CapsuleGeometry(0.012 * scale, 0.04 * scale, 4, 8), mat, { y: -0.028 * scale, outline }));
   return { hand, fingers, thumb: th };
 }
-function makeMalte() {
-  const root = new THREE.Group();
-  const hips = new THREE.Group(); hips.position.y = 0.93; root.add(hips);
-  const J = { root, hips };
-  // Beine
-  for (const s of [1, -1]) {
-    const leg = new THREE.Group(); leg.position.set(0.1 * s, 0, 0); hips.add(leg);
-    leg.add(capsule(0.072, 0.34, M.pants, { y: -0.23 }));
-    const knee = new THREE.Group(); knee.position.y = -0.46; leg.add(knee);
-    knee.add(capsule(0.06, 0.32, M.pants, { y: -0.2 }));
-    knee.add(mesh(new THREE.CylinderGeometry(0.048, 0.05, 0.08, 12), M.sock, { y: -0.42 }));
-    knee.add(mesh(new RoundedBoxGeometry(0.11, 0.035, 0.26, 2, 0.012), M.slide, { y: -0.455, z: 0.05, outline: 0.003 }));
-    knee.add(mesh(new THREE.SphereGeometry(0.048, 12, 10), M.sock, { y: -0.43, z: 0.06, sz: 1.5, sy: 0.6 }));
-    J[s > 0 ? 'legL' : 'legR'] = leg; J[s > 0 ? 'kneeL' : 'kneeR'] = knee;
-  }
-  // Oberkörper
-  const torso = new THREE.Group(); hips.add(torso); J.torso = torso;
-  torso.add(capsule(0.175, 0.34, M.knit, { y: 0.3, sx: 1.08, sz: 0.74 }));
-  torso.add(mesh(new THREE.TorusGeometry(0.075, 0.025, 8, 20), M.knit, { y: 0.56, rx: Math.PI / 2 })); // Kragen
-  const chest = new THREE.Group(); chest.position.y = 0.56; torso.add(chest); J.chest = chest;
-  chest.add(mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.12, 12), M.skin, { y: 0.05 }));
-  // Arme
-  for (const s of [1, -1]) {
-    const sh = new THREE.Group(); sh.position.set(0.2 * s, -0.02, 0); chest.add(sh);
-    sh.add(capsule(0.058, 0.22, M.knit, { y: -0.15 }));
-    const el = new THREE.Group(); el.position.y = -0.31; sh.add(el);
-    el.add(capsule(0.052, 0.2, M.knit, { y: -0.13 }));
-    const wr = new THREE.Group(); wr.position.y = -0.28; el.add(wr);
-    wr.add(mesh(new THREE.CylinderGeometry(0.058, 0.07, 0.07, 14), M.glove, { y: 0.0, outline: 0.004 }));
-    const hf = makeHandFingers(M.glove, 1.08, 0.004); wr.add(hf.hand); hf.hand.position.y = -0.02;
-    const k = s > 0 ? 'L' : 'R';
-    J['sh' + k] = sh; J['el' + k] = el; J['wr' + k] = wr; J['fing' + k] = hf;
-  }
-  // Kopf
-  const head = new THREE.Group(); head.position.y = 0.12; chest.add(head); J.head = head;
-  const skull = mesh(new THREE.SphereGeometry(0.15, 32, 24), M.skin, { y: 0.15, sx: 0.92, sy: 1.12, sz: 0.95, outline: 0.006 }); head.add(skull);
-  const face = new THREE.Group(); face.position.y = 0.15; head.add(face); J.face = face;
-  // Bartschatten
-  face.add(mesh(new THREE.SphereGeometry(0.1515, 24, 12, Math.PI * 0.2, Math.PI * 0.6, Math.PI * 0.58, Math.PI * 0.27), M.skinDark, { sx: 0.92, sy: 1.12, sz: 0.95, shadow: false }));
-  // Augen
-  J.lids = []; J.irises = [];
-  for (const s of [1, -1]) {
-    const eye = new THREE.Group(); eye.position.set(0.056 * s, 0.03, 0.118); face.add(eye);
-    const ew = mesh(new THREE.SphereGeometry(0.044, 20, 16), M.eyeW, { sy: 1.18, sz: 0.62 }); eye.add(ew);
-    const ir = new THREE.Group(); eye.add(ir);
-    ir.add(mesh(new THREE.SphereGeometry(0.03, 16, 12), M.iris, { z: 0.018, sz: 0.5, shadow: false }));
-    ir.add(mesh(new THREE.SphereGeometry(0.016, 12, 10), M.pupil, { z: 0.029, sz: 0.4, shadow: false }));
-    ir.add(mesh(new THREE.SphereGeometry(0.0065, 8, 6), M.hl, { x: 0.008, y: 0.01, z: 0.034, shadow: false }));
-    const lid = mesh(new THREE.SphereGeometry(0.0468, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.skin, { shadow: false });
-    lid.scale.set(1, 1.18, 0.66); eye.add(lid);
-    // Augenringe
-    eye.add(mesh(new THREE.TorusGeometry(0.036, 0.006, 6, 16, Math.PI * 0.8), toon(0xc28f86), { y: -0.012, z: 0.012, rz: Math.PI * 1.1, shadow: false }));
-    J.lids.push(lid); J.irises.push(ir);
-    // Brauen
-    face.add(mesh(new THREE.CapsuleGeometry(0.009, 0.05, 4, 8), M.hair, { x: 0.058 * s, y: 0.1, z: 0.13, rz: Math.PI / 2 + 0.12 * s, shadow: false }));
-    // Ohren
-    face.add(mesh(new THREE.SphereGeometry(0.03, 12, 10), M.skin, { x: 0.138 * s, y: 0.0, sz: 0.6, outline: 0.003 }));
-  }
-  face.add(mesh(new THREE.SphereGeometry(0.023, 14, 10), M.skin, { y: -0.01, z: 0.15, outline: 0.003 }));
-  // Mund
-  const smile = mesh(new THREE.TorusGeometry(0.052, 0.0075, 6, 20, Math.PI * 0.8), M.lip, { y: -0.04, z: 0.126, rz: Math.PI + Math.PI * 0.1, shadow: false });
-  face.add(smile); J.smile = smile;
-  const inner = new THREE.Group(); inner.position.set(0, -0.085, 0.118); face.add(inner); J.mouthInner = inner;
-  inner.add(mesh(new THREE.SphereGeometry(0.035, 16, 12), M.mouth, { sx: 1.25, sz: 0.45, shadow: false }));
-  inner.add(mesh(new THREE.BoxGeometry(0.05, 0.012, 0.01), M.teeth, { y: 0.022, z: 0.014, shadow: false }));
-  // Haare
-  head.add(mesh(new THREE.SphereGeometry(0.158, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.4), M.hair, { y: 0.16, sx: 0.93, sy: 1.12, sz: 0.97, rx: -0.12, outline: 0.005 }));
-  head.add(mesh(new THREE.SphereGeometry(0.157, 28, 18, Math.PI, Math.PI, 0, Math.PI * 0.62), M.hair, { y: 0.15, sx: 0.93, sy: 1.12, sz: 0.97, ry: Math.PI / 2 * 0 , outline: 0.004 }));
-  head.add(mesh(new THREE.SphereGeometry(0.068, 18, 14), M.hair, { y: 0.35, z: -0.06, outline: 0.004 }));
-  for (const s of [1, -1]) {
-    const c = new THREE.CatmullRomCurve3([V(0.03 * s, 0.31, 0.12), V(0.06 * s, 0.26, 0.145), V(0.075 * s, 0.2, 0.15), V(0.07 * s, 0.15, 0.148)]);
-    head.add(mesh(new THREE.TubeGeometry(c, 12, 0.008, 6), M.hair, { outline: 0.002, shadow: false }));
-  }
-  return J;
-}
-const malte = makeMalte(); world.add(malte.root);
+const M2 = makeMaterials();
+const malte = makeMalte2(M2); world.add(malte.root);
+malte.root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
 
 function setMaltePose(p) {
   const J = malte;
@@ -486,17 +435,18 @@ function setMaltePose(p) {
   J.torso.rotation.set(p.lean ?? 0, p.twist ?? 0, p.tilt ?? 0);
   J.head.rotation.set(p.hp ?? 0, p.hy ?? 0, p.hr ?? 0);
   const arm = (k, a) => { J['sh' + k].rotation.set(...(a.sh || [0, 0, 0])); J['el' + k].rotation.set(...(a.el || [0, 0, 0])); J['wr' + k].rotation.set(...(a.wr || [0, 0, 0]));
-    const c = a.curl ?? 0.2; J['fing' + k].fingers.forEach((f, i) => f.rotation.x = c * 1.5 * (i === 1 && a.point ? 0 : 1)); J['fing' + k].thumb.rotation.x = c * 0.8; };
+    J['hand' + k].update(a.curl ?? 0.2, { point: !!a.point }); };
   arm('L', p.armL || { sh: [0, 0, 0.12], el: [-0.25, 0, 0] });
   arm('R', p.armR || { sh: [0, 0, -0.12], el: [-0.25, 0, 0] });
   const w = p.walk ?? 0, wa = p.walkAmp ?? 0;
   J.legL.rotation.x = Math.sin(w) * wa; J.legR.rotation.x = -Math.sin(w) * wa;
   J.kneeL.rotation.x = Math.max(0, -Math.sin(w + 0.6)) * wa * 1.4; J.kneeR.rotation.x = Math.max(0, Math.sin(w + 0.6)) * wa * 1.4;
-  // Mund + Lider
-  const o = p.mouth ?? 0; J.mouthInner.scale.set(1, 0.08 + o * 1.0, 1); J.mouthInner.visible = o > 0.03;
-  J.smile.scale.set(1 + (p.smileW ?? 0.1), 1, 1);
-  const blink = p.blink ?? 0; J.lids.forEach(l => l.rotation.x = lerp(-0.55, 1.45, blink));
-  J.irises.forEach(ir => { ir.position.x = (p.eyeX ?? 0) * 0.012; ir.position.y = (p.eyeY ?? 0) * 0.01; });
+  J.ankL.rotation.x = -J.legL.rotation.x - J.kneeL.rotation.x * 0.6; J.ankR.rotation.x = -J.legR.rotation.x - J.kneeR.rotation.x * 0.6;
+  // Gesicht: Kiefer aus Lip-Sync, Lächeln, Lider, Blick
+  const o = clamp(p.mouth ?? 0), smile = clamp((p.smileW ?? 0.1) * 2.2);
+  J._P = { jaw: clamp(o * 1.05), smile, brow: p.brow ?? 0.15 * o, furrow: p.furrow ?? 0 };
+  const blink = p.blink ?? 0;
+  J.eyes.forEach(e => e.set({ blink, gazeX: p.eyeX ?? 0, gazeY: p.eyeY ?? 0, squint: smile * 0.45 }));
 }
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
 function headToCamera(weight) { // Kopf-Gier/Neigung Richtung Kamera
@@ -509,50 +459,22 @@ function headToCamera(weight) { // Kopf-Gier/Neigung Richtung Kamera
 }
 
 // ---------- Figur: DU (3rd Person, Szene 8) ----------
-const du = new THREE.Group(); world.add(du);
-const DU = {};
-{ const hips = new THREE.Group(); hips.position.y = 0.42; du.add(hips);
-  for (const s of [1, -1]) { // gehockte Beine
-    const th = capsule(0.07, 0.3, M.jeans, { x: 0.11 * s, y: 0.05, z: 0.16, rx: Math.PI / 2 - 0.25 }); hips.add(th);
-    const sh = capsule(0.06, 0.3, M.jeans, { x: 0.12 * s, y: -0.17, z: 0.33, rx: -0.15 }); hips.add(sh);
-    hips.add(mesh(new RoundedBoxGeometry(0.12, 0.08, 0.26, 2, 0.03), M.shoe, { x: 0.12 * s, y: -0.38, z: 0.38, outline: 0.004 }));
-  }
-  const torso = new THREE.Group(); torso.rotation.x = 0.55; hips.add(torso); DU.torso = torso;
-  torso.add(capsule(0.17, 0.3, M.hoodie, { y: 0.27, sx: 1.05, sz: 0.85 }));
-  const head = new THREE.Group(); head.position.y = 0.58; torso.add(head); DU.head = head;
-  head.add(mesh(new THREE.SphereGeometry(0.135, 24, 18), M.hoodie, { sy: 1.1, outline: 0.006 }));
-  head.add(mesh(new THREE.SphereGeometry(0.105, 20, 14), new THREE.MeshBasicMaterial({ color: 0x07090c }), { z: 0.055, sy: 1.05, shadow: false }));
-  head.add(mesh(new THREE.TorusGeometry(0.105, 0.022, 8, 24), M.hoodie, { z: 0.075, sy: 1.1, outline: 0.003 }));
-  for (const s of [1, -1]) { const a = capsule(0.055, 0.3, M.hoodie, { x: 0.17 * s, y: 0.32, z: 0.14, rx: -1.25, rz: -0.25 * s }); torso.add(a);
-    torso.add(mesh(new THREE.SphereGeometry(0.035, 12, 10), M.skin, { x: 0.1 * s, y: 0.26, z: 0.36 })); }
-  const pn = mesh(new THREE.PlaneGeometry(0.2, 0.14), toon(0xffffff, { map: texNote, side: THREE.DoubleSide }), { y: 0.3, z: 0.4, rx: -0.6, shadow: false }); torso.add(pn);
-}
+const DU = makeDuCrouch(M2); const du = DU.root; world.add(du);
+du.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
 
 // ---------- POV-Hände (an der Kamera) ----------
 const pov = new THREE.Group(); camera.add(pov);
-function makePovHand(left) {
-  const g = new THREE.Group();
-  const s = left ? -1 : 1;
-  const sleeve = mesh(new THREE.CylinderGeometry(0.044, 0.056, 0.34, 18, 1, true), M.hoodie, { rx: Math.PI / 2, z: 0.19, outline: 0.004 });
-  sleeve.material = M.hoodie; g.add(sleeve);
-  g.add(mesh(new THREE.TorusGeometry(0.045, 0.012, 8, 20), M.hoodie, { z: 0.025, outline: 0.003 }));
-  g.add(mesh(new THREE.CylinderGeometry(0.03, 0.034, 0.06, 14), M.skin, { rx: Math.PI / 2, z: 0.0 }));
-  const hf = makeHandFingers(M.skin, 1.0, 0.0025);
-  hf.hand.rotation.x = -Math.PI / 2; // Finger zeigen nach -z, Handfläche nach -y
-  hf.hand.position.z = -0.01; g.add(hf.hand);
-  hf.hand.scale.x = s; // Spiegeln für linke Hand (Daumen innen)
-  if (left) { // Armband mit Mond-Anhänger
-    g.add(mesh(new THREE.TorusGeometry(0.035, 0.007, 8, 24), M.dark, { z: 0.005 }));
-    g.add(mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.003, 16), M.metal, { y: -0.044, z: 0.008, rx: Math.PI / 2 }));
-  }
-  return { g, hf };
-}
-const HL = makePovHand(true), HR = makePovHand(false);
+const HL = makePovHand2(M2, true), HR = makePovHand2(M2, false);
 pov.add(HL.g, HR.g);
+const _hx = new THREE.Vector3(), _hy = new THREE.Vector3(), _hz = new THREE.Vector3(), _hm = new THREE.Matrix4();
 function setHand(H, p) {
   H.g.visible = p.vis ?? true;
-  H.g.position.set(p.x, p.y, p.z); H.g.rotation.set(p.rx ?? 0, p.ry ?? 0, p.rz ?? 0, 'XYZ');
-  const c = p.curl ?? 0.15; H.hf.fingers.forEach(f => f.rotation.x = c * 1.6); H.hf.thumb.rotation.x = c * 1.0;
+  H.g.position.set(p.x, p.y, p.z);
+  if (p.fwd) { // Fingerrichtung + Handflächen-Normale (Kamera-Raum)
+    _hz.set(...p.fwd).normalize().negate(); _hy.set(...p.palm).negate(); _hy.addScaledVector(_hz, -_hy.dot(_hz)).normalize();
+    _hx.crossVectors(_hy, _hz); _hm.makeBasis(_hx, _hy, _hz); H.g.quaternion.setFromRotationMatrix(_hm);
+  } else H.g.rotation.set(p.rx ?? 0, p.ry ?? 0, p.rz ?? 0, 'XYZ');
+  if (H.g.visible) H.hand.update(p.curl ?? 0.15, { thumbCurl: p.thumb ?? (p.curl ?? 0.15) * 0.7, spread: p.spread ?? 0 });
 }
 // Karton (Szene 1–3)
 const box = new THREE.Group(); pov.add(box);
@@ -641,6 +563,7 @@ function setDay(isDay) {
   kitchenLight.intensity = isDay ? 9 : 0; roomLight.intensity = isDay ? 5 : 0; stairLight.intensity = isDay ? 10 : 0;
   lampShades.forEach(s => s.material.emissiveIntensity = isDay ? 0.9 : 0.0);
   scene.background.set(isDay ? 0x0b0d14 : 0x020308);
+  scene.environmentIntensity = isDay ? 0.3 : 0.03;
 }
 
 function renderAt(tIn) {
@@ -648,7 +571,7 @@ function renderAt(tIn) {
   const night = t >= 14.3;
   setDay(!night);
   flash.intensity = 0; handFill.intensity = 0; floorSpot.intensity = 0; readLamp.intensity = 0; moonLight.intensity = 0; living.userData.shade.material.emissiveIntensity = 0;
-  M.glove.emissive.set(0x000000); M.eyeW.emissive?.set?.(0x000000);
+  M2.glove.emissive.set(0x000000); M.eyeW.emissive?.set?.(0x000000);
   sleeper.visible = false; du.visible = false; box.visible = false; phone.visible = false; noteFolded.visible = false; noteHeld.visible = false; dust.visible = false; glint.visible = false;
   drips.forEach(d => d.visible = false);
   setHand(HL, HAND_HIDE); setHand(HR, HAND_HIDE);
@@ -670,8 +593,8 @@ function renderAt(tIn) {
     malte.root.updateMatrixWorld(true); malte.wrR.getWorldPosition(_v);
     drips.forEach((d, i) => { const ph = ((t * 1.3 + i * 0.37) % 1); d.visible = t > 0.6; d.position.set(_v.x + (i - 2) * 0.012, _v.y - 0.12 - ph * ph * 1.2, _v.z + 0.02); d.material.opacity = 0.85 * (1 - ph); });
     box.visible = true; box.position.set(0.0, -0.53 + Math.sin(t * 2.2) * 0.008, -0.62); box.rotation.set(0.12, 0.05, 0.02);
-    setHand(HL, { x: -0.255, y: -0.5, z: -0.62, rz: Math.PI / 2, rx: 0.1, curl: 0.35 });
-    setHand(HR, { x: 0.255, y: -0.5, z: -0.62, rz: -Math.PI / 2, rx: 0.1, curl: 0.35 });
+    setHand(HL, { x: -0.262, y: -0.47, z: -0.5, fwd: [0.1, -0.25, -1], palm: [1, 0, 0], curl: 0.4 });
+    setHand(HR, { x: 0.262, y: -0.47, z: -0.5, fwd: [-0.1, -0.25, -1], palm: [-1, 0, 0], curl: 0.4 });
     glint.visible = true; const gl = 0.5 + 0.5 * Math.sin(t * 5.5); glint.scale.set(0.1 + 0.08 * gl, 0.1 + 0.08 * gl, 1);
   }
   else if (t < 7.4) { // ===== S2 TOUR =====
@@ -689,8 +612,8 @@ function renderAt(tIn) {
       mouth, smileW: 0.25, blink: blinkAt(t, [4.4, 6.9]), hp: -0.12 };
     setMaltePose(mp); headToCamera(0.8 * (1 - ease(t, 5.9, 6.4)));
     box.visible = true; box.position.set(0.0, -0.6 + Math.abs(Math.sin(step * 0.5)) * 0.01, -0.6); box.rotation.set(0.25, 0, 0);
-    setHand(HL, { x: -0.255, y: -0.57, z: -0.6, rz: Math.PI / 2, rx: 0.25, curl: 0.35 });
-    setHand(HR, { x: 0.255, y: -0.57, z: -0.6, rz: -Math.PI / 2, rx: 0.25, curl: 0.35 });
+    setHand(HL, { x: -0.262, y: -0.53, z: -0.48, fwd: [0.1, -0.35, -1], palm: [1, 0, 0], curl: 0.4 });
+    setHand(HR, { x: 0.262, y: -0.53, z: -0.48, fwd: [-0.1, -0.35, -1], palm: [-1, 0, 0], curl: 0.4 });
   }
   else if (t < 10.9) { // ===== S3 TÜR 4 =====
     const cz = lerp(-4.6, -6.9, ease(t, 7.4, 10.9));
@@ -707,8 +630,8 @@ function renderAt(tIn) {
     const fl = (t > 9.55 && t < 9.75) ? (Math.sin(t * 160) > 0 ? 0.15 : 1) : 1;
     lampC.intensity = 8 * fl; lampShades[2].material.emissiveIntensity = 0.9 * fl;
     box.visible = true; box.position.set(0, -0.68, -0.6); box.rotation.set(0.3, 0, 0);
-    setHand(HL, { x: -0.255, y: -0.65, z: -0.6, rz: Math.PI / 2, rx: 0.3, curl: 0.35 });
-    setHand(HR, { x: 0.255, y: -0.65, z: -0.6, rz: -Math.PI / 2, rx: 0.3, curl: 0.35 });
+    setHand(HL, { x: -0.262, y: -0.61, z: -0.48, fwd: [0.1, -0.4, -1], palm: [1, 0, 0], curl: 0.4 });
+    setHand(HR, { x: 0.262, y: -0.61, z: -0.48, fwd: [-0.1, -0.4, -1], palm: [-1, 0, 0], curl: 0.4 });
   }
   else if (t < 14.3) { // ===== S4 REGEL DREI =====
     const zoom = ease(t, 11.05, 11.35);
@@ -732,11 +655,11 @@ function renderAt(tIn) {
     const up = 1 - ease(t, 15.0, 15.5);
     phone.visible = true;
     phone.position.set(lerp(-0.2, -0.06, up), lerp(-0.3, -0.12, up), lerp(-0.42, -0.3, up)); phone.rotation.set(lerp(-1.1, 0, up), lerp(0.2, 0, up), 0);
-    setHand(HL, { x: phone.position.x - 0.01, y: phone.position.y - 0.06, z: phone.position.z + 0.02, rx: lerp(-0.7, -Math.PI / 2 + 0.2, up), ry: lerp(0, Math.PI, up), rz: 0, curl: 0.7 });
+    setHand(HL, { x: phone.position.x + lerp(0.0, -0.005, up), y: phone.position.y - lerp(0.035, 0.16, up), z: phone.position.z + lerp(0.07, -0.016, up), fwd: [lerp(0.15, 0.1, up), lerp(0.35, 1, up), lerp(-1, -0.1, up)], palm: [lerp(0.15, 0.1, up), lerp(1, -0.05, up), lerp(0.3, 1, up)], curl: lerp(0.75, 0.12, up), thumb: lerp(0.5, 0.2, up) });
     // Rechte Hand klopft zweimal (17.3 / 17.55)
     const knock = (tk) => Math.exp(-Math.pow((t - tk) / 0.05, 2));
     const kn = knock(17.3) + knock(17.55); const raise = ease(t, 16.9, 17.15) * (1 - ease(t, 17.9, 18.3));
-    setHand(HR, { vis: raise > 0.01, x: 0.12, y: lerp(-0.5, -0.04, raise), z: lerp(-0.45, -0.68, raise) - kn * 0.16, rz: -Math.PI / 2, rx: 0.35, curl: 1.0 });
+    setHand(HR, { vis: raise > 0.01, x: 0.12, y: lerp(-0.5, -0.06, raise), z: lerp(-0.4, -0.58, raise) - kn * 0.16, fwd: [-0.15, 0.25, -1], palm: [-1, 0, -0.15], curl: 1.0, thumb: 0.9 });
   }
   else if (t < 21.9) { // ===== S6 ANTWORT =====
     flash.intensity = kf(t, [[18.4, 0.75], [19.5, 0.75], [20.2, 0.5]]); handFill.intensity = 0.45; moonLight.intensity = 3; sleeper.visible = true; dust.visible = true; malte.root.visible = false;
@@ -744,11 +667,11 @@ function renderAt(tIn) {
     const down = ease(t, 19.45, 20.15);
     camLook(V(0.05 + wob(t) * 0.004 + jolt, lerp(1.52, 0.52, down), lerp(-7.85, -8.0, down)), V(lerp(0.17, 0.02, down), lerp(1.36, 0.02, down), lerp(-9.85, -8.95, down)), 70, 0);
     phone.visible = true; phone.position.set(-0.2, -0.3, -0.42); phone.rotation.set(-1.1, 0.2, 0);
-    setHand(HL, { x: -0.21, y: -0.36, z: -0.4, rx: -0.7, rz: 0, curl: 0.7 });
+    setHand(HL, { x: -0.2, y: -0.335, z: -0.35, fwd: [0.15, 0.35, -1], palm: [0.15, 1, 0.3], curl: 0.75, thumb: 0.5 });
     noteFolded.visible = true; const sl = ease(t, 19.9, 21.2);
     noteFolded.position.set(0.05, 0.004, lerp(-9.02, -8.62, sl)); noteFolded.rotation.z = 0.25 * sl;
     const reach = ease(t, 21.1, 21.7);
-    setHand(HR, { vis: reach > 0.01, x: lerp(0.25, 0.04, reach), y: lerp(-0.55, -0.3, reach), z: lerp(-0.3, -0.5, reach), rx: -0.9, curl: 0.25 * (1 - reach) + 0.5 * ease(t, 21.6, 21.85) });
+    setHand(HR, { vis: reach > 0.01, x: lerp(0.25, 0.05, reach), y: lerp(-0.55, -0.3, reach), z: lerp(-0.25, -0.4, reach), fwd: [-0.1, -0.7, -0.7], palm: [0, -0.7, 0.7], curl: 0.2 * (1 - reach) + 0.55 * ease(t, 21.6, 21.85), spread: 0.4 });
   }
   else if (t < 26.6) { // ===== S7 DER ZETTEL =====
     flash.intensity = kf(t, [[21.9, 0.45], [24.5, 0.45], [25.6, 0.75]]); handFill.intensity = 0.35; moonLight.intensity = 3; sleeper.visible = true; dust.visible = true; malte.root.visible = false;
@@ -758,8 +681,9 @@ function renderAt(tIn) {
     noteHeld.visible = true; const tr = Math.sin(t * 23) * 0.002 + Math.sin(t * 31) * 0.0015;
     noteHeld.position.set(tr, lerp(-0.1, 0.035, ease(t, 21.9, 22.4)) - tiltUp * 0.62, -0.34); noteHeld.rotation.set(0.05 - tiltUp * 0.6, 0, tr * 4);
     noteL.rotation.y = lerp(-2.6, 0, unf); noteR.rotation.y = 0;
-    setHand(HL, { x: -0.115 + tr, y: noteHeld.position.y - 0.085, z: -0.31, rx: -Math.PI / 2, ry: Math.PI, rz: -0.2, curl: 0.45 });
-    setHand(HR, { x: 0.115 + tr, y: noteHeld.position.y - 0.085, z: -0.31, rx: -Math.PI / 2, ry: Math.PI, rz: 0.2, curl: 0.45 });
+    const nb = noteHeld.position.y - 0.08 * Math.cos(tiltUp * 0.6); const nz = -0.34 - 0.08 * Math.sin(tiltUp * 0.6) * 0;
+    setHand(HL, { x: -0.13 + tr, y: nb - 0.03, z: nz - 0.016, fwd: [0.75, 1, -0.1 - tiltUp * 0.6], palm: [0.3, -0.2, 1], curl: 0.04, thumb: 0.35 });
+    setHand(HR, { x: 0.13 + tr, y: nb - 0.03, z: nz - 0.016, fwd: [-0.75, 1, -0.1 - tiltUp * 0.6], palm: [-0.3, -0.2, 1], curl: 0.04, thumb: 0.35 });
     phone.visible = false;
   }
   else { // ===== S8 ALLES OKAY? =====
@@ -769,23 +693,26 @@ function renderAt(tIn) {
     const push = ease(t, 26.6, 30.4);
     const cpos = V(lerp(-0.45, -0.3, push), lerp(0.42, 0.48, push), lerp(-8.88, -8.7, push));
     camLook(cpos, V(0.95, 1.45, -7.45), lerp(56, 46, push), 0);
-    du.visible = true; du.position.set(0.18, 0, -8.2); du.scale.setScalar(0.92);
+    du.visible = true; du.position.set(0.24, 0, -8.24); du.scale.setScalar(0.88);
     const turn = ease(t, 26.9, 27.3);
     du.rotation.y = lerp(Math.PI, Math.PI - 2.35, turn * 0.5); DU.head.rotation.y = lerp(0, 0.9, turn);
     // Malte im Wohnzimmerdurchgang, Gegenlicht
-    M.glove.emissive.set(0x3a2a00);
+    M2.glove.emissive.set(0x2a1e00);
     mp = { x: 1.0, z: -7.4, ry: -Math.PI / 2 - 0.55, lean: -0.03,
       armL: { sh: [-0.1, 0, 0.9], el: [-1.3, 0, 0], curl: 0.4 }, // Hand am Türrahmen
       armR: { sh: [0, 0, -0.1], el: [-0.2, 0, 0], curl: 0.4 },
       mouth, smileW: 0.3 + 0.15 * ease(t, 28.2, 28.6), blink: 0, hp: 0.0, hr: 0.18 * ease(t, 27.9, 28.4) };
     setMaltePose(mp); headToCamera(0.85);
     // Blick sinkt auf den Zettel
-    const drop = ease(t, 27.8, 28.2) * (1 - ease(t, 29.3, 29.7)); malte.irises.forEach(ir => ir.position.y = -0.01 * drop);
+    const drop = ease(t, 27.8, 28.2) * (1 - ease(t, 29.3, 29.7)); malte.eyes.forEach(e => e.set({ blink: 0, gazeX: 0, gazeY: -0.9 * drop, squint: 0.3 }));
     sleeper.visible = false;
   }
   // Staub im Lichtkegel
   if (dust.visible) { for (let i = 0; i < DN; i++) { const s = dseed[i]; dpos[i * 3] = (s[0] - 0.5) * 0.5 + Math.sin(t * 0.3 + s[3] * 6) * 0.03; dpos[i * 3 + 1] = (s[1] - 0.5) * 0.5 - 0.05 + Math.sin(t * 0.25 + s[2] * 6) * 0.04; dpos[i * 3 + 2] = -0.4 - s[2] * 1.6; } dustGeo.attributes.position.needsUpdate = true; }
-  renderer.render(scene, camera);
+  if (Q.get('cam')) { const c = Q.get('cam').split(',').map(Number); camLook(V(c[0], c[1], c[2]), V(c[3], c[4], c[5]), c[6] || 30, 0); }
+  if (Q.get('nohud')) { for (const id of ['title', 'sub', 'night', 'part']) $(id).style.visibility = 'hidden'; }
+  if (malte.root.visible && malte._P) updateMalteGeometry(malte, malte._P);
+  composer.render();
   updateOverlays(tIn);
 }
 window.renderAt = renderAt;
