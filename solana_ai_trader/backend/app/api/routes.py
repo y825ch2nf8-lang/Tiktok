@@ -106,7 +106,8 @@ async def security(request: Request, limit: int = Query(50, ge=1, le=300)):
 async def proposals(request: Request):
     o = orch_of(request)
     return {"proposals": [p.model_dump(mode="json") for p in await o.repo.proposals()],
-            "active_params": await o.repo.get_kv(PARAMS_KV)}
+            "active_params": await o.repo.get_kv(PARAMS_KV),
+            "last_backtest": await o.repo.get_kv("last_backtest")}
 
 
 # --- Steuern (Token nötig) -------------------------------------------------------------------

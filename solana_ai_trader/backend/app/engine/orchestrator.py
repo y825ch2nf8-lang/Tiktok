@@ -12,6 +12,7 @@ from app.agents.registry import build_agents
 from app.core.events import EventBus, RedisEventBus
 from app.core.models import Action, Candidate, Decision, TokenContext, utcnow
 from app.core.settings import Settings
+from app.core.settings import apply_params as _apply_params
 from app.data.collector import Collector
 from app.engine.alerts import Alerter
 from app.engine.fees import FeeModel
@@ -40,23 +41,10 @@ class ControlError(Exception):
 
 
 def apply_params(settings: Settings, params: dict[str, Any]) -> list[str]:
-    """Setzt Parameter wie {"exits.stop_loss_pct": 12} auf die laufenden Settings – alle oder keiner."""
-    plan = []
-    for path, value in params.items():
-        target, parts = settings, path.split(".")
-        for part in parts[:-1]:
-            target = getattr(target, part, None)
-            if target is None:
-                break
-        if target is None or not hasattr(target, parts[-1]):
-            raise ControlError(f"Unbekannter Parameter: {path}", 400)
-        current = getattr(target, parts[-1])
-        if isinstance(current, (int, float)) and not isinstance(current, bool):
-            value = type(current)(value)
-        plan.append((target, parts[-1], value))
-    for target, attr, value in plan:
-        setattr(target, attr, value)
-    return list(params)
+    try:
+        return _apply_params(settings, params)
+    except ValueError as e:
+        raise ControlError(str(e), 400) from e
 
 
 class Orchestrator:

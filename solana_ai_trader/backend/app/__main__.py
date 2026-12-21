@@ -4,6 +4,7 @@
   demo             Bot + API mit synthetischem Demo-Markt (ohne Internet, ohne Geld)
   scan-once        Einmal scannen und analysieren, nichts kaufen
   check <mint>     Einen Coin von allen 16 Agenten prüfen lassen, nichts kaufen
+  backtest         Backtest + Monte Carlo + Walk-forward (Recorder, GeckoTerminal oder Demo)
 """
 from __future__ import annotations
 
@@ -117,6 +118,61 @@ async def cmd_scan_once(args) -> int:
     return 0
 
 
+async def _backtest_series(args, s, orch):
+    from app.backtest.data import BacktestData
+    if args.source == "demo":
+        return BacktestData.from_demo(orch.sources)
+    if args.source == "recorder":
+        return await BacktestData.from_recorder(orch.repo, min_points=args.min_points)
+    pools = []
+    for dur in ("1h", "24h"):
+        for p in await orch.sources.gt.trending(dur, 1):
+            if p.get("dex_id") in s.scanner.graduated_dexes and p.get("pool") not in {x["pool"] for x in pools}:
+                pools.append({"pool": p["pool"], "mint": p.get("base_mint"), "symbol": p.get("symbol"),
+                              "liquidity_usd": p.get("liquidity_usd"), "dex_id": p.get("dex_id")})
+    return await BacktestData.from_geckoterminal(orch.sources.gt, pools[: args.pools])
+
+
+async def cmd_backtest(args) -> int:
+    from app.backtest.runner import run_backtest
+    s, orch = build(args, args.source == "demo")
+    await orch.setup()
+    try:
+        series = await _backtest_series(args, s, orch)
+        print(f"Backtest auf {len(series)} Coins (Quelle: {args.source}), Rug-Szenario "
+              f"{(args.rug_prob if args.rug_prob is not None else s.backtest.rug_prob):.0%} je Trade")
+        if not series:
+            print("Keine Daten. Recorder braucht einige Tage Laufzeit (`python -m app run`) "
+                  "oder nutze --source geckoterminal / --source demo.")
+            return 0
+        rep = await run_backtest(s, series, repo=orch.repo, rug_prob=args.rug_prob, seed=args.seed,
+                                 mc_paths=args.paths, folds=args.folds)
+        m, mc, wf = rep["metrics"], rep["monte_carlo"], rep["walk_forward"]
+        eur = s.eur_usd_fallback
+        pf = "–" if m["profit_factor"] is None else f"{m['profit_factor']:.2f}"
+        wr = "–" if m["win_rate"] is None else f"{m['win_rate']:.0%}"
+        print(f"\nErgebnis: {m['n_trades']} Trades · Rendite {m['total_return']:+.1f} % · Trefferquote {wr} · "
+              f"Profit-Faktor {pf} · max. Drawdown {m['max_drawdown']:.1f} % · Ø je Trade {m['expectancy']:+.2f} %")
+        print(f"\nMonte Carlo ({mc['n_paths']} Pfade): Endkapital 5 % / 50 % / 95 %: "
+              f"{mc['p5'] / eur:.0f} € / {mc['p50'] / eur:.0f} € / {mc['p95'] / eur:.0f} € · "
+              f"Not-Aus-Wahrscheinlichkeit {mc['ruin_prob']:.0%} · Drawdown (95 %) {mc['dd_p95']:.0f} %")
+        print(f"\nWalk-forward: {wf['reason']}")
+        for f in wf["folds"]:
+            tm = f["test_metrics"]
+            print(f"  Fold {f['fold']}: Parameter {f['best_params']} → Test {tm['n_trades']} Trades, "
+                  f"Ø {tm['expectancy']:+.2f} %")
+        if rep["proposal"]:
+            print(f"\nVorschlag {rep['proposal']['id']} gespeichert – wartet auf deine Freigabe im Dashboard (Strategie).")
+        else:
+            print("\nKein Strategie-Vorschlag (nur bei stabiler Out-of-Sample-Verbesserung mit genug Trades).")
+        print("\nHinweis:")
+        for n in rep["notes"]:
+            print(f"  · {n}")
+    finally:
+        await orch.shutdown()
+    return 0
+
+
 async def cmd_serve(args, demo: bool) -> int:
     import uvicorn
 
@@ -162,14 +218,24 @@ def parser() -> argparse.ArgumentParser:
         c.add_argument("--demo", action="store_true", help="Demo-Markt statt echter Daten")
         c.add_argument("--seed", type=int, default=42)
         c.add_argument("--db")
+    bt = sub.add_parser("backtest", help="Backtest + Monte Carlo + Walk-forward")
+    bt.add_argument("--source", choices=["recorder", "geckoterminal", "demo"], default="recorder")
+    bt.add_argument("--pools", type=int, default=20, help="Anzahl Pools bei --source geckoterminal")
+    bt.add_argument("--min-points", type=int, default=50, help="Mindestanzahl Snapshots je Coin (Recorder)")
+    bt.add_argument("--rug-prob", type=float, default=None)
+    bt.add_argument("--paths", type=int, default=None, help="Monte-Carlo-Pfade")
+    bt.add_argument("--folds", type=int, default=None)
+    bt.add_argument("--seed", type=int, default=42)
+    bt.add_argument("--db")
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
-    if args.cmd in ("scan-once", "check"):
+    if args.cmd in ("scan-once", "check", "backtest"):
         setup_logging("WARNING", json_format=False, file=None)
-        return asyncio.run(cmd_scan_once(args) if args.cmd == "scan-once" else cmd_check(args))
+        cmd = {"scan-once": cmd_scan_once, "check": cmd_check, "backtest": cmd_backtest}[args.cmd]
+        return asyncio.run(cmd(args))
     try:
         return asyncio.run(cmd_serve(args, demo=args.cmd == "demo"))
     except KeyboardInterrupt:

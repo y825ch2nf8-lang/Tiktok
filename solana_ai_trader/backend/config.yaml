@@ -123,6 +123,27 @@ live:                      # bleibt aus, bis das Live-Tor bestanden ist
   confirm_timeout_s: 75
   max_attempts: 3
 
+backtest:                  # vereinfachte Kerzen-Regel; Sicherheits-/Wallet-Daten gibt es historisch nicht
+  lookback: 60
+  ema_fast: 9
+  ema_slow: 21
+  rsi_min: 50
+  min_momentum_pct: 3      # Anstieg über die letzten 12 Kerzen (1 h)
+  max_momentum_pct: 60     # darüber: extremer Pump → kein Einstieg
+  volume_mult: 1.2         # Volumen letzte 30 min ≥ 1,2 × Durchschnitt davor
+  rug_prob: 0.05           # Rug-Szenario: Wahrscheinlichkeit je Trade
+  rug_price_mult: 0.1      # Kurs fällt auf 10 %
+  rug_liquidity_mult: 0.1
+  rug_max_delay: 6         # Rug spätestens 6 Kerzen (30 min) nach Kauf
+  sol_price_usd: 60        # für Netzwerkgebühren in USD
+  folds: 4
+  min_trades: 30
+  mc_paths: 5000
+  grid:                    # Walk-forward durchsucht nur Ausstiegs-Parameter, die der Bot wirklich nutzt
+    exits.stop_loss_pct: [10, 15, 20]
+    exits.take_profit_pct: [20, 30, 50]
+    exits.trailing_pct: [8, 12, 18]
+
 api:
   host: 127.0.0.1
   port: 8000

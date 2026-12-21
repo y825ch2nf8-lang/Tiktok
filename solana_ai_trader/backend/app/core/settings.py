@@ -132,6 +132,28 @@ class Live(BaseModel):
     max_attempts: int = 3
 
 
+class BacktestCfg(BaseModel):
+    """Backtests: vereinfachte Kerzen-Einstiegsregel (Sicherheits-/Wallet-Daten gibt es historisch nicht)."""
+    lookback: int = 60
+    ema_fast: int = 9
+    ema_slow: int = 21
+    rsi_min: float = 50
+    min_momentum_pct: float = 3
+    max_momentum_pct: float = 60
+    volume_mult: float = 1.2
+    rug_prob: float = 0.05
+    rug_price_mult: float = 0.1
+    rug_liquidity_mult: float = 0.1
+    rug_max_delay: int = 6
+    sol_price_usd: float = 60
+    folds: int = 4
+    min_trades: int = 30
+    mc_paths: int = 5000
+    grid: dict[str, list[float]] = {"exits.stop_loss_pct": [10, 15, 20],
+                                    "exits.take_profit_pct": [20, 30, 50],
+                                    "exits.trailing_pct": [8, 12, 18]}
+
+
 class Api(BaseModel):
     host: str = "127.0.0.1"
     port: int = 8000
@@ -163,6 +185,7 @@ class Settings(BaseModel):
     decision: Decision = Decision()
     regime: RegimeCfg = RegimeCfg()
     live: Live = Live()
+    backtest: BacktestCfg = BacktestCfg()
     api: Api = Api()
     logging: LoggingCfg = LoggingCfg()
     eur_usd_fallback: float = 1.07
@@ -197,6 +220,26 @@ ENV_MAP = {
     "TELEGRAM_CHAT_ID": "telegram_chat_id",
     "TRADER_MODE": "mode",
 }
+
+
+def apply_params(settings: Settings, params: dict[str, Any]) -> list[str]:
+    """Setzt Parameter wie {"exits.stop_loss_pct": 12} auf Settings – alle oder keiner (ValueError)."""
+    plan = []
+    for path, value in params.items():
+        target, parts = settings, path.split(".")
+        for part in parts[:-1]:
+            target = getattr(target, part, None)
+            if target is None:
+                break
+        if target is None or not isinstance(target, BaseModel) or parts[-1] not in type(target).model_fields:
+            raise ValueError(f"Unbekannter Parameter: {path}")
+        current = getattr(target, parts[-1])
+        if isinstance(current, (int, float)) and not isinstance(current, bool):
+            value = type(current)(value)
+        plan.append((target, parts[-1], value))
+    for target, attr, value in plan:
+        setattr(target, attr, value)
+    return list(params)
 
 
 def load_settings(path: str | os.PathLike | None = None, **overrides: Any) -> Settings:

@@ -213,3 +213,11 @@ async def test_fresh_start_capital_uses_live_eur_rate(tmp_path):
         assert (await orch.state())["portfolio"]["equity_eur"] == pytest.approx(100, abs=0.01)
     finally:
         await orch.shutdown()
+
+
+async def test_strategy_endpoint_shows_last_backtest(api):
+    c, orch = api
+    assert (await c.get("/api/strategy/proposals")).json()["last_backtest"] is None
+    await orch.repo.set_kv("last_backtest", {"metrics": {"n_trades": 3}, "created_at": "2026-12-21T12:00:00"})
+    body = (await c.get("/api/strategy/proposals")).json()
+    assert body["last_backtest"]["metrics"]["n_trades"] == 3
