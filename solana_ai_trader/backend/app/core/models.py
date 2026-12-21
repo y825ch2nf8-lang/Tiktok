@@ -114,3 +114,66 @@ class Trade(BaseModel):
     usd: float
     price_usd: float | None = None
     tx: str = ""
+
+
+class SourceStatus(BaseModel):
+    ok: bool
+    fetched_at: datetime = Field(default_factory=utcnow)
+    error: str | None = None
+
+
+class Snapshot(BaseModel):
+    ts: datetime
+    price_usd: float
+    liquidity_usd: float
+    volume_h1: float = 0.0
+    buys_h1: int = 0
+    sells_h1: int = 0
+    top10_pct: float | None = None
+
+
+REQUIRED_SOURCES = ("dexscreener", "ohlcv_5m", "trades", "rugcheck")
+
+
+class TokenContext(BaseModel):
+    """Alles, was die Agenten über einen Token wissen – mit Herkunft jeder Quelle."""
+    mint: str
+    symbol: str = ""
+    name: str = ""
+    pool: str | None = None
+    dex_id: str | None = None
+    quote_mint: str | None = None
+    created_at: datetime | None = None
+    age_min: float = 0.0
+    price_usd: float = 0.0
+    liquidity_usd: float = 0.0
+    fdv_usd: float | None = None
+    volume: dict[str, float] = {}
+    txns: dict[str, dict[str, int]] = {}
+    price_change: dict[str, float] = {}
+    candles: dict[str, list[Candle]] = {}
+    trades: list[Trade] = []
+    rugcheck: dict[str, Any] | None = None
+    onchain_mint: dict[str, Any] | None = None
+    socials: list[dict[str, Any]] = []
+    websites: list[dict[str, Any]] = []
+    boosts: float = 0.0
+    has_profile: bool = False
+    takeover: bool = False
+    found_via: list[str] = []
+    sol_price_usd: float = 0.0
+    history: list[Snapshot] = []
+    sources: dict[str, SourceStatus] = {}
+    depth: str = "full"
+    fetched_at: datetime = Field(default_factory=utcnow)
+
+    def data_quality(self) -> float:
+        required = ("dexscreener",) if self.depth == "light" else REQUIRED_SOURCES
+        ok = sum(1 for k in required if self.sources.get(k) and self.sources[k].ok)
+        return ok / len(required)
+
+    def vol(self, window: str) -> float:
+        return float(self.volume.get(window) or 0.0)
+
+    def tx(self, window: str, side: str) -> int:
+        return int((self.txns.get(window) or {}).get(side) or 0)
