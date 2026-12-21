@@ -177,3 +177,69 @@ class TokenContext(BaseModel):
 
     def tx(self, window: str, side: str) -> int:
         return int((self.txns.get(window) or {}).get(side) or 0)
+
+
+class Candidate(BaseModel):
+    mint: str
+    symbol: str = ""
+    pool: str | None = None
+    dex_id: str | None = None
+    created_at: datetime | None = None
+    liquidity_usd: float = 0.0
+    found_via: set[str] = set()
+    first_seen: datetime = Field(default_factory=utcnow)
+
+
+class Position(BaseModel):
+    id: str
+    mint: str
+    symbol: str = ""
+    name: str = ""
+    pool: str | None = None
+    dex_id: str | None = None
+    status: str = "open"                 # open | closed
+    mode: str = "paper"                  # paper | live
+    opened_at: datetime = Field(default_factory=utcnow)
+    closed_at: datetime | None = None
+    entry_price: float
+    qty: float                           # gekaufte Token-Menge
+    remaining_qty: float
+    size_usd: float                      # eingesetzter Betrag (vor Kosten)
+    cost_usd: float                      # inkl. Kaufkosten
+    stop_price: float
+    tp_levels: list[list[Any]] = []      # [[preis, anteil, erreicht], ...]
+    trail_pct: float = 12
+    high_water: float = 0.0
+    entry_liquidity: float = 0.0
+    realized_usd: float = 0.0            # Erlöse aus Verkäufen (nach Kosten)
+    fees_usd: float = 0.0
+    rent_usd: float = 0.0                # Token-Konto-Miete (bei vollem Verkauf erstattet)
+    last_price: float = 0.0
+    last_liquidity: float = 0.0
+    narrative: list[str] = []
+    decision_score: float = 0.0
+    close_reason: str | None = None
+
+    @property
+    def tp_hit(self) -> bool:
+        return any(bool(l[2]) for l in self.tp_levels)
+
+    @property
+    def market_value_usd(self) -> float:
+        return self.remaining_qty * self.last_price
+
+    @property
+    def pnl_usd(self) -> float:
+        return self.realized_usd + self.market_value_usd - self.cost_usd
+
+
+class StrategyProposal(BaseModel):
+    id: str
+    created_at: datetime = Field(default_factory=utcnow)
+    params: dict[str, Any]
+    baseline: dict[str, Any] = {}
+    candidate: dict[str, Any] = {}
+    improvement_pct: float = 0.0
+    n_oos_trades: int = 0
+    status: str = "pending"              # pending | approved | rejected
+    note: str = ""

@@ -41,6 +41,7 @@ class Risk(BaseModel):
     max_trade_eur: float = 20
     max_open_positions: int = 3
     reserve_eur: float = 20
+    min_trade_eur: float = 5
     risk_per_trade_pct: float = 3.0
     daily_loss_limit_eur: float = 10
     total_loss_kill_eur: float = 30

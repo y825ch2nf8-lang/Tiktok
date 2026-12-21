@@ -30,6 +30,7 @@ risk:
   max_trade_eur: 20
   max_open_positions: 3
   reserve_eur: 20
+  min_trade_eur: 5        # kleinere Trades lohnen wegen fester Gebühren nicht
   risk_per_trade_pct: 3.0  # max. Verlust pro Trade bis zum Stop in % des Kapitals
   daily_loss_limit_eur: 10 # danach Pause bis zum nächsten Tag
   total_loss_kill_eur: 30  # danach Not-Aus
