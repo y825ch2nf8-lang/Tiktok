@@ -74,17 +74,17 @@ if (PS2) composer.addPass(new ShaderPass({ // gemalter Look: Kuwahara-Filter + F
   uniforms: { tDiffuse: { value: null }, px: { value: new THREE.Vector2(1 / W, 1 / H) } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 px; varying vec2 vUv;
-    void main(){ const int R = 3; vec3 m[4]; vec3 s[4];
+    void main(){ const int R = 4; vec3 m[4]; vec3 s[4];
       for (int k=0;k<4;k++){ m[k]=vec3(0.); s[k]=vec3(0.); }
       for (int j=-R;j<=0;j++) for (int i=-R;i<=0;i++){
-        vec3 c; c=texture2D(tDiffuse,vUv+vec2(i,j)*px*1.6).rgb; m[0]+=c; s[0]+=c*c;
-        c=texture2D(tDiffuse,vUv+vec2(-i,j)*px*1.6).rgb; m[1]+=c; s[1]+=c*c;
-        c=texture2D(tDiffuse,vUv+vec2(i,-j)*px*1.6).rgb; m[2]+=c; s[2]+=c*c;
-        c=texture2D(tDiffuse,vUv+vec2(-i,-j)*px*1.6).rgb; m[3]+=c; s[3]+=c*c; }
+        vec3 c; c=texture2D(tDiffuse,vUv+vec2(i,j)*px*2.0).rgb; m[0]+=c; s[0]+=c*c;
+        c=texture2D(tDiffuse,vUv+vec2(-i,j)*px*2.0).rgb; m[1]+=c; s[1]+=c*c;
+        c=texture2D(tDiffuse,vUv+vec2(i,-j)*px*2.0).rgb; m[2]+=c; s[2]+=c*c;
+        c=texture2D(tDiffuse,vUv+vec2(-i,-j)*px*2.0).rgb; m[3]+=c; s[3]+=c*c; }
       float n = float((R+1)*(R+1)); float best = 1e9; vec3 col = vec3(0.);
       for (int k=0;k<4;k++){ vec3 mu = m[k]/n; vec3 v = abs(s[k]/n - mu*mu); float sv = v.r+v.g+v.b; if (sv < best){ best = sv; col = mu; } }
       float l = dot(col, vec3(.299,.587,.114)); col = mix(vec3(l), col, 1.32);
-      col = col * vec3(1.05, 1.0, 0.94) + vec3(0.015, 0.01, 0.0);
+      l = dot(col, vec3(.299,.587,.114)); col += mix(vec3(-0.02, 0.01, 0.05), vec3(0.06, 0.02, -0.04), smoothstep(0.2, 0.8, l)); col *= vec3(1.04, 1.0, 0.95);
       col = pow(col, vec3(0.95));
       gl_FragColor = vec4(clamp(col,0.,1.),1.); }`
 }));
@@ -139,8 +139,17 @@ const texWood = canvasTex(512, 512, (g, w, h) => {
     g.fillStyle = 'rgba(30,15,5,.6)'; g.fillRect(i * pw, 0, 3, h);
   }
 }, [1.2, 5]);
-const texWall = canvasTex(512, 512, (g, w, h) => noiseFill(g, w, h, '#e6d8c0', 0.06, 9000), [2, 2]);
-const texWallBlue = canvasTex(512, 512, (g, w, h) => noiseFill(g, w, h, '#8ea3b5', 0.07, 9000), [2, 2]);
+// gemalte Pinselstrich-Textur (Retro-Look)
+function paintTex(base, cols, n, repeat, horiz = false) {
+  return canvasTex(512, 512, (g, w, h) => { const r = mulberry32(77 + n);
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < n; i++) { const x = r() * w, y = r() * h, l = 20 + r() * 60, a = horiz ? (r() - 0.5) * 0.3 : (r() - 0.5) * 0.6 + Math.PI / 2 * (r() < 0.5 ? 1 : 0);
+      g.strokeStyle = cols[Math.floor(r() * cols.length)]; g.globalAlpha = 0.25 + r() * 0.35; g.lineWidth = 6 + r() * 14; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * 0.5 + (r() - 0.5) * 10, y + Math.sin(a) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    g.globalAlpha = 1; }, repeat);
+}
+const texWall = PS2 ? paintTex('#ead3ad', ['#f6e2bd', '#d8b98d', '#f0d6a4', '#e2c294'], 900, [2, 2]) : canvasTex(512, 512, (g, w, h) => noiseFill(g, w, h, '#e6d8c0', 0.06, 9000), [2, 2]);
+const texWallBlue = PS2 ? paintTex('#7e9fc0', ['#94b5d6', '#6a8bb0', '#a5c0dc'], 900, [2, 2]) : canvasTex(512, 512, (g, w, h) => noiseFill(g, w, h, '#8ea3b5', 0.07, 9000), [2, 2]);
 const texKnit = canvasTex(256, 256, (g, w, h) => {
   g.fillStyle = '#2f5b3e'; g.fillRect(0, 0, w, h);
   for (let x = 0; x < w; x += 16) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x, 0, 5, h); g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(x + 8, 0, 3, h); }
@@ -308,6 +317,8 @@ const lampA = plight(0xffd7a0, 8, 0, 2.55, -1.4);
 const lampC = plight(0xffd7a0, 8, 0, 2.55, -7.4);
 const keySpot = new THREE.SpotLight(0xffe2b8, 30, 12, 1.05, 0.6, 2); keySpot.position.set(0, 2.7, -4.4); keySpot.target.position.set(0, 0, -5.2);
 keySpot.castShadow = true; keySpot.shadow.mapSize.set(1024, 1024); keySpot.shadow.bias = -0.0008; scene.add(keySpot, keySpot.target);
+const sun = new THREE.DirectionalLight(0xffc68a, 0); sun.position.set(7, 5.2, -3.2); sun.target.position.set(0, 0, -4.6);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 0.5, far: 25 }); sun.shadow.bias = -0.0006; scene.add(sun, sun.target);
 const stairLight = plight(0x9cc8ff, 4, 0.6, 2.7, 3.2, 8);
 const kitchenLight = plight(0xfff0d8, 9, -2.3, 2.5, -2.0, 7);
 const readLamp = plight(0xffb066, 0, 2.3, 1.45, -7.9, 7);
@@ -707,6 +718,8 @@ function setDay(isDay) {
   lampShades.forEach(s => s.material.emissiveIntensity = isDay ? 0.9 : 0.0);
   scene.background.set(isDay ? 0x0b0d14 : 0x020308);
   scene.environmentIntensity = isDay ? 0.3 : 0.03;
+  sun.intensity = PS2 && isDay ? 5.5 : 0;
+  if (PS2 && isDay) { lampA.intensity *= 0.55; lampC.intensity *= 0.55; keySpot.intensity *= 0.45; hemi.color.set(0xbcd4ff); hemi.groundColor.set(0x6a4a2a); hemi.intensity = 0.8; }
 }
 
 function flashbackOld(t, mouth) { // alte S2–S4 (Zeit um 3.9 s verschoben)
@@ -975,7 +988,7 @@ function renderAt(tIn) {
   composer.render();
   updateOverlays(tIn);
 }
-if (PS2) { const seen = new Set(); scene.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) if (!seen.has(m)) { seen.add(m); m.flatShading = true; if (m.roughness !== undefined) m.roughness = Math.max(m.roughness, 0.7); m.clearcoat = 0; m.needsUpdate = true; } }); }
+if (PS2) { const seen = new Set(); scene.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true; for (const m of [].concat(o.material)) if (!seen.has(m)) { seen.add(m); m.flatShading = true; if (m.roughness !== undefined) m.roughness = Math.max(m.roughness, 0.7); m.clearcoat = 0; m.needsUpdate = true; } }); }
 window.renderAt = renderAt;
 await document.fonts.ready;
 renderAt(0);
