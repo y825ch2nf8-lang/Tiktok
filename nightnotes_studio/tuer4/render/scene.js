@@ -8,7 +8,7 @@ import { RenderPass } from './node_modules/three/examples/jsm/postprocessing/Ren
 import { GTAOPass } from './node_modules/three/examples/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from './node_modules/three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './node_modules/three/examples/jsm/postprocessing/OutputPass.js';
-import { makeMaterials, makeMalte as makeMalte2, updateMalteGeometry, makeDuCrouch, makePovHand as makePovHand2 } from './characters.js';
+import { makeMaterials, makeMalte as makeMalte2, updateMalteGeometry, makeDuCrouch, makePovHand as makePovHand2, makeHand } from './characters.js';
 const Q = new URLSearchParams(location.search);
 
 const TL = await (await fetch('timeline.json')).json();
@@ -166,12 +166,65 @@ const texPhoto = canvasTex(256, 300, (g, w, h) => {
   g.strokeStyle = '#333'; g.lineWidth = 4; g.beginPath(); g.arc(112, 122, 12, 0, 7); g.stroke(); g.beginPath(); g.arc(144, 122, 12, 0, 7); g.stroke();
   g.fillStyle = '#333'; g.font = '700 24px Inter'; g.fillText('Mama ♥', 80, 286);
 });
-const texNote = canvasTex(512, 380, (g, w, h) => {
-  noiseFill(g, w, h, '#f3ecd6', 0.05, 2500);
-  g.strokeStyle = 'rgba(120,100,70,.25)'; g.lineWidth = 3; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2 + 4, h); g.stroke(); // Knick
-  g.fillStyle = '#2a2622';
-  const shaky = (txt, x, y, size) => { let cx = x; for (const ch of txt) { g.save(); g.translate(cx, y + (rnd() - .5) * 10); g.rotate((rnd() - .5) * 0.22); g.font = `900 ${size * (0.92 + rnd() * .16)}px Inter`; g.fillText(ch, 0, 0); const wch = g.measureText(ch).width; g.restore(); cx += wch + 4; } };
-  shaky('HILF MIR.', 70, 150, 76); shaky('ER SCHLÄFT.', 30, 290, 70);
+// Zettel v3: herausgerissene, vergilbte Heftseite, zweimal gefaltet, zittrige Bleistiftschrift
+await Promise.all(['80px "Reenie"', '80px "NanumPen"', '700 80px "Caveat"'].map(f => document.fonts.load(f)));
+const texNote = canvasTex(1024, 760, (g, w, h) => {
+  const r = mulberry32(1312);
+  // Papierform mit gerissener Oberkante + leicht unregelmäßigen Rändern
+  g.clearRect(0, 0, w, h);
+  g.beginPath(); g.moveTo(6, 34);
+  for (let x = 6; x <= w - 6; x += 9) g.lineTo(x, 22 + r() * 22 + Math.sin(x * 0.03) * 6);
+  g.lineTo(w - 4, h - 8); for (let x = w - 4; x >= 6; x -= 40) g.lineTo(x, h - 4 - r() * 5); g.closePath();
+  g.save(); g.clip();
+  const pg = g.createRadialGradient(w * 0.45, h * 0.5, 60, w * 0.5, h * 0.5, w * 0.62);
+  pg.addColorStop(0, '#f2ead2'); pg.addColorStop(0.7, '#e9ddbb'); pg.addColorStop(1, '#d6c59a');
+  g.fillStyle = pg; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 14000; i++) { const v = (r() - 0.5) * 0.07; g.fillStyle = v > 0 ? `rgba(255,255,245,${v})` : `rgba(90,70,30,${-v})`; g.fillRect(r() * w, r() * h, 1 + r() * 2.5, 1 + r() * 2.5); }
+  for (let i = 0; i < 260; i++) { g.strokeStyle = `rgba(120,95,50,${0.03 + r() * 0.05})`; g.lineWidth = 1; g.beginPath(); const x = r() * w, y = r() * h; g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 30, y + (r() - 0.5) * 8); g.stroke(); }
+  // Lineatur + roter Rand
+  g.strokeStyle = 'rgba(70,115,190,.42)'; g.lineWidth = 2.2;
+  for (let y = 118; y < h - 20; y += 62) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= w; x += 64) g.lineTo(x, y + Math.sin(x * 0.01 + y) * 1.2); g.stroke(); }
+  g.strokeStyle = 'rgba(205,60,60,.5)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(96, 0); g.lineTo(98, h); g.stroke();
+  // Wasser-/Teefleck
+  const st = g.createRadialGradient(830, 610, 10, 830, 610, 95); st.addColorStop(0, 'rgba(150,110,50,.0)'); st.addColorStop(0.82, 'rgba(150,110,50,.10)'); st.addColorStop(0.95, 'rgba(130,90,40,.22)'); st.addColorStop(1, 'rgba(130,90,40,0)');
+  g.fillStyle = st; g.beginPath(); g.ellipse(830, 610, 100, 84, 0.3, 0, 7); g.fill();
+  // Radierspuren (grau verwischt) unter der Schrift
+  for (const [x, y, rw] of [[300, 250, 230], [620, 470, 180]]) { const e = g.createRadialGradient(x, y, 5, x, y, rw); e.addColorStop(0, 'rgba(80,80,90,.10)'); e.addColorStop(1, 'rgba(80,80,90,0)'); g.fillStyle = e; g.beginPath(); g.ellipse(x, y, rw, rw * 0.35, -0.05, 0, 7); g.fill(); }
+  // Bleistiftschrift: zittrig, nachgezogen, mit Graphit-Korn
+  const ink = document.createElement('canvas'); ink.width = w; ink.height = h; const k = ink.getContext('2d');
+  k.fillStyle = '#26262c'; k.textBaseline = 'alphabetic';
+  const write = (txt, x, y, size, grow, tilt) => { let cx = x; [...txt].forEach((ch, i) => {
+      const sz = size * (0.9 + r() * 0.2) * (1 + grow * i / txt.length); k.font = `${sz}px "Reenie"`;
+      const dy = (r() - 0.5) * 12 + i * tilt; const rot = (r() - 0.5) * 0.2;
+      for (let pass = 0; pass < 3; pass++) { k.save(); k.translate(cx + (r() - 0.5) * 2.4, y + dy + (r() - 0.5) * 2.4); k.rotate(rot + (r() - 0.5) * 0.03); k.globalAlpha = pass ? 0.55 : 1; k.fillText(ch, 0, 0); k.restore(); }
+      cx += k.measureText(ch).width * 0.96 + (ch === ' ' ? 10 : 3); });
+    return cx; };
+  write('HILF MIR.', 170, 300, 185, 0.1, 1.2);
+  const endX = write('ER SCHLÄFT.', 120, 555, 172, 0.12, 2.0);
+  // zittrige Unterstreichung
+  k.strokeStyle = '#26262c'; k.lineCap = 'round';
+  for (let pass = 0; pass < 2; pass++) { k.lineWidth = pass ? 4 : 7; k.globalAlpha = pass ? 0.6 : 0.9; k.beginPath(); k.moveTo(130, 620 + pass * 7);
+    for (let x = 130; x < endX - 20; x += 14) k.lineTo(x, 620 + pass * 7 + Math.sin(x * 0.07) * 3 + (r() - 0.5) * 5 + (x - 130) * 0.03); k.stroke(); }
+  k.globalAlpha = 1;
+  // Graphit-Korn: Löcher in die Striche stanzen
+  k.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 26000; i++) { k.fillStyle = `rgba(0,0,0,${0.25 + r() * 0.6})`; k.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 1.5); }
+  k.globalCompositeOperation = 'source-over';
+  g.globalAlpha = 0.25; g.filter = 'blur(2.5px)'; g.drawImage(ink, 3, 4); g.filter = 'none'; g.globalAlpha = 1; // Verwischung
+  g.drawImage(ink, 0, 0);
+  // Falz senkrecht (Mitte) + waagerecht, Knitter-Schattierung
+  const fold = (x0, y0, x1, y1, nx, ny) => { const L = 26;
+    const gr = g.createLinearGradient((x0 + x1) / 2 - nx * L, (y0 + y1) / 2 - ny * L, (x0 + x1) / 2 + nx * L, (y0 + y1) / 2 + ny * L);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.46, 'rgba(70,50,20,.16)'); gr.addColorStop(0.5, 'rgba(60,40,15,.38)'); gr.addColorStop(0.53, 'rgba(255,255,240,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(Math.min(x0, x1) - L, Math.min(y0, y1) - L, Math.abs(x1 - x0) + 2 * L, Math.abs(y1 - y0) + 2 * L); };
+  fold(w / 2, 0, w / 2 + 6, h, 1, 0); fold(0, h / 2 + 10, w, h / 2 - 4, 0, 1);
+  for (let i = 0; i < 70; i++) { const x = r() * w, y = r() * h, a = r() * 6.28, l = 40 + r() * 140;
+    g.strokeStyle = `rgba(${r() < 0.5 ? '255,255,240' : '80,60,25'},${0.05 + r() * 0.08})`; g.lineWidth = 1 + r() * 2;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  // dunklere Ränder (Schmutz/Alter)
+  const vg = g.createRadialGradient(w / 2, h / 2, h * 0.35, w / 2, h / 2, w * 0.66); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(90,60,20,.28)');
+  g.fillStyle = vg; g.fillRect(0, 0, w, h);
+  g.restore();
 });
 const texLock = canvasTex(300, 620, (g, w, h) => {
   const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1b2350'); gr.addColorStop(1, '#05060f'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
@@ -239,6 +292,9 @@ const kitchenLight = plight(0xfff0d8, 9, -2.3, 2.5, -2.0, 7);
 const readLamp = plight(0xffb066, 0, 2.3, 1.45, -7.9, 7);
 const moonLight = plight(0x5a7cff, 0, 3.2, 1.8, -8.9, 6);
 const roomLight = plight(0xffe4c0, 5, 2.2, 2.4, -3.2, 6);
+const roomMoon = plight(0x6f8cff, 0, 2.4, 1.7, -3.75, 4.5);     // Mondlicht im Zimmer (Nacht)
+const hallLeak = plight(0xffd7a0, 0, -0.72, 1.5, -3.6, 1.8);     // Flurlicht, durch den Türspalt sichtbar
+const gapSpill = plight(0xffcf96, 0, 1.15, 0.5, -3.35, 1.3);      // schwacher Lichtschein im Zimmer
 const flash = new THREE.SpotLight(0xeaf2ff, 0, 14, 0.5, 0.75, 1.6);
 flash.castShadow = true; flash.shadow.mapSize.set(1024, 1024); flash.shadow.bias = -0.0006;
 camera.add(flash); flash.position.set(-0.08, -0.08, -0.12); camera.add(flash.target); flash.target.position.set(0.0, -0.05, -2);
@@ -286,7 +342,7 @@ wallZ(HALL_W / 2, 0, HALL_END, [[-3.0, 0.9], [-7.4, 1.0]], M.wall, -1);
 { const d = doorPanel(); d.rotation.y = Math.PI / 2; d.position.set(-HALL_W / 2 + 0.06, 0, -4.17); world.add(d);
   world.add(mesh(new THREE.BoxGeometry(0.06, 2.12, 1.02), M.frame, { x: -HALL_W / 2 + 0.06, y: 1.06, z: -4.6, outline: 0.004 })); }
 // Zimmertür (offen, nach innen)
-{ const d = doorPanel(); d.position.set(HALL_W / 2, 0, -2.57); d.rotation.y = -Math.PI * 0.62; world.add(d); }
+const roomDoor = doorPanel(); roomDoor.position.set(HALL_W / 2, 0, -2.57); roomDoor.rotation.y = -Math.PI * 0.62; world.add(roomDoor);
 // Lampen-Schirme
 for (const z of [-1.4, -4.4, -7.4]) { world.add(mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.35), M.dark, { y: HALL_H - 0.17, z, shadow: false }));
   const shade = mesh(new THREE.SphereGeometry(0.14, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), toon(0xfff4dc, { emissive: 0xffd59a, emissiveIntensity: 0.9, side: THREE.DoubleSide }), { y: HALL_H - 0.42, z, rx: 0, shadow: false });
@@ -378,8 +434,8 @@ const frontDoor = doorPanel(0.95, 2.08, toon(0x6b4630)); frontDoor.position.set(
   r.add(mesh(new THREE.BoxGeometry(2.8, HALL_H, 0.1), M.wall, { x: 2.3, y: HALL_H / 2, z: -2.2, shadow: false }));
   r.add(mesh(new THREE.BoxGeometry(0.1, HALL_H, 1.9), M.wall, { x: 3.7, y: HALL_H / 2, z: -3.15, shadow: false }));
   r.add(mesh(new THREE.PlaneGeometry(2.8, 1.9), M.ceiling, { rx: Math.PI / 2, x: 2.3, y: HALL_H, z: -3.15, shadow: false }));
-  r.add(mesh(new RoundedBoxGeometry(1.0, 0.35, 1.9, 2, 0.05), M.bed, { x: 3.1, y: 0.2, z: -3.15, outline: 0.004 }));
-  for (let i = 0; i < 2; i++) r.add(mesh(new THREE.BoxGeometry(0.45, 0.35, 0.4), M.card, { x: 1.4 + i * 0.5, y: 0.18 + i * 0.36, z: -3.6, ry: i * 0.3, outline: 0.004 }));
+  r.add(mesh(new RoundedBoxGeometry(1.9, 0.35, 1.0, 2, 0.05), M.bed, { x: 2.72, y: 0.2, z: -3.56, outline: 0.004 }));
+  for (let i = 0; i < 2; i++) r.add(mesh(new THREE.BoxGeometry(0.45, 0.35, 0.4), M.card, { x: 1.55 + i * 0.12, y: 0.18 + i * 0.36, z: -2.52, ry: i * 0.3, outline: 0.004 }));
 }
 // --- Wohnzimmer (rechts, z -6.6 .. -9.2) ---
 const living = new THREE.Group(); world.add(living);
@@ -411,6 +467,35 @@ sleeper.add(mesh(new THREE.SphereGeometry(0.13, 16, 12), M.hair, { y: 0.62, z: -
 sleeper.add(mesh(new THREE.SphereGeometry(0.06, 12, 10), M.hair, { y: 0.72, z: -0.82 }));
 
 // ---------- Figur: MALTE ----------
+const M2 = makeMaterials();
+// --- Zimmer v3: Fenster mit Mond, Bettdecke, Kissen, Lichtkeil am Boden ---
+const roomX = new THREE.Group(); world.add(roomX);
+{ roomX.add(mesh(new THREE.PlaneGeometry(0.8, 1.0), new THREE.MeshBasicMaterial({ color: 0x1d2a5c }), { x: 2.2, y: 1.55, z: -4.04, shadow: false }));
+  for (const [w, h, x, y] of [[0.9, 0.05, 2.2, 2.07], [0.9, 0.05, 2.2, 1.03], [0.05, 1.05, 1.77, 1.55], [0.05, 1.05, 2.63, 1.55], [0.84, 0.03, 2.2, 1.55], [0.03, 1.0, 2.2, 1.55]])
+    roomX.add(mesh(new THREE.BoxGeometry(w, h, 0.04), M.frame, { x, y, z: -4.03, shadow: false }));
+  roomX.add(mesh(new THREE.CircleGeometry(0.07, 24), new THREE.MeshBasicMaterial({ color: 0xdfe6ff }), { x: 2.38, y: 1.84, z: -4.035, shadow: false }));
+  // Bettdecke: verbeulte Fläche über dem Bett
+  const dg = new THREE.PlaneGeometry(1.08, 1.55, 40, 60); dg.rotateX(-Math.PI / 2); const p = dg.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); const ex = Math.abs(x) / 0.54;
+    let y = 0.1 * Math.exp(-Math.pow(x / 0.28, 2)) * smooth(clamp((z + 0.75) / 0.4)) + 0.012 * Math.sin(z * 14 + x * 6) + 0.008 * Math.sin(x * 21 - z * 9);
+    y -= smooth(clamp((ex - 0.78) / 0.22)) * 0.2; p.setY(i, y); }
+  dg.computeVertexNormals();
+  roomX.add(mesh(dg, toon(0x50607e, { side: THREE.DoubleSide }), { x: 2.55, y: 0.42, z: -3.56, ry: -Math.PI / 2 }));
+  roomX.add(mesh(new RoundedBoxGeometry(0.62, 0.13, 0.36, 3, 0.06), M.pillow, { x: 3.42, y: 0.44, z: -3.56, ry: Math.PI / 2 }));
+}
+const wedgeMat = new THREE.MeshBasicMaterial({ color: 0xffc98a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+{ const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(1.7, -0.25); sh.lineTo(1.7, 0.35); sh.lineTo(0, 0.07); sh.closePath();
+  const wg = new THREE.ShapeGeometry(sh); wg.rotateX(-Math.PI / 2);
+  const wedge = new THREE.Mesh(wg, wedgeMat); wedge.position.set(0.95, 0.004, -3.42); roomX.add(wedge); }
+// Handschuhe auf dem Beistelltisch (Wohnzimmer)
+const glovesTable = new THREE.Group(); glovesTable.position.set(2.72, 0, -8.15); world.add(glovesTable);
+{ glovesTable.add(mesh(new RoundedBoxGeometry(0.46, 0.035, 0.42, 2, 0.01), M.wood, { y: 0.46 }));
+  for (const [x, z] of [[-0.19, -0.17], [0.19, -0.17], [-0.19, 0.17], [0.19, 0.17]]) glovesTable.add(mesh(new THREE.CylinderGeometry(0.014, 0.012, 0.45, 8), M.dark, { x, y: 0.225, z }));
+  [[-0.08, 0.02, 0.5], [0.09, -0.04, -0.9]].forEach(([x, z, ry], i) => { const h = makeHand(M2g(), { glove: true, scale: 1.12 }); h.update(0.12 + i * 0.1, { spread: 0.2 });
+    const b = new THREE.Group(); b.position.set(x, 0.495, z); b.rotation.set(0, ry, 0); h.g.rotation.x = 0; b.add(h.g);
+    if (i) h.g.scale.x = -1; glovesTable.add(b); }); }
+function M2g() { return M2.glove; }
+
 function capsule(r, len, mat, o = {}) { return mesh(new THREE.CapsuleGeometry(r, len, 6, 14), mat, { outline: 0.005, ...o }); }
 function makeHandFingers(mat, scale = 1, outline = 0.003) {
   const hand = new THREE.Group(); const fingers = [];
@@ -424,7 +509,6 @@ function makeHandFingers(mat, scale = 1, outline = 0.003) {
   th.add(mesh(new THREE.CapsuleGeometry(0.012 * scale, 0.04 * scale, 4, 8), mat, { y: -0.028 * scale, outline }));
   return { hand, fingers, thumb: th };
 }
-const M2 = makeMaterials();
 const malte = makeMalte2(M2); world.add(malte.root);
 malte.root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
 
@@ -458,8 +542,12 @@ function headToCamera(weight) { // Kopf-Gier/Neigung Richtung Kamera
   malte.head.rotation.x = lerp(malte.head.rotation.x, clamp(pitch, -0.6, 0.6), weight);
 }
 
+const skinHand = new THREE.MeshPhysicalMaterial({ color: 0xe2a98a, roughness: 0.55, sheen: 0.6, sheenColor: new THREE.Color(0xff7a5a), emissive: 0x1a0805, emissiveIntensity: 0.3 });
+const gloveMeshes = []; for (const wr of [malte.wrL, malte.wrR]) wr.traverse(o => { if (o.isMesh) gloveMeshes.push([o, o.geometry.type === 'LatheGeometry']); });
+function setGloves(on) { for (const h of [malte.handL, malte.handR]) h.g.scale.setScalar(on ? 1 : 0.84); for (const [o, isCuff] of gloveMeshes) { if (isCuff) o.visible = on; else o.material = on ? M2.glove : skinHand; } }
 // ---------- Figur: DU (3rd Person, Szene 8) ----------
 const DU = makeDuCrouch(M2); const du = DU.root; world.add(du);
+const duNote = mesh(new THREE.PlaneGeometry(0.09, 0.11), toon(0xe2d6b4, { side: THREE.DoubleSide }), { shadow: false }); du.add(duNote);
 du.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
 
 // ---------- POV-Hände (an der Kamera) ----------
@@ -490,14 +578,14 @@ const phone = new THREE.Group(); camera.add(phone);
 phone.add(mesh(new RoundedBoxGeometry(0.075, 0.155, 0.011, 3, 0.008), M.phoneCase, { outline: 0.003 }));
 const screen = mesh(new THREE.PlaneGeometry(0.066, 0.142), new THREE.MeshBasicMaterial({ map: texLock }), { z: 0.0062, shadow: false }); phone.add(screen);
 // Zettel
-const noteFolded = mesh(new THREE.PlaneGeometry(0.1, 0.13), toon(0xf3ecd6, { side: THREE.DoubleSide }), { rx: -Math.PI / 2, y: 0.004, outline: 0.002 });
+const noteFolded = mesh(new THREE.PlaneGeometry(0.1, 0.13), toon(0xe2d6b4, { side: THREE.DoubleSide }), { rx: -Math.PI / 2, y: 0.004, outline: 0.002 });
 world.add(noteFolded);
 const noteHeld = new THREE.Group(); camera.add(noteHeld);
 const noteL = new THREE.Group(), noteR = new THREE.Group(); noteHeld.add(noteL, noteR);
 { const texL = texNote.clone(); texL.repeat.set(0.5, 1); texL.offset.set(0, 0); texL.needsUpdate = true;
   const texR = texNote.clone(); texR.repeat.set(0.5, 1); texR.offset.set(0.5, 0); texR.needsUpdate = true;
-  noteL.add(mesh(new THREE.PlaneGeometry(0.11, 0.165), new THREE.MeshBasicMaterial({ map: texL, side: THREE.DoubleSide }), { x: -0.055, shadow: false }));
-  noteR.add(mesh(new THREE.PlaneGeometry(0.11, 0.165), new THREE.MeshBasicMaterial({ map: texR, side: THREE.DoubleSide }), { x: 0.055, shadow: false })); }
+  noteL.add(mesh(new THREE.PlaneGeometry(0.11, 0.165), new THREE.MeshBasicMaterial({ map: texL, side: THREE.DoubleSide, alphaTest: 0.4, color: 0xe6e0d4 }), { x: -0.055, shadow: false }));
+  noteR.add(mesh(new THREE.PlaneGeometry(0.11, 0.165), new THREE.MeshBasicMaterial({ map: texR, side: THREE.DoubleSide, alphaTest: 0.4, color: 0xe6e0d4 }), { x: 0.055, shadow: false })); }
 
 // ---------- Partikel ----------
 const dustGeo = new THREE.BufferGeometry(); const DN = 260; const dpos = new Float32Array(DN * 3); const dseed = [];
@@ -511,18 +599,25 @@ const $ = id => document.getElementById(id);
 const titleEl = $('title'), subEl = $('sub'), nightEl = $('night'), partEl = $('part'), endEl = $('end'), fadeEl = $('fade');
 const grainC = $('grain'), grainG = grainC.getContext('2d'), grainImg = grainG.createImageData(270, 480);
 let lastSubKey = '';
+let lastBadge = '';
 function updateOverlays(t) {
-  // Titelkarte 0–10.9 (Pop-in 0–0.3, Pop-out 10.75–10.9)
-  const ti = ease(t, 0, 0.3) * (1 - seg(t, 10.75, 10.9));
+  const END = 50.6;
+  // Titelkarte 0–6.0
+  const ti = ease(t, 0, 0.3) * (1 - seg(t, 5.85, 6.0));
   titleEl.style.opacity = ti; titleEl.style.transform = `scale(${0.85 + 0.15 * ti})`;
-  // Badges ab 14.45
-  const b = ease(t, 14.45, 14.7) * (t < 30.4 ? 1 : 0);
-  nightEl.style.opacity = b; partEl.style.opacity = b;
-  nightEl.style.transform = partEl.style.transform = `scale(${0.7 + 0.3 * b})`;
-  // Untertitel
+  // Badges
+  let txt = '', bk = 0;
+  if (t >= 6.0 && t < 18.0) { txt = 'HEUTE MITTAG'; bk = ease(t, 6.0, 6.25); }
+  else if (t >= 18.4 && t < 26.3) { txt = 'NACHT 1 · 01:47'; bk = ease(t, 18.4, 18.65); }
+  else if (t >= 26.3 && t < END) { txt = 'NACHT 1 · 03:12'; bk = ease(t, 26.3, 26.55); }
+  if (txt !== lastBadge) { nightEl.textContent = txt; const dayB = txt === 'HEUTE MITTAG';
+    nightEl.style.background = dayB ? 'rgba(60,38,8,.85)' : 'rgba(10,18,40,.82)'; nightEl.style.color = dayB ? '#ffd27a' : '#9fc6ff'; nightEl.style.borderColor = dayB ? '#ffd27a' : '#9fc6ff'; lastBadge = txt; }
+  nightEl.style.opacity = bk; nightEl.style.transform = `scale(${0.7 + 0.3 * bk})`;
+  const pb = ease(t, 6.0, 6.25) * (t < END ? 1 : 0); partEl.style.opacity = pb; partEl.style.transform = `scale(${0.7 + 0.3 * pb})`;
+  // Untertitel (aus TL.subs)
   let line = null;
-  for (const l of TL.lines) if (t >= l.start - 0.05 && t <= l.start + l.dur + 0.25) line = l;
-  if (!line || t >= 30.4) { if (lastSubKey) { subEl.innerHTML = ''; lastSubKey = ''; } }
+  for (const l of TL.subs) if (t >= l.start - 0.05 && t <= l.end + 0.2) line = l;
+  if (!line || t >= END) { if (lastSubKey) { subEl.innerHTML = ''; lastSubKey = ''; } }
   else {
     let cur = 0; line.words.forEach((w, i) => { if (t >= w.t) cur = i; });
     const key = line.id + ':' + cur;
@@ -534,12 +629,13 @@ function updateOverlays(t) {
     const pop = ease(t, line.start - 0.05, line.start + 0.1); subEl.style.transform = `scale(${0.9 + 0.1 * pop})`; subEl.style.opacity = pop;
   }
   // Endkarte
-  if (t >= 30.4) { endEl.style.display = 'flex'; const k = ease(t, 30.4, 30.7); endEl.style.opacity = k;
-    [...endEl.children].forEach((c, i) => { const kk = ease(t, 30.45 + i * 0.12, 30.75 + i * 0.12); c.style.transform = `scale(${0.6 + 0.4 * kk})`; c.style.opacity = kk; }); }
+  if (t >= END) { endEl.style.display = 'flex'; const k = ease(t, END, END + 0.3); endEl.style.opacity = k;
+    [...endEl.children].forEach((c, i) => { const kk = ease(t, END + 0.05 + i * 0.12, END + 0.35 + i * 0.12); c.style.transform = `scale(${0.6 + 0.4 * kk})`; c.style.opacity = kk; }); }
   else endEl.style.display = 'none';
-  // Schwarzblende Zeitsprung (14.15–14.45) + harter Schnitt vor Endkarte
-  let f = 0; if (t > 14.1 && t < 14.5) f = 1 - Math.abs(t - 14.3) / 0.2; f = clamp(f);
-  if (t > 30.39 && t < 30.42) f = 1;
+  // Schwarzblenden
+  const dip = (c, r) => clamp(1 - Math.abs(t - c) / r);
+  let f = Math.max(dip(5.97, 0.14), dip(18.15, 0.25), dip(26.2, 0.2), dip(29.25, 0.2));
+  if (t > END - 0.02 && t < END + 0.02) f = 1;
   fadeEl.style.opacity = f;
   // Körnung (seeded pro Frame)
   const r = mulberry32(Math.floor(t * 30) + 99); const d = grainImg.data;
@@ -553,7 +649,7 @@ function camLook(pos, target, fov = 72, roll = 0) {
   camera.rotateZ(roll); camera.fov = fov; camera.updateProjectionMatrix();
 }
 function lip(t, id) { const l = TL.lines.find(x => x.id === id); if (!l) return 0; const i = Math.floor((t - l.start) * TL.fps); return (i >= 0 && i < l.env.length) ? l.env[i] : 0; }
-function malteMouth(t) { let m = 0; for (const id of ['m1', 'm2', 'm3', 'm4', 'm5', 'm6']) m = Math.max(m, lip(t, id)); return m; }
+function malteMouth(t) { let m = 0; for (const id of ['m1s', 'm2', 'm3', 'm4', 'm5', 'm6']) m = Math.max(m, lip(t, id)); return m; }
 function blinkAt(t, times) { let b = 0; for (const bt of times) b = Math.max(b, 1 - Math.abs(t - bt) / 0.08); return clamp(b); }
 
 const HAND_HIDE = { vis: false, x: 0, y: -1, z: 0 };
@@ -566,37 +662,9 @@ function setDay(isDay) {
   scene.environmentIntensity = isDay ? 0.3 : 0.03;
 }
 
-function renderAt(tIn) {
-  const t = Math.min(tIn, 30.38);
-  const night = t >= 14.3;
-  setDay(!night);
-  flash.intensity = 0; handFill.intensity = 0; floorSpot.intensity = 0; readLamp.intensity = 0; moonLight.intensity = 0; living.userData.shade.material.emissiveIntensity = 0;
-  M2.glove.emissive.set(0x000000); M.eyeW.emissive?.set?.(0x000000);
-  sleeper.visible = false; du.visible = false; box.visible = false; phone.visible = false; noteFolded.visible = false; noteHeld.visible = false; dust.visible = false; glint.visible = false;
-  drips.forEach(d => d.visible = false);
-  setHand(HL, HAND_HIDE); setHand(HR, HAND_HIDE);
-  frontDoor.rotation.y = -Math.PI * 0.55; malte.root.visible = true;
-  door4.userData.lock.rotation.z = 0;
-  let mp = { x: 0, z: -9.6, ry: 0 }; // Standard: versteckt hinter Tür 4
-  const mouth = malteMouth(t);
-
-  if (t < 3.6) { // ===== S1 EINZUG =====
-    const k = ease(t, 0.0, 0.9);
-    frontDoor.rotation.y = -Math.PI * 0.55 * k;
-    const hb = Math.sin(t * 2.2) * 0.006;
-    camLook(V(0.02 + wob(t) * 0.01, 1.58 + hb, 1.75 - ease(t, 0.3, 3.6) * 0.35), V(0, 1.45, -6), 66, wob(t, 0.7) * 0.01);
-    const wave = Math.sin((t - 0.6) * 9) * 0.45 * ease(t, 0.6, 1.0) * (1 - ease(t, 2.6, 3.0));
-    mp = { x: 0.05, z: -0.55, ry: 0, lean: -0.05, armR: { sh: [-0.2, 0, -2.55 * ease(t, 0.45, 0.9) * (1 - ease(t, 2.7, 3.2)) - 0.1], el: [-0.2, 0, wave], curl: 0.05 },
-      armL: { sh: [0.05, 0, 0.15], el: [-0.35, 0, 0], curl: 0.3 }, mouth, smileW: 0.25, blink: blinkAt(t, [2.9]), hp: -0.08 };
-    setMaltePose(mp);
-    // Tropfen vom Handschuh
-    malte.root.updateMatrixWorld(true); malte.wrR.getWorldPosition(_v);
-    drips.forEach((d, i) => { const ph = ((t * 1.3 + i * 0.37) % 1); d.visible = t > 0.6; d.position.set(_v.x + (i - 2) * 0.012, _v.y - 0.12 - ph * ph * 1.2, _v.z + 0.02); d.material.opacity = 0.85 * (1 - ph); });
-    box.visible = true; box.position.set(0.0, -0.53 + Math.sin(t * 2.2) * 0.008, -0.62); box.rotation.set(0.12, 0.05, 0.02);
-    setHand(HL, { x: -0.262, y: -0.47, z: -0.5, fwd: [0.1, -0.25, -1], palm: [1, 0, 0], curl: 0.4 });
-    setHand(HR, { x: 0.262, y: -0.47, z: -0.5, fwd: [-0.1, -0.25, -1], palm: [-1, 0, 0], curl: 0.4 });
-    glint.visible = true; const gl = 0.5 + 0.5 * Math.sin(t * 5.5); glint.scale.set(0.1 + 0.08 * gl, 0.1 + 0.08 * gl, 1);
-  }
+function flashbackOld(t, mouth) { // alte S2–S4 (Zeit um 3.9 s verschoben)
+  let mp;
+  if (false) {}
   else if (t < 7.4) { // ===== S2 TOUR =====
     const u = t - 3.6;
     const cz = lerp(1.25, -4.6, ease(t, 3.6, 6.4));
@@ -644,25 +712,11 @@ function renderAt(tIn) {
       armL: { sh: [0, 0, 0.12], el: [-0.3, 0, 0], curl: 0.3 }, mouth, smileW: 0.3, blink: blinkAt(t, [12.2]), hp: -0.15 };
     setMaltePose(mp); headToCamera(0.9 * lean);
   }
-  else if (t < 18.4) { // ===== S5 NACHT 1 · 03:12 =====
-    flash.intensity = kf(t, [[14.3, 12], [16.0, 12], [16.9, 0.75]]); handFill.intensity = 0.45; moonLight.intensity = 3; sleeper.visible = true; dust.visible = true; malte.root.visible = false;
-    const walkK = ease(t, 15.0, 16.9); const walking = seg(t, 15.0, 16.8) > 0 && t < 16.8 ? 1 : 0;
-    const step = (t - 15) * 8;
-    const pos = V(lerp(0.55, 0.05, ease(t, 14.6, 15.6)), 1.52 + Math.abs(Math.sin(step * 0.5)) * 0.018 * walking, lerp(-3.0, -7.85, walkK));
-    const look = V(lerp(-0.4, 0.0, ease(t, 14.6, 15.4)) + kf(t, [[15.9, 0], [16.2, 0.9], [16.5, 0.9], [16.8, 0]]) + 0.12 * ease(t, 16.7, 17.1), lerp(1.3, 1.36, ease(t, 16.8, 17.1)), pos.z - 2);
-    camLook(V(pos.x + wob(t) * 0.006, pos.y, pos.z), look, 70, Math.sin(step * 0.5) * 0.008 * walking);
-    // Handy-Lockscreen zuerst nah, dann als Lampe gesenkt
-    const up = 1 - ease(t, 15.0, 15.5);
-    phone.visible = true;
-    phone.position.set(lerp(-0.2, -0.06, up), lerp(-0.3, -0.12, up), lerp(-0.42, -0.3, up)); phone.rotation.set(lerp(-1.1, 0, up), lerp(0.2, 0, up), 0);
-    setHand(HL, { x: phone.position.x + lerp(0.0, -0.005, up), y: phone.position.y - lerp(0.035, 0.16, up), z: phone.position.z + lerp(0.07, -0.016, up), fwd: [lerp(0.15, 0.1, up), lerp(0.35, 1, up), lerp(-1, -0.1, up)], palm: [lerp(0.15, 0.1, up), lerp(1, -0.05, up), lerp(0.3, 1, up)], curl: lerp(0.75, 0.12, up), thumb: lerp(0.5, 0.2, up) });
-    // Rechte Hand klopft zweimal (17.3 / 17.55)
-    const knock = (tk) => Math.exp(-Math.pow((t - tk) / 0.05, 2));
-    const kn = knock(17.3) + knock(17.55); const raise = ease(t, 16.9, 17.15) * (1 - ease(t, 17.9, 18.3));
-    setHand(HR, { vis: raise > 0.01, x: 0.12, y: lerp(-0.5, -0.06, raise), z: lerp(-0.4, -0.58, raise) - kn * 0.16, fwd: [-0.15, 0.25, -1], palm: [-1, 0, -0.15], curl: 1.0, thumb: 0.9 });
-  }
+}
+function noteOld(t) { // alte S6–S7 (Zeit um 18.6 s verschoben)
+  if (false) {}
   else if (t < 21.9) { // ===== S6 ANTWORT =====
-    flash.intensity = kf(t, [[18.4, 0.75], [19.5, 0.75], [20.2, 0.5]]); handFill.intensity = 0.45; moonLight.intensity = 3; sleeper.visible = true; dust.visible = true; malte.root.visible = false;
+    flash.intensity = kf(t, [[18.4, 0.75], [19.5, 0.75], [20.2, 0.5]]); handFill.intensity = 0.45; moonLight.intensity = 3; dust.visible = true; malte.root.visible = false;
     const jolt = Math.exp(-Math.pow((t - 18.9) / 0.15, 2)) * 0.01 + Math.exp(-Math.pow((t - 19.15) / 0.15, 2)) * 0.01;
     const down = ease(t, 19.45, 20.15);
     camLook(V(0.05 + wob(t) * 0.004 + jolt, lerp(1.52, 0.52, down), lerp(-7.85, -8.0, down)), V(lerp(0.17, 0.02, down), lerp(1.36, 0.02, down), lerp(-9.85, -8.95, down)), 70, 0);
@@ -674,38 +728,158 @@ function renderAt(tIn) {
     setHand(HR, { vis: reach > 0.01, x: lerp(0.25, 0.05, reach), y: lerp(-0.55, -0.3, reach), z: lerp(-0.25, -0.4, reach), fwd: [-0.1, -0.7, -0.7], palm: [0, -0.7, 0.7], curl: 0.2 * (1 - reach) + 0.55 * ease(t, 21.6, 21.85), spread: 0.4 });
   }
   else if (t < 26.6) { // ===== S7 DER ZETTEL =====
-    flash.intensity = kf(t, [[21.9, 0.45], [24.5, 0.45], [25.6, 0.75]]); handFill.intensity = 0.35; moonLight.intensity = 3; sleeper.visible = true; dust.visible = true; malte.root.visible = false;
-    const tiltUp = ease(t, 24.5, 25.6);
+    flash.intensity = kf(t, [[21.9, 0.45], [24.5, 0.45], [25.6, 0.75]]); handFill.intensity = 0.35; moonLight.intensity = 3; dust.visible = true; malte.root.visible = false;
+    const tiltUp = 0;
     camLook(V(0.03 + wob(t, 1.6) * 0.004, 0.52, -8.0), V(0.02, lerp(0.15, 1.35, tiltUp), -8.95), 66, 0);
     const unf = ease(t, 22.0, 22.7);
     noteHeld.visible = true; const tr = Math.sin(t * 23) * 0.002 + Math.sin(t * 31) * 0.0015;
-    noteHeld.position.set(tr, lerp(-0.1, 0.035, ease(t, 21.9, 22.4)) - tiltUp * 0.62, -0.34); noteHeld.rotation.set(0.05 - tiltUp * 0.6, 0, tr * 4);
+    noteHeld.position.set(tr, lerp(-0.1, 0.035, ease(t, 21.9, 22.4)) - tiltUp * 0.62, -0.375); noteHeld.rotation.set(0.05 - tiltUp * 0.6, 0, tr * 4);
     noteL.rotation.y = lerp(-2.6, 0, unf); noteR.rotation.y = 0;
-    const nb = noteHeld.position.y - 0.08 * Math.cos(tiltUp * 0.6); const nz = -0.34 - 0.08 * Math.sin(tiltUp * 0.6) * 0;
+    const nb = noteHeld.position.y - 0.08 * Math.cos(tiltUp * 0.6); const nz = -0.375 - 0.08 * Math.sin(tiltUp * 0.6) * 0;
     setHand(HL, { x: -0.13 + tr, y: nb - 0.03, z: nz - 0.016, fwd: [0.75, 1, -0.1 - tiltUp * 0.6], palm: [0.3, -0.2, 1], curl: 0.04, thumb: 0.35 });
     setHand(HR, { x: 0.13 + tr, y: nb - 0.03, z: nz - 0.016, fwd: [-0.75, 1, -0.1 - tiltUp * 0.6], palm: [-0.3, -0.2, 1], curl: 0.04, thumb: 0.35 });
     phone.visible = false;
   }
-  else { // ===== S8 ALLES OKAY? =====
-    readLamp.intensity = 14 * ease(t, 26.6, 26.75); living.userData.shade.material.emissiveIntensity = 1.4 * ease(t, 26.6, 26.75);
-    moonLight.intensity = 2; hemi.intensity = 0.22; floorSpot.intensity = 9;
-    flash.intensity = 0;
-    const push = ease(t, 26.6, 30.4);
-    const cpos = V(lerp(-0.45, -0.3, push), lerp(0.42, 0.48, push), lerp(-8.88, -8.7, push));
-    camLook(cpos, V(0.95, 1.45, -7.45), lerp(56, 46, push), 0);
+}
+
+const BED_POS = V(3.4, 0.68, -3.58), BED_LOOK = V(0.9, 0.82, -3.12);
+function bedCam(t, push = 0, extra = V(0, 0, 0)) {
+  const br = Math.sin(t * 1.6) * 0.006;
+  const pos = BED_POS.clone().add(V(-0.12 * push, br + 0.05 * push, 0.02 * push));
+  camLook(pos, BED_LOOK.clone().add(extra).add(V(0, wob(t, 0.3) * 0.015, wob(t, 0.4) * 0.02)), 64 - 10 * push, 0.04);
+}
+function nightRoom() { hemi.intensity = 0.05; roomMoon.intensity = 2.6; scene.environmentIntensity = 0.02; }
+function sleepingMalte(t) { // liegt auf dem Sofa, Gesicht zur Kamera, atmet
+  const br = Math.sin(t * 1.9);
+  setMaltePose({ x: 3.42, y: 0.6, z: -6.9, ry: 0, lean: 0.015 * br, armL: { sh: [0.05, 0, 0.1], el: [-0.15, 0, 0], curl: 0.4 }, armR: { sh: [0.05, 0, -0.1], el: [-0.15, 0, 0], curl: 0.4 },
+    mouth: 0.08 + 0.04 * br, smileW: 0.0, blink: 1, hp: 0.1, hy: -0.75 });
+  malte.root.rotation.x = -Math.PI / 2;
+  sleeper.visible = true; sleeper.children[1].visible = sleeper.children[2].visible = false;
+  const bl = sleeper.children[0]; bl.position.set(-0.08, 0.6 + 0.006 * br, 0.28); bl.scale.set(1.25, 0.75, 1);
+}
+function renderAt(tIn) {
+  const t = Math.min(tIn, 50.58);
+  const day = t >= 6.0 && t < 18.2;
+  setDay(day);
+  flash.intensity = 0; handFill.intensity = 0; floorSpot.intensity = 0; readLamp.intensity = 0; moonLight.intensity = 0; living.userData.shade.material.emissiveIntensity = 0;
+  roomMoon.intensity = 0; hallLeak.intensity = 0; gapSpill.intensity = 0; wedgeMat.opacity = 0;
+  M2.glove.emissive.set(0x000000);
+  sleeper.visible = false; du.visible = false; box.visible = false; phone.visible = false; noteFolded.visible = false; noteHeld.visible = false; dust.visible = false; glint.visible = false;
+  drips.forEach(d => d.visible = false);
+  setHand(HL, HAND_HIDE); setHand(HR, HAND_HIDE);
+  frontDoor.rotation.y = -Math.PI * 0.55; malte.root.visible = true; malte.root.rotation.x = 0; setGloves(true);
+  roomDoor.rotation.y = day ? -Math.PI * 0.62 : Math.PI / 2 - 0.42;
+  { const bl = sleeper.children[0]; bl.position.set(0, 0.55, 0); bl.scale.set(1.2, 1, 1); sleeper.children[1].visible = sleeper.children[2].visible = true; }
+  door4.userData.lock.rotation.z = 0;
+  let mp = { x: 0, z: -9.6, ry: 0 }; // Standard: versteckt hinter Tür 4
+  const mouth = malteMouth(t);
+  setMaltePose(mp);
+
+  if (t < 6.0) { // ===== S0 BETT – ERSTE NACHT =====
+    nightRoom(); malte.root.visible = false;
+    bedCam(t, 0.35 * ease(t, 0, 6), V(0, 0, 0));
+  }
+  else if (t < 7.5) { // ===== S1 EINZUG (Rückblende) =====
+    const u = t - 6.0;
+    frontDoor.rotation.y = -Math.PI * 0.55 * ease(u, 0, 0.45);
+    const hb = Math.sin(t * 2.2) * 0.006;
+    camLook(V(0.02 + wob(t) * 0.01, 1.58 + hb, 1.75 - ease(u, 0, 1.5) * 0.35), V(0, 1.45, -6), 66, wob(t, 0.7) * 0.01);
+    const wave = Math.sin(u * 9) * 0.45 * ease(u, 0.2, 0.45);
+    mp = { x: 0.05, z: -0.55, ry: 0, lean: -0.05, armR: { sh: [-0.2, 0, -2.55 * ease(u, 0.05, 0.4) - 0.1], el: [-0.2, 0, wave], curl: 0.05 },
+      armL: { sh: [0.05, 0, 0.15], el: [-0.35, 0, 0], curl: 0.3 }, mouth, smileW: 0.25, blink: blinkAt(t, [7.3]), hp: -0.08 };
+    setMaltePose(mp);
+    malte.root.updateMatrixWorld(true); malte.wrR.getWorldPosition(_v);
+    drips.forEach((d, i) => { const ph = ((t * 1.3 + i * 0.37) % 1); d.visible = u > 0.3; d.position.set(_v.x + (i - 2) * 0.012, _v.y - 0.12 - ph * ph * 1.2, _v.z + 0.02); d.material.opacity = 0.85 * (1 - ph); });
+    box.visible = true; box.position.set(0.0, -0.53 + Math.sin(t * 2.2) * 0.008, -0.62); box.rotation.set(0.12, 0.05, 0.02);
+    setHand(HL, { x: -0.262, y: -0.47, z: -0.5, fwd: [0.1, -0.25, -1], palm: [1, 0, 0], curl: 0.4 });
+    setHand(HR, { x: 0.262, y: -0.47, z: -0.5, fwd: [-0.1, -0.25, -1], palm: [-1, 0, 0], curl: 0.4 });
+    glint.visible = true; const gl = 0.5 + 0.5 * Math.sin(t * 5.5); glint.scale.set(0.1 + 0.08 * gl, 0.1 + 0.08 * gl, 1);
+  }
+  else if (t < 18.2) { // ===== S2–S4 (Rückblende) =====
+    flashbackOld(t - 3.9, mouth);
+  }
+  else if (t < 26.3) { // ===== S5 BETT · 01:47 – Flurlicht, Schritte, zweimal Klopfen =====
+    nightRoom();
+    const on = ease(t, 18.68, 18.74) * (1 - ease(t, 20.68, 20.74));
+    // Malte läuft am Spalt vorbei (Schatten-Dips)
+    const wz = lerp(-1.6, -6.2, seg(t, 18.9, 20.05)); const walkOn = t > 18.9 && t < 20.05;
+    const dip = walkOn ? 1 - 0.75 * Math.exp(-Math.pow((wz + 3.35) / 0.3, 2)) : 1;
+    hallLeak.intensity = 7 * on * dip; gapSpill.intensity = 0.9 * on * dip; wedgeMat.opacity = 0.16 * on * dip;
+    if (walkOn) { const st = (t - 18.9) * 9; setMaltePose({ x: 0.1, z: wz, ry: Math.PI, walk: st, walkAmp: 0.32, bob: Math.abs(Math.sin(st)) * 0.015 }); }
+    else malte.root.visible = false;
+    const look = 0.55 * ease(t, 18.75, 19.3);
+    bedCam(t, 0.35 + 0.25 * ease(t, 21.0, 26.0), V(0, 0.05 * look, -0.2 * look));
+  }
+  else if (t < 29.3) { // ===== S6 BETT · 03:12 – Handy =====
+    nightRoom(); malte.root.visible = false;
+    const rise = ease(t, 28.85, 29.3);
+    bedCam(t, 0.45, V(0, 0.2 * rise, 0));
+    camera.position.y += 0.25 * rise; camera.position.x -= 0.2 * rise;
+    phone.visible = true; handFill.intensity = 0.5; roomMoon.intensity = 2.0;
+    const py = -0.03 - 0.3 * ease(t, 28.6, 29.0);
+    phone.position.set(0.0, py, -0.46); phone.rotation.set(0.05, 0.08, 0.03);
+    setHand(HL, { x: -0.005, y: py - 0.16, z: -0.46 - 0.016, fwd: [0.1, 1, -0.1], palm: [0.1, -0.05, 1], curl: 0.12, thumb: 0.2 });
+  }
+  else if (t < 37.0) { // ===== S7 FLUR · 03:12 – schlafender Malte, Tür 4, Klopfen =====
+    flash.intensity = kf(t, [[29.3, 12], [30.8, 12], [31.2, 3.5], [32.9, 3.5], [33.5, 6], [35.3, 0.75]]); handFill.intensity = 0.45; moonLight.intensity = 3; dust.visible = true;
+    sleepingMalte(t);
+    const walkK = ease(t, 29.4, 31.2); const walkK2 = ease(t, 33.4, 35.2);
+    const walking = (t > 29.4 && t < 31.1) || (t > 33.5 && t < 35.1) ? 1 : 0;
+    const step = (t - 29.4) * 8;
+    const pos = V(lerp(0.55, 0.05, ease(t, 29.3, 30.2)), 1.52 + Math.abs(Math.sin(step * 0.5)) * 0.018 * walking, lerp(-3.0, -7.2, walkK) + lerp(0, -0.65, walkK2));
+    const side = ease(t, 30.9, 31.4) * (1 - ease(t, 33.0, 33.5));
+    const fwdLook = V(lerp(-0.3, 0.12, ease(t, 29.3, 30.2)), 1.3, pos.z - 2);
+    const sofaLook = V(3.4, 0.72, -7.75);
+    const look = fwdLook.clone().lerp(sofaLook, side);
+    look.y = lerp(look.y, 1.36, ease(t, 34.8, 35.4) * (1 - side));
+    camLook(V(pos.x + wob(t) * 0.006, pos.y, pos.z), look, lerp(70, 62, side), Math.sin(step * 0.5) * 0.008 * walking);
+    phone.visible = true;
+    phone.position.set(-0.2, -0.3, -0.42); phone.rotation.set(-1.1, 0.2, 0);
+    setHand(HL, { x: -0.2, y: -0.335, z: -0.35, fwd: [0.15, 0.35, -1], palm: [0.15, 1, 0.3], curl: 0.75, thumb: 0.5 });
+    const knock = (tk) => Math.exp(-Math.pow((t - tk) / 0.05, 2));
+    const kn = knock(36.55) + knock(36.75); const raise = ease(t, 36.05, 36.35) * (1 - ease(t, 36.8, 37.0));
+    setHand(HR, { vis: raise > 0.01, x: 0.12, y: lerp(-0.5, -0.06, raise), z: lerp(-0.4, -0.58, raise) - kn * 0.12, fwd: [-0.15, 0.25, -1], palm: [-1, 0, -0.15], curl: 1.0, thumb: 0.9 });
+  }
+  else if (t < 44.7) { // ===== S8 DER ZETTEL =====
+    noteOld(t - 18.6);
+  }
+  else if (t < 46.1) { // ===== S9 SOFA LEER – Licht geht hinter dir an =====
+    moonLight.intensity = 3; dust.visible = true; malte.root.visible = false;
+    sleeper.visible = true; sleeper.children[1].visible = sleeper.children[2].visible = false;
+    { const bl = sleeper.children[0]; bl.position.set(-0.05, 0.5, 0.55); bl.scale.set(1.35, 0.45, 0.55); bl.rotation.z = 0.0; }
+    const pan = ease(t, 44.72, 45.35);
+    const on = ease(t, 45.88, 45.95);
+    flash.intensity = lerp(0.75, 4, pan); handFill.intensity = 0.3;
+    lampA.intensity = 8 * on; keySpot.intensity = 30 * on; lampShades[0].material.emissiveIntensity = 0.9 * on; lampShades[1].material.emissiveIntensity = 0.9 * on; hemi.intensity = 0.06 + 0.3 * on;
+    const pos = V(lerp(0.03, 0.15, pan), lerp(0.52, 0.66, pan), lerp(-8.0, -7.62, pan));
+    const tgt = V(0.02, 0.15, -8.95).lerp(V(3.45, 0.6, -7.85), pan);
+    const jolt = Math.exp(-Math.pow((t - 45.95) / 0.08, 2)) * 0.012;
+    camLook(V(pos.x + wob(t, 1.4) * 0.004, pos.y + jolt, pos.z), tgt, lerp(66, 58, pan), 0);
+    noteHeld.visible = pan < 0.6; noteHeld.position.set(0, 0.035 - pan * 0.5, -0.375); noteL.rotation.y = 0; noteR.rotation.y = 0; noteHeld.rotation.set(0.05, 0, 0);
+    const nb = noteHeld.position.y - 0.08;
+    setHand(HL, { vis: pan < 0.6, x: -0.13, y: nb - 0.03, z: -0.391, fwd: [0.75, 1, -0.1], palm: [0.3, -0.2, 1], curl: 0.04, thumb: 0.35 });
+    setHand(HR, { vis: pan < 0.6, x: 0.13, y: nb - 0.03, z: -0.391, fwd: [-0.75, 1, -0.1], palm: [-0.3, -0.2, 1], curl: 0.04, thumb: 0.35 });
+  }
+  else { // ===== S10 MALTE STEHT HINTER DIR – ohne Handschuhe =====
+    lampA.intensity = 8; keySpot.intensity = 30; lampShades[0].material.emissiveIntensity = 0.9; lampShades[1].material.emissiveIntensity = 0.9;
+    moonLight.intensity = 2; hemi.intensity = 0.3; floorSpot.intensity = 9; floorSpot.target.position.set(0.6, 1.55, -6.75);
+    sleeper.visible = true; sleeper.children[1].visible = sleeper.children[2].visible = false;
+    { const bl = sleeper.children[0]; bl.position.set(-0.05, 0.5, 0.55); bl.scale.set(1.35, 0.45, 0.55); }
+    const push = ease(t, 46.1, 50.6);
+    camLook(V(lerp(-0.42, -0.3, push), lerp(0.42, 0.47, push), lerp(-8.78, -8.62, push)), V(0.7, 1.32, -6.8), lerp(56, 47, push), 0);
     du.visible = true; du.position.set(0.24, 0, -8.24); du.scale.setScalar(0.88);
-    const turn = ease(t, 26.9, 27.3);
-    du.rotation.y = lerp(Math.PI, Math.PI - 2.35, turn * 0.5); DU.head.rotation.y = lerp(0, 0.9, turn);
-    // Malte im Wohnzimmerdurchgang, Gegenlicht
-    M2.glove.emissive.set(0x2a1e00);
-    mp = { x: 1.0, z: -7.4, ry: -Math.PI / 2 - 0.55, lean: -0.03,
-      armL: { sh: [-0.1, 0, 0.9], el: [-1.3, 0, 0], curl: 0.4 }, // Hand am Türrahmen
-      armR: { sh: [0, 0, -0.1], el: [-0.2, 0, 0], curl: 0.4 },
-      mouth, smileW: 0.3 + 0.15 * ease(t, 28.2, 28.6), blink: 0, hp: 0.0, hr: 0.18 * ease(t, 27.9, 28.4) };
+    const turn = ease(t, 46.15, 46.5);
+    du.rotation.y = lerp(Math.PI, Math.PI - 1.7, turn); DU.head.rotation.y = lerp(0, 0.85, turn);
+    duNote.position.set(0.1, 0.42, -0.16); duNote.rotation.set(0.3, 0.4, 0.2); duNote.visible = turn > 0.3;
+    setGloves(false);
+    const knock = (tk) => Math.exp(-Math.pow((t - tk) / 0.05, 2));
+    const kn = knock(47.75) + knock(47.97); const raise = ease(t, 47.35, 47.6) * (1 - ease(t, 48.4, 48.9));
+    mp = { x: 0.58, z: -6.72, ry: Math.PI + 0.12, lean: -0.03,
+      armR: { sh: [lerp(0, 0.35, raise), lerp(0, 0.7, raise), lerp(-0.1, -1.2, raise) - kn * 0.12], el: [lerp(-0.2, -0.75, raise) - kn * 0.4, 0, 0], curl: lerp(0.35, 0.95, raise) },
+      armL: { sh: [0, 0, 0.12], el: [-0.25, 0, 0], curl: 0.35 },
+      mouth, smileW: 0.3 + 0.15 * ease(t, 48.6, 49.2), blink: blinkAt(t, [46.3, 49.6]), hp: 0.0, hr: 0.15 * ease(t, 48.3, 48.8) };
     setMaltePose(mp); headToCamera(0.85);
-    // Blick sinkt auf den Zettel
-    const drop = ease(t, 27.8, 28.2) * (1 - ease(t, 29.3, 29.7)); malte.eyes.forEach(e => e.set({ blink: 0, gazeX: 0, gazeY: -0.9 * drop, squint: 0.3 }));
-    sleeper.visible = false;
+    const drop = ease(t, 47.25, 47.55) * (1 - ease(t, 48.3, 48.6)); malte.eyes.forEach(e => e.set({ blink: 0, gazeX: 0, gazeY: -0.9 * drop, squint: 0.3 }));
   }
   // Staub im Lichtkegel
   if (dust.visible) { for (let i = 0; i < DN; i++) { const s = dseed[i]; dpos[i * 3] = (s[0] - 0.5) * 0.5 + Math.sin(t * 0.3 + s[3] * 6) * 0.03; dpos[i * 3 + 1] = (s[1] - 0.5) * 0.5 - 0.05 + Math.sin(t * 0.25 + s[2] * 6) * 0.04; dpos[i * 3 + 2] = -0.4 - s[2] * 1.6; } dustGeo.attributes.position.needsUpdate = true; }

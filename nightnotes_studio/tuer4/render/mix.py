@@ -1,4 +1,4 @@
-"""Sounddesign + Mix fuer Tuer 4 / Part 1. Alle SFX und die Musik werden hier synthetisiert.
+"""Sounddesign + Mix fuer Tuer 4 / Part 1 v3 (ohne Musik). Alle SFX werden hier synthetisiert.
 Ausgabe: audio/mix_raw.wav (48 kHz, Stereo). Lautheit macht danach ffmpeg loudnorm (-14 LUFS)."""
 import json, wave, numpy as np
 from scipy import signal
@@ -27,40 +27,7 @@ def reverb(x, ir, wet):
     y = signal.fftconvolve(x, ir)[:len(x) + len(ir)]; y /= (np.max(np.abs(y)) + 1e-9); y *= np.max(np.abs(x))
     out = np.zeros(len(y)); out[:len(x)] += x * (1 - wet); out += y * wet; return out
 
-# ---------- Musik: Lo-fi-Gitarre (Karplus-Strong), 0 – 7.75 s ----------
-def pluck(freq, sec, bright=0.5):
-    n = int(sec * SR); p = int(SR / freq); buf = rng.uniform(-1, 1, p); buf = lp(buf, 2500 + 3000 * bright)
-    out = np.zeros(n); idx = 0
-    for i in range(n):
-        out[i] = buf[idx]; nxt = (idx + 1) % p; buf[idx] = 0.996 * 0.5 * (buf[idx] + buf[nxt]); idx = nxt
-    return out * env_exp(n, 1.2)
-NOTE = lambda m: 440 * 2 ** ((m - 69) / 12)
-chords = [[57, 60, 64, 69], [53, 57, 60, 65], [48, 55, 60, 64], [55, 59, 62, 67]]  # Am F C G
-beat = 60 / 84
-music = np.zeros(int(11 * SR))
-cache = {}
-for bar in range(3):
-    ch = chords[bar % 4]
-    for k, m in enumerate([ch[0], ch[2], ch[1], ch[3], ch[2], ch[1], ch[3], ch[2]]):
-        if m not in cache: cache[m] = pluck(NOTE(m), 1.6, 0.35)
-        t0 = (bar * 8 + k) * beat / 2 + (rng.uniform(-0.01, 0.01))
-        i = max(0, int(t0 * SR)); s = cache[m] * (0.9 if k % 2 == 0 else 0.65)
-        n = min(len(s), len(music) - i)
-        if n > 0: music[i:i + n] += s[:n]
-music = lp(music, 3200)
-crackle = np.zeros(len(music)); pos = rng.integers(0, len(music), 400); crackle[pos] = rng.uniform(-0.4, 0.4, 400); crackle = hp(crackle, 1500)
-music = music + crackle * 0.15 + lp(noise(len(music) / SR), 900) * 0.004
-cut = int(7.75 * SR); fade = int(0.12 * SR)
-music[cut:cut + fade] *= np.linspace(1, 0, fade); music[cut + fade:] = 0
-music = music[:N] if len(music) > N else np.pad(music, (0, 0))
-# Ducking unter Sprache
-duck = np.ones(len(music))
-for l in TL['lines']:
-    a, b = int((l['start'] - 0.1) * SR), int((l['start'] + l['dur'] + 0.1) * SR)
-    duck[max(0, a):min(len(duck), b)] = db(-7)
-duck = np.convolve(duck, np.ones(2400) / 2400, mode='same')
-music *= duck
-put(music / np.max(np.abs(music)), 0.0, -20)
+# v3: KEINE Musik – der Creator legt eigene Musik drunter. Nur Stimmen, Raumton und SFX.
 
 # ---------- SFX-Bausteine ----------
 def knock(dry=True):
@@ -99,61 +66,68 @@ def heart():
     b[j:] = np.sin(2 * np.pi * 42 * t[:n - j]) * env_exp(n - j, 0.06) * 0.7
     return (a + b) / 1.7
 
-# Eingang
-put(bp(noise(0.08), 800, 5000) * env_exp(int(0.08 * SR), 0.01), 0.03, -12)  # Schloss-Klick
-put(creak(0.8, 420, 300), 0.08, -20, -0.3)
-for tt in [0.95, 1.5, 2.1, 2.7, 3.2]: put(plip(1300 + rng.uniform(-200, 300)), tt, -30, 0.1)
-# Tour: Schritte
-for i, tt in enumerate(np.arange(3.75, 6.4, 0.66)):
-    put(step(), tt, -21, (-0.15 if i % 2 else 0.15)); put(creak(0.3, 280 + i * 15, 240), tt + 0.05, -30)
-# Malte klopft (trocken, nah)
-for tt in [7.75, 7.98]: put(knock(), tt, -6, 0.25)
-# Flackern
-fl = np.sign(np.sin(2 * np.pi * 100 * np.arange(int(0.22 * SR)) / SR)) * 0.3 + bp(noise(0.22), 2000, 8000) * 0.5
-put(fl * np.hanning(len(fl)), 9.55, -26)
-# Küche: Kühlschrank + Bass-Hit + Tippen
-hum_t = np.arange(int(3.4 * SR)) / SR
-hum = (np.sin(2 * np.pi * 50 * hum_t) + 0.5 * np.sin(2 * np.pi * 100 * hum_t) + 0.25 * np.sin(2 * np.pi * 150 * hum_t)) + lp(noise(3.4), 400) * 0.3
-hum *= np.minimum(1, np.minimum(hum_t / 0.1, (3.4 - hum_t) / 0.1))
-put(hum / np.max(np.abs(hum)), 10.9, -30)
-put(sub_hit(), 11.0, -16)
-for tt in [13.05, 13.35]: put(bp(noise(0.03), 2000, 6000) * env_exp(int(0.03 * SR), 0.004), tt, -16)
-# Zeitsprung
-put(sub_hit(1.6, 45, 28), 14.25, -12)
-whoosh = bp(noise(0.6), 300, 3000) * np.linspace(0, 1, int(0.6 * SR)) ** 2
-put(whoosh, 13.7, -26)
-# Nacht: Raumton + Uhr
-night = lp(noise(T - 14.3), 500) * 0.02 + hp(noise(T - 14.3), 4000) * 0.002
-put(night, 14.3, -4)
-for tt in np.arange(14.6, 30.3, 1.0): put(tick(), tt, -30 if tt < 18.8 else -36, 0.5)
-for i, tt in enumerate(np.arange(15.05, 16.8, 0.5)): put(step(True), tt, -27); put(creak(0.35, 300 + i * 22, 250), tt + 0.03, -31)
-# Du klopfst (trocken)
-for tt in [17.3, 17.55]: put(knock(), tt, -9, 0.0)
-# Antwort aus Tür 4: dumpf + Hall
+
+def snore(sec):  # leises Schlafatmen
+    n = int(sec * SR); t = np.arange(n) / SR
+    e = np.clip(np.sin(2 * np.pi * t / 2.6), 0, 1) ** 1.5
+    return lp(noise(sec), 500) * e * 0.8 + bp(noise(sec), 90, 160) * e * 0.4
+def click(): return bp(noise(0.05), 1200, 7000) * env_exp(int(0.05 * SR), 0.006)
+def muffle(x): return lp(x, 900)
 ir = reverb_ir(1.6, 0.42, 150, 3000)
-for tt in [18.85, 19.1]:
-    k = lp(knock(), 1400); k = reverb(np.pad(k, (0, int(1.5 * SR))), ir, 0.55); put(k, tt, -7, -0.05)
-# Drone ab Antwort
-dn = T - 18.85; dt = np.arange(int(dn * SR)) / SR
-drone = (np.sin(2 * np.pi * 55 * dt) + 0.7 * np.sin(2 * np.pi * 55.6 * dt) + 0.4 * np.sin(2 * np.pi * 82.4 * dt + 0.5 * np.sin(2 * np.pi * 0.2 * dt))) + lp(noise(dn), 220) * 0.6
-drone *= np.minimum(1, dt / 2.5) * (1 - 0.35 * ((dt > 26.6 - 18.85)))
-put(drone / np.max(np.abs(drone)), 18.85, -20)
-# Papier
-put(paper(1.3), 19.9, -15, -0.1)
-put(bp(noise(0.25), 1500, 7000) * np.hanning(int(0.25 * SR)), 21.65, -20)  # Aufheben
-put(paper(0.7), 22.0, -19)  # Auffalten
-# Herzschlag
-for tt in np.arange(20.2, 26.4, 0.86): put(heart(), tt, -16)
-# Tinnitus-Riser
-rs = 4.4; rt = np.arange(int(rs * SR)) / SR
-riser = np.sin(2 * np.pi * (3200 + 900 * rt / rs) * rt) * (rt / rs) ** 2 * 0.25 + hp(noise(rs), 5000) * (rt / rs) ** 3 * 0.3
-put(riser * (1 - np.clip((rt - rs + 0.05) / 0.05, 0, 1)), 22.1, -26)
-# Szene 8: Sofa + Lampen-Klick
-put(creak(0.7, 230, 190), 26.45, -18, 0.4)
-put(bp(noise(0.04), 1500, 6000) * env_exp(int(0.04 * SR), 0.005), 26.6, -14, 0.4)
-put(sub_hit(1.4, 70, 35), 26.62, -14)
-# Endkarte
-put(sub_hit(1.8, 50, 30), 30.42, -10)
+night_amb = lambda sec: lp(noise(sec), 500) * 0.02 + hp(noise(sec), 4000) * 0.002
+fridge = lambda sec: (lambda t: (np.sin(2*np.pi*50*t) + .5*np.sin(2*np.pi*100*t) + .25*np.sin(2*np.pi*150*t)) * np.minimum(1, np.minimum(t/.1, (sec-t)/.1)))(np.arange(int(sec*SR))/SR)
+# S0 Bett (0–6): Raumton, Uhr, Bettdecke
+put(night_amb(6.0), 0.0, -4)
+for tt in np.arange(0.4, 6.0, 1.0): put(tick(), tt, -33, 0.6)
+put(bp(noise(0.9), 400, 3000) * np.hanning(int(0.9 * SR)), 0.15, -30)
+put(bp(noise(0.12), 500, 2000) * np.hanning(int(0.12 * SR)), 5.55, -26)  # Schnitt-Atem
+# S1 Einzug (6–7.5)
+put(bp(noise(0.08), 800, 5000) * env_exp(int(0.08 * SR), 0.01), 6.03, -12)
+put(creak(0.8, 420, 300), 6.08, -20, -0.3)
+for tt in [6.7, 7.1, 7.45, 7.9, 8.4]: put(plip(1300 + rng.uniform(-200, 300)), tt, -30, 0.1)
+# S2 Tour: Schritte
+for i, tt in enumerate(np.arange(7.65, 10.4, 0.66)):
+    put(step(), tt, -21, (-0.15 if i % 2 else 0.15)); put(creak(0.3, 280 + i * 15, 240), tt + 0.05, -30)
+# S3 Malte klopft an Tür 4
+for tt in [11.65, 11.88]: put(knock(), tt, -6, 0.25)
+fl = np.sign(np.sin(2 * np.pi * 100 * np.arange(int(0.22 * SR)) / SR)) * 0.3 + bp(noise(0.22), 2000, 8000) * 0.5
+put(fl * np.hanning(len(fl)), 13.45, -26)
+# S4 Küche
+f = fridge(3.4); put(f / np.max(np.abs(f)), 14.8, -30)
+for tt in [16.95, 17.25]: put(bp(noise(0.03), 2000, 6000) * env_exp(int(0.03 * SR), 0.004), tt, -16)
+whoosh = bp(noise(0.6), 300, 3000) * np.linspace(0, 1, int(0.6 * SR)) ** 2
+put(whoosh, 17.6, -27)
+# S5 zurück im Bett (18.2–26.3)
+put(night_amb(T - 18.2), 18.2, -4)
+for tt in np.arange(18.5, 26.2, 1.0): put(tick(), tt, -33, 0.6)
+put(muffle(click()), 18.7, -16, -0.5)                       # Flurlicht an
+for i, tt in enumerate(np.arange(18.95, 20.0, 0.48)): put(muffle(step(True)), tt, -24, -0.5); put(muffle(creak(0.3, 300 + i * 20, 250)), tt + .03, -30, -0.5)
+for tt in [20.15, 20.38]: put(muffle(knock()), tt, -12, -0.6)  # Malte klopft (durch die Wand)
+put(muffle(click()), 20.7, -18, -0.5)                      # Licht aus
+put(muffle(creak(0.9, 230, 190)), 20.9, -24, -0.6)          # Sofa
+put(bp(noise(0.5), 300, 2500) * np.hanning(int(0.5 * SR)), 26.0, -26)  # Decke weg
+# S6 Zeitsprung + Handy
+put(whoosh, 25.75, -28)
+put(bp(noise(0.02), 2500, 8000) * env_exp(int(0.02 * SR), 0.003), 26.4, -20)
+put(bp(noise(0.7), 300, 2500) * np.hanning(int(0.7 * SR)), 28.9, -24)  # Aufstehen
+# S7 Flur
+for i, tt in enumerate(np.arange(29.45, 31.1, 0.5)): put(step(True), tt, -27); put(creak(0.35, 300 + i * 22, 250), tt + 0.03, -31)
+put(snore(2.2), 31.0, -30, 0.6)
+for i, tt in enumerate([33.05, 33.5]): put(step(True), tt, -29); put(creak(0.3, 280, 240), tt + .03, -33)
+for tt in [36.55, 36.75]: put(lp(knock(), 3000), tt, -19, 0.0)   # deine leisen Klopfer
+for tt in [37.45, 37.7]:
+    k = lp(knock(), 1400); k = reverb(np.pad(k, (0, int(1.5 * SR))), ir, 0.55); put(k, tt, -8, -0.05)
+# S8 Zettel
+put(paper(1.3), 38.5, -15, -0.1)
+put(bp(noise(0.25), 1500, 7000) * np.hanning(int(0.25 * SR)), 40.15, -20)
+put(paper(0.7), 40.6, -19)
+for tt in np.arange(38.9, 44.6, 0.86): put(heart(), tt, -18)
+# S9 Sofa leer + Licht hinter dir
+put(bp(noise(0.3), 300, 2000) * np.hanning(int(0.3 * SR)), 44.75, -24)
+put(click(), 45.9, -9, 0.3)
+# S10 Malte
+put(paper(0.5), 46.2, -17, 0.1)                     # Zettel hinter den Rücken
+for tt in [47.75, 47.97]: put(knock(), tt, -9, 0.3)  # Malte klopft an den Türrahmen
 
 # ---------- Stimmen ----------
 room = reverb_ir(0.6, 0.12, 300, 7000)
@@ -165,7 +139,7 @@ for l in TL['lines']:
     put(v / (np.max(np.abs(v)) + 1e-9), l['start'], g, 0.15 if l['id'] in ('m5', 'm6') else 0.0)
 
 # harter Schnitt vor Endkarte
-a, b = int(30.39 * SR), int(30.415 * SR)
+a, b = int(50.58 * SR), int(50.61 * SR)
 L[a:b] = 0; R[a:b] = 0
 mx = max(np.max(np.abs(L)), np.max(np.abs(R))); L /= mx * 1.05; R /= mx * 1.05
 st = (np.stack([L, R], 1) * 32767).astype(np.int16)
