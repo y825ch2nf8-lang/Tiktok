@@ -52,6 +52,17 @@ class SolanaRpc:
             total += float(amt.get("uiAmount") or 0)
         return total
 
+    async def get_token_balance_raw(self, owner: str, mint: str) -> int:
+        """Summe der Token-Konten in kleinsten Einheiten (exakt, ohne Rundung)."""
+        res = await self.call("getTokenAccountsByOwner",
+                              [owner, {"mint": mint}, {"encoding": "jsonParsed", "commitment": "confirmed"}])
+        total = 0
+        for acc in (res or {}).get("value") or []:
+            amt = (((acc.get("account") or {}).get("data") or {}).get("parsed") or {}).get("info", {}) \
+                .get("tokenAmount", {})
+            total += int(amt.get("amount") or 0)
+        return total
+
     async def get_block_height(self) -> int:
         return int(await self.call("getBlockHeight", [{"commitment": "confirmed"}]) or 0)
 

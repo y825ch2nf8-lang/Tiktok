@@ -196,7 +196,7 @@ class Settings(BaseModel):
     api_token: str | None = None
     solana_rpc_url: str = "https://api.mainnet-beta.solana.com"
     jupiter_api_key: str | None = None
-    jupiter_base_url: str = "https://api.jup.ag"
+    jupiter_base_url: str = "https://api.jup.ag/swap/v1"
     live_confirm: str | None = None
     keypair_path: str | None = None
     telegram_bot_token: str | None = None

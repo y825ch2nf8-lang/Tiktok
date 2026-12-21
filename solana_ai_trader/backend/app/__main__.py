@@ -5,6 +5,7 @@
   scan-once        Einmal scannen und analysieren, nichts kaufen
   check <mint>     Einen Coin von allen 16 Agenten prüfen lassen, nichts kaufen
   backtest         Backtest + Monte Carlo + Walk-forward (Recorder, GeckoTerminal oder Demo)
+  gate             Live-Tor prüfen: Was fehlt noch bis echtes Geld erlaubt ist?
 """
 from __future__ import annotations
 
@@ -173,6 +174,20 @@ async def cmd_backtest(args) -> int:
     return 0
 
 
+async def cmd_gate(args) -> int:
+    from app.engine.live_gate import LiveGate
+    s, orch = build(args, False)
+    await orch.db.init()
+    try:
+        res = await LiveGate(s, orch.repo).check()
+    finally:
+        await orch.db.close()
+    print("Live-Tor:", "BESTANDEN – Live-Trading ist möglich" if res.passed else "NICHT bestanden – Bot bleibt im Paper-Modus")
+    for c in res.checks:
+        print(f"  [{'OK' if c.ok else '--'}] {c.name:<18} {c.detail}")
+    return 0
+
+
 async def cmd_serve(args, demo: bool) -> int:
     import uvicorn
 
@@ -218,6 +233,8 @@ def parser() -> argparse.ArgumentParser:
         c.add_argument("--demo", action="store_true", help="Demo-Markt statt echter Daten")
         c.add_argument("--seed", type=int, default=42)
         c.add_argument("--db")
+    g = sub.add_parser("gate", help="Live-Tor prüfen")
+    g.add_argument("--db")
     bt = sub.add_parser("backtest", help="Backtest + Monte Carlo + Walk-forward")
     bt.add_argument("--source", choices=["recorder", "geckoterminal", "demo"], default="recorder")
     bt.add_argument("--pools", type=int, default=20, help="Anzahl Pools bei --source geckoterminal")
@@ -232,9 +249,9 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
-    if args.cmd in ("scan-once", "check", "backtest"):
+    if args.cmd in ("scan-once", "check", "backtest", "gate"):
         setup_logging("WARNING", json_format=False, file=None)
-        cmd = {"scan-once": cmd_scan_once, "check": cmd_check, "backtest": cmd_backtest}[args.cmd]
+        cmd = {"scan-once": cmd_scan_once, "check": cmd_check, "backtest": cmd_backtest, "gate": cmd_gate}[args.cmd]
         return asyncio.run(cmd(args))
     try:
         return asyncio.run(cmd_serve(args, demo=args.cmd == "demo"))

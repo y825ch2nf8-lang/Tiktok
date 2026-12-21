@@ -110,6 +110,15 @@ async def proposals(request: Request):
             "last_backtest": await o.repo.get_kv("last_backtest")}
 
 
+@router.get("/live/gate")
+async def live_gate(request: Request):
+    from app.engine.live_gate import LiveGate
+    o = orch_of(request)
+    res = await LiveGate(o.s, o.repo).check()
+    return {**res.model_dump(), "mode": getattr(o.broker, "mode", "paper"),
+            "max_capital_eur": o.s.live.max_capital_eur}
+
+
 # --- Steuern (Token nötig) -------------------------------------------------------------------
 @router.post("/killswitch", dependencies=[Depends(require_token)])
 async def killswitch(body: KillBody, request: Request):

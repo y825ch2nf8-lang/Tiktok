@@ -30,6 +30,7 @@ from app.storage.repo import Repo
 log = logging.getLogger(__name__)
 PAPER_KV = "paper_wallet"
 PARAMS_KV = "strategy_params"
+LIVE_KV = "live_wallet"
 
 
 class ControlError(Exception):
@@ -96,15 +97,52 @@ class Orchestrator:
                      "started_at": utcnow().isoformat()}
             await self.repo.set_kv(PAPER_KV, paper)
         self.paper_state = paper
+        self.gate_result = None
+        if self.broker is None and self.s.live.enabled:
+            from app.engine.live_gate import LiveGate
+            self.gate_result = await LiveGate(self.s, self.repo).check()
+            if self.gate_result.passed:
+                self.broker = await self._make_live_broker()
+            else:
+                why = "; ".join(c.detail for c in self.gate_result.failed())
+                log.warning("Live-Tor nicht bestanden – Paper-Modus. %s", why)
+                await self.repo.add_risk_event("live_gate", f"Live-Tor nicht bestanden – weiter im Paper-Modus: {why}",
+                                               self.gate_result.model_dump())
         if self.broker is None:
             self.broker = PaperBroker(self.fees, PaperWallet(paper["cash_usd"]))
+        if self.broker.mode == "live":
+            live = await self.repo.get_kv(LIVE_KV)
+            if live is None:
+                cap = self.s.live.max_capital_eur * (self.market.state.eur_usd or self.s.eur_usd_fallback)
+                live = {"start_usd": cap, "started_at": utcnow().isoformat()}
+                await self.repo.set_kv(LIVE_KV, live)
+            self.start_state = live
+        else:
+            self.start_state = paper
         approved = await self.repo.get_kv(PARAMS_KV)
         if approved and approved.get("params"):
             apply_params(self.s, approved["params"])
-        await self.risk.load(start_equity_usd=paper["start_usd"])
+        await self.risk.load(start_equity_usd=self.start_state["start_usd"])
         self.positions = PositionManager(self.s, self.broker, self.risk, self.suite.exit, self.collector,
                                          self.repo, self.bus, self.fees, self.locks)
         await self.positions.load()
+
+    async def _make_live_broker(self):
+        from app.data.jupiter import Jupiter
+        from app.engine.keys import load_keypair
+        from app.engine.live_broker import LiveBroker
+
+        async def deployed_usd() -> float:
+            return sum(p.cost_usd * (p.remaining_qty / p.qty if p.qty else 0.0)
+                       for p in (self.positions.positions.values() if self.positions else []))
+
+        jup = Jupiter(self.sources.http, self.s.jupiter_api_key, self.s.jupiter_base_url)
+        broker = LiveBroker(self.s, jup, self.sources.rpc, load_keypair(self.s.keypair_path),
+                            eur_usd=lambda: self.market.state.eur_usd or self.s.eur_usd_fallback,
+                            sol_price=lambda: self.market.state.sol_price, deployed_usd=deployed_usd, repo=self.repo)
+        await self.repo.add_risk_event("live_mode", "LIVE-MODUS aktiv – echtes Geld, Kapitaldeckel "
+                                                    f"{self.s.live.max_capital_eur:.0f} €")
+        return broker
 
     async def start(self) -> None:
         await self.setup()
@@ -192,7 +230,7 @@ class Orchestrator:
     async def make_board(self) -> Blackboard:
         eur = self.market.state.eur_usd or self.s.eur_usd_fallback
         equity, cash, _ = await self.positions.equity()
-        pf = PortfolioView(cash_usd=cash, equity_usd=equity, start_equity_usd=self.paper_state["start_usd"],
+        pf = PortfolioView(cash_usd=cash, equity_usd=equity, start_equity_usd=self.start_state["start_usd"],
                            eur_usd=eur, max_trade_usd=self.s.risk.max_trade_eur * eur,
                            reserve_usd=self.s.risk.reserve_eur * eur)
         for p in self.positions.positions.values():
@@ -327,7 +365,7 @@ class Orchestrator:
     async def state(self) -> dict[str, Any]:
         eur = self.market.state.eur_usd or self.s.eur_usd_fallback
         equity, cash, value = await self.positions.equity()
-        start = self.paper_state["start_usd"]
+        start = self.start_state["start_usd"]
         closed = await self.repo.closed_positions(limit=1000)
         realized = sum(p.pnl_usd for p in closed)
         unrealized = sum(p.pnl_usd for p in self.positions.positions.values())
