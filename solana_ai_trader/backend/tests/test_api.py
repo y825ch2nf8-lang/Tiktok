@@ -221,3 +221,16 @@ async def test_strategy_endpoint_shows_last_backtest(api):
     await orch.repo.set_kv("last_backtest", {"metrics": {"n_trades": 3}, "created_at": "2026-12-21T12:00:00"})
     body = (await c.get("/api/strategy/proposals")).json()
     assert body["last_backtest"]["metrics"]["n_trades"] == 3
+
+
+def test_demo_eur_usd_moves_like_a_currency_not_a_memecoin():
+    # EUR/USD schwankt real ~0,3 %/Tag; im Demo-Markt darf ein Tag nicht mehrere Prozent bewegen,
+    # sonst springt das Startkapital im Dashboard (100 € erschienen als 104 €).
+    from app.demo import EURC, DemoMarket
+    worst = 0.0
+    for seed in range(5):
+        dm = DemoMarket(seed=seed, seconds_per_step=None)
+        start = dm.market[EURC]["price"]
+        dm.step(60 * 24)
+        worst = max(worst, abs(dm.market[EURC]["price"] / start - 1))
+    assert worst < 0.015

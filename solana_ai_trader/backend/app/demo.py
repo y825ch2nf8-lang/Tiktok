@@ -18,6 +18,9 @@ SOL = "So11111111111111111111111111111111111111112"
 USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 CBBTC = "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij"
 EURC = "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr"
+# Schwankung je Stunde (log) und Trend der Vorgeschichte – EUR/USD bewegt sich wie eine Währung, nicht wie ein Coin
+MARKET_VOL = {SOL: 0.012, CBBTC: 0.006, EURC: 0.0005}
+MARKET_DRIFT = {SOL: 0.0012, CBBTC: 0.0006, EURC: 0.0}
 B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 SUPPLY = 1_000_000_000
 
@@ -91,8 +94,7 @@ class DemoMarket:
     # --- Erzeugung -----------------------------------------------------------------------
     def _init_market_history(self) -> None:
         for mint, m in self.market.items():
-            vol = {SOL: 0.012, CBBTC: 0.006, EURC: 0.0005}[mint]
-            drift = {SOL: 0.0012, CBBTC: 0.0006, EURC: 0.0}[mint]
+            vol, drift = MARKET_VOL[mint], MARKET_DRIFT[mint]
             p = m["price"] / math.exp(drift * 48)
             for _ in range(60):
                 o = p
@@ -147,10 +149,10 @@ class DemoMarket:
             self.minute += 1
             for t in list(self.tokens.values()):
                 self._advance_token(t, self.minute)
-            for m in self.market.values():
+            for mint, m in self.market.items():
                 if self.minute % 60 == 0:
                     o = m["price"]
-                    p = o * math.exp(self.rnd.gauss(0.0003, 0.008))
+                    p = o * math.exp(self.rnd.gauss(0.0, MARKET_VOL[mint]))
                     m["hours"].append([o, max(o, p), min(o, p), p, m["liq"] * 0.2])
                     m["price"] = p
             if self.minute % 20 == 0 and len(self.tokens) < 30:
