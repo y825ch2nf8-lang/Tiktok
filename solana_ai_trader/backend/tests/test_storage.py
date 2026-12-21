@@ -106,3 +106,18 @@ async def test_wallet_book_persists(tmp_path):
     await wb2.load(repo)
     assert abs(wb2.stats("W")["realized_pnl_usd"] - 2.0) < 1e-6
     await db.close()
+
+
+async def test_in_memory_db_keeps_all_concurrent_writes():
+    import asyncio
+    db = Database("sqlite+aiosqlite:///:memory:")
+    await db.init()
+    repo = Repo(db)
+    decision = Decision(mint="M", symbol="X", action=Action.WATCH, score=50, confidence=0.5)
+
+    async def save(i):
+        await repo.save_analysis(make_ctx(mint=f"M{i}"), {}, decision.model_copy(update={"mint": f"M{i}"}))
+
+    await asyncio.gather(*(save(i) for i in range(12)))
+    assert len(await repo.recent_analyses(limit=100)) == 12
+    await db.close()

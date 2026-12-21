@@ -28,6 +28,35 @@ from app.storage.repo import Repo
 
 log = logging.getLogger(__name__)
 PAPER_KV = "paper_wallet"
+PARAMS_KV = "strategy_params"
+
+
+class ControlError(Exception):
+    """Steueraktion nicht möglich (status: HTTP-Code für die API)."""
+
+    def __init__(self, message: str, status: int = 409):
+        super().__init__(message)
+        self.status = status
+
+
+def apply_params(settings: Settings, params: dict[str, Any]) -> list[str]:
+    """Setzt Parameter wie {"exits.stop_loss_pct": 12} auf die laufenden Settings – alle oder keiner."""
+    plan = []
+    for path, value in params.items():
+        target, parts = settings, path.split(".")
+        for part in parts[:-1]:
+            target = getattr(target, part, None)
+            if target is None:
+                break
+        if target is None or not hasattr(target, parts[-1]):
+            raise ControlError(f"Unbekannter Parameter: {path}", 400)
+        current = getattr(target, parts[-1])
+        if isinstance(current, (int, float)) and not isinstance(current, bool):
+            value = type(current)(value)
+        plan.append((target, parts[-1], value))
+    for target, attr, value in plan:
+        setattr(target, attr, value)
+    return list(params)
 
 
 class Orchestrator:
@@ -73,12 +102,17 @@ class Orchestrator:
         await self.wallet_book.load(self.repo)
         paper = await self.repo.get_kv(PAPER_KV)
         if paper is None:
+            # Erststart: EUR/USD-Kurs holen, damit 100 € Startkapital wirklich 100 € sind (Fehler → Fallback-Kurs)
+            await self.market.refresh()
             paper = {"cash_usd": self.start_equity_usd, "start_usd": self.start_equity_usd,
                      "started_at": utcnow().isoformat()}
             await self.repo.set_kv(PAPER_KV, paper)
         self.paper_state = paper
         if self.broker is None:
             self.broker = PaperBroker(self.fees, PaperWallet(paper["cash_usd"]))
+        approved = await self.repo.get_kv(PARAMS_KV)
+        if approved and approved.get("params"):
+            apply_params(self.s, approved["params"])
         await self.risk.load(start_equity_usd=paper["start_usd"])
         self.positions = PositionManager(self.s, self.broker, self.risk, self.suite.exit, self.collector,
                                          self.repo, self.bus, self.fees, self.locks)
@@ -270,6 +304,36 @@ class Orchestrator:
     async def resume(self) -> None:
         await self.risk.resume()
         await self.bus.publish("risk.changed", {"status": self.risk.status().value, "message": self.risk.reason})
+
+    async def close_position(self, pid: str) -> Any:
+        if pid not in self.positions.positions:
+            raise ControlError("Position nicht gefunden", 404)
+        pos = await self.positions.close(pid, 1.0, "manuell geschlossen")
+        await self._persist_paper()
+        return pos
+
+    async def close_all(self, reason: str = "manuell: alle schließen") -> int:
+        n = await self.positions.close_all(reason)
+        await self._persist_paper()
+        return n
+
+    async def decide_proposal(self, pid: str, approve: bool):
+        prop = next((p for p in await self.repo.proposals() if p.id == pid), None)
+        if prop is None:
+            raise ControlError("Vorschlag nicht gefunden", 404)
+        if prop.status != "pending":
+            raise ControlError(f"Vorschlag ist bereits {prop.status}")
+        if approve:
+            if self.broker.mode != "paper":
+                raise ControlError("Im Live-Modus werden Strategie-Änderungen nicht übernommen – "
+                                   "erst im Paper-Modus validieren")
+            apply_params(self.s, prop.params)
+            await self.repo.set_kv(PARAMS_KV, {"id": prop.id, "params": prop.params,
+                                               "approved_at": utcnow().isoformat()})
+        prop.status = "approved" if approve else "rejected"
+        await self.repo.save_proposal(prop)
+        await self.bus.publish("strategy.proposal", {"id": prop.id, "status": prop.status, "params": prop.params})
+        return prop
 
     # --- Zustand für API/Dashboard -------------------------------------------------------
     async def state(self) -> dict[str, Any]:

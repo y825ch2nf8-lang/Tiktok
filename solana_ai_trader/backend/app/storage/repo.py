@@ -59,12 +59,12 @@ class Repo:
             d["decision"] = r.decision
         return d
 
-    async def recent_analyses(self, limit: int = 50, action: str | None = None) -> list[dict]:
+    async def recent_analyses(self, limit: int = 50, action: str | None = None, full: bool = False) -> list[dict]:
         q = select(AnalysisRow).order_by(desc(AnalysisRow.created_at), desc(AnalysisRow.id)).limit(limit)
         if action:
             q = q.where(AnalysisRow.action == action)
         async with self.db.session() as s:
-            return [self._analysis_dict(r) for r in (await s.scalars(q)).all()]
+            return [self._analysis_dict(r, full) for r in (await s.scalars(q)).all()]
 
     async def latest_analysis(self, mint: str) -> dict | None:
         q = select(AnalysisRow).where(AnalysisRow.mint == mint).order_by(desc(AnalysisRow.id)).limit(1)
