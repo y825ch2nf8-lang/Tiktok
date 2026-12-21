@@ -125,6 +125,10 @@ for tt in np.arange(38.9, 44.6, 0.86): put(heart(), tt, -18)
 # S9 Sofa leer + Licht hinter dir
 put(bp(noise(0.3), 300, 2000) * np.hanning(int(0.3 * SR)), 44.75, -24)
 put(click(), 45.9, -9, 0.3)
+# v4: Erinnerungs-Blitze (leises Echo der Klopfer von heute Mittag) + Whoosh
+for tt in [3.6, 22.5]: put(whoosh, tt - 0.45, -27)
+for tt in [22.95, 23.41]:
+    k = lp(knock(), 1800); k = reverb(np.pad(k, (0, int(1.4 * SR))), ir, 0.5); put(k, tt, -17, 0.15)
 # S10 Malte
 put(paper(0.5), 46.2, -17, 0.1)                     # Zettel hinter den Rücken
 for tt in [47.75, 47.97]: put(knock(), tt, -9, 0.3)  # Malte klopft an den Türrahmen

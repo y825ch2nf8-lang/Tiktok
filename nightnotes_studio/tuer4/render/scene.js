@@ -600,10 +600,21 @@ const titleEl = $('title'), subEl = $('sub'), nightEl = $('night'), partEl = $('
 const grainC = $('grain'), grainG = grainC.getContext('2d'), grainImg = grainG.createImageData(270, 480);
 let lastSubKey = '';
 let lastBadge = '';
-function updateOverlays(t) {
-  const END = 50.6;
+// Untertitel in 1–3-Wort-Häppchen (Schlüsselwort farbig)
+const CHUNKS = [];
+for (const l of TL.subs) { let cur = [];
+  const flush = () => { if (cur.length) CHUNKS.push({ speaker: l.speaker, words: cur, start: cur[0].t, end: l.end }); cur = []; };
+  l.words.forEach(w => { cur.push(w); if (cur.length >= 3 || /[.,!?…“]$/.test(w.w)) flush(); }); flush(); }
+CHUNKS.forEach((c, i) => { const n = CHUNKS[i + 1]; if (n && n.start < c.end) c.end = n.start; });
+const KNOCKS = [[11.65, 11.88, 0], [20.15, 20.38, 0], [22.95, 23.41, 1], [36.55, 36.75, 1], [37.45, 37.7, 2], [47.75, 47.97, 0]];
+const sfxEl = $('sfx'), flashW = $('flashW'), glEl = $('gl');
+let lastSfx = '';
+function updateOverlays(tIn) {
+  const END = 50.6, LOOP = 52.4;
+  const t = tIn;
+  const tail = t >= LOOP;
   // Titelkarte 0–6.0
-  const ti = ease(t, 0, 0.3) * (1 - seg(t, 5.85, 6.0));
+  const ti = tail ? 0 : ease(t, 0, 0.3) * (1 - seg(t, 5.85, 6.0));
   titleEl.style.opacity = ti; titleEl.style.transform = `scale(${0.85 + 0.15 * ti})`;
   // Badges
   let txt = '', bk = 0;
@@ -614,28 +625,43 @@ function updateOverlays(t) {
     nightEl.style.background = dayB ? 'rgba(60,38,8,.85)' : 'rgba(10,18,40,.82)'; nightEl.style.color = dayB ? '#ffd27a' : '#9fc6ff'; nightEl.style.borderColor = dayB ? '#ffd27a' : '#9fc6ff'; lastBadge = txt; }
   nightEl.style.opacity = bk; nightEl.style.transform = `scale(${0.7 + 0.3 * bk})`;
   const pb = ease(t, 6.0, 6.25) * (t < END ? 1 : 0); partEl.style.opacity = pb; partEl.style.transform = `scale(${0.7 + 0.3 * pb})`;
-  // Untertitel (aus TL.subs)
-  let line = null;
-  for (const l of TL.subs) if (t >= l.start - 0.05 && t <= l.end + 0.2) line = l;
-  if (!line || t >= END) { if (lastSubKey) { subEl.innerHTML = ''; lastSubKey = ''; } }
+  // Untertitel-Häppchen
+  let ch = null;
+  if (t < END) for (const c of CHUNKS) if (t >= c.start - 0.03 && t <= c.end + 0.12) ch = c;
+  if (!ch) { if (lastSubKey) { subEl.innerHTML = ''; lastSubKey = ''; } }
   else {
-    let cur = 0; line.words.forEach((w, i) => { if (t >= w.t) cur = i; });
-    const key = line.id + ':' + cur;
+    let cur = 0; ch.words.forEach((w, i) => { if (t >= w.t) cur = i; });
+    const key = ch.start + ':' + cur;
     if (key !== lastSubKey) {
-      const col = line.speaker === 'malte' ? '#FFD21F' : '#FFFFFF';
-      subEl.innerHTML = line.words.map((w, i) => `<span style="color:${col};${i === cur ? 'transform:scale(1.12);' : ''}${i > cur ? 'opacity:.5;' : ''}">${w.w}</span>`).join(' ');
+      const base = ch.speaker === 'malte' ? '#FFD21F' : '#FFFFFF', acc = ch.speaker === 'malte' ? '#FFFFFF' : '#FF4D5E';
+      let ki = 0; ch.words.forEach((w, i) => { if (w.w.replace(/[^\p{L}]/gu, '').length > ch.words[ki].w.replace(/[^\p{L}]/gu, '').length) ki = i; });
+      subEl.innerHTML = ch.words.map((w, i) => `<span style="color:${i === ki && ch.words.length > 1 ? acc : base};${i === cur ? 'transform:scale(1.1);' : ''}${i > cur ? 'opacity:0;' : ''}">${w.w}</span>`).join(' ');
       lastSubKey = key;
     }
-    const pop = ease(t, line.start - 0.05, line.start + 0.1); subEl.style.transform = `scale(${0.9 + 0.1 * pop})`; subEl.style.opacity = pop;
+    const pop = ease(t, ch.start - 0.03, ch.start + 0.07); subEl.style.transform = `scale(${0.82 + 0.18 * pop})`; subEl.style.opacity = pop;
   }
-  // Endkarte
-  if (t >= END) { endEl.style.display = 'flex'; const k = ease(t, END, END + 0.3); endEl.style.opacity = k;
-    [...endEl.children].forEach((c, i) => { const kk = ease(t, END + 0.05 + i * 0.12, END + 0.35 + i * 0.12); c.style.transform = `scale(${0.6 + 0.4 * kk})`; c.style.opacity = kk; }); }
+  // KLOPF-Texte
+  let sfx = '', sk = 0, col = '#fff';
+  for (const [k1, k2, kind] of KNOCKS) if (t >= k1 - 0.02 && t < k2 + 0.55) { const w = kind === 1 ? 'klopf.' : kind === 2 ? 'KLOPF!' : 'KLOPF.'; sfx = t >= k2 - 0.02 ? w + ' ' + w : w; sk = 1 - seg(t, k2 + 0.35, k2 + 0.55); col = kind === 2 ? '#FF4D5E' : '#fff'; }
+  if (sfx !== lastSfx) { sfxEl.textContent = sfx; sfxEl.style.color = col; lastSfx = sfx; }
+  sfxEl.style.opacity = sfx ? sk : 0;
+  // Erinnerungs-Look + weißer Blitz
+  const sh = shotAt(t);
+  const mem = !tail && sh && sh.mem;
+  glEl.style.filter = mem ? 'sepia(.5) saturate(.75) brightness(1.1) contrast(1.06) blur(0.6px)' : 'none';
+  let wf = 0; for (const s of SHOTS) if (s.mem) wf = Math.max(wf, clamp(1 - Math.abs(t - s.a) / 0.09), clamp(1 - Math.abs(t - s.b) / 0.09) * 0.7);
+  flashW.style.opacity = tail ? 0 : wf * 0.85;
+  // Endkarte (Split-Screen A/B)
+  if (t >= END && !tail) { endEl.style.display = 'block'; endEl.style.opacity = 1;
+    const ka = ease(t, END, END + 0.25), kb = ease(t, END + 0.12, END + 0.37), km = ease(t, END + 0.35, END + 0.55), kh = ease(t, END + 0.6, END + 0.85);
+    endEl.children[0].style.transform = `translateX(${(1 - ka) * -100}%)`; endEl.children[1].style.transform = `translateX(${(1 - kb) * 100}%)`;
+    endEl.children[2].style.transform = `scale(${0.5 + 0.5 * km})`; endEl.children[2].style.opacity = km; endEl.children[3].style.opacity = kh; }
   else endEl.style.display = 'none';
   // Schwarzblenden
   const dip = (c, r) => clamp(1 - Math.abs(t - c) / r);
   let f = Math.max(dip(5.97, 0.14), dip(18.15, 0.25), dip(26.2, 0.2), dip(29.25, 0.2));
   if (t > END - 0.02 && t < END + 0.02) f = 1;
+  if (t > LOOP - 0.03 && t < LOOP + 0.03) f = 1;
   fadeEl.style.opacity = f;
   // Körnung (seeded pro Frame)
   const r = mulberry32(Math.floor(t * 30) + 99); const d = grainImg.data;
@@ -757,8 +783,44 @@ function sleepingMalte(t) { // liegt auf dem Sofa, Gesicht zur Kamera, atmet
   sleeper.visible = true; sleeper.children[1].visible = sleeper.children[2].visible = false;
   const bl = sleeper.children[0]; bl.position.set(-0.08, 0.6 + 0.006 * br, 0.28); bl.scale.set(1.25, 0.75, 1);
 }
+
+// ---------- v4 Schnittliste: Close-ups, Erinnerungs-Blitze ----------
+const HEADP = () => { malte.root.updateMatrixWorld(true); return malte.head.getWorldPosition(new THREE.Vector3()).add(V(0, 0.06, 0)); };
+const NOTEP = () => noteFolded.getWorldPosition(new THREE.Vector3());
+const SHOTS = [
+  { a: 1.0, b: 2.55, cam: [3.05, 0.85, -3.25], look: [2.25, 1.5, -4.05], fov: 46, hide: 1 },          // Fenster mit Mond
+  { a: 3.65, b: 4.6, mem: t => 8.6 + (t - 3.65) * 0.4 },                                              // Erinnerung: Tür 4 + Malte
+  { a: 8.25, b: 8.95, cam: [0.55, 1.5, -3.2], look: [-0.88, 1.0, -4.6], fov: 58, hide: 1 },          // Bad
+  { a: 8.95, b: 9.8, cam: [0.75, 1.6, -2.75], look: [2.9, 0.6, -3.6], fov: 50, hide: 1 },              // dein Zimmer
+  { a: 12.3, b: 12.75, tgt: () => V(0.5, 1.19, -8.95), size: 0.4 },                                    // Vorhängeschloss
+  { a: 12.75, b: 14.2, tgt: HEADP, size: 0.55 },                                                       // „Ist nur Abstellraum.“
+  { a: 15.85, b: 16.6, tgt: HEADP, size: 0.95 },                                                        // „Darum so billig.“
+  { a: 19.0, b: 20.05, tgt: () => V(1.05, 0.95, -3.4), size: 1.25 },                                    // Schatten im Türspalt
+  { a: 22.55, b: 23.7, mem: t => 7.55 + (t - 22.55) * 0.5 },                                           // Erinnerung: Malte klopft
+  { a: 24.3, b: 26.3, tgt: () => V(1.05, 1.0, -3.4), size: t => lerp(1.9, 1.15, ease(t, 24.3, 26.3)) }, // „Wer klopft …?“
+  { a: 27.9, b: 28.85, tgt: () => V(1.0, 1.0, -3.3), size: 1.7, hide: 1 },
+  { a: 31.5, b: 32.2, tgt: () => HEADP().add(V(0, -0.06, 0.25)), size: 1.15, hide: 1 },                                                // schlafendes Gesicht
+  { a: 32.2, b: 32.9, tgt: () => V(2.72, 0.5, -8.15), size: 0.55, hide: 1 },                            // Handschuhe
+  { a: 34.7, b: 35.6, tgt: () => V(0.5, 1.2, -8.95), size: 0.5 },                                      // Schloss im Taschenlampenlicht
+  { a: 38.4, b: 39.6, tgt: NOTEP, size: 0.4, hide: 1 },                                                // Zettel unter der Tür
+  { a: 41.7, b: 42.95, fovMul: 0.78 },                                                                 // „Er schläft.“ näher
+  { a: 43.6, b: 44.7, cam: [0.03, 0.35, -8.25], look: [0.0, 1.55, -8.97], fov: 62, hide: 1 },           // Tür 4 von unten
+  { a: 45.35, b: 45.85, tgt: () => V(3.1, 0.55, -8.0), size: 1.3 },                                    // leeres Sofa + Handschuhe
+  { a: 47.4, b: 48.15, tgt: () => { malte.root.updateMatrixWorld(true); return malte.wrR.getWorldPosition(new THREE.Vector3()); }, size: 0.8 },                                    // nackte Hand klopft
+  { a: 48.15, b: 49.1, tgt: HEADP, size: 0.55 },                                                       // „…Ist nur“
+];
+const shotAt = t => SHOTS.find(s => t >= s.a && t < s.b);
+function applyShot(sh, t) {
+  if (!sh || sh.mem) return;
+  if (sh.hide) { setHand(HL, HAND_HIDE); setHand(HR, HAND_HIDE); phone.visible = false; box.visible = false; noteHeld.visible = false; }
+  if (sh.cam) { camLook(V(...sh.cam).add(V(wob(t) * 0.004, wob(t, 1.3) * 0.003, 0)), V(...sh.look), sh.fov, 0); return; }
+  if (sh.fovMul) { camera.fov *= sh.fovMul; camera.updateProjectionMatrix(); return; }
+  const tg = sh.tgt(); const d = camera.position.distanceTo(tg); const size = typeof sh.size === 'function' ? sh.size(t) : sh.size;
+  tg.add(V(wob(t, 0.9) * 0.006 * d, wob(t, 1.2) * 0.004 * d, 0));
+  camLook(camera.position.clone(), tg, 2 * Math.atan(size / 2 / d) * 180 / Math.PI, 0);
+}
 function renderAt(tIn) {
-  const t = Math.min(tIn, 50.58);
+  const t = tIn >= 52.4 ? 0.0 : Math.min(tIn, 50.58); // Loop-Ende: zurück ins Bett
   const day = t >= 6.0 && t < 18.2;
   setDay(day);
   flash.intensity = 0; handFill.intensity = 0; floorSpot.intensity = 0; readLamp.intensity = 0; moonLight.intensity = 0; living.userData.shade.material.emissiveIntensity = 0;
@@ -775,7 +837,9 @@ function renderAt(tIn) {
   const mouth = malteMouth(t);
   setMaltePose(mp);
 
-  if (t < 6.0) { // ===== S0 BETT – ERSTE NACHT =====
+  const SH = shotAt(t);
+  if (SH && SH.mem) { setDay(true); roomDoor.rotation.y = -Math.PI * 0.62; flashbackOld(SH.mem(t), 0); }
+  else if (t < 6.0) { // ===== S0 BETT – ERSTE NACHT =====
     nightRoom(); malte.root.visible = false;
     bedCam(t, 0.35 * ease(t, 0, 6), V(0, 0, 0));
   }
@@ -881,6 +945,7 @@ function renderAt(tIn) {
     setMaltePose(mp); headToCamera(0.85);
     const drop = ease(t, 47.25, 47.55) * (1 - ease(t, 48.3, 48.6)); malte.eyes.forEach(e => e.set({ blink: 0, gazeX: 0, gazeY: -0.9 * drop, squint: 0.3 }));
   }
+  applyShot(SH, t);
   // Staub im Lichtkegel
   if (dust.visible) { for (let i = 0; i < DN; i++) { const s = dseed[i]; dpos[i * 3] = (s[0] - 0.5) * 0.5 + Math.sin(t * 0.3 + s[3] * 6) * 0.03; dpos[i * 3 + 1] = (s[1] - 0.5) * 0.5 - 0.05 + Math.sin(t * 0.25 + s[2] * 6) * 0.04; dpos[i * 3 + 2] = -0.4 - s[2] * 1.6; } dustGeo.attributes.position.needsUpdate = true; }
   if (Q.get('cam')) { const c = Q.get('cam').split(',').map(Number); camLook(V(c[0], c[1], c[2]), V(c[3], c[4], c[5]), c[6] || 30, 0); }
