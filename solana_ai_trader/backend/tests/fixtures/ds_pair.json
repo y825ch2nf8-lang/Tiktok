@@ -1,0 +1,117 @@
+{
+ "schemaVersion": "1.0.0",
+ "pairs": [
+  {
+   "chainId": "solana",
+   "dexId": "pumpswap",
+   "url": "https://dexscreener.com/solana/daysegogv8nijb8f715evsxjcenp6rjye5r7vgzd6sct",
+   "pairAddress": "DaySeGogV8NiJb8f715eVsXjCenp6RjyE5R7vGZd6Sct",
+   "baseToken": {
+    "address": "ZBeU8aubtPCgCPBxt31LiwfgboFdtpsBN7PKGwJpump",
+    "name": "GTFS",
+    "symbol": "GTFS"
+   },
+   "quoteToken": {
+    "address": "So11111111111111111111111111111111111111112",
+    "name": "Wrapped SOL",
+    "symbol": "SOL"
+   },
+   "priceNative": "0.01616",
+   "priceUsd": "0.9296",
+   "txns": {
+    "m5": {
+     "buys": 706,
+     "sells": 568
+    },
+    "h1": {
+     "buys": 9024,
+     "sells": 7178
+    },
+    "h6": {
+     "buys": 54039,
+     "sells": 43326
+    },
+    "h24": {
+     "buys": 112672,
+     "sells": 89443
+    }
+   },
+   "volume": {
+    "h24": 4506716.01,
+    "h6": 2161185.31,
+    "h1": 356458.81,
+    "m5": 29021.12
+   },
+   "priceChange": {
+    "m5": 0.4,
+    "h1": 0.22,
+    "h6": 4.44,
+    "h24": 8.27
+   },
+   "liquidity": {
+    "base": 110566,
+    "quote": 1782.1979,
+    "usd": 205263.75
+   },
+   "fdv": 929639826,
+   "marketCap": 929639826,
+   "pairCreatedAt": 1797821949000
+  }
+ ],
+ "pair": {
+  "chainId": "solana",
+  "dexId": "pumpswap",
+  "url": "https://dexscreener.com/solana/daysegogv8nijb8f715evsxjcenp6rjye5r7vgzd6sct",
+  "pairAddress": "DaySeGogV8NiJb8f715eVsXjCenp6RjyE5R7vGZd6Sct",
+  "baseToken": {
+   "address": "ZBeU8aubtPCgCPBxt31LiwfgboFdtpsBN7PKGwJpump",
+   "name": "GTFS",
+   "symbol": "GTFS"
+  },
+  "quoteToken": {
+   "address": "So11111111111111111111111111111111111111112",
+   "name": "Wrapped SOL",
+   "symbol": "SOL"
+  },
+  "priceNative": "0.01616",
+  "priceUsd": "0.9296",
+  "txns": {
+   "m5": {
+    "buys": 706,
+    "sells": 568
+   },
+   "h1": {
+    "buys": 9024,
+    "sells": 7178
+   },
+   "h6": {
+    "buys": 54039,
+    "sells": 43326
+   },
+   "h24": {
+    "buys": 112672,
+    "sells": 89443
+   }
+  },
+  "volume": {
+   "h24": 4506716.01,
+   "h6": 2161185.31,
+   "h1": 356458.81,
+   "m5": 29021.12
+  },
+  "priceChange": {
+   "m5": 0.4,
+   "h1": 0.22,
+   "h6": 4.44,
+   "h24": 8.27
+  },
+  "liquidity": {
+   "base": 110566,
+   "quote": 1782.1979,
+   "usd": 205263.75
+  },
+  "fdv": 929639826,
+  "marketCap": 929639826,
+  "pairCreatedAt": 1797821949000
+ }
+}
