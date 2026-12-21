@@ -31,6 +31,8 @@ class Collector:
                     found_via: list[str] | None = None) -> TokenContext:
         ctx = TokenContext(mint=mint, pool=pool, depth=depth, found_via=sorted(found_via or []))
         await self._dexscreener(ctx)
+        if depth == "monitor":
+            await self._ohlcv(ctx, only=("5m",))
         if depth == "full":
             await asyncio.gather(self._ohlcv(ctx), self._trades(ctx), self._rugcheck(ctx), self._onchain(ctx))
             if self.history:
@@ -88,12 +90,14 @@ class Collector:
         if ctx.quote_mint == SOL_MINT and native > 0 and ctx.price_usd > 0:
             ctx.sol_price_usd = ctx.price_usd / native
 
-    async def _ohlcv(self, ctx: TokenContext) -> None:
+    async def _ohlcv(self, ctx: TokenContext, only: tuple[str, ...] = ("1m", "5m", "15m")) -> None:
         if not ctx.pool:
-            for k in ("ohlcv_1m", "ohlcv_5m", "ohlcv_15m"):
-                ctx.sources[k] = SourceStatus(ok=False, error="kein Pool")
+            for k in only:
+                ctx.sources[f"ohlcv_{k}"] = SourceStatus(ok=False, error="kein Pool")
             return
         for key, agg, limit in (("1m", 1, 120), ("5m", 5, 144), ("15m", 15, 96)):
+            if key not in only:
+                continue
             ctx.candles[key] = await self._guard(ctx, f"ohlcv_{key}",
                                                  self.src.gt.ohlcv(ctx.pool, "minute", agg, limit)) or []
 

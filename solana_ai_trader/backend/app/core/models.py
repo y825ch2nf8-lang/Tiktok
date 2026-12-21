@@ -168,7 +168,7 @@ class TokenContext(BaseModel):
     fetched_at: datetime = Field(default_factory=utcnow)
 
     def data_quality(self) -> float:
-        required = ("dexscreener",) if self.depth == "light" else REQUIRED_SOURCES
+        required = ("dexscreener",) if self.depth in ("light", "monitor") else REQUIRED_SOURCES
         ok = sum(1 for k in required if self.sources.get(k) and self.sources[k].ok)
         return ok / len(required)
 
