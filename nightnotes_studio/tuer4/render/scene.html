@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Tür 4 – Part 1</title>
 <style>
+  @font-face{font-family:"Pixelify";font-weight:700;src:url(fonts/pixelify-sans-latin-700-normal.woff2) format("woff2")}
   @font-face{font-family:"Reenie";src:url(fonts/reenie-beanie-latin-400-normal.woff2) format("woff2")}
   @font-face{font-family:"NanumPen";src:url(fonts/nanum-pen-script-latin-400-normal.woff2) format("woff2")}
   @font-face{font-family:"Caveat";font-weight:700;src:url(fonts/caveat-latin-700-normal.woff2) format("woff2")}
@@ -46,6 +47,15 @@
   #end .hint small{font-size:38px;color:#bcd6ff}
   #sfx{position:absolute;left:0;right:0;top:560px;text-align:center;font-weight:900;font-style:italic;font-size:120px;color:#fff;-webkit-text-stroke:14px #000;paint-order:stroke fill;letter-spacing:4px;transform:rotate(-6deg)}
   #flashW{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+  /* Retro-Game-Look */
+  #stage.ps2 #sub{font-family:"Pixelify",monospace;text-transform:lowercase;-webkit-text-stroke:0;font-size:84px;letter-spacing:1px;text-shadow:5px 5px 0 #3b2c06,0 0 18px rgba(0,0,0,.35)}
+  #stage.ps2 #sub span{color:#f3e65c !important}
+  #stage.ps2 #title{background:none;box-shadow:none;top:300px}
+  #stage.ps2 #title .tag{display:none}
+  #stage.ps2 #title .l{font-family:"Pixelify",monospace;font-weight:700;text-transform:lowercase;color:#f3e65c;font-size:74px;line-height:1.15;text-shadow:5px 5px 0 #3b2c06}
+  #stage.ps2 #sfx{font-family:"Pixelify",monospace;font-style:normal;-webkit-text-stroke:0;text-shadow:6px 6px 0 #3b2c06}
+  #stage.ps2 .badge{font-family:"Pixelify",monospace}
+  #stage.ps2 #grain{opacity:.04} #stage.ps2 #vignette{opacity:.6}
 </style>
 </head>
 <body>

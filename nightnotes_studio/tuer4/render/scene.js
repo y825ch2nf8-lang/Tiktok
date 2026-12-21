@@ -8,8 +8,11 @@ import { RenderPass } from './node_modules/three/examples/jsm/postprocessing/Ren
 import { GTAOPass } from './node_modules/three/examples/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from './node_modules/three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './node_modules/three/examples/jsm/postprocessing/OutputPass.js';
-import { makeMaterials, makeMalte as makeMalte2, updateMalteGeometry, makeDuCrouch, makePovHand as makePovHand2, makeHand } from './characters.js';
+import { makeMaterials, makeMalte as makeMalte2, updateMalteGeometry, makeDuCrouch, makePovHand as makePovHand2, makeHand, STYLE } from './characters.js';
+import { ShaderPass } from './node_modules/three/examples/jsm/postprocessing/ShaderPass.js';
 const Q = new URLSearchParams(location.search);
+const PS2 = Q.get('style') === 'ps2'; // Retro-Game-Look: Low-Poly, gemalt, satte Farben
+if (PS2) { STYLE.lp = 0.28; document.getElementById('stage').classList.add('ps2'); }
 
 const TL = await (await fetch('timeline.json')).json();
 const W = 1080, H = 1920;
@@ -67,6 +70,24 @@ gtao.blendIntensity = 0.9;
 if (USE_AO) composer.addPass(gtao);
 const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.22, 0.5, 0.96); composer.addPass(bloom);
 composer.addPass(new OutputPass());
+if (PS2) composer.addPass(new ShaderPass({ // gemalter Look: Kuwahara-Filter + Farb-Grade
+  uniforms: { tDiffuse: { value: null }, px: { value: new THREE.Vector2(1 / W, 1 / H) } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 px; varying vec2 vUv;
+    void main(){ const int R = 3; vec3 m[4]; vec3 s[4];
+      for (int k=0;k<4;k++){ m[k]=vec3(0.); s[k]=vec3(0.); }
+      for (int j=-R;j<=0;j++) for (int i=-R;i<=0;i++){
+        vec3 c; c=texture2D(tDiffuse,vUv+vec2(i,j)*px*1.6).rgb; m[0]+=c; s[0]+=c*c;
+        c=texture2D(tDiffuse,vUv+vec2(-i,j)*px*1.6).rgb; m[1]+=c; s[1]+=c*c;
+        c=texture2D(tDiffuse,vUv+vec2(i,-j)*px*1.6).rgb; m[2]+=c; s[2]+=c*c;
+        c=texture2D(tDiffuse,vUv+vec2(-i,-j)*px*1.6).rgb; m[3]+=c; s[3]+=c*c; }
+      float n = float((R+1)*(R+1)); float best = 1e9; vec3 col = vec3(0.);
+      for (int k=0;k<4;k++){ vec3 mu = m[k]/n; vec3 v = abs(s[k]/n - mu*mu); float sv = v.r+v.g+v.b; if (sv < best){ best = sv; col = mu; } }
+      float l = dot(col, vec3(.299,.587,.114)); col = mix(vec3(l), col, 1.32);
+      col = col * vec3(1.05, 1.0, 0.94) + vec3(0.015, 0.01, 0.0);
+      col = pow(col, vec3(0.95));
+      gl_FragColor = vec4(clamp(col,0.,1.),1.); }`
+}));
 
 // ---------- Materialien ----------
 function makeGrad(steps) {
@@ -167,7 +188,7 @@ const texPhoto = canvasTex(256, 300, (g, w, h) => {
   g.fillStyle = '#333'; g.font = '700 24px Inter'; g.fillText('Mama ♥', 80, 286);
 });
 // Zettel v3: herausgerissene, vergilbte Heftseite, zweimal gefaltet, zittrige Bleistiftschrift
-await Promise.all(['80px "Reenie"', '80px "NanumPen"', '700 80px "Caveat"'].map(f => document.fonts.load(f)));
+await Promise.all(['700 80px "Pixelify"', '80px "Reenie"', '80px "NanumPen"', '700 80px "Caveat"'].map(f => document.fonts.load(f)));
 const texNote = canvasTex(1024, 760, (g, w, h) => {
   const r = mulberry32(1312);
   // Papierform mit gerissener Oberkante + leicht unregelmäßigen Rändern
@@ -954,6 +975,7 @@ function renderAt(tIn) {
   composer.render();
   updateOverlays(tIn);
 }
+if (PS2) { const seen = new Set(); scene.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) if (!seen.has(m)) { seen.add(m); m.flatShading = true; if (m.roughness !== undefined) m.roughness = Math.max(m.roughness, 0.7); m.clearcoat = 0; m.needsUpdate = true; } }); }
 window.renderAt = renderAt;
 await document.fonts.ready;
 renderAt(0);

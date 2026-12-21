@@ -102,10 +102,14 @@ export function makeMaterials() {
   };
 }
 
+// Stil-Schalter: lp < 1 = Low-Poly (weniger Segmente, für den Retro-Game-Look)
+export const STYLE = { lp: 1 };
+const LP = n => STYLE.lp >= 1 ? n : Math.max(3, Math.round(n * STYLE.lp));
+
 // ---------------- Limb: biegsamer Schlauch entlang einer Kurve ----------------
 export class Limb {
   constructor(mat, { rings = 22, sides = 20, radius = () => 0.05, ref = V(0, 0, 1) } = {}) {
-    this.rings = rings; this.sides = sides; this.radius = radius; this.ref = ref.clone();
+    rings = Math.max(4, LP(rings)); sides = LP(sides); this.rings = rings; this.sides = sides; this.radius = radius; this.ref = ref.clone();
     const n = rings * (sides + 1);
     const g = new THREE.BufferGeometry();
     this.pos = new Float32Array(n * 3); this.nor = new Float32Array(n * 3);
@@ -143,7 +147,7 @@ const baseRound = (s, end = 0.12) => s > end ? 1 : Math.sqrt(Math.max(0.0, 1 - M
 // Ursprung = Handgelenk. Finger zeigen nach -z, Handfläche nach -y, Daumen nach -x.
 export function makeHand(mat, { nails = null, glove = false, scale = 1 } = {}) {
   const g = new THREE.Group(); const S = scale;
-  const palmGeo = new THREE.SphereGeometry(1, 36, 24); const p = palmGeo.attributes.position; const GW = glove ? 1.12 : 1;
+  const palmGeo = new THREE.SphereGeometry(1, LP(36), LP(24)); const p = palmGeo.attributes.position; const GW = glove ? 1.12 : 1;
   for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
     const bx = x * 0.044 * GW, by = y * (y > 0 ? 0.019 : 0.016), bz = z * 0.05;
     const kn = y > 0 ? 0.004 * Math.exp(-Math.pow((z + 0.85) / 0.25, 2)) * (0.6 + 0.4 * Math.cos(x * 9)) : 0; // Knöchel
@@ -156,12 +160,12 @@ export function makeHand(mat, { nails = null, glove = false, scale = 1 } = {}) {
     const wr = glove ? (s, a) => 1.2 * r * S * (1 - 0.12 * s) * tipRound(s, 0.74) * baseRound(s, 0.06) * (1 + 0.06 * Math.exp(-Math.pow((s - 0.45) / 0.06, 2)) * (0.5 + 0.5 * Math.sin(a * 5)))
                       : (s, a) => r * S * (1 - 0.18 * s + 0.05 * Math.exp(-Math.pow((s - 0.38) / 0.07, 2)) + 0.04 * Math.exp(-Math.pow((s - 0.7) / 0.06, 2))) * tipRound(s, 0.8) * baseRound(s, 0.06);
     const L = new Limb(mat, { rings: 30, sides: 16, radius: wr, ref: V(0, 1, 0) }); g.add(L.mesh);
-    let nail = null; if (nails) { nail = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), nails); nail.scale.set(r * 0.78 * S, r * 0.25 * S, r * 1.1 * S); g.add(nail); }
+    let nail = null; if (nails) { nail = new THREE.Mesh(new THREE.SphereGeometry(1, LP(14), LP(10)), nails); nail.scale.set(r * 0.78 * S, r * 0.25 * S, r * 1.1 * S); g.add(nail); }
     return { x: x * S, len: len * S, L, nail };
   });
   const thumbR = 0.0125;
   const thumb = new Limb(mat, { rings: 30, sides: 16, radius: (s) => (glove ? 1.2 : 1) * thumbR * S * (1.15 - 0.3 * s) * tipRound(s, 0.74) * baseRound(s, 0.05), ref: V(0, 1, 0) }); g.add(thumb.mesh);
-  let thumbNail = null; if (nails) { thumbNail = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), nails); thumbNail.scale.set(thumbR * 0.8 * S, thumbR * 0.25 * S, thumbR * 1.1 * S); g.add(thumbNail); }
+  let thumbNail = null; if (nails) { thumbNail = new THREE.Mesh(new THREE.SphereGeometry(1, LP(14), LP(10)), nails); thumbNail.scale.set(thumbR * 0.8 * S, thumbR * 0.25 * S, thumbR * 1.1 * S); g.add(thumbNail); }
   const _m = new THREE.Matrix4(), _up = V(0, 1, 0);
   function placeNail(nail, a, b, r) { if (!nail) return; const dir = b.clone().sub(a).normalize(); const up = V(0, 1, 0).sub(dir.clone().multiplyScalar(dir.y)).normalize();
     nail.position.copy(b).addScaledVector(dir, -r * 0.6).addScaledVector(up, r * 0.62); _m.lookAt(V(0, 0, 0), dir.clone().negate(), up); nail.quaternion.setFromRotationMatrix(_m); }
@@ -188,7 +192,7 @@ export function makeHand(mat, { nails = null, glove = false, scale = 1 } = {}) {
 // ---------------- Kopf: modellierte Kugel ----------------
 export { mulberry32 };
 function makeSculptedHead({ HEAD, sculpt, mat, segs = [96, 72] }) {
-  const geo = new THREE.SphereGeometry(1, segs[0], segs[1]);
+  const geo = new THREE.SphereGeometry(1, LP(segs[0]), LP(segs[1]));
   const base = geo.attributes.position.array.slice();
   const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = true; mesh.receiveShadow = true;
   const _p = new THREE.Vector3();
@@ -226,18 +230,18 @@ function makeMouth(head, M, { width = 0.36, y0 = -0.43 }) {
 }
 function makeEye(M, irisMat, R) {
   const eye = new THREE.Group(); const ball = new THREE.Group(); eye.add(ball);
-  ball.add(new THREE.Mesh(new THREE.SphereGeometry(R, 32, 24), M.sclera));
+  ball.add(new THREE.Mesh(new THREE.SphereGeometry(R, LP(32), LP(24)), M.sclera));
   const ir = new THREE.RingGeometry(0.00001, R * 0.6, 64, 12); const ip = ir.attributes.position;
   for (let i = 0; i < ip.count; i++) { const x = ip.getX(i), y = ip.getY(i); const rr = Math.hypot(x, y) / (R * 0.6); ip.setZ(i, Math.sqrt(Math.max(0, R * R - x * x - y * y)) + 0.00025 - 0.0012 * rr * rr * 0); }
   ir.computeVertexNormals(); ball.add(new THREE.Mesh(ir, irisMat));
-  const cornea = new THREE.Mesh(new THREE.SphereGeometry(R * 1.035, 32, 16, 0, Math.PI * 2, 0, 0.75), M.cornea); cornea.rotation.x = Math.PI / 2; ball.add(cornea);
+  const cornea = new THREE.Mesh(new THREE.SphereGeometry(R * 1.035, LP(32), LP(16), 0, Math.PI * 2, 0, 0.75), M.cornea); cornea.rotation.x = Math.PI / 2; ball.add(cornea);
   // Lider
   const upper = new THREE.Group(); eye.add(upper);
-  upper.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.07, 36, 14, 0, Math.PI, 0, Math.PI / 2)));
-  const lash = new THREE.Mesh(new THREE.TorusGeometry(R * 1.07, R * 0.045, 8, 40, Math.PI), M.lash); lash.rotation.x = Math.PI / 2; upper.add(lash);
+  upper.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.07, LP(36), LP(14), 0, Math.PI, 0, Math.PI / 2)));
+  const lash = new THREE.Mesh(new THREE.TorusGeometry(R * 1.07, R * 0.045, LP(8), LP(40), Math.PI), M.lash); lash.rotation.x = Math.PI / 2; upper.add(lash);
   const lower = new THREE.Group(); eye.add(lower);
-  lower.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.055, 36, 10, 0, Math.PI, Math.PI * 0.64, Math.PI * 0.36)));
-  const lash2 = new THREE.Mesh(new THREE.TorusGeometry(R * 1.055 * Math.sin(Math.PI * 0.64), R * 0.022, 6, 40, Math.PI), M.lash); lash2.scale.z = 0.6; lash2.rotation.x = Math.PI / 2; lash2.position.y = R * 1.055 * Math.cos(Math.PI * 0.64); lower.add(lash2);
+  lower.add(new THREE.Mesh(new THREE.SphereGeometry(R * 1.055, LP(36), LP(10), 0, Math.PI, Math.PI * 0.64, Math.PI * 0.36)));
+  const lash2 = new THREE.Mesh(new THREE.TorusGeometry(R * 1.055 * Math.sin(Math.PI * 0.64), R * 0.022, LP(6), LP(40), Math.PI), M.lash); lash2.scale.z = 0.6; lash2.rotation.x = Math.PI / 2; lash2.position.y = R * 1.055 * Math.cos(Math.PI * 0.64); lower.add(lash2);
   return { eye, ball, upper, lower, setSkin(mat) { const m = mat.clone(); m.side = THREE.DoubleSide; upper.children[0].material = m; lower.children[0].material = m; },
     set({ blink = 0, gazeX = 0, gazeY = 0, squint = 0, lidTop = 0 }) {
       ball.rotation.set(-gazeY * 0.35, gazeX * 0.45, 0);
@@ -258,28 +262,28 @@ export function makeMalte(M) {
   for (const s of [1, -1]) { const leg = new THREE.Group(); leg.position.set(0.1 * s, 0, 0); hips.add(leg); const knee = new THREE.Group(); knee.position.y = -0.46; leg.add(knee); const ank = new THREE.Group(); ank.position.y = -0.43; knee.add(ank);
     const k = s > 0 ? 'L' : 'R'; J['leg' + k] = leg; J['knee' + k] = knee; J['ank' + k] = ank;
     // Fuß: Socke + Badelatsche
-    const sock = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), M.sock); sock.scale.set(0.048, 0.04, 0.1); sock.position.set(0, -0.01, 0.055); sock.castShadow = true; ank.add(sock);
-    const sole = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.16, 6, 16), M.slide); sole.rotation.x = Math.PI / 2; sole.scale.set(1.05, 1, 0.3); sole.position.set(0, -0.04, 0.06); sole.castShadow = true; ank.add(sole);
-    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.016, 10, 24, Math.PI), M.slide); strap.position.set(0, -0.03, 0.07); strap.scale.set(1.05, 0.9, 1.6); ank.add(strap);
+    const sock = new THREE.Mesh(new THREE.SphereGeometry(1, LP(24), LP(16)), M.sock); sock.scale.set(0.048, 0.04, 0.1); sock.position.set(0, -0.01, 0.055); sock.castShadow = true; ank.add(sock);
+    const sole = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.16, LP(6), LP(16)), M.slide); sole.rotation.x = Math.PI / 2; sole.scale.set(1.05, 1, 0.3); sole.position.set(0, -0.04, 0.06); sole.castShadow = true; ank.add(sole);
+    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.016, LP(10), LP(24), Math.PI), M.slide); strap.position.set(0, -0.03, 0.07); strap.scale.set(1.05, 0.9, 1.6); ank.add(strap);
   }
   const torso = new THREE.Group(); hips.add(torso); J.torso = torso;
   // Pulli-Körper (Lathe)
   const prof = [[0.0, -0.11], [0.178, -0.105], [0.184, -0.06], [0.176, 0.04], [0.166, 0.16], [0.172, 0.3], [0.186, 0.42], [0.192, 0.49], [0.17, 0.545], [0.12, 0.585], [0.068, 0.6], [0.0, 0.603]].map(([r, y]) => new THREE.Vector2(r, y));
-  const bodyG = new THREE.LatheGeometry(prof, 64);
+  const bodyG = new THREE.LatheGeometry(prof, LP(64));
   { const bp = bodyG.attributes.position; for (let i = 0; i < bp.count; i++) { const x = bp.getX(i), y = bp.getY(i), z = bp.getZ(i); const r = Math.hypot(x, z); if (r < 0.01) continue; const a = Math.atan2(z, x);
       const fold = 0.0045 * Math.sin(y * 48 + Math.sin(a * 3) * 1.5) * smooth(clamp((0.2 - y) / 0.25)) + 0.003 * Math.sin(a * 5 + y * 20) * smooth(clamp((y - 0.25) / 0.2)) * smooth(clamp((0.5 - y) / 0.1));
       const k = (r + fold) / r; bp.setXYZ(i, x * k, y, z * k); } bodyG.computeVertexNormals(); }
   const body = new THREE.Mesh(bodyG, M.knit); body.scale.z = 0.7; body.castShadow = body.receiveShadow = true; torso.add(body);
-  const hem = new THREE.Mesh(new THREE.TorusGeometry(0.162, 0.02, 12, 48), M.knit); hem.rotation.x = Math.PI / 2; hem.scale.y = 0.7; hem.position.y = -0.088; hem.scale.x = 1.1; torso.add(hem);
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.024, 12, 36), M.knit); collar.rotation.x = Math.PI / 2; collar.position.y = 0.585; torso.add(collar);
-  const pelvis = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), M.pants); pelvis.scale.set(0.15, 0.11, 0.1); pelvis.position.y = -0.02; pelvis.castShadow = true; hips.add(pelvis);
+  const hem = new THREE.Mesh(new THREE.TorusGeometry(0.162, 0.02, LP(12), LP(48)), M.knit); hem.rotation.x = Math.PI / 2; hem.scale.y = 0.7; hem.position.y = -0.088; hem.scale.x = 1.1; torso.add(hem);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.024, LP(12), LP(36)), M.knit); collar.rotation.x = Math.PI / 2; collar.position.y = 0.585; torso.add(collar);
+  const pelvis = new THREE.Mesh(new THREE.SphereGeometry(1, LP(28), LP(18)), M.pants); pelvis.scale.set(0.15, 0.11, 0.1); pelvis.position.y = -0.02; pelvis.castShadow = true; hips.add(pelvis);
   const chest = new THREE.Group(); chest.position.y = 0.56; torso.add(chest); J.chest = chest;
   for (const s of [1, -1]) {
     const sh = new THREE.Group(); sh.position.set(0.178 * s, -0.045, 0); chest.add(sh);
         const el = new THREE.Group(); el.position.y = -0.31; sh.add(el);
     const wr = new THREE.Group(); wr.position.y = -0.28; el.add(wr);
     // Handschuh: Stulpe + Hand
-    const cuffG = new THREE.LatheGeometry([[0.041, 0.07], [0.042, 0.02], [0.046, -0.03], [0.05, -0.062], [0.047, -0.07]].map(([r, y]) => new THREE.Vector2(r, y)), 32);
+    const cuffG = new THREE.LatheGeometry([[0.041, 0.07], [0.042, 0.02], [0.046, -0.03], [0.05, -0.062], [0.047, -0.07]].map(([r, y]) => new THREE.Vector2(r, y)), LP(32));
     const cuff = new THREE.Mesh(cuffG, M.glove); cuff.castShadow = true; wr.add(cuff);
     const mirror = new THREE.Group(); mirror.scale.x = s > 0 ? -1 : 1; wr.add(mirror);
     const base = new THREE.Group(); base.rotation.set(-Math.PI / 2, Math.PI / 2, 0, 'YXZ'); base.position.y = -0.055; mirror.add(base);
@@ -331,8 +335,8 @@ export function makeMalte(M) {
   const hc = new THREE.Group(); hc.position.y = 0.165; headJ.add(hc); J.headCenter = hc;
   hc.add(head.mesh);
   // Ohren
-  for (const s of [1, -1]) { const ear = new THREE.Group(); const e = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), M.skinMalte); e.scale.set(0.014, 0.036, 0.026); ear.add(e);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.006, 8, 24, Math.PI * 1.4), M.skinMalte); rim.rotation.set(0, Math.PI / 2, Math.PI * 0.3); rim.scale.set(1, 1.5, 1); rim.position.x = 0.004 * s; ear.add(rim);
+  for (const s of [1, -1]) { const ear = new THREE.Group(); const e = new THREE.Mesh(new THREE.SphereGeometry(1, LP(24), LP(16)), M.skinMalte); e.scale.set(0.014, 0.036, 0.026); ear.add(e);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.006, LP(8), LP(24), Math.PI * 1.4), M.skinMalte); rim.rotation.set(0, Math.PI / 2, Math.PI * 0.3); rim.scale.set(1, 1.5, 1); rim.position.x = 0.004 * s; ear.add(rim);
     ear.position.set(0.136 * s, -0.005, -0.01); ear.rotation.y = 0.25 * s; hc.add(ear); }
   // Augen
   const eyeR = 0.031;
@@ -342,13 +346,13 @@ export function makeMalte(M) {
   // Mund
   const mouth = makeMouth(head, M, { width: 0.29, y0: -0.395 }); hc.add(mouth.grp);
   // Haare
-  const hairGeo = new THREE.SphereGeometry(1, 160, 90, 0, Math.PI * 2, 0, Math.PI * 0.7); const hairBase = hairGeo.attributes.position.array.slice();
+  const hairGeo = new THREE.SphereGeometry(1, LP(160), LP(90), 0, Math.PI * 2, 0, Math.PI * 0.7); const hairBase = hairGeo.attributes.position.array.slice();
   const hair = new THREE.Mesh(hairGeo, M.hairMalte); hair.castShadow = true; hc.add(hair);
   const bun = new THREE.Group(); hc.add(bun);
-  { const bg = new THREE.SphereGeometry(0.062, 40, 30); const bp = bg.attributes.position;
+  { const bg = new THREE.SphereGeometry(0.062, LP(40), LP(30)); const bp = bg.attributes.position;
     for (let i = 0; i < bp.count; i++) { const v = V(bp.getX(i), bp.getY(i), bp.getZ(i)); const a = Math.atan2(v.z, v.x); const k = 1 + 0.07 * Math.sin(a * 3 + v.y * 90) ; v.multiplyScalar(k); bp.setXYZ(i, v.x, v.y * 0.85, v.z); }
     bg.computeVertexNormals(); const b = new THREE.Mesh(bg, M.hairMalte); b.castShadow = true; bun.add(b);
-    const tie = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.007, 8, 24), M.slide); tie.rotation.x = Math.PI / 2 + 0.5; tie.position.y = -0.035; bun.add(tie); }
+    const tie = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.007, LP(8), LP(24)), M.slide); tie.rotation.x = Math.PI / 2 + 0.5; tie.position.y = -0.035; bun.add(tie); }
   // Strähnen: verjüngte Locken über der Schale -> unordentlicher Look
   const lockR = mulberry32(77); const locks = new THREE.Group(); hc.add(locks);
   { const P0 = { jaw: 0, smile: 0.3 };
@@ -417,20 +421,20 @@ export function makeDuCrouch(M) {
   const prof = [[0.0, -0.03], [0.15, -0.02], [0.17, 0.08], [0.175, 0.22], [0.185, 0.34], [0.16, 0.44], [0.1, 0.5], [0.0, 0.51]].map(([r, y]) => new THREE.Vector2(r, y));
   const hips = new THREE.Group(); hips.position.y = 0.42; root.add(hips);
   const torso = new THREE.Group(); torso.rotation.x = 0.55; hips.add(torso); D.torso = torso;
-  const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 40), M.hoodie); body.scale.z = 0.8; body.castShadow = true; torso.add(body);
+  const body = new THREE.Mesh(new THREE.LatheGeometry(prof, LP(40)), M.hoodie); body.scale.z = 0.8; body.castShadow = true; torso.add(body);
   const head = new THREE.Group(); head.position.y = 0.58; torso.add(head); D.head = head;
-  const hoodG = new THREE.SphereGeometry(0.14, 40, 30); const hp = hoodG.attributes.position;
+  const hoodG = new THREE.SphereGeometry(0.14, LP(40), LP(30)); const hp = hoodG.attributes.position;
   for (let i = 0; i < hp.count; i++) { const v = V(hp.getX(i), hp.getY(i), hp.getZ(i)); const f = v.z > 0.06 ? -0.03 * smooth(clamp((v.z - 0.06) / 0.08)) : 0; v.z += f; v.y *= 1.1; v.x *= 1 + 0.02 * Math.sin(v.y * 60); hp.setXYZ(i, v.x, v.y, v.z); }
   hoodG.computeVertexNormals(); const hood = new THREE.Mesh(hoodG, M.hoodie); hood.castShadow = true; head.add(hood);
-  const hole = new THREE.Mesh(new THREE.SphereGeometry(0.098, 24, 18), M.hoodieDark); hole.position.z = 0.04; hole.scale.set(1, 1.15, 0.9); head.add(hole);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.098, 0.022, 12, 36), M.hoodie); rim.position.z = 0.085; rim.scale.y = 1.15; head.add(rim);
+  const hole = new THREE.Mesh(new THREE.SphereGeometry(0.098, LP(24), LP(18)), M.hoodieDark); hole.position.z = 0.04; hole.scale.set(1, 1.15, 0.9); head.add(hole);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.098, 0.022, LP(12), LP(36)), M.hoodie); rim.position.z = 0.085; rim.scale.y = 1.15; head.add(rim);
   const limbs = [];
   for (const s of [1, -1]) {
     const thigh = new Limb(M.jeans, { rings: 18, sides: 18, radius: (t) => 0.075 - 0.012 * t });
     thigh.update([V(0.1 * s, 0.42, 0.0), V(0.11 * s, 0.46, 0.18), V(0.12 * s, 0.44, 0.33)]); root.add(thigh.mesh);
     const shin = new Limb(M.jeans, { rings: 18, sides: 18, radius: (t) => 0.064 - 0.01 * t + 0.006 * Math.exp(-Math.pow((t - 0.9) / 0.06, 2)) });
     shin.update([V(0.12 * s, 0.44, 0.33), V(0.125 * s, 0.24, 0.36), V(0.125 * s, 0.07, 0.34)]); root.add(shin.mesh);
-    const shoe = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.15, 8, 16), M.shoe); shoe.rotation.x = Math.PI / 2; shoe.scale.set(1, 1, 0.8); shoe.position.set(0.125 * s, 0.045, 0.4); shoe.castShadow = true; root.add(shoe);
+    const shoe = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.15, LP(8), LP(16)), M.shoe); shoe.rotation.x = Math.PI / 2; shoe.scale.set(1, 1, 0.8); shoe.position.set(0.125 * s, 0.045, 0.4); shoe.castShadow = true; root.add(shoe);
     const arm = new Limb(M.hoodie, { rings: 18, sides: 18, radius: (t) => 0.06 - 0.012 * t });
     arm.update([V(0.18 * s, 0.4, 0.0), V(0.2 * s, 0.25, 0.1), V(0.11 * s, 0.22, 0.32)]); torso.add(arm.mesh);
   }
@@ -443,12 +447,12 @@ export function makePovHand(M, left) {
   const g = new THREE.Group();
   const sleeve = new Limb(M.hoodie, { rings: 22, sides: 24, radius: (s, a) => (0.048 + 0.008 * s) * (1 + 0.05 * Math.exp(-Math.pow(s / 0.1, 2)) * (0.6 + 0.4 * Math.sin(a * 7)) + 0.012 * Math.sin(a * 3 + s * 9) * s), ref: V(0, 1, 0) });
   sleeve.update([V(0, 0, 0.01), V(0, -0.005, 0.12), V(0, -0.03, 0.26), V(0, -0.07, 0.4)]); g.add(sleeve.mesh);
-  const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.047, 0.012, 12, 32), M.hoodie); cuff.position.z = 0.012; g.add(cuff);
+  const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.047, 0.012, LP(12), LP(32)), M.hoodie); cuff.position.z = 0.012; g.add(cuff);
   const wrist = new Limb(M.skinDu, { rings: 10, sides: 22, radius: (s) => 0.031 + 0.006 * s, ref: V(0, 1, 0) }); wrist.update([V(0, 0, 0.03), V(0, 0, 0.0), V(0, 0, -0.02)]); g.add(wrist.mesh);
   const mirror = new THREE.Group(); mirror.scale.x = left ? -1 : 1; g.add(mirror);
   const hand = makeHand(M.skinDu, { nails: M.nail }); hand.g.position.z = -0.008; mirror.add(hand.g);
   if (left) {
-    const tg = new THREE.TorusGeometry(0.036, 0.0055, 10, 64); const tp = tg.attributes.position;
+    const tg = new THREE.TorusGeometry(0.036, 0.0055, LP(10), LP(64)); const tp = tg.attributes.position;
     for (let i = 0; i < tp.count; i++) { const v = V(tp.getX(i), tp.getY(i), tp.getZ(i)); const a = Math.atan2(v.y, v.x); const k = 1 + 0.06 * Math.sin(a * 40); v.x *= k; v.y *= k; tp.setXYZ(i, v.x, v.y, v.z); }
     tg.computeVertexNormals(); const br = new THREE.Mesh(tg, M.bracelet); br.position.z = 0.004; g.add(br);
     const sh = new THREE.Shape(); sh.absarc(0, 0, 0.009, Math.PI * 0.25, Math.PI * 1.75, false); sh.absarc(0.004, 0, 0.007, Math.PI * 1.65, Math.PI * 0.35, true);
