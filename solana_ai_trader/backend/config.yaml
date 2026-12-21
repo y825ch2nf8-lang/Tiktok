@@ -1,0 +1,135 @@
+# Solana AI Trader – alle Schwellenwerte an einem Ort.
+# Werte in EUR beziehen sich auf dein Kapital; intern rechnet der Bot in USD (Kurs live über EURC).
+
+mode: paper                # paper | live  (live braucht zusätzlich das Live-Tor, siehe unten)
+
+loop:
+  scan_interval_s: 30      # wie oft nach neuen Pools gesucht wird
+  monitor_interval_s: 12   # wie oft offene Positionen geprüft werden
+  market_interval_s: 300   # Markt-Regime (SOL/BTC) neu bewerten
+  analyze_concurrency: 2   # parallele Tiefenanalysen (GeckoTerminal erlaubt ~30 Anfragen/min)
+
+scanner:
+  new_pool_pages: 3
+  trending_durations: ["5m", "1h"]
+  use_dexscreener_lists: true
+  # nur Token, die die pump.fun-Kurve bzw. das Launchpad verlassen haben ("graduiert")
+  graduated_dexes: [pumpswap, raydium, raydium-clmm, raydium-cpmm, meteora, meteora-damm-v2, meteora-dlmm, orca]
+  skip_symbols: [SOL, WSOL, USDC, USDT, USDG, USD1, EURC, JUP, RAY, BONK, WIF, JTO, PYTH, CBBTC, WBTC]
+
+nursery:                   # "Kinderstube": Token warten hier, bis sie alt genug für eine faire Prüfung sind
+  min_age_min: 45
+  max_age_h: 72
+  min_liquidity_usd: 20000
+  recheck_min: 5
+  max_checks: 12
+  max_size: 400
+
+risk:
+  start_capital_eur: 100
+  max_trade_eur: 20
+  max_open_positions: 3
+  reserve_eur: 20
+  risk_per_trade_pct: 3.0  # max. Verlust pro Trade bis zum Stop in % des Kapitals
+  daily_loss_limit_eur: 10 # danach Pause bis zum nächsten Tag
+  total_loss_kill_eur: 30  # danach Not-Aus
+  loss_streak: 3
+  loss_streak_pause_h: 2
+  timezone: Europe/Berlin
+
+exits:
+  stop_loss_pct: 15        # nie weiter weg als das
+  min_stop_loss_pct: 6     # nie enger als das (sonst stoppt Rauschen aus)
+  atr_mult: 2.5
+  take_profit_pct: 30
+  take_profit_fraction: 0.5
+  trailing_pct: 12
+  time_stop_h: 6           # nach 6 h ohne +5 % raus
+  time_stop_min_gain_pct: 5
+  liquidity_drop_exit_pct: 30
+  rug_liquidity_drop_pct: 50
+
+entry:
+  max_rsi_5m: 80
+  max_vwap_premium_pct: 25
+  max_m5_pump_pct: 25
+  limit_order_ttl_min: 20
+
+liquidity:
+  min_liquidity_usd: 20000
+  max_entry_impact_pct: 2.0
+  max_exit_impact_pct: 3.0
+  max_roundtrip_cost_pct: 8.0
+
+security:                  # Risikomatrix (siehe Design-Dokument)
+  top1_pct: {critical: 20, high: 10, medium: 5}
+  top10_pct: {critical: 50, high: 35, medium: 25}
+  creator_pct: {critical: 10, high: 5, medium: 2}
+  insider_pct: {critical: 25, high: 10}
+  lp_locked_pct: {critical: 50, high: 80, medium: 95}
+  max_rug_risk: 60         # Rug-Risk-Score darüber = Block
+
+fees:                      # Schätzungen – im Live-Betrieb zählen die echten Werte aus der Transaktion
+  base_fee_sol: 0.000005
+  priority_fee_sol: 0.0001
+  ata_rent_sol: 0.00203928 # Token-Konto-Miete, bei vollem Verkauf erstattet
+  latency_slippage_pct: 0.5
+  pool_fee_pct:
+    pumpswap: 0.30
+    raydium: 0.25
+    raydium-cpmm: 0.25
+    raydium-clmm: 0.25
+    meteora: 0.30
+    meteora-damm-v2: 0.30
+    meteora-dlmm: 0.30
+    orca: 0.30
+    default: 0.50
+
+decision:
+  min_data_quality: 0.6
+  buy_threshold: 65
+  watch_threshold: 50
+  min_confidence: 0.55
+  weights:                 # Gewichte der Analysten im Gesamt-Score
+    trend_radar: 15
+    technical: 15
+    volume_intel: 15
+    whale_tracker: 10
+    smart_money: 10
+    social_hype: 5
+    liquidity: 15
+    manipulation: 15
+
+regime:
+  profiles:                # Strategie passt sich dem Markt an
+    BULLISH:   {size_mult: 1.0,  threshold_add: 0,   trailing_pct: 12}
+    MOMENTUM:  {size_mult: 1.0,  threshold_add: 0,   trailing_pct: 15}
+    SIDEWAYS:  {size_mult: 0.75, threshold_add: 5,   trailing_pct: 10}
+    HIGH_VOL:  {size_mult: 0.5,  threshold_add: 10,  trailing_pct: 10}
+    BEARISH:   {size_mult: 0.5,  threshold_add: 10,  trailing_pct: 8}
+    RISK_OFF:  {size_mult: 0.0,  threshold_add: 100, trailing_pct: 8}
+
+live:                      # bleibt aus, bis das Live-Tor bestanden ist
+  enabled: false
+  max_capital_eur: 100
+  quote: USDC              # Handelskapital in USDC, SOL nur für Gebühren
+  min_paper_days: 14
+  min_paper_trades: 30
+  min_profit_factor: 1.2
+  max_drawdown_pct: 25
+  max_slippage_bps: 300
+  priority_fee_max_lamports: 200000
+  confirm_timeout_s: 75
+  max_attempts: 3
+
+api:
+  host: 127.0.0.1
+  port: 8000
+  cors_origins: ["http://localhost:3000", "http://127.0.0.1:3000"]
+
+logging:
+  level: INFO
+  json: true
+  file: data/trader.log
+
+eur_usd_fallback: 1.15

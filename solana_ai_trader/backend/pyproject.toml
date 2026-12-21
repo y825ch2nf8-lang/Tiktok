@@ -1,0 +1,12 @@
+[project]
+name = "solana-ai-trader"
+version = "0.1.0"
+description = "Solana Multi-Agent Trading System – Etappe 1 (Paper-Trading)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = ["integration: braucht echtes Postgres/Redis oder Internet"]
+addopts = "-m 'not integration'"
