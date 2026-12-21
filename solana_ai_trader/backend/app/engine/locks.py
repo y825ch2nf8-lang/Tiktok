@@ -15,6 +15,9 @@ class LocalLocks:
     async def release(self, key: str) -> None:
         self._held.discard(key)
 
+    async def close(self) -> None:
+        return None
+
 
 class RedisLocks:
     def __init__(self, url: str):
@@ -26,3 +29,6 @@ class RedisLocks:
 
     async def release(self, key: str) -> None:
         await self.r.delete(f"solana_ai_trader:lock:{key}")
+
+    async def close(self) -> None:
+        await self.r.aclose()

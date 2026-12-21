@@ -80,8 +80,11 @@ class LiveGate:
                 kp = load_keypair(path)
                 pk = str(kp.pubkey)
                 del kp
-                hint = "" if file_is_private(path) else " (Tipp: chmod 600 – Datei ist für andere lesbar)"
-                add("Schlüssel", True, f"Wallet {pk[:4]}…{pk[-4:]} geladen{hint}", "")
+                if file_is_private(path):
+                    add("Schlüssel", True, f"Wallet {pk[:4]}…{pk[-4:]} geladen, Datei nur für dich lesbar", "")
+                else:
+                    add("Schlüssel", False, "", "Schlüsseldatei ist für andere Benutzer lesbar – erst "
+                        "`chmod 600` auf die Datei, dann erneut prüfen")
             except KeyLoadError as e:
                 add("Schlüssel", False, "", str(e))
         add("Jupiter-API-Key", bool(self.s.jupiter_api_key), "JUPITER_API_KEY gesetzt",

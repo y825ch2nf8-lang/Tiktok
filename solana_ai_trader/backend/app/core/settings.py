@@ -221,6 +221,13 @@ ENV_MAP = {
     "TRADER_MODE": "mode",
 }
 
+# verschachtelte Werte aus der Umgebung (z. B. Docker: Backend lauscht im Container auf 0.0.0.0)
+NESTED_ENV_MAP = {
+    "API_HOST": ("api", "host"),
+    "API_PORT": ("api", "port"),
+    "API_CORS_ORIGINS": ("api", "cors_origins"),   # Komma-getrennt
+}
+
 
 def apply_params(settings: Settings, params: dict[str, Any]) -> list[str]:
     """Setzt Parameter wie {"exits.stop_loss_pct": 12} auf Settings – alle oder keiner (ValueError)."""
@@ -251,5 +258,10 @@ def load_settings(path: str | os.PathLike | None = None, **overrides: Any) -> Se
         val = os.environ.get(env)
         if val not in (None, ""):
             data[key] = val
+    for env, (section, key) in NESTED_ENV_MAP.items():
+        val = os.environ.get(env)
+        if val not in (None, ""):
+            parsed: Any = [x.strip() for x in val.split(",") if x.strip()] if key == "cors_origins" else val
+            data.setdefault(section, {})[key] = parsed
     data.update(overrides)
     return Settings.model_validate(data)

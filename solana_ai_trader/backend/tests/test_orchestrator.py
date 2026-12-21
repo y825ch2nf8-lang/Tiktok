@@ -122,3 +122,24 @@ async def test_watch_with_limit_creates_pending_order(tmp_path):
     orders = await o.repo.orders("pending")
     assert len(orders) == 1 and orders[0]["limit_price"] == 0.001
     await o.shutdown()
+
+
+async def test_shutdown_closes_lock_connection(tmp_path):
+    # Redis-Sperren halten eine eigene Verbindung – ohne close() bleiben Sockets nach dem Stopp offen.
+    class TrackingLocks:
+        closed = False
+
+        async def acquire(self, key, ttl=120):
+            return True
+
+        async def release(self, key):
+            return None
+
+        async def close(self):
+            TrackingLocks.closed = True
+
+    o = Orchestrator(settings(tmp_path), sources=FakeSources())
+    o.locks = TrackingLocks()
+    await o.setup()
+    await o.shutdown()
+    assert TrackingLocks.closed is True

@@ -1,0 +1,68 @@
+# Solana AI Trader – Paper-Trading mit Postgres, Redis, Backend und Dashboard.
+# Start:  cp .env.example .env  (Passwort setzen)  →  docker compose up -d --build
+# Dashboard: http://localhost:3000 · API: http://localhost:8000/api/state · Metriken: /metrics
+# Ports sind nur auf diesem Rechner erreichbar (127.0.0.1), nicht im Netzwerk.
+name: solana-ai-trader
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: trader
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD in .env setzen}
+      POSTGRES_DB: trader
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trader -d trader"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    # nur Events und Sperren – nichts Dauerhaftes, daher ohne Speicherung
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://trader:${POSTGRES_PASSWORD}@postgres:5432/trader
+      REDIS_URL: redis://redis:6379/0
+      API_HOST: 0.0.0.0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - backend-data:/app/data
+      # Nur für Live-Trading nach bestandenem Live-Tor: Schlüsseldatei schreibgeschützt einhängen
+      # und in .env SOLANA_KEYPAIR_PATH=/run/secrets/keypair.json setzen (siehe README).
+      # - ./secrets/keypair.json:/run/secrets/keypair.json:ro
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: ./dashboard
+      args:
+        NEXT_PUBLIC_API_URL: ${DASHBOARD_API_URL:-}
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  backend-data:

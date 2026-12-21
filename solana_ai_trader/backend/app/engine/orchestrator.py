@@ -179,6 +179,7 @@ class Orchestrator:
             await self._persist_paper()
         finally:
             await self.bus.stop()
+            await self.locks.close()
             if hasattr(self.sources, "aclose"):
                 await self.sources.aclose()
             await self.db.close()

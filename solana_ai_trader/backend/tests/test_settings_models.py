@@ -27,6 +27,16 @@ def test_env_overrides_database_url(monkeypatch):
     assert s.database_url == "postgresql+asyncpg://u:p@db/x"
 
 
+def test_env_overrides_api_host_and_cors_for_docker(monkeypatch):
+    # Im Container muss das Backend auf 0.0.0.0 lauschen; config.yaml bleibt für lokal bei 127.0.0.1.
+    monkeypatch.setenv("API_HOST", "0.0.0.0")
+    monkeypatch.setenv("API_CORS_ORIGINS", "http://localhost:3000, http://127.0.0.1:3000")
+    s = load_settings()
+    assert s.api.host == "0.0.0.0"
+    assert s.api.cors_origins == ["http://localhost:3000", "http://127.0.0.1:3000"]
+    assert s.api.port == 8000
+
+
 def test_agent_report_bounds():
     r = AgentReport(agent="x", score=55, confidence=0.5, data_quality=1, signal=Signal.NEUTRAL)
     assert r.evidence == []

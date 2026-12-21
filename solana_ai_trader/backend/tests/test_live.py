@@ -120,6 +120,19 @@ async def test_gate_rejects_unreadable_keypair(tmp_path):
     await db.close()
 
 
+async def test_gate_rejects_keypair_readable_by_others(tmp_path):
+    # Eine Schlüsseldatei, die andere Benutzer lesen können, ist keine sichere Schlüsselverwaltung → Tor zu.
+    db, repo = await make_repo(tmp_path)
+    await fill_good_paper_history(repo)
+    s = good_settings(tmp_path)
+    os.chmod(tmp_path / "wallet.json", 0o644)
+    res = await LiveGate(s, repo).check()
+    check = next(c for c in res.checks if c.name == "Schlüssel")
+    assert not check.ok and not res.passed
+    assert "chmod 600" in check.detail
+    await db.close()
+
+
 # --- Broker-Auswahl --------------------------------------------------------------------------
 async def test_orchestrator_stays_paper_while_gate_not_passed(tmp_path):
     from app.engine.orchestrator import Orchestrator
