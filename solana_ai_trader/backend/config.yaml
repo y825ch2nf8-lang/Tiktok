@@ -133,4 +133,4 @@ logging:
   json: true
   file: data/trader.log
 
-eur_usd_fallback: 1.15
+eur_usd_fallback: 1.07

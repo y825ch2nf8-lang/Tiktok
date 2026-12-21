@@ -165,7 +165,7 @@ class Settings(BaseModel):
     live: Live = Live()
     api: Api = Api()
     logging: LoggingCfg = LoggingCfg()
-    eur_usd_fallback: float = 1.15
+    eur_usd_fallback: float = 1.07
 
     # aus der Umgebung (nie in config.yaml schreiben)
     database_url: str = "sqlite+aiosqlite:///./data/trader.db"
