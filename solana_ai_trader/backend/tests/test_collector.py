@@ -43,3 +43,20 @@ async def test_unknown_token_returns_context_with_zero_quality():
     ctx = await Collector(src, load_settings()).build("Unknown111")
     assert ctx.data_quality() == 0.0
     assert ctx.price_usd == 0
+
+
+async def test_collector_tells_reported_zero_liquidity_apart_from_missing_liquidity():
+    import copy
+    from tests.conftest import load_fixture
+    from tests.fakes import FakeDex
+    drained = copy.deepcopy(load_fixture("ds_pair.json")["pairs"])
+    for p in drained:
+        p["liquidity"] = {"usd": 0, "base": 0, "quote": 0}
+    ctx = await Collector(FakeSources(dex=FakeDex(pairs=drained)), load_settings()).build(MINT, depth="light")
+    assert ctx.liquidity_usd == 0 and ctx.liquidity_reported is True       # Pool leer = Fakt
+
+    missing = copy.deepcopy(load_fixture("ds_pair.json")["pairs"])
+    for p in missing:
+        p.pop("liquidity", None)
+    ctx = await Collector(FakeSources(dex=FakeDex(pairs=missing)), load_settings()).build(MINT, depth="light")
+    assert ctx.liquidity_usd == 0 and ctx.liquidity_reported is False      # Feld fehlt = unbekannt

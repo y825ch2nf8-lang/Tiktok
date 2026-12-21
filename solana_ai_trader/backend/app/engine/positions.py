@@ -136,7 +136,7 @@ class PositionManager:
             if ctx.price_usd > 0:
                 pos.last_price = ctx.price_usd
                 pos.high_water = max(pos.high_water, ctx.price_usd)
-            if ctx.liquidity_usd > 0:
+            if ctx.liquidity_usd > 0 or ctx.liquidity_reported:
                 pos.last_liquidity = ctx.liquidity_usd
             sig = self.exit.evaluate(pos, ctx, self.s)
             if sig.action == "sell_partial":

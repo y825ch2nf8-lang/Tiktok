@@ -71,7 +71,8 @@ class Collector:
         ctx.dex_id = p.get("dexId")
         ctx.quote_mint = (p.get("quoteToken") or {}).get("address")
         ctx.price_usd = _f(p.get("priceUsd"))
-        ctx.liquidity_usd = _f((p.get("liquidity") or {}).get("usd"))
+        liq = (p.get("liquidity") or {}).get("usd")
+        ctx.liquidity_usd, ctx.liquidity_reported = _f(liq), liq is not None
         ctx.fdv_usd = _f(p.get("fdv"), None) if p.get("fdv") is not None else None
         ctx.volume = {k: _f(v) for k, v in (p.get("volume") or {}).items()}
         ctx.txns = {k: {"buys": int(v.get("buys") or 0), "sells": int(v.get("sells") or 0)}

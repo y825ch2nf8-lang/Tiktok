@@ -1,7 +1,8 @@
 """Live-Broker über Jupiter: Quote → Impact-Prüfung → Swap-Transaktion → signieren → senden → bestätigen → Füllung.
 
 Schutzregeln:
-- Kapitaldeckel: nutzbar sind höchstens live.max_capital_eur (minus bereits investiert), egal wie viel im Wallet liegt.
+- Kapitaldeckel: nutzbar sind höchstens live.max_capital_eur minus investiertem Geld und realisierten Verlusten,
+  egal wie viel im Wallet liegt.
 - Kauf nur, wenn der effektive Quote-Preis nicht mehr als (Impact-Limit + Pool-Gebühr + Latenz) über dem Marktpreis liegt.
 - Wiederholung (frische Quote) nur, wenn die alte Transaktion nachweislich nicht mehr landen kann (Blockhash abgelaufen)
   oder on-chain fehlgeschlagen ist. Unklarer Status → kein neuer Versuch (Schutz vor Doppelkauf).

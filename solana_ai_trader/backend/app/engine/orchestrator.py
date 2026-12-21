@@ -133,8 +133,11 @@ class Orchestrator:
         from app.engine.live_broker import LiveBroker
 
         async def deployed_usd() -> float:
-            return sum(p.cost_usd * (p.remaining_qty / p.qty if p.qty else 0.0)
-                       for p in (self.positions.positions.values() if self.positions else []))
+            """Vom Deckel verbraucht: Geld in offenen Positionen plus realisierte Verluste (Gewinne geben frei).
+            Sonst würde ein Verlust bei mehr USDC im Wallet als dem Deckel unsichtbar – und der Not-Aus griffe nie."""
+            open_ = sum(p.cost_usd - p.realized_usd for p in (self.positions.positions.values() if self.positions else []))
+            closed = sum(-p.pnl_usd for p in await self.repo.closed_positions(limit=100_000) if p.mode == "live")
+            return open_ + closed
 
         jup = Jupiter(self.sources.http, self.s.jupiter_api_key, self.s.jupiter_base_url)
         broker = LiveBroker(self.s, jup, self.sources.rpc, load_keypair(self.s.keypair_path),

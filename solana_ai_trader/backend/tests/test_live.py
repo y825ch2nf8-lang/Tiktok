@@ -357,3 +357,34 @@ async def test_orchestrator_goes_live_only_when_gate_passes(tmp_path):
         assert "***" in repr(orch.broker.kp)
     finally:
         await orch.shutdown()
+
+
+async def test_live_cap_shrinks_after_realized_loss_even_with_more_usdc_in_wallet(tmp_path):
+    """Liegt mehr USDC im Wallet als der Deckel, darf ein Verlust nicht „unsichtbar" werden –
+    sonst sieht die Risk-Engine ihn nie und der Not-Aus greift nicht."""
+    from app.engine.orchestrator import Orchestrator
+    from tests.fakes import FakeSources
+    db, repo = await make_repo(tmp_path)
+    await fill_good_paper_history(repo)
+    await db.close()
+    s = good_settings(tmp_path)
+    src = FakeSources()
+    src.http = None
+    orch = Orchestrator(s, sources=src)
+    await orch.setup()
+    try:
+        class Wallet:                                   # 500 USDC – deutlich mehr als der Deckel
+            async def get_token_balance(self, owner, mint):
+                return 500.0
+        orch.broker.rpc = Wallet()
+        cap_usd = s.live.max_capital_eur * (orch.market.state.eur_usd or s.eur_usd_fallback)
+        assert await orch.broker.cash_usd() == pytest.approx(cap_usd)
+        lost = Position(id="L1", mint="M", symbol="X", status="closed", mode="live", opened_at=utcnow(),
+                        closed_at=utcnow(), entry_price=1, qty=20, remaining_qty=0, size_usd=21.4, cost_usd=21.5,
+                        realized_usd=15.0, stop_price=0.85)
+        await orch.repo.upsert_position(lost)
+        assert await orch.broker.cash_usd() == pytest.approx(cap_usd - 6.5)
+        equity, _, _ = await orch.positions.equity()
+        assert equity == pytest.approx(orch.start_state["start_usd"] - 6.5, abs=0.01)
+    finally:
+        await orch.shutdown()

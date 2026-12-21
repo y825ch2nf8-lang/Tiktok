@@ -39,7 +39,8 @@ class PaperBroker:
 
     async def sell(self, position: Position, fraction: float, ctx: TokenContext, reason: str,
                    client_order_id: str) -> Fill:
-        if ctx.price_usd <= 0:
+        drained = ctx.liquidity_reported and ctx.liquidity_usd <= 0
+        if ctx.price_usd <= 0 and not drained:
             raise BrokerError("Kein gültiger Preis – Verkauf nicht simulierbar")
         full = fraction >= 0.999
         qty = position.remaining_qty if full else position.remaining_qty * fraction
@@ -48,7 +49,7 @@ class PaperBroker:
         proceeds = max(0.0, gross - c.pool_fee_usd - c.impact_usd - c.latency_usd) - c.network_usd
         refund = position.rent_usd if full else 0.0
         self.wallet.cash_usd += proceeds + refund
-        return Fill(side="sell", mint=position.mint, qty=qty, price=proceeds / qty if qty > 0 else 0.0,
+        return Fill(side="sell", mint=position.mint, qty=qty, price=max(0.0, proceeds / qty) if qty > 0 else 0.0,
                     usd_gross=gross, usd_net=proceeds + refund,
                     fees_usd=c.pool_fee_usd + c.impact_usd + c.latency_usd + c.network_usd, rent_usd=refund,
                     client_order_id=client_order_id, mode=self.mode)

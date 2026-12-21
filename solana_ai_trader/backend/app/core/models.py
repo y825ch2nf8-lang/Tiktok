@@ -147,6 +147,7 @@ class TokenContext(BaseModel):
     age_min: float = 0.0
     price_usd: float = 0.0
     liquidity_usd: float = 0.0
+    liquidity_reported: bool = False   # True: Quelle meldet den Wert (auch 0 = Pool leer)
     fdv_usd: float | None = None
     volume: dict[str, float] = {}
     txns: dict[str, dict[str, int]] = {}

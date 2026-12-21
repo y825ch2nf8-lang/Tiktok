@@ -48,7 +48,7 @@ class ExitOptimizer(Agent):
         e = settings.exits
         now = now or utcnow()
         price, liq = ctx.price_usd, ctx.liquidity_usd
-        if pos.entry_liquidity > 0 and liq > 0:
+        if pos.entry_liquidity > 0 and (liq > 0 or ctx.liquidity_reported):   # gemeldete 0 = Pool leergeräumt
             drop = (1 - liq / pos.entry_liquidity) * 100
             if drop >= e.rug_liquidity_drop_pct:
                 return ExitSignal(action="sell_all", fraction=1.0, emergency=True,

@@ -128,6 +128,33 @@ async def test_liquidity_crash_is_emergency_exit_with_alert(tmp_path):
     await db.close()
 
 
+async def test_pool_drained_to_zero_is_emergency_exit_and_counted_as_loss(tmp_path):
+    """Rug bis auf 0 $ Liquidität: Notausstieg, Verlust wird gebucht – Risk-Engine sieht ihn."""
+    ctx = make_ctx(price_usd=1.0, liquidity_usd=60000)
+    db, repo, bus, risk, broker, coll, pm = await setup(tmp_path, ctx)
+    await pm.open(buy_decision(ctx), ctx)
+    coll.ctx = make_ctx(price_usd=0.0, liquidity_usd=0.0, liquidity_reported=True)
+    await pm.tick()
+    closed = await repo.closed_positions()
+    assert closed and "Notausstieg" in closed[0].close_reason
+    assert closed[0].pnl_usd < -19                       # praktisch alles verloren
+    sell = next(f for f in await repo.fills() if f["side"] == "sell")
+    assert sell["price"] >= 0
+    equity, cash, value = await pm.equity()
+    assert equity < 115.0 - 19
+    await db.close()
+
+
+async def test_missing_liquidity_field_does_not_trigger_rug_exit(tmp_path):
+    ctx = make_ctx(price_usd=1.0, liquidity_usd=60000)
+    db, repo, bus, risk, broker, coll, pm = await setup(tmp_path, ctx)
+    await pm.open(buy_decision(ctx), ctx)
+    coll.ctx = make_ctx(price_usd=1.0, liquidity_usd=0.0, liquidity_reported=False)
+    await pm.tick()
+    assert await repo.closed_positions() == [] and len(pm.positions) == 1
+    await db.close()
+
+
 async def test_daily_loss_pauses_until_next_day(tmp_path):
     db, repo, *_ = await setup(tmp_path)
     risk = RiskEngine(S, repo, eur_usd=lambda: EUR)
