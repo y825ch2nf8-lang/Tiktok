@@ -16,10 +16,10 @@ matchMedia('(min-width:901px)').addEventListener('change', () => setMenu(false))
 // Auf Unterseiten merken, was angefragt werden soll
 $$('[data-was]').forEach(a => a.addEventListener('click', () => { try { sessionStorage.setItem('kehl-was', a.dataset.was); } catch {} }));
 
-const start = $('#start');
-if (start) {
+const start = $('#start'), fahrt = $('#fahrt');
+if (fahrt) {
   // ---------- Film: Klappe geht beim Laden auf, danach fährt das Scrollen die Kamera an die Theke ----------
-  const buehne = $('.buehne', start), canvas = $('canvas', buehne), c = canvas.getContext('2d');
+  const buehne = $('.buehne', fahrt), canvas = $('canvas', buehne), c = canvas.getContext('2d');
   const titel = $('.titel', buehne), takte = $$('.takte p', buehne);
   const BILDER = 42, hoch = matchMedia('(max-aspect-ratio:4/5)');
   let art = '', bilder = [], jetzt = 0, gemalt = -1, video = null, ende = null;
@@ -29,11 +29,11 @@ if (start) {
     art = a; bilder = []; ende = null; gemalt = -1;
     const nr = [...Array(BILDER).keys()].sort((x, y) => (x % 4) - (y % 4) || x - y);           // erst grob, dann fein
     for (let i = 0; i < nr.length; i += 6) {
-      await Promise.all(nr.slice(i, i + 6).map(n => lade(`film/${a}/${String(n).padStart(2, '0')}.webp`).then(b => { if (a === art) bilder[n] = b; }).catch(() => {})));
+      await Promise.all(nr.slice(i, i + 6).map(n => lade(`../film/${a}/${String(n).padStart(2, '0')}.webp`).then(b => { if (a === art) bilder[n] = b; }).catch(() => {})));
       if (a !== art) return;
       gemalt = -1;
     }
-    lade(`film/${a}-drink.webp`).then(b => { if (a === art) { ende = b; gemalt = -1; } }).catch(() => {});
+    lade(`../film/${a}-drink.webp`).then(b => { if (a === art) { ende = b; gemalt = -1; } }).catch(() => {});
   };
   const naechstes = n => { for (let d = 0; d < BILDER; d++) { if (bilder[n - d]) return bilder[n - d]; if (bilder[n + d]) return bilder[n + d]; } };
   const male = (b, alpha = 1) => {
@@ -43,7 +43,7 @@ if (start) {
   const oeffne = () => {
     if (ruhig || scrollY > 40) return;
     const v = document.createElement('video');
-    Object.assign(v, { muted: true, playsInline: true, preload: 'auto', src: `film/${passend()}-auf.mp4` });
+    Object.assign(v, { muted: true, playsInline: true, preload: 'auto', src: `../film/${passend()}-auf.mp4` });
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
     const weg = () => { v.remove(); if (video === v) video = null; };
     v.addEventListener('playing', () => v.classList.add('da'), { once: true });
@@ -53,8 +53,8 @@ if (start) {
     v.play().catch(weg);
   };
   const takt = () => {
-    const weg = Math.max(1, start.offsetHeight - innerHeight), p = klemme(scrollY / weg), f = klemme((p - 0.03) / 0.85);
-    if (scrollY < start.offsetHeight + 100) {
+    const weg = Math.max(1, fahrt.offsetHeight - innerHeight), p = klemme(scrollY / weg), f = klemme((p - 0.03) / 0.85);
+    if (scrollY < fahrt.offsetHeight + 100) {
       jetzt += (f - jetzt) * 0.18; if (Math.abs(f - jetzt) < 0.0004) jetzt = f;
       const an = jetzt > 0.001 && bilder.some(Boolean);
       if (an && video) { video.remove(); video = null; }
@@ -80,6 +80,32 @@ if (start) {
     oeffne(); requestAnimationFrame(takt);
     (document.readyState === 'complete' ? Promise.resolve() : new Promise(r => addEventListener('load', r, { once: true }))).then(holeBilder);
     hoch.addEventListener('change', holeBilder);
+  }
+}
+
+if (start) {
+  // ---------- Einstieg: Fotos wechseln mit den Leistungen ----------
+  const wand = $('.bilderwand'), fotos = $$('img', wand), namen7 = $$('.angebot a'), halt = $('.halt');
+  let da = 0, uhrwerk = 0, steht = ruhig;
+  const zeigeFoto = n => {
+    if (n === da) return;
+    const los = () => { if (n === da) return; wand.classList.add('laeuft'); fotos.forEach((f, i) => f.classList.toggle('vor', i === da)); fotos[da].classList.remove('an'); namen7[da].classList.remove('an'); da = n; fotos[n].classList.remove('vor'); void fotos[n].offsetWidth; fotos[n].classList.add('an'); namen7[n].classList.add('an'); };
+    fotos[n].loading = 'eager'; (fotos[n].decode ? fotos[n].decode() : Promise.resolve()).then(los, los);
+  };
+  const weiter = () => { clearInterval(uhrwerk); if (!steht) uhrwerk = setInterval(() => { if (!document.hidden && scrollY < innerHeight * 0.6) zeigeFoto((da + 1) % fotos.length); }, 3600); };
+  namen7.forEach((a, i) => ['pointerenter', 'focus'].forEach(t => a.addEventListener(t, e => { if (e.pointerType === 'touch') return; clearInterval(uhrwerk); zeigeFoto(i); })));
+  ['pointerleave', 'focusout'].forEach(t => $('.angebot ul').addEventListener(t, weiter));
+  if (!ruhig) { halt.hidden = false; halt.addEventListener('click', () => { steht = !steht; halt.textContent = steht ? 'Bilder weiter' : 'Bilder anhalten'; weiter(); }); weiter(); }
+
+  // ---------- Bar-Container klappt auf, sobald man bei ihm ankommt ----------
+  const klappe = $('.klappe');
+  if (!ruhig) {
+    const v = document.createElement('video'), hoch = matchMedia('(max-aspect-ratio:4/5)').matches;
+    Object.assign(v, { muted: true, playsInline: true, preload: 'auto' }); ['muted', 'playsinline'].forEach(x => v.setAttribute(x, '')); v.setAttribute('aria-hidden', 'true');
+    v.addEventListener('error', () => v.remove());
+    v.addEventListener('ended', () => { v.classList.remove('da'); setTimeout(() => v.remove(), 400); });
+    new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); v.src = `film/${hoch ? 'hoch' : 'quer'}-auf.mp4`; v.addEventListener('loadeddata', () => v.classList.add('da'), { once: true }); $('picture', klappe).after(v); } }, { rootMargin: '100% 0px' }).observe(klappe);
+    new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); v.play().catch(() => v.remove()); } }, { threshold: 0.6 }).observe(klappe);
   }
 
   // ---------- Uhr und Kopfzeile laufen mit dem Abend ----------

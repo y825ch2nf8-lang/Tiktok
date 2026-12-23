@@ -40,7 +40,7 @@ w=D.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background
 cd=D.cameras.new('c'); co=D.objects.new('c',cd); sc.collection.objects.link(co); sc.camera=co; cd.lens=85; co.location=(0,-11.2,2.25); from mathutils import Vector
 co.rotation_euler=(Vector((0,0,1.24))-co.location).to_track_quat('-Z','Y').to_euler(); cd.sensor_fit='VERTICAL'; cd.sensor_height=22
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; cy.samples=spp; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.02; cy.use_denoising=True; cy.max_bounces=14; cy.transmission_bounces=14; cy.film_transparent_glass=True; cy.film_transparent_roughness=.1; cy.sample_clamp_indirect=6
-sc.render.film_transparent=True; sc.render.use_persistent_data=True; sc.render.resolution_x=560; sc.render.resolution_y=1000; sc.view_settings.view_transform='Khronos PBR Neutral'; sc.view_settings.exposure=-.95
+sc.render.film_transparent=True; sc.render.use_persistent_data=True; sc.render.resolution_x=720; sc.render.resolution_y=1286; sc.view_settings.view_transform='Khronos PBR Neutral'; sc.view_settings.exposure=-.95
 sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_mode='RGBA'
 for i in kinds:
     t.image=D.images.load(os.path.abspath('label%d.png'%i)); lq.data.materials[0]=liqm[i]

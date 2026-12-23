@@ -4,8 +4,8 @@ import { FIRMA as F, LEISTUNGEN, KARTE, REELS, FRAGEN } from './src/daten.mjs';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const symbol = fs.readFileSync('src/logo.svg.txt', 'utf8').trim();
 const groesse = JSON.parse(fs.readFileSync('src/bilder.json', 'utf8'));
-const bild = (n, alt, r = '', mehr = 'loading="lazy"') => `<img src="${r}img/${n}.webp" width="${groesse[n][0]}" height="${groesse[n][1]}" alt="${esc(alt)}" ${mehr}>`;
-const ALT = { inside: 'Innenraum des Bar-Containers mit gelber Neonschrift und violettem Licht', red_cocktail: 'Roter Cocktail mit weißem Schaum und Thymianzweig', barkeeper2: 'Barkeeper reicht einen rosa Cocktail über die Theke', barista: 'Barista mit oranger Schürze an der Kaffeemaschine', schuesseln: 'Drei Schüsseln mit warmen Speisen', buffet: 'Buffet mit Vorspeisen im Glas', drinks_line: 'Barkeeper bereitet mehrere Drinks vor', flower_bar: 'Mobile Theke mit Holzlamellen und Blumengirlande', hall: 'Gäste bei einer Firmenfeier in einer alten Industriehalle', miseenplace: 'Vorbereitete Bar mit Säften, Gläsern und Ballons', corridor: 'Eingang zu einer Veranstaltung in pinkem Licht', bar_licht: 'Beleuchtete mobile Doppelbar in einem Saal mit rotem Licht', container: 'Der echte Bar-Container von Kehl Event mit Neonschrift' };
+const bild = (n, alt, r = '', mehr = 'loading="lazy"', sizes = '(max-width:900px) 100vw, 60vw') => { const [w, h] = groesse[n], k = groesse[n + '-k']; return `<img src="${r}img/${n}.webp"${k ? ` srcset="${r}img/${n}-k.webp ${k[0]}w, ${r}img/${n}.webp ${w}w" sizes="${sizes}"` : ''} width="${w}" height="${h}" alt="${esc(alt)}" ${mehr}>`; };
+const ALT = { cocktails: 'Whisky Sour und rosa Gin-Cocktail vor Kehl´s Gin und Kupfershakern', bloody_mary: 'Bloody Mary im hohen Glas mit gewürztem Rand auf der Barmatte', lounge: 'Mobile Bar mit Leuchtwürfeln in einer Lounge in violettem Licht', barteam: 'Drei Barkeeper von Kehl Event hinter der Bar in blauem Licht', barkeeper: 'Barkeeper mit Kehl´s-Gin-Schürze schüttelt einen Cocktail in violettem Licht', latte: 'Milch fließt aus dem Kännchen in einen Cappuccino', salat: 'Teller mit gegrilltem Fleisch, Pilzen und buntem Salat', workshop: 'Küche mit vorbereiteter Cocktailstation, Obst und Gläsern', gin_echt: 'Drei Flaschen Kehl´s Gin mit Ausgießern an der Bar', team: 'Das Team von Kehl Event in einer Lounge', kehls: 'Svitlana und Sebastian Kehl', inside: 'Innenraum des Bar-Containers mit gelber Neonschrift und violettem Licht', red_cocktail: 'Roter Cocktail mit weißem Schaum und Thymianzweig', barkeeper2: 'Barkeeper reicht einen rosa Cocktail über die Theke', barista: 'Barista mit oranger Schürze an der Kaffeemaschine', schuesseln: 'Drei Schüsseln mit warmen Speisen', buffet: 'Warmes Buffet mit Chafing-Dishes und Tellerstapeln vor einem Industriefenster', drinks_line: 'Barkeeper bereitet mehrere Drinks vor', flower_bar: 'Mobile Theke mit Holzlamellen und Blumengirlande', hall: 'Gäste bei einer Firmenfeier in einer alten Industriehalle', miseenplace: 'Vorbereitete Bar mit Säften, Gläsern und Ballons', corridor: 'Eingang zu einer Veranstaltung in pinkem Licht', bar_licht: 'Beleuchtete mobile Doppelbar in einem Saal mit rotem Licht', container: 'Der echte Bar-Container von Kehl Event mit Neonschrift' };
 LEISTUNGEN.forEach(l => { ALT[l.img] ??= l.alt; }); REELS.forEach(r => { ALT[r[0]] = r[4]; });
 
 const kopf = (r, s) => `<!DOCTYPE html>
@@ -55,8 +55,12 @@ const schreibe = (p, t) => { fs.mkdirSync(p.replace(/[^/]+$/, '') || '.', { recu
 
 // ---------- Startseite ----------
 const chip = (art, name) => (v, i) => `<label><input id="${name}${i}" type="${art}" name="${name}" value="${esc(v[0])}"${v[2] ? ' checked' : ''}><span>${esc(v[1] || v[0])}</span></label>`;
-const mosaik = ['hall', 'bar_licht', 'red_cocktail', 'flower_bar', 'inside', 'drinks_line', 'barkeeper2', 'corridor'];
+const mosaik = ['hall', 'lounge', 'bloody_mary', 'flower_bar', 'inside', 'red_cocktail', 'barkeeper2', 'bar_licht'];
+// Einstieg: jede Leistung mit ihrem Foto
+const wand = [['Cocktails', 'cocktail-catering', 'drink_weiss', '40% 74%'], ['Fingerfood und Buffet', 'food-catering', 'vorspeisen', '50% 76%'], ['BBQ', 'bbq-catering', 'grillen', '60% 50%'], ['Barista', 'barista-catering', 'siebtraeger', '45% 50%'], ['Bar-Container', 'thebarcontainer', 'container', '52% 50%'], ['Gin-Workshops', 'workshops', 'gin_drink', '30% 50%'], ['Cook & Chill', 'cook-chill', 'workshop', '60% 50%']];
 const teile = {
+  WAND: wand.map(([, , n, pos], i) => bild(n, '', '', (i ? 'loading="lazy" fetchpriority="low"' : 'class="an" fetchpriority="high"') + ` style="object-position:${pos}"`, '(max-width:900px) 110vw, 74vw')).join(''),
+  ANGEBOT: wand.map(([t, slug], i) => `<li><a href="${slug}/index.html"${i ? '' : ' class="an"'}>${esc(t)}</a></li>`).join(''),
   BILDER: LEISTUNGEN.map((l, i) => bild(l.img, '', '', `loading="lazy" style="object-position:${l.pos}"${i ? '' : ' class="an"'}`)).join(''),
   ZEILEN: LEISTUNGEN.map(l => `<li><a href="${l.slug}/index.html">${bild(l.img, '', '', `loading="lazy" style="object-position:${l.pos}"`)}<span><b>${esc(l.name)}</b><i>${esc(l.kurz)}</i></span><em>${esc(l.preis)}</em></a></li>`).join('\n'),
   REELS: REELS.map(([img, t, u, code, alt]) => `<li><a href="https://www.instagram.com/${code === 'DhOuU05N-Xb' ? 'p' : 'reel'}/${code}/" target="_blank" rel="noopener">${bild(img, alt)}<b>${esc(t)}</b><span>${esc(u)}</span></a></li>`).join('\n'),
@@ -65,7 +69,7 @@ const teile = {
   ANLASS: [['Firmenfeier', '', 1], ['Hochzeit'], ['Geburtstag'], ['Messe oder Tagung'], ['Etwas anderes']].map(chip('radio', 'anlass')).join(''),
   WAS: [['Mobile Bar'], ...LEISTUNGEN.map(l => [l.was, '', l.was === 'Cocktail-Catering'])].map(chip('checkbox', 'was')).join(''),
 };
-const start = fs.readFileSync('src/start.html', 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => teile[k]);
+const start = fs.readFileSync('src/start.html', 'utf8').replace(/\{\{FOTO:(\w+):([^}]*)\}\}/g, (_, n, pos) => bild(n, ALT[n], '', 'loading="lazy"' + (pos ? ` style="object-position:${pos}"` : ''))).replace(/\{\{(\w+)\}\}/g, (_, k) => teile[k]);
 schreibe('index.html', kopf('', { title: 'Kehl Event: Mobile Bar, Cocktail-Catering und Bar-Container in Bonn', desc: 'Mobile Bars, Barkeeper, Bar-Container, Cocktail-, Barista-, Food- und BBQ-Catering für Firmenfeier, Hochzeit und Messe im Raum Bonn. Jetzt Event anfragen.', slug: '', daten: [FIRMA_LD, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FRAGEN.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] }) + start + fuss(''));
 
 // ---------- Leistungsseiten (gleiche Adressen wie auf der alten Website) ----------
@@ -73,13 +77,13 @@ const R = '../';
 LEISTUNGEN.forEach((l, i) => {
   const n = LEISTUNGEN[(i + 1) % LEISTUNGEN.length];
   schreibe(`${l.slug}/index.html`, kopf(R, { ...l, title: `${l.title} | Kehl Event`, daten: { '@context': 'https://schema.org', '@type': 'Service', name: l.name, description: l.desc, areaServed: 'Raum Bonn', provider: { '@type': 'LocalBusiness', name: F.name, telephone: F.tel, url: F.url } } }) + `
-<section class="auftakt"><div><h1>${esc(l.h1)}</h1><p>${esc(l.kurz)}</p><p class="akt"><a class="knopf" data-was="${esc(l.was)}" href="${R}index.html#anfrage">${esc(l.name)} anfragen</a><a class="mehr" href="tel:${F.tel}">${F.mobil}</a></p></div>${bild(l.img, l.alt, R, `fetchpriority="high" style="object-position:${l.pos}"`)}</section>
+${l.slug === 'thebarcontainer' ? fs.readFileSync('src/fahrt.html', 'utf8') : `<section class="auftakt"><div><h1>${esc(l.h1)}</h1><p>${esc(l.kurz)}</p><p class="akt"><a class="knopf" data-was="${esc(l.was)}" href="${R}index.html#anfrage">${esc(l.name)} anfragen</a><a class="mehr" href="tel:${F.tel}">${F.mobil}</a></p></div>${bild(l.img, l.alt, R, `fetchpriority="high" style="object-position:${l.pos}"`)}</section>`}
 <section class="inhalt"><div>${l.text.map(t => `<p>${esc(t)}</p>`).join('')}${l.link ? `<p><a class="mehr" href="${l.link[1]}">${esc(l.link[0])}</a></p>` : ''}</div>
 ${l.drin ? `<div><h2>Das ist dabei</h2><ul class="haken">${l.drin.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>` : ''}</section>
 ${l.bloecke ? `<section class="bloecke">${l.bloecke.map(([h, t]) => `<div><h2>${esc(h)}</h2><p>${esc(t)}</p></div>`).join('')}</section>` : ''}
 ${l.paket ? `<section class="paket"><div><h2>${esc(l.paket.name)}</h2><p>${esc(l.paket.text)}</p></div><p class="preis"><b>${esc(l.paket.preis)}</b> ${esc(l.paket.zusatz)}</p></section>` : ''}
 ${l.karte ? `<section class="getraenke"><h2>${esc(l.karteTitel)}</h2><div>${l.karte.map(([h, x]) => `<div><h3>${esc(h)}</h3><ul>${x.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>`).join('')}</div></section>` : ''}
-<section class="paar">${l.bilder.map(b => bild(b, ALT[b], R)).join('')}</section>
+<section class="paar">${l.bilder.map(b => bild(b, ALT[b], R, 'loading="lazy"', '(max-width:600px) 100vw, 50vw')).join('')}</section>
 <section class="weiter"><h2>Wann feiert ihr?</h2><p class="akt"><a class="knopf" data-was="${esc(l.was)}" href="${R}index.html#anfrage">Event anfragen</a><a class="mehr" href="${R}${n.slug}/index.html">Weiter zu ${esc(n.name)}</a></p></section>
 ` + fuss(R));
 });

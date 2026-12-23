@@ -1,44 +1,38 @@
-<section id="start" data-zeit="18:00,19:10" data-ton="nacht">
-  <div class="buehne">
-    <picture class="offen"><source media="(max-aspect-ratio:4/5)" srcset="film/hoch-offen.webp"><img src="film/quer-offen.webp" width="1920" height="1080" fetchpriority="high" alt="Der Bar-Container von Kehl Event steht abends aufgeklappt auf einem Platz, innen leuchtet die Neonschrift Vino &amp; Spritz Bar"></picture>
-    <canvas aria-hidden="true"></canvas>
-    <div class="schleier" aria-hidden="true"></div>
-    <div class="titel">
-      <h1>Die Bar kommt zu&nbsp;dir.</h1>
-      <div>
-        <p>Mobile Bars, Barteam und Catering für eure Feier. Aus dem Raum Bonn.</p>
-        <p class="akt"><a class="knopf" href="#anfrage">Event anfragen</a><a class="mehr" href="#leistungen">Leistungen ansehen</a></p>
-      </div>
-    </div>
-    <div class="takte">
-      <p><b>Klappe auf, Licht&nbsp;an.</b> TheBarContainer kommt fertig ausgestattet zu euch.</p>
-      <p><b>Wein, Spritz oder Cocktails.</b> Ihr sagt, was in die Regale kommt.</p>
-      <p><b>Und dann stoßt ihr&nbsp;an.</b> Um den Rest kümmern wir uns.</p>
-    </div>
-    <small class="hinweis">3D-Film von TheBarContainer</small>
+<section id="start" data-zeit="18:00,18:40" data-ton="nacht">
+  <div class="bilderwand" aria-hidden="true">{{WAND}}</div>
+  <div class="schleier" aria-hidden="true"></div>
+  <div class="titel">
+    <h1>Wir bringen <br>den Abend&nbsp;mit.</h1>
+    <p>Bar, Barkeeper, Essen und Kaffee für eure Feier. Aus dem Raum Bonn.</p>
+    <p class="akt"><a class="knopf" href="#anfrage">Event anfragen</a><a class="mehr" href="tel:+491709320554">0170 9320554</a></p>
   </div>
+  <div class="angebot"><ul aria-label="Unsere Leistungen">{{ANGEBOT}}</ul><button type="button" class="mehr halt" hidden>Bilder anhalten</button></div>
 </section>
 
-<section id="kurz" data-zeit="19:10,19:30" data-ton="nacht">
-  <p>Kehl Event bringt die Theke, die Barkeeper, das Eis und jedes Glas mit. Ob 50&nbsp;Gäste im Garten oder 2000 in der Halle. Wenn der letzte Drink getrunken ist, bauen wir alles wieder&nbsp;ab.</p>
+<section id="kurz" data-zeit="18:45,19:15" data-ton="nacht">
+  <p>Cocktails, Fingerfood, Grill, Espresso: Ihr sucht aus, was zu eurer Feier passt. Ob 50&nbsp;Gäste im Garten oder 2000 in der Halle. Aufbauen, bedienen und abbauen machen&nbsp;wir.</p>
 </section>
 
 <div id="abend">
   <section class="szene essen" data-zeit="19:30,20:50" data-ton="essen">
-    <img src="img/vorspeisen.webp" width="1425" height="1900" loading="lazy" style="object-position:50% 68%" alt="Gemüsesticks auf Kräuterdip im Glas auf einem Buffet">
+    {{FOTO:buffet:50% 80%}}
     <div><time>19:30</time><h2>Erst wird gegessen.</h2><p>Fingerfood, Buffet oder Menü. Oder wir stellen den Grill auf und smoken live.</p><p class="akt"><a class="mehr" href="food-catering/index.html">Food-Catering ansehen</a><a class="mehr" href="bbq-catering/index.html">BBQ-Catering ansehen</a></p></div>
   </section>
   <section class="szene mixen" data-zeit="21:00,22:20" data-ton="mixen">
-    <img src="img/barkeeper.webp" width="1330" height="1071" loading="lazy" style="object-position:32% 40%" alt="Barkeeper mit Kehl´s-Gin-Schürze schüttelt einen Cocktail in violettem Licht">
+    {{FOTO:barkeeper:32% 40%}}
     <div><time>21:00</time><h2>Dann wird geschüttelt.</h2><p>Unsere Barkeeper mixen frisch vor euren Gästen, mit und ohne Alkohol.</p><p class="akt"><a class="mehr" href="cocktail-catering/index.html">Cocktail-Catering ansehen</a></p></div>
   </section>
-  <section class="szene kaffee" data-zeit="22:30,23:45" data-ton="kaffee">
-    <img src="img/latte.webp" width="870" height="1029" loading="lazy" style="object-position:50% 70%" alt="Milch fließt aus dem Kännchen in einen Cappuccino">
-    <div><time>22:30</time><h2>Einer braucht immer Espresso.</h2><p>Unser Barista bringt Siebträger und Mühle mit. Morgens auf der Messe steht er auch gern.</p><p class="akt"><a class="mehr" href="barista-catering/index.html">Barista-Catering ansehen</a></p></div>
+  <section class="szene klappe" data-zeit="22:00,22:50" data-ton="nacht">
+    <picture><source media="(max-aspect-ratio:4/5)" srcset="film/hoch-offen.webp"><img src="film/quer-offen.webp" width="1920" height="1080" loading="lazy" alt="3D-Ansicht: Der Bar-Container steht abends aufgeklappt auf einem Platz, innen leuchtet die Neonschrift Vino &amp; Spritz Bar"></picture>
+    <div><time>22:00</time><h2>Draußen klappt eine Bar&nbsp;auf.</h2><p>TheBarContainer kommt fertig ausgestattet auf euren Hof, euren Platz oder euer Festgelände.</p><p class="akt"><a class="mehr" href="thebarcontainer/index.html">TheBarContainer ansehen</a></p></div>
   </section>
-  <section class="szene tanzen" data-zeit="0:00,0:40" data-ton="tanzen">
-    <img src="img/party.webp" width="1100" height="1289" loading="lazy" style="object-position:50% 70%" alt="Tanzende Gäste in rotem Licht beim Sommerfest in Bonn">
-    <div><time>0:00</time><h2>Und alle tanzen.</h2><p>So sah es beim Business-Sommerfest in Bonn aus. An der Bar standen wir.</p><p class="akt"><a class="mehr" href="#referenzen">Weitere Events ansehen</a></p></div>
+  <section class="szene kaffee" data-zeit="23:00,23:50" data-ton="kaffee">
+    {{FOTO:latte:50% 70%}}
+    <div><time>23:00</time><h2>Einer braucht immer Espresso.</h2><p>Unser Barista bringt Siebträger und Mühle mit. Morgens auf der Messe steht er auch gern.</p><p class="akt"><a class="mehr" href="barista-catering/index.html">Barista-Catering ansehen</a></p></div>
+  </section>
+  <section class="szene spaet" data-zeit="0:00,0:40" data-ton="spaet">
+    {{FOTO:barteam:50% 60%}}
+    <div><time>0:00</time><h2>Die Bar ist noch&nbsp;offen.</h2><p>Unser Team bleibt hinter der Theke, damit ihr davor stehen könnt.</p><p class="akt"><a class="mehr" href="#referenzen">Unsere letzten Events ansehen</a></p></div>
   </section>
 </div>
 
@@ -62,7 +56,7 @@
 </section>
 
 <section id="gin" data-zeit="1:30,1:40" data-ton="gin" data-sorte="1">
-  <div class="dreh"><canvas width="560" height="1000" role="img" aria-label="Flasche Kehl´s Gin"></canvas><label><span>Flasche drehen</span><input id="dreh" type="range" min="0" max="16" step="1" value="8"></label></div>
+  <div class="dreh"><canvas width="720" height="1286" role="img" aria-label="Flasche Kehl´s Gin"></canvas><label><span>Flasche drehen</span><input id="dreh" type="range" min="0" max="16" step="1" value="8"></label></div>
   <div class="ginText">
     <h2>Unser eigener Gin</h2>
     <p>Mit Kehl´s Gin hat alles angefangen. An unserer Bar steht er bis heute.</p>
@@ -78,10 +72,10 @@
 </section>
 
 <section id="team" data-zeit="1:40,1:55" data-ton="weiss">
-  <img src="img/team.webp" width="1100" height="1467" loading="lazy" alt="Das Team von Kehl Event in einer Lounge">
+  {{FOTO:team:}}
   <div>
     <h2>Eure Feier. Unsere&nbsp;Bar.</h2>
-    <p class="wir"><img src="img/kehls.webp" width="382" height="369" loading="lazy" alt="Svitlana und Sebastian Kehl"><span>Hinter Kehl Event stehen Svitlana und Sebastian Kehl mit ihrem Team in Niederkassel. Angefangen hat es mit dem eigenen Gin und guten Cocktails. Heute kommen Kaffee, BBQ und ein ganzer Bar-Container dazu.</span></p>
+    <p class="wir">{{FOTO:kehls:}}<span>Hinter Kehl Event stehen Svitlana und Sebastian Kehl mit ihrem Team in Niederkassel. Angefangen hat es mit dem eigenen Gin und guten Cocktails. Heute kommen Kaffee, BBQ und ein ganzer Bar-Container dazu.</span></p>
     <h3>So läuft es ab</h3>
     <ol>
       <li><b>Ihr fragt an.</b> Datum, Ort und Gästezahl reichen für den Anfang.</li>
