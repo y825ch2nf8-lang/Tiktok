@@ -491,7 +491,7 @@ export function initHero(section, canvas, captions, title, { farewell = null, on
     const wide = size.a > 1, fitW = wide ? 8.5 : lerp(4.9, 6.6, clamp((size.a - 0.45) / 0.5));
     const dist = Math.max(fitW / (2 * tan * size.a), wide ? 12.6 : 0), vis = 2 * tan * dist, nr = wide ? 1.55 : 1.75, x = G.x, z = G.z;
     return [
-      look([-dist * 0.3, 1.7 + dist * 0.035, dist * 0.95], [0, 1.35 + vis * (wide ? 0.06 : 0.1), 0]),
+      look([-dist * 0.3, 1.7 + dist * 0.035, dist * 0.95], [0, 1.35 + vis * (wide ? 0.06 : lerp(0.1, 0.035, clamp((size.a - 0.47) / 0.1))), 0]),
       look([wide ? 4.4 : 4.6, 1.5, wide ? 8.2 : 8.6], wide ? [-2.95, 1.6, 0.6] : [0.1, 2.35, 0.6]),
       look([0, 1.78, wide ? 3.9 : 5.2], [0, 1.8, 0]),
       look([-1.25, 1.72, 0.92], wide ? [1.0, 1.72, 0.02] : [1.6, 1.84, 0.3]),

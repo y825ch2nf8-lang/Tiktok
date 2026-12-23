@@ -175,6 +175,11 @@ address{font-style:normal;display:grid;gap:4px}address a{font-size:22px;font-wei
   .huge,#abbau.live .huge{white-space:normal;text-align:left;font-size:min(20.5vw,15svh);padding-inline:var(--gut)}.huge span{display:block}
   #start .stage::after{background:linear-gradient(rgba(20,9,14,.82),rgba(20,9,14,.5) 30%,transparent 52%)}
 }
+/* Kurze Handys und Tablets hochkant: Überschrift in zwei Zeilen, damit der Container sie nicht verdeckt */
+@media(max-width:960px) and (orientation:portrait) and (min-aspect-ratio:1/2){
+  .title h1{font-size:15.5vw;text-wrap:wrap}.title h1 span+span{display:inline}
+  .lead .acts{flex-wrap:nowrap;gap:min(12px,2.6vw)}.lead .btn{padding-inline:min(20px,4.4vw);white-space:nowrap}.lead .more{white-space:nowrap}
+}
 @media(max-width:700px){
   .who{flex-direction:column}
   #team,.order{grid-template-columns:minmax(0,1fr)}#team .flap{aspect-ratio:1}
@@ -187,4 +192,5 @@ address{font-style:normal;display:grid;gap:4px}address a{font-size:22px;font-wei
   #start{height:auto}.stage{position:relative;height:auto;overflow:visible}.stage canvas,.title{height:100svh}.title{position:relative}.stage canvas{inset:0 0 auto}
   .beats{position:static;display:grid;gap:40px;padding:0 var(--gut) 80px}.beat{position:static;opacity:1;visibility:visible;color:var(--ink)!important;width:auto}.beat h2{margin:0}
 }
+@media(max-height:620px) and (orientation:portrait){.lead{gap:8px}.lead>p:first-child{font-size:15px;line-height:1.35}}
 @media(max-height:520px) and (orientation:landscape){.lead>p:first-child{display:none}.title h1{white-space:nowrap;font-size:10vw}.title h1 span{display:inline}}
