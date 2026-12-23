@@ -20,6 +20,43 @@ if (klein.length) {
   box.addEventListener('click', e => { if (e.target !== gross) box.close(); });
 }
 
+// Aufbau der Bar: Bildfolge, die dem Scrollen folgt
+const bau = $('#aufbau');
+if (bau && !matchMedia('(prefers-reduced-motion:reduce)').matches && !navigator.connection?.saveData) {
+  const ANZ = 80, AB = [0, .3, .5, .69, .87], satz = { q: [], h: [] }, c = document.createElement('canvas'), g = c.getContext('2d'), li = $$('li', bau);
+  let art = 'q', ist = 0, laeuft = false, nah = false, zuletzt = '';
+  bau.classList.add('film'); c.setAttribute('aria-hidden', 'true'); $('.buehne', bau).prepend(c);
+  const weiter = () => { if (!laeuft) { laeuft = true; requestAnimationFrame(schritt); } };
+  // erst grob über die ganze Länge laden, dann die Lücken füllen
+  const lade = () => {
+    const a = art, s = satz[a]; if (!nah || s.start) return; s.start = true;
+    const folge = [0, ANZ - 1]; for (const w of [16, 8, 4, 2, 1]) for (let i = 0; i < ANZ; i += w) if (!folge.includes(i)) folge.push(i);
+    const kette = () => {
+      const i = folge.shift(); if (i === undefined) return;
+      const b = new Image(); b.onload = () => { s[i] = b; weiter(); kette(); }; b.onerror = kette; b.src = `film/aufbau/${a}-${String(i).padStart(2, '0')}.webp`;
+    };
+    for (let k = 0; k < 6; k++) kette();
+  };
+  const male = () => {
+    const s = satz[art], n = Math.round(ist * (ANZ - 1)); let b = s[n]; for (let d = 1; !b && d < ANZ; d++) b = s[n - d] || s[n + d];
+    const W = c.width, H = c.height, merk = b && b.src + W + 'x' + H; if (!b || zuletzt === merk) return; zuletzt = merk;
+    const bw = b.naturalWidth, bh = b.naturalHeight, h = W * bh / bw, y = art === 'q' ? (H - h) * (H < h ? .6 : .5) : H - h - 57 * W / c.clientWidth;
+    // Hintergrund oben und unten mit der Randzeile verlängern
+    if (y > 0) g.drawImage(b, 0, 0, bw, 1, 0, 0, W, y + 1);
+    if (y + h < H) g.drawImage(b, 0, bh - 1, bw, 1, 0, y + h - 1, W, H - y - h + 1);
+    g.drawImage(b, 0, y, W, h);
+  };
+  const schritt = () => {
+    const r = bau.getBoundingClientRect(), z = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight) * 1.06));
+    ist += (z - ist) * .22; if (Math.abs(z - ist) < .002) ist = z;
+    male(); let k = 0; AB.forEach((a, i) => { if (ist >= a) k = i; }); li.forEach((l, i) => l.classList.toggle('an', i === k));
+    laeuft = false; if (ist !== z) weiter();
+  };
+  const mass = () => { const p = Math.min(devicePixelRatio || 1, 2); c.width = Math.round(c.clientWidth * p); c.height = Math.round(c.clientHeight * p); art = c.clientWidth > c.clientHeight ? 'q' : 'h'; zuletzt = ''; lade(); weiter(); };
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); nah = true; lade(); } }, { rootMargin: '1200px' }).observe(bau);
+  addEventListener('scroll', weiter, { passive: true }); new ResizeObserver(mass).observe(c);
+}
+
 // Gin-Flaschen: 17 Ansichten je Sorte, Ziehen oder Pfeiltasten drehen
 const ANSICHTEN = 17, MITTE = 8;
 $$('.flaschen canvas').forEach(c => {
