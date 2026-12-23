@@ -1,7 +1,13 @@
 # Kehl Event Website
 
-- `index.html`, `style.css`, `js/app.js`, `img/`, `fonts/`: die Seite. Diesen Ordner so auf den Webspace laden.
-- `dist/kehl-event.html`: dieselbe Seite als eine einzige Datei zum Anschauen und Verschicken.
-- `src/`: Quellcode der 3D-Szenen (three.js) und der Scroll-Bewegung (GSAP). Nach Änderungen `npm install && npm run build`.
+Statische Website ohne Framework, ohne Tracker und ohne Cookies.
 
-Keine Tracker, keine externen Schriften, keine Cookies. Das Anfrageformular öffnet das Mailprogramm mit dem fertigen Text an info@kehl-event.de.
+- `index.html` und die Ordner `cocktail-catering/`, `thebarcontainer/` usw. sind die fertigen Seiten. Sie werden erzeugt, also nicht von Hand ändern.
+- Texte und Preise der Leistungen, Referenzen und Fragen: `src/daten.mjs`. Startseite: `src/start.html`. Danach `node build.mjs`.
+- `style.css` und `js/app.js` werden direkt bearbeitet. Neue Fotos nach `img/`, dann `sh src/masse.sh`.
+- `film/`: gerenderte Bilder und Videos. `quelle3d/` enthält Modell und Skripte dazu (Blender als Python-Paket `bpy`).
+
+## Veröffentlichen
+Alles außer `src/`, `quelle3d/`, `build.mjs`, `package.json` und `README.md` auf den Webspace laden. Die Adressen der Unterseiten sind dieselben wie auf der alten Website, damit Google-Treffer weiter funktionieren.
+
+Vorher: `datenschutz/` rechtlich prüfen lassen, Preise und Texte gegenlesen, Bildrechte klären.
