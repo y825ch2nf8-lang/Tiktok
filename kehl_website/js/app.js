@@ -23,35 +23,34 @@ if (klein.length) {
 // Aufbau der Bar: Bildfolge, die dem Scrollen folgt
 const bau = $('#aufbau');
 if (bau && !matchMedia('(prefers-reduced-motion:reduce)').matches && !navigator.connection?.saveData) {
-  const ANZ = 120, AB = [0, .33, .55, .695, .9], satz = { q: [], h: [] }, c = document.createElement('canvas'), g = c.getContext('2d'), li = $$('li', bau);
+  // 239 Zeitpunkte: überall jeder zweite, an schnellen Stellen jeder
+  const LETZT = 238, K = [...Array(LETZT + 1).keys()].filter(k => k % 2 === 0 || k < 30 || (k > 77 && k < 122) || (k > 164 && k < 212));
+  const AB = [0, .33, .55, .695, .9], satz = { q: [], h: [] }, c = document.createElement('canvas'), g = c.getContext('2d'), li = $$('li', bau);
   let art = 'q', ist = 0, laeuft = false, nah = false, zuletzt = '', uhr = 0;
   bau.classList.add('film'); c.setAttribute('aria-hidden', 'true'); $('.buehne', bau).prepend(c);
   const weiter = () => { if (!laeuft) { laeuft = true; uhr = performance.now(); requestAnimationFrame(schritt); } };
   // erst grob über die ganze Länge laden, dann die Lücken füllen
   const lade = () => {
     const a = art, s = satz[a]; if (!nah || s.start) return; s.start = true;
-    const folge = [0, ANZ - 1]; for (const w of [16, 8, 4, 2, 1]) for (let i = 0; i < ANZ; i += w) if (!folge.includes(i)) folge.push(i);
+    const folge = [LETZT, 0]; for (const w of [32, 16, 8, 4, 2, 1]) for (const k of K) if (k % w === 0 && !folge.includes(k)) folge.push(k);
     const kette = () => {
       const i = folge.shift(); if (i === undefined) return;
-      const b = new Image(); b.src = `film/aufbau/${a}-${String(i).padStart(2, '0')}.webp`;
+      const b = new Image(); b.src = `film/aufbau/${a}-${String(i).padStart(3, '0')}.webp`;
       b.decode().then(() => { s[i] = b; zuletzt = ''; weiter(); }, () => {}).then(kette);
     };
     for (let k = 0; k < 6; k++) kette();
   };
   const male = () => {
-    const s = satz[art], f = ist * (ANZ - 1), n = Math.floor(f + 1e-6), f2 = s[n] && s[n + 1] ? Math.round((f - n) * 20) / 20 : 0; let b = s[n]; for (let d = 1; !b && d < ANZ; d++) b = s[n - d] || s[n + d];
-    const W = c.width, H = c.height, merk = b && b.src + f2 + ' ' + W + 'x' + H; if (!b || zuletzt === merk) return; zuletzt = merk;
+    const s = satz[art], n = Math.round(ist * LETZT); let b = s[n]; for (let d = 1; !b && d <= LETZT; d++) b = s[n - d] || s[n + d];
+    const W = c.width, H = c.height, merk = b && b.src + W + 'x' + H; if (!b || zuletzt === merk) return; zuletzt = merk;
     const bw = b.naturalWidth, bh = b.naturalHeight, h = W * bh / bw, y = art === 'q' ? (H - h) * (H < h * .7 ? .35 : H < h ? .7 : .5) : H - h - 57 * W / c.clientWidth;
     // Hintergrund oben und unten mit der Randzeile verlängern
     if (y > 0) g.drawImage(b, 0, 0, bw, 1, 0, 0, W, y + 1);
     if (y + h < H) g.drawImage(b, 0, bh - 1, bw, 1, 0, y + h - 1, W, H - y - h + 1);
     g.drawImage(b, 0, y, W, h);
-    // zwischen zwei Bildern weich überblenden
-    if (f2 > 0) { g.globalAlpha = f2; g.drawImage(s[n + 1], 0, y, W, h); g.globalAlpha = 1; }
   };
   const schritt = jetzt => {
-    // Ziel ist immer ein ganzes Bild, damit es im Stillstand scharf steht
-    const r = bau.getBoundingClientRect(), z = Math.round(Math.max(0, Math.min(1, -r.top / (r.height - innerHeight) * 1.06)) * (ANZ - 1)) / (ANZ - 1);
+    const r = bau.getBoundingClientRect(), z = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight) * 1.06));
     const dt = Math.max(8, Math.min(50, jetzt - uhr)); ist += (z - ist) * (1 - Math.exp(-dt / 110)); if (Math.abs(z - ist) < .0006) ist = z;
     male(); let k = 0; AB.forEach((a, i) => { if (ist >= a) k = i; }); li.forEach((l, i) => l.classList.toggle('an', i === k));
     laeuft = false; if (ist !== z) weiter();

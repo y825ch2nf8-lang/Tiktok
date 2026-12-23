@@ -1,7 +1,7 @@
 # Aufbau der mobilen Bar als Bildfolge. Aufruf: python aufbau.py <q|h> <Zielordner/> <Breite> <Höhe> <Samples> <Bild,Bild|alle>
 import bpy,bmesh,math,sys,time,os,random
 from mathutils import Vector
-fmt,out,rx,ry,spp=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]),int(sys.argv[5]); ANZ=120
+fmt,out,rx,ry,spp=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]),int(sys.argv[5]); ANZ=239   # 239 Zeitpunkte; gebraucht werden die geraden und an schnellen Stellen alle, siehe js/app.js
 frames=list(range(ANZ)) if sys.argv[6]=='alle' else [int(x) for x in sys.argv[6].split(',')]
 random.seed(7); os.makedirs(out,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; D=bpy.data
@@ -140,7 +140,7 @@ def regal(x,t,sx,i0):
                     if art==0: b or (setz(hoch,f,(p[0],-.03,0)),setz(hoch,f,(p[0],-.03,.152)))
                     elif art==1: bunt(a+i+j,p,f)
                     else: gin((a+i)%3,p,f,random.uniform(-12,12))
-    kommt(e,t,.17,'rein',sx*5.2)
+    kommt(e,t,.17,'roll',6.2 if sx>0 else -3.8)
     for a in range(11): kommt(gin([0,0,1,2][(a//3)%4],(-w/2+.08+a*.096,-.05,h+.001),e,random.uniform(-10,10)),.485+(a+i0*11)*.0032,.04)
 regal(-.66,.325,-1,0); regal(.66,.335,1,1)
 # Matten, Lampen, Barwerkzeug, Obst
@@ -169,7 +169,7 @@ C=leer((2.20,-.02,0),None,-24); kw=1.05
 for q in(-1,1): box((.045,.6,.86),weiss,(q*(kw/2-.0225),0,.43),C)
 box((kw-.09,.02,.78),schwarz,(0,-.262,.45),C,.001); box((kw,.62,.04),eiche,(0,0,.88),C); n=24; w0=(kw-.09)/n
 for i in range(n): box((w0*.66,.016,.77),eiche,(-(kw-.09)/2+w0*(i+.5),-.28,.45),C,.0015)
-kommt(C,.695,.16,'rein',4.2)
+kommt(C,.695,.16,'roll',2.7)
 K=leer((0,.02,.90),C); kb=.74
 def profil(pts,b,m,x,par,bev=.006):
     bm=bmesh.new(); v=[[bm.verts.new((s*b/2,y,z)) for y,z in pts] for s in(-1,1)]; n=len(pts); bm.faces.new(v[0]); bm.faces.new(v[1][::-1])
@@ -191,7 +191,7 @@ for i in range(9):
     for z in range(1 if i%4==3 else 2): c=leer((-.31+i*.077,.04+.07*(i%2),.502+z*.022),K); setz(bM,c); setz(hM[i%3],c,s=1.015)
 mi=leer((-.44,-.16,.901),C); setz(dreh([(0,0),(.04,0),(.044,.01),(.036,.1),(.039,.115),(.0375,.115),(.0345,.1),(.042,.011),(0,.004)],chrom),mi); rohr((.04,0,.085),(.07,0,.07),.004,chrom,mi); rohr((.07,0,.07),(.043,0,.025),.004,chrom,mi)
 # Stehtisch links mit Fingerfood
-Q=leer((-2.02,-.42,0)); setz(dreh([(0,0),(.30,0),(.30,.012),(.03,.03),(.028,1.06),(0,1.06)],stahl),Q); setz(dreh([(0,1.06),(.36,1.06),(.365,1.065),(.365,1.09),(.36,1.095),(0,1.095)],weiss,96),Q); kommt(Q,.735,.15,'rein',-4.2)
+Q=leer((-2.02,-.42,0)); setz(dreh([(0,0),(.30,0),(.30,.012),(.03,.03),(.028,1.06),(0,1.06)],stahl),Q); setz(dreh([(0,1.06),(.36,1.06),(.365,1.065),(.365,1.09),(.36,1.095),(0,1.095)],weiss,96),Q); kommt(Q,.735,.15,'roll',-2.7)
 br=leer((0,0,1.096),Q); setz(dreh([(0,0),(.26,0),(.262,.004),(.262,.016),(.258,.02),(0,.02)],eiche,96),br); i=0
 for a,r in [(0,0)]+[(k*60,.092) for k in range(6)]+[(k*30+15,.19) for k in range(12)]:
     g=gemuese((r*math.cos(math.radians(a)),r*math.sin(math.radians(a)),.021),br); kommt(g,.86+i*.003,.04); i+=1
@@ -226,6 +226,7 @@ for f in frames:
     for (o,t0,d,art,w,ziel,sk),ks in alle:
         x=max(0,min(1,(t-t0)/d)); weich=x*x*x*(x*(6*x-15)+10); aus=1-(1-x)**4; o.location=ziel
         if art=='rein': o.location=ziel+Vector((w*(1-weich),0,0))
+        elif art=='roll': o.location=ziel+Vector((w*(1-x*x*(3-2*x)),0,0))
         elif art=='hoch': o.scale=(sk[0],sk[1],max(aus,.001)); o.location.z=ziel.z-w*(1-aus)
         elif art=='quer': o.scale=(max(weich,.001),sk[1],sk[2]); o.location.x=ziel.x-w*(1-weich)
         else: o.scale=[max(aus,.001)*c for c in sk]
