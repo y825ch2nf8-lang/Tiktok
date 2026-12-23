@@ -1,114 +1,72 @@
-<section id="start" data-zeit="18:00,18:40" data-ton="nacht">
-  <div class="bilderwand" aria-hidden="true">{{WAND}}</div>
-  <div class="schleier" aria-hidden="true"></div>
-  <div class="titel">
-    <h1>Wir bringen <br>den Abend&nbsp;mit.</h1>
-    <p>Bar, Barkeeper, Essen und Kaffee für eure Feier. Aus dem Raum Bonn.</p>
-    <p class="akt"><a class="knopf" href="#anfrage">Event anfragen</a><a class="mehr" href="tel:+491709320554">0170 9320554</a></p>
-  </div>
-  <div class="angebot"><ul aria-label="Unsere Leistungen">{{ANGEBOT}}</ul><button type="button" class="mehr halt" hidden>Bilder anhalten</button></div>
-</section>
-
-<section id="kurz" data-zeit="18:45,19:15" data-ton="nacht">
-  <p>Cocktails, Fingerfood, Grill, Espresso: Ihr sucht aus, was zu eurer Feier passt. Ob 50&nbsp;Gäste im Garten oder 2000 in der Halle. Aufbauen, bedienen und abbauen machen&nbsp;wir.</p>
-</section>
-
-<div id="abend">
-  <section class="szene essen" data-zeit="19:30,20:50" data-ton="essen">
-    {{FOTO:buffet:50% 80%}}
-    <div><time>19:30</time><h2>Erst wird gegessen.</h2><p>Fingerfood, Buffet oder Menü. Oder wir stellen den Grill auf und smoken live.</p><p class="akt"><a class="mehr" href="food-catering/index.html">Food-Catering ansehen</a><a class="mehr" href="bbq-catering/index.html">BBQ-Catering ansehen</a></p></div>
-  </section>
-  <section class="szene mixen" data-zeit="21:00,22:20" data-ton="mixen">
-    {{FOTO:barkeeper:32% 40%}}
-    <div><time>21:00</time><h2>Dann wird geschüttelt.</h2><p>Unsere Barkeeper mixen frisch vor euren Gästen, mit und ohne Alkohol.</p><p class="akt"><a class="mehr" href="cocktail-catering/index.html">Cocktail-Catering ansehen</a></p></div>
-  </section>
-  <section class="szene klappe" data-zeit="22:00,22:50" data-ton="nacht">
-    <picture><source media="(max-aspect-ratio:4/5)" srcset="film/hoch-offen.webp"><img src="film/quer-offen.webp" width="1920" height="1080" loading="lazy" alt="3D-Ansicht: Der Bar-Container steht abends aufgeklappt auf einem Platz, innen leuchtet die Neonschrift Vino &amp; Spritz Bar"></picture>
-    <div><time>22:00</time><h2>Draußen klappt eine Bar&nbsp;auf.</h2><p>TheBarContainer kommt fertig ausgestattet auf euren Hof, euren Platz oder euer Festgelände.</p><p class="akt"><a class="mehr" href="thebarcontainer/index.html">TheBarContainer ansehen</a></p></div>
-  </section>
-  <section class="szene kaffee" data-zeit="23:00,23:50" data-ton="kaffee">
-    {{FOTO:latte:50% 70%}}
-    <div><time>23:00</time><h2>Einer braucht immer Espresso.</h2><p>Unser Barista bringt Siebträger und Mühle mit. Morgens auf der Messe steht er auch gern.</p><p class="akt"><a class="mehr" href="barista-catering/index.html">Barista-Catering ansehen</a></p></div>
-  </section>
-  <section class="szene spaet" data-zeit="0:00,0:40" data-ton="spaet">
-    {{FOTO:barteam:50% 60%}}
-    <div><time>0:00</time><h2>Die Bar ist noch&nbsp;offen.</h2><p>Unser Team bleibt hinter der Theke, damit ihr davor stehen könnt.</p><p class="akt"><a class="mehr" href="#referenzen">Unsere letzten Events ansehen</a></p></div>
-  </section>
+<h1>Mobile Bar und Catering für eure Feier</h1>
+<div class="reihe oben">{{REIHE:drink_weiss,barteam,vorspeisen}}</div>
+<div class="einleitung">
+    <p>Wir sind Svitlana und Sebastian Kehl aus Niederkassel, zwischen Köln und Bonn. Mit unserem Team stellen wir Cocktailbars auf, kochen, grillen und machen Kaffee. Auf Hochzeiten, Firmenfeiern und Messen, egal ob mit 50 oder 2000 Gästen.</p>
+    <p class="akt"><a class="knopf" href="#anfrage">Event anfragen</a> <span>oder anrufen: <a href="tel:+491709320554">0170 9320554</a></span></p>
 </div>
 
-<section id="leistungen" data-zeit="0:45,1:00" data-ton="licht">
-  <h2>Was wir mitbringen</h2>
-  <div class="wahl">
-    <div class="rahmen" aria-hidden="true">{{BILDER}}</div>
-    <ul>{{ZEILEN}}</ul>
-  </div>
+<section id="leistungen" class="block">
+  <h2>Das könnt ihr bei uns buchen</h2>
+  {{LEISTUNGEN}}
 </section>
 
-<section id="referenzen" data-zeit="1:00,1:15" data-ton="pflaume">
-  <div class="kopf"><h2>Zuletzt unterwegs</h2><div class="pfeile"><button type="button" data-schub="-1" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-schub="1" aria-label="Weiter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
-  <ul class="reels" tabindex="0" aria-label="Unsere letzten Events">{{REELS}}</ul>
-  <p class="akt"><a class="knopf hell" href="https://www.instagram.com/kehl_event/" target="_blank" rel="noopener">@kehl_event auf Instagram folgen</a></p>
+<section id="referenzen" class="block">
+  <h2>Hier waren wir zuletzt</h2>
+  <ul class="reels">{{REELS}}</ul>
+  <p>Mehr Fotos und Videos findet ihr auf Instagram unter <a href="https://www.instagram.com/kehl_event/" target="_blank" rel="noopener">@kehl_event</a>.</p>
 </section>
 
-<section id="bilder" data-zeit="1:15,1:30" data-ton="nacht">
-  <h2>Von unseren Events</h2>
-  <div class="mosaik">{{MOSAIK}}</div>
-</section>
-
-<section id="gin" data-zeit="1:30,1:40" data-ton="gin" data-sorte="1">
-  <div class="dreh"><canvas width="720" height="1286" role="img" aria-label="Flasche Kehl´s Gin"></canvas><label><span>Flasche drehen</span><input id="dreh" type="range" min="0" max="16" step="1" value="8"></label></div>
-  <div class="ginText">
-    <h2>Unser eigener Gin</h2>
-    <p>Mit Kehl´s Gin hat alles angefangen. An unserer Bar steht er bis heute.</p>
-    <div class="sorten" role="group" aria-label="Sorte wählen"><button type="button" aria-pressed="false">Dry</button><button type="button" aria-pressed="true">Mediterranean</button><button type="button" aria-pressed="false">Sloe</button></div>
-    <div class="sorte" aria-live="polite">
-      <p hidden><b>German Dry Gin, 42 % Vol.</b> Mandarine und Limette vorn, Angelikawurzel für die erdige Note. Wacholder plus zwölf weitere Botanicals.</p>
-      <p><b>Mediterranean Dry Gin, 42 % Vol.</b> Die mediterrane Schwester. An unserer Bar gibt es sie mit Tonic.</p>
-      <p hidden><b>German Sloe Gin, 34 % Vol.</b> Unser Dry Gin, in dem Schlehen ziehen. Fruchtig, etwas herb, mit leichter Kirschnote.</p>
-    </div>
-    <p class="akt"><a class="knopf" href="https://kehls-gin.de/shop/" target="_blank" rel="noopener">Zum Gin-Shop</a><a class="mehr" href="workshops/index.html">Gin-Workshop ansehen</a></p>
-    <small>Verkauf und Ausschank ab 18 Jahren.</small>
-  </div>
-</section>
-
-<section id="team" data-zeit="1:40,1:55" data-ton="weiss">
-  {{FOTO:team:}}
+<section id="team" class="block wer">
+  {{FOTO:team}}
   <div>
-    <h2>Eure Feier. Unsere&nbsp;Bar.</h2>
-    <p class="wir">{{FOTO:kehls:}}<span>Hinter Kehl Event stehen Svitlana und Sebastian Kehl mit ihrem Team in Niederkassel. Angefangen hat es mit dem eigenen Gin und guten Cocktails. Heute kommen Kaffee, BBQ und ein ganzer Bar-Container dazu.</span></p>
-    <h3>So läuft es ab</h3>
-    <ol>
-      <li><b>Ihr fragt an.</b> Datum, Ort und Gästezahl reichen für den Anfang.</li>
-      <li><b>Wir planen zusammen.</b> Bar, Drinks und Essen stimmen wir mit euch ab.</li>
-      <li><b>Ihr feiert.</b> Wir bauen auf, schenken aus und bauen wieder ab.</li>
-    </ol>
+    <h2>Über uns</h2>
+    <p>Kehl Event ist ein kleines Unternehmen aus Niederkassel. Das Foto zeigt unser Team bei der Weihnachtsfeier.</p>
+    <p>Zu uns gehört auch Kehl´s Gin. Den mixen wir an unseren Bars, und wer mag, lernt es bei einem Workshop selbst.</p>
+    <h3>So läuft eine Buchung ab</h3>
+    <p>Schreibt uns Datum, Ort und ungefähre Gästezahl. Wir sprechen mit euch durch, was ihr braucht, und machen ein Angebot. Am Tag selbst bauen wir auf, bedienen eure Gäste und räumen danach alles wieder weg.</p>
   </div>
 </section>
 
-<section id="fragen" data-zeit="1:55,2:00" data-ton="licht">
-  <h2>Gut zu wissen</h2>
-  <div>{{FRAGEN}}</div>
+<section id="bilder" class="block">
+  <h2>Bilder von unseren Events</h2>
+  <div class="galerien">{{GALERIE}}</div>
 </section>
 
-<section id="anfrage" data-zeit="9:00,9:05" data-ton="orange">
-  <div class="kopf"><h2>Event anfragen</h2><p>Unverbindlich, in zwei Minuten. Lieber telefonieren? <a href="tel:+491709320554">0170&nbsp;9320554</a></p></div>
-  <div class="bestellen">
+<section id="gin" class="block">
+  <div class="einleitung">
+    <h2>Kehl´s Gin</h2>
+    <p>Mit unserem eigenen Gin mixen wir an unseren Bars. Für zu Hause bekommt ihr ihn im <a href="https://kehls-gin.de/shop/" target="_blank" rel="noopener">Shop auf kehls-gin.de</a>.</p>
+  </div>
+  <ul class="flaschen">
+    <li><canvas width="500" height="1072" data-sorte="0" aria-label="Flasche German Dry Gin"></canvas><h3>German Dry Gin</h3><p>42 % Vol. Mandarine und Limette, dazu Angelikawurzel, Wacholder und zwölf weitere Botanicals.</p></li>
+    <li><canvas width="500" height="1072" data-sorte="1" aria-label="Flasche Mediterranean Dry Gin"></canvas><h3>Mediterranean Dry Gin</h3><p>42 % Vol. An der Spritz Bar gibt es ihn mit Tonic.</p></li>
+    <li><canvas width="500" height="1072" data-sorte="2" aria-label="Flasche German Sloe Gin"></canvas><h3>German Sloe Gin</h3><p>34 % Vol. Der Dry Gin mit Schlehen, fruchtig und etwas herb.</p></li>
+  </ul>
+  <p class="klein">Zieht an den Flaschen, um sie zu drehen. Verkauf und Ausschank ab 18 Jahren.</p>
+</section>
+
+<section id="fragen" class="block">
+  <h2>Häufige Fragen</h2>
+  <dl>{{FRAGEN}}</dl>
+</section>
+
+<section id="anfrage">
+  <div class="block">
     <form id="form">
-      <fieldset><legend>Was feiert ihr?</legend><div class="chips">{{ANLASS}}</div></fieldset>
-      <div class="zwei"><label for="datum">Wann?<input id="datum" name="datum" type="date"></label><label for="ort">Wo?<input id="ort" name="ort" type="text" placeholder="Ort oder Postleitzahl" autocomplete="address-level2"></label></div>
-      <label for="gaeste" class="spanne"><span>Wie viele Gäste? <output id="zahl" for="gaeste">80</output></span><input id="gaeste" name="gaeste" type="range" min="10" max="2000" step="10" value="80"></label>
-      <fieldset><legend>Was sollen wir mitbringen?</legend><div class="chips">{{WAS}}</div></fieldset>
-      <div class="zwei"><label for="name">Dein Name<input id="name" name="name" type="text" autocomplete="name" required></label><label for="telefon">Telefon, wenn wir anrufen sollen<input id="telefon" name="telefon" type="tel" autocomplete="tel"></label></div>
-      <label for="notiz">Noch etwas?<textarea id="notiz" name="notiz" rows="2" placeholder="Zum Beispiel Uhrzeit, Strom vor Ort, Wunschdrinks"></textarea></label>
-      <div class="akt"><button class="knopf" type="submit">Anfrage per Mail öffnen</button><button class="mehr" id="kopie" type="button">Text kopieren</button></div>
+      <h2>Event anfragen</h2>
+      <div class="zwei"><label for="anlass">Anlass<select id="anlass" name="anlass">{{ANLASS}}</select></label><label for="gaeste">Gäste, ungefähr<input id="gaeste" name="gaeste" type="number" inputmode="numeric" min="1" placeholder="z. B. 80"></label></div>
+      <div class="zwei"><label for="datum">Datum<input id="datum" name="datum" type="date"></label><label for="ort">Ort<input id="ort" name="ort" type="text" autocomplete="address-level2"></label></div>
+      <fieldset><legend>Was braucht ihr?</legend><div class="haekchen">{{WAS}}</div></fieldset>
+      <div class="zwei"><label for="name">Name<input id="name" name="name" type="text" autocomplete="name" required></label><label for="telefon">Telefon (wenn wir zurückrufen sollen)<input id="telefon" name="telefon" type="tel" autocomplete="tel"></label></div>
+      <label for="notiz">Nachricht<textarea id="notiz" name="notiz" rows="4"></textarea></label>
+      <p class="akt"><button class="knopf" type="submit">Anfrage per Mail öffnen</button><button class="text" id="kopie" type="button">Text kopieren</button></p>
       <p id="meldung" role="status"></p>
     </form>
-    <div class="papier"><div id="bon" aria-hidden="true">
-      <svg><use href="#kehl-logo"/></svg>
-      <h3>Kehl Event</h3>
-      <dl><dt>Anlass</dt><dd data-b="anlass"></dd><dt>Datum</dt><dd data-b="datum"></dd><dt>Ort</dt><dd data-b="ort"></dd><dt>Gäste</dt><dd data-b="gaeste"></dd><dt>Name</dt><dd data-b="name"></dd></dl>
-      <ul></ul>
-      <p>Unverbindliche Anfrage</p>
-    </div></div>
+    <div class="kontakt">
+      {{FOTO:kehls}}
+      <p>Ihr könnt uns auch direkt anrufen oder schreiben. Das ist oft der kürzere Weg.</p>
+      <p><a class="nummer" href="tel:+491709320554">0170 9320554</a><br>Büro: <a href="tel:+4922089910890">02208 9910890</a><br><a href="mailto:info@kehl-event.de">info@kehl-event.de</a></p>
+      <p>Porzer Str. 25<br>53859 Niederkassel</p>
+    </div>
   </div>
 </section>
