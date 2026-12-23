@@ -24,6 +24,25 @@ if (!calm) {
   $$('.flap').forEach(f => { f.classList.add('armed'); seen.observe(f); });
 }
 
+// ---------- Satz leuchtet Wort für Wort auf, Galerie fährt seitlich ----------
+const glow = $('.glow'), words = glow.textContent.split(' ').map(w => { const s = document.createElement('span'); s.textContent = w; return s; });
+if (!calm) glow.replaceChildren(...words.flatMap(w => [w, ' ']));
+const gallery = $('#leistungen'), track = $('.track', gallery), sideways = matchMedia('(min-width:961px)');
+let travel = 0;
+const measure = () => {
+  const on = sideways.matches && !calm;
+  gallery.classList.toggle('ride', on);
+  travel = on ? Math.max(0, track.offsetWidth - innerWidth) : 0;
+  gallery.style.height = on ? `${innerHeight + travel}px` : ''; if (!on) track.style.transform = '';
+};
+const onMove = () => {
+  if (!calm) { const r = glow.getBoundingClientRect(), k = (innerHeight * 0.86 - r.top) / (r.height + innerHeight * 0.38); words.forEach((w, i) => { w.style.opacity = Math.max(0.3, Math.min(1, 0.3 + (k * words.length - i) * 0.5)); }); }
+  if (travel) track.style.transform = `translate3d(${-Math.max(0, Math.min(travel, -gallery.getBoundingClientRect().top))}px,0,0)`;
+};
+measure(); addEventListener('resize', () => { measure(); onMove(); }); addEventListener('load', () => { measure(); onMove(); });
+document.fonts.ready.then(measure);
+addEventListener('scroll', onMove, { passive: true }); onMove();
+
 // ---------- Kopfzeile ----------
 const head = $('header'), menu = $('#menu'), burger = $('#burger');
 const setMenu = on => { menu.classList.toggle('on', on); burger.setAttribute('aria-expanded', on); burger.textContent = on ? 'Schließen' : 'Menü'; };
@@ -55,15 +74,15 @@ const read = () => {
 };
 function update() {
   const v = read();
-  $('#guests').textContent = v.gaeste >= 500 ? '500+' : v.gaeste;
+  $('#guests').textContent = v.gaeste >= 2000 ? '2000+' : v.gaeste;
   const set = (k, t) => { const e = $(`[data-b=${k}]`, bon); e.textContent = t || 'noch offen'; e.classList.toggle('open-item', !t); };
-  set('anlass', v.anlass); set('datum', v.datum); set('ort', v.ort); set('gaeste', v.gaeste >= 500 ? 'über 500' : `ca. ${v.gaeste}`); set('name', v.name);
+  set('anlass', v.anlass); set('datum', v.datum); set('ort', v.ort); set('gaeste', v.gaeste >= 2000 ? 'über 2000' : `ca. ${v.gaeste}`); set('name', v.name);
   const ul = $('ul', bon); ul.replaceChildren(...(v.was.length ? v.was : ['Noch nichts ausgewählt']).map(w => { const li = document.createElement('li'); li.textContent = w; return li; }));
 }
 form.addEventListener('input', update); update();
 const text = () => {
   const v = read();
-  return [`Hallo Kehl-Event-Team,`, '', `wir planen: ${v.anlass}`, `Datum: ${v.datum || 'noch offen'}`, `Ort: ${v.ort || 'noch offen'}`, `Gäste: ${v.gaeste >= 500 ? 'über 500' : 'ca. ' + v.gaeste}`, `Gewünscht: ${v.was.join(', ') || 'bitte beraten'}`, ...(v.notiz ? ['', v.notiz] : []), '', `Viele Grüße`, v.name].join('\n');
+  return [`Hallo Kehl-Event-Team,`, '', `wir planen: ${v.anlass}`, `Datum: ${v.datum || 'noch offen'}`, `Ort: ${v.ort || 'noch offen'}`, `Gäste: ${v.gaeste >= 2000 ? 'über 2000' : 'ca. ' + v.gaeste}`, `Gewünscht: ${v.was.join(', ') || 'bitte beraten'}`, ...(v.notiz ? ['', v.notiz] : []), '', `Viele Grüße`, v.name].join('\n');
 };
 const say = t => { $('#said').textContent = t; };
 form.addEventListener('submit', e => {

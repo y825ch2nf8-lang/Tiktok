@@ -140,7 +140,7 @@ function buildContainer() {
   // Hülle
   const lowW = OPEN.x1 - OPEN.x0;
   const add = (m, x, y, z, ry = 0) => { m.position.set(x, y, z); m.rotation.y = ry; root.add(m); return m; };
-  const low = add(corrugated(lowW, OPEN.y0 - 0.12), 0, 0.12, FRONT);
+  add(corrugated(lowW, OPEN.y0 - 0.12), 0, 0.12, FRONT);
   const side = (W - lowW) / 2 - 0.1;
   add(corrugated(side, H - 0.24), OPEN.x0 - side / 2, 0.12, FRONT);
   add(corrugated(side, H - 0.24), OPEN.x1 + side / 2, 0.12, FRONT);
@@ -158,8 +158,8 @@ function buildContainer() {
 
   // Innenraum
   const back = -0.05;
-  const inner = new THREE.MeshStandardMaterial({ color: 0x34302f, roughness: 0.85, side: THREE.DoubleSide });
-  add(corrugated(lowW + 0.2, H - 0.3, inner, 0.18, 0.03), 0, 0.15, back);
+  const inner = new THREE.MeshStandardMaterial({ color: 0x4b4252, roughness: 0.6, side: THREE.DoubleSide });
+  const wall = add(corrugated(lowW + 0.2, H - 0.3, inner, 0.18, 0.03), 0, 0.15, back), fridges = [];
   for (const x of [-1, 1]) box(0.04, H - 0.3, 1.2, inner, x * (lowW / 2 + 0.06), H / 2, 0.55, root);
   box(lowW, 0.04, 0.42, white, 0, 1.0, 0.18, root);
 
@@ -170,11 +170,12 @@ function buildContainer() {
   for (let i = 0; i < 5; i++) box(0.035, 0.76, 0.26, white, -0.86 + i * 0.43, 0.38, 0, shelf);
   const cool = new THREE.MeshBasicMaterial({ color: 0xbfdcec });
   for (const x of [-1.42, 1.42]) {
-    box(0.74, 1.72, 0.3, black, x, 1.05, 0.12, root);
+    const fr = new THREE.Group(); root.add(fr); fridges.push(fr);
+    box(0.74, 1.72, 0.3, black, x, 1.05, 0.12, fr);
     const p = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 1.0), new THREE.MeshStandardMaterial({ color: 0x2b3338, emissive: 0x9db8c6, emissiveIntensity: 0.16, roughness: 0.4 }));
-    p.position.set(x, 1.4, 0.275); root.add(p);
-    for (const y of [1.06, 1.38, 1.7]) box(0.62, 0.012, 0.09, cool, x, y, 0.32, root);
-    for (const s of [-1, 1]) box(0.03, 1.02, 0.12, black, x + s * 0.325, 1.4, 0.33, root);
+    p.position.set(x, 1.4, 0.275); fr.add(p);
+    for (const y of [1.06, 1.38, 1.7]) box(0.62, 0.012, 0.09, cool, x, y, 0.32, fr);
+    for (const s of [-1, 1]) box(0.03, 1.02, 0.12, black, x + s * 0.325, 1.4, 0.33, fr);
   }
 
   // Flaschen im Regal und in den Kühlschränken
@@ -274,6 +275,19 @@ function buildContainer() {
   const lamp = new THREE.PointLight(0xffc27a, 0, 5, 1.6); lamp.position.set(0, 2.2, 0.75); root.add(lamp);
   const lamp2 = new THREE.PointLight(0xffa24d, 0, 3.4, 1.6); lamp2.position.set(0.7, 1.75, 0.62); root.add(lamp2);
 
+  // Plakat an der Stirnwand
+  const art = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.86), new THREE.MeshStandardMaterial({ roughness: 0.6, emissive: 0xffffff, emissiveIntensity: 0.12, map: paint(620, 860, (c, w, h) => {
+    c.fillStyle = '#f26f21'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffc24a'; c.beginPath(); c.arc(w / 2, 330, 215, 0, 7); c.fill();
+    for (const [gx, col, rot] of [[215, '#8f2f39', 0.12], [405, '#e8452a', -0.12]]) {
+      c.save(); c.translate(gx, 330); c.rotate(rot); c.fillStyle = '#fff4e4'; c.beginPath(); c.moveTo(-88, -150); c.bezierCurveTo(-112, 20, -60, 90, -7, 96); c.lineTo(-7, 250); c.lineTo(-62, 268); c.lineTo(62, 268); c.lineTo(7, 250); c.lineTo(7, 96); c.bezierCurveTo(60, 90, 112, 20, 88, -150); c.fill();
+      c.fillStyle = col; c.beginPath(); c.moveTo(-90, -50); c.bezierCurveTo(-86, 40, -50, 80, 0, 82); c.bezierCurveTo(50, 80, 86, 40, 90, -50); c.fill(); c.restore();
+    }
+    c.fillStyle = '#17191b'; c.font = `900 150px ${DISPLAY}`; c.textAlign = 'center'; c.fillText('Prost.', w / 2, 792);
+  }) }));
+  art.rotation.y = -Math.PI / 2; art.position.set(lowW / 2 + 0.035, 1.72, 0.5); root.add(art);
+
+  // violettes Licht wie im echten Container
+  const purple = [-1.95, 1.95].map(x => { const l = new THREE.PointLight(0xa62bff, 0, 3.2, 1.5); l.position.set(x, 1.75, 0.45); root.add(l); return l; });
   const a = new THREE.Vector3(), b = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   const setOpen = t => {                                       // 0 = zu, 1 = offen
     const h = outBack(seg(t, 0, 0.62)), c = outBack(seg(t, 0.42, 0.8)), s = outBack(seg(t, 0.55, 0.95)), l = seg(t, 0.3, 0.95);
@@ -281,7 +295,7 @@ function buildContainer() {
     counter.rotation.x = (1 - c) * 1.5; mat.visible = c > 0.5;
     sign.rotation.x = -(1 - s) * 1.45;
     const flick = l < 1 ? (Math.sin(l * 70) > -0.2 ? l : l * 0.25) : 1;
-    neon.material.opacity = flick; lamp.intensity = 9 * l; lamp2.intensity = 3 * l; led.color.setHex(0xffd9a0).multiplyScalar(0.15 + 1.2 * l);
+    neon.material.opacity = flick; lamp.intensity = 9 * l; lamp2.intensity = 3 * l; purple.forEach(q => { q.intensity = 2.6 * l; }); led.color.setHex(0xffd9a0).multiplyScalar(0.15 + 1.2 * l);
     struts.forEach(m => {
       a.set(m.userData.x, 1.62, FRONT - 0.04);
       const k = 0.78, r = hatch.rotation.x;
@@ -290,174 +304,278 @@ function buildContainer() {
       m.scale.y = len; m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(up, b.sub(a).normalize());
     });
   };
-  const front = [counter, disc, low];
-  return { root, setOpen, front, lights: [lamp, lamp2] };
+  const backdrop = [wall, shelf, neon, bottles, caps, tags, ...fridges];
+  return { root, setOpen, counter, mat, backdrop, lights: [lamp, lamp2, ...purple], purple };
+}
+
+
+// Der Platz: Pflaster, Häuserzeile, Bäume, Lichterketten, Stehtische und Gäste
+function buildPlaza() {
+  const near = new THREE.Group(), out = new THREE.Group();            // out = nur zu sehen, wenn man aus der Bar hinausschaut
+  const pave = paint(1024, 1024, (c, w) => {
+    c.fillStyle = '#a8410f'; c.fillRect(0, 0, w, w);
+    for (let r = 0; r < 32; r++) for (let i = -1; i < 16; i++) {
+      const k = Math.sin(r * 91.7 + i * 37.3) * 0.5 + 0.5;
+      c.fillStyle = `rgb(${186 + k * 34},${74 + k * 22},${20 + k * 14})`;
+      c.beginPath(); c.roundRect(i * 64 + (r % 2) * 32 + 2, r * 32 + 2, 60, 28, 5); c.fill();
+    }
+  });
+  pave.wrapS = pave.wrapT = THREE.RepeatWrapping; pave.repeat.set(15, 15);
+  const fade = paint(512, 512, (c, w) => {
+    const g = c.createRadialGradient(256, 256, 60, 256, 256, 256);
+    g.addColorStop(0, '#fff'); g.addColorStop(0.45, '#ddd'); g.addColorStop(1, '#000'); c.fillStyle = g; c.fillRect(0, 0, w, w);
+  });
+  fade.colorSpace = THREE.NoColorSpace;
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(24, 64), new THREE.MeshStandardMaterial({ map: pave, alphaMap: fade, transparent: true, roughness: 0.78, envMapIntensity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; ground.renderOrder = -2; near.add(ground);
+
+  const street = (tone, lit, seed) => paint(2048, 420, (c, w, h) => {
+    const rnd = n => { const v = Math.sin(n * 127.1 + seed * 311.7) * 43758.5; return v - Math.floor(v); };
+    for (let x = -20, i = 0; x < w; i++) {
+      const bw = 110 + rnd(i) * 90, bh = 150 + rnd(i + 50) * 110, y = h - bh, kind = Math.floor(rnd(i + 9) * 3);
+      c.fillStyle = tone; c.beginPath(); c.moveTo(x, h); c.lineTo(x, y);
+      if (kind === 0) c.lineTo(x + bw / 2, y - 80);
+      else if (kind === 1) { for (let s = 1; s < 5; s++) { c.lineTo(x + bw * (s - 0.3) / 10, y - (s - 1) * 22); c.lineTo(x + bw * (s - 0.3) / 10, y - s * 22); } for (let s = 4; s > 0; s--) { c.lineTo(x + bw - bw * (s - 0.3) / 10, y - s * 22); c.lineTo(x + bw - bw * (s - 0.3) / 10, y - (s - 1) * 22); } }
+      else { c.lineTo(x + 18, y - 46); c.lineTo(x + bw - 18, y - 46); }
+      c.lineTo(x + bw, y); c.lineTo(x + bw, h); c.fill();
+      for (let fy = y + 22; fy < h - 50; fy += 48) for (let fx = x + 20; fx < x + bw - 26; fx += 34) if (rnd(fx + fy * 3) > 0.5) { c.fillStyle = lit; c.beginPath(); c.roundRect(fx, fy, 15, 25, [7, 7, 0, 0]); c.fill(); }
+      x += bw + 3;
+    }
+  });
+  const row = (tex, w, h, y, z, parent, ry = 0) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
+    m.position.set(0, y + h / 2, z); m.rotation.y = ry; m.renderOrder = -4; parent.add(m); return m;
+  };
+  row(street('#e4611a', '#ffb35c', 1), 30, 4.4, -0.2, -17, near).renderOrder = -5;
+  row(street('#c94d10', '#ffc46b', 2), 24, 3.5, -0.2, -11, near);
+  row(street('#7a2b0c', '#ffcf7d', 3), 34, 7, -0.2, 19, out, Math.PI);
+
+  // Bäume
+  const bark = new THREE.MeshStandardMaterial({ color: 0x4a1c0a, roughness: 1 }), leaf = new THREE.MeshStandardMaterial({ color: 0x8a3510, roughness: 1 });
+  const blob = new THREE.IcosahedronGeometry(1, 3);
+  const tree = (x, z, s, parent) => {
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); parent.add(g);
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.12, 1.9, 8), bark); t.position.y = 0.95; t.castShadow = true; g.add(t);
+    [[0, 2.5, 0, 0.95], [-0.6, 2.15, 0.2, 0.62], [0.62, 2.2, -0.1, 0.66], [0.1, 3.15, 0.1, 0.6]].forEach(([a, b, c, r]) => { const m = new THREE.Mesh(blob, leaf); m.position.set(a, b, c); m.scale.set(r, r * 0.88, r); m.castShadow = true; g.add(m); });
+  };
+  tree(-5.2, -3.6, 0.8, near); tree(5.4, -4.4, 0.86, near); tree(-7.4, -6.5, 0.95, near); tree(8, -7, 0.9, near);
+  tree(-6.5, 9, 1.3, out); tree(5.6, 10.5, 1.4, out); tree(0.8, 14, 1.3, out);
+
+  // Lichterketten
+  const strings = [[[-3, 2.72, 1.1], [-7, 2.5, 0.4], near], [[3, 2.72, 1.1], [7, 2.5, 0.4], near], [[-3, 2.72, -1.1], [-7, 3.0, -5], near], [[3, 2.72, -1.1], [7, 3.0, -5], near],
+    [[-7, 3.3, 4.6], [7, 3.0, 5.4], out], [[-8, 3.5, 7.6], [8, 3.7, 7], out], [[-9, 4.2, 10.5], [9, 3.9, 11], out], [[-3, 2.72, 1.1], [-6, 3.2, 9], out], [[3, 2.72, 1.1], [6.4, 3.4, 9], out]];
+  const wire = new THREE.LineBasicMaterial({ color: 0x3a1608 });
+  for (const parent of [near, out]) {
+    const pts = [];
+    strings.filter(s => s[2] === parent).forEach(([a, b]) => {
+      const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), n = Math.round(A.distanceTo(B) / 0.48), line = [];
+      for (let i = 0; i <= n; i++) { const t = i / n, v = A.clone().lerp(B, t); v.y -= Math.sin(t * Math.PI) * A.distanceTo(B) * 0.075; line.push(v); if (i && i < n) pts.push(v); }
+      parent.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(line), wire));
+    });
+    const m = new THREE.InstancedMesh(new THREE.SphereGeometry(parent === near ? 0.045 : 0.062, 10, 8), new THREE.MeshBasicMaterial({ color: parent === near ? new THREE.Color(1.7, 1.15, 0.5) : new THREE.Color(2.5, 1.05, 0.22) }), pts.length), M = new THREE.Matrix4();
+    pts.forEach((v, i) => m.setMatrixAt(i, M.makeTranslation(v.x, v.y - 0.06, v.z))); parent.add(m);
+  }
+
+  // Stehtische und Gäste
+  const cloth = new THREE.MeshStandardMaterial({ color: 0x1c1a1b, roughness: 0.85 });
+  const husse = lathe([[0.3, 0], [0.12, 0.45], [0.14, 0.75], [0.36, 1.06], [0.37, 1.1], [0, 1.1]], 28);
+  const bar = (x, z, parent) => { const m = new THREE.Mesh(husse, cloth); m.position.set(x, 0, z); m.castShadow = m.receiveShadow = true; parent.add(m); };
+  bar(-4.5, -0.9, near); bar(4.4, -0.7, near); bar(5.6, 0.2, near); bar(-1.9, 4.4, out); bar(1.7, 5.1, out); bar(-0.4, 7.4, out);
+  const wear = [0x2a3a52, 0xe9e2d6, 0x9c2f36, 0x1f2225, 0xd9a441, 0x5b7d6d], skin = [0xe2b08d, 0x9a6546, 0xc98e66, 0x6b4530], hair = [0x2a1a12, 0x6b4324, 0x17120f, 0xb98a4e];
+  const torso = lathe([[0, 0.72], [0.17, 0.74], [0.18, 0.95], [0.21, 1.25], [0.19, 1.4], [0.07, 1.47], [0.055, 1.55], [0, 1.55]], 18), legs = new THREE.CylinderGeometry(0.075, 0.055, 0.78, 10), head = new THREE.SphereGeometry(0.105, 18, 14);
+  [[-2.5, 4.2], [-1.4, 4.75], [-1.75, 3.75], [1.15, 5.3], [2.25, 4.85], [1.75, 5.75], [-0.9, 7.2], [0.15, 7.7], [3.7, 7], [-4, 6.6], [-3.5, 6.9], [4.2, 7.3]].forEach(([x, z], i) => {
+    const g = new THREE.Group(), cl = new THREE.MeshStandardMaterial({ color: wear[i % 6], roughness: 0.9 }), pants = new THREE.MeshStandardMaterial({ color: i % 2 ? 0x1c2230 : 0x3a3029, roughness: 0.9 });
+    const t = new THREE.Mesh(torso, cl), h = new THREE.Mesh(head, new THREE.MeshStandardMaterial({ color: skin[i % 4], roughness: 0.7 })), k = new THREE.Mesh(head, new THREE.MeshStandardMaterial({ color: hair[(i * 3) % 4], roughness: 1 }));
+    t.scale.z = 0.72; h.position.y = 1.66; h.scale.set(0.9, 1.15, 0.95); k.position.set(0, 1.7, 0.025); k.scale.set(1, 1.1, 0.98); g.add(t, h, k);
+    for (const s of [-1, 1]) { const l = new THREE.Mesh(legs, pants); l.position.set(s * 0.085, 0.39, 0); g.add(l); const a = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.42, 4, 8), cl); a.position.set(s * 0.21, 1.13, -0.08); a.rotation.set(i % 3 === s + 1 ? -0.9 : -0.25, 0, s * 0.14); g.add(a); }
+    g.position.set(x, 0, z); g.rotation.y = i * 1.9; g.scale.setScalar(0.96 + (i % 4) * 0.035); out.add(g);
+  });
+  return { near, out };
 }
 
 export function initHero(section, canvas, captions, title) {
   const { renderer, scene, camera, size, fit } = makeStage(canvas, { shadows: true });
   renderer.toneMappingExposure = 1.05;
-  scene.environmentIntensity = 0.55;
-  const sun = new THREE.DirectionalLight(0xfff1de, 2.6);
+  const sun = new THREE.DirectionalLight(0xffe2bd, 2.7);
   sun.position.set(-4.5, 6.5, 6.5); sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(size.w < 700 ? 1024 : 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5;
-  Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -4, near: 1, far: 22 });
+  sun.shadow.mapSize.setScalar(innerWidth < 700 ? 1024 : 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5;
+  Object.assign(sun.shadow.camera, { left: -6.5, right: 6.5, top: 6, bottom: -5, near: 1, far: 24 });
   scene.add(sun);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.ShadowMaterial({ color: 0x6b1f00, opacity: 0.42 }));
-  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
-  const { root, setOpen, front, lights } = buildContainer();
-  scene.add(root);
-  // weicher Kontaktschatten unter dem Container
+  const { root, setOpen, counter, mat, backdrop, lights } = buildContainer();
+  const { near: plaza, out } = buildPlaza();
+  scene.add(root, plaza, out);
   const soft = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 4.6), new THREE.MeshBasicMaterial({
-    transparent: true, depthWrite: false, toneMapped: false, map: paint(512, 276, (c, w, h) => {
-      c.filter = 'blur(22px)'; c.fillStyle = 'rgba(70,18,0,.8)'; c.fillRect(74, 62, w - 148, h - 128);
-    }),
+    transparent: true, depthWrite: false, toneMapped: false, map: paint(512, 276, (c, w, h) => { c.filter = 'blur(22px)'; c.fillStyle = 'rgba(50,12,0,.9)'; c.fillRect(74, 62, w - 148, h - 128); }),
   }));
-  soft.rotation.x = -Math.PI / 2; soft.position.set(0.12, 0.004, 0.1); scene.add(soft);
+  soft.rotation.x = -Math.PI / 2; soft.position.set(0.12, 0.006, 0.1); soft.renderOrder = -1; scene.add(soft);
+  // Kran: vier Ketten an den Ecken
+  const crane = new THREE.Group(); root.add(crane);
+  const chain = new THREE.MeshStandardMaterial({ color: 0x2a1a12, roughness: 0.6, metalness: 0.6 });
+  for (const x of [-1, 1]) for (const z of [-1, 1]) {
+    const from = new THREE.Vector3(x * 2.9, H, z * 1.1), to = new THREE.Vector3(0, H + 3, 0), m = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, from.distanceTo(to), 6), chain);
+    m.position.copy(from).add(to).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize()); crane.add(m);
+  }
+  const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 14, 8), chain); rope.position.y = H + 10; crane.add(rope);
+  const dust = Array.from({ length: 22 }, (_, i) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffb27a, transparent: true, depthWrite: false }));
+    const s = i % 2 ? 1 : -1; m.userData = { x: -3 + (i / 21) * 6, z: s * 1.25, s }; scene.add(m); return m;
+  });
 
-  // Drinks auf der Theke
+  // Drinks: eigene Gruppe, zur Innenseite gedreht
   const top = OPEN.y0 + 0.058, G = new THREE.Vector3(0.1, top, FRONT + 0.2);
+  const set = new THREE.Group(); set.position.copy(G); set.rotation.y = Math.PI; scene.add(set);
   const one = makeSpritz(), two = makeSpritz();
-  one.g.position.copy(G); two.setLevel(0.94); two.setIce(1); two.setSlice(1);
+  two.setLevel(0.94); two.setIce(1); two.setSlice(1);
   one.g.rotation.order = two.g.rotation.order = 'ZYX'; one.g.rotation.y = -2.5; two.g.rotation.y = -0.6;
-  scene.add(one.g, two.g);
   const bottle = new THREE.Group();
-  const body = new THREE.Mesh(lathe(BOTTLE, 40), new THREE.MeshPhysicalMaterial({ color: 0xff5a14, roughness: 0.1, clearcoat: 1, transparent: true, opacity: 0.93, emissive: 0xff4a00, emissiveIntensity: 0.16 }));
+  const body = new THREE.Mesh(lathe(BOTTLE, 40), new THREE.MeshPhysicalMaterial({ color: 0xff5a14, roughness: 0.1, clearcoat: 1, transparent: true, opacity: 0.93, emissive: 0xff4a00, emissiveIntensity: 0.2 }));
   const tag = new THREE.Mesh(new THREE.CylinderGeometry(0.0387, 0.0387, 0.09, 40, 1, true), new THREE.MeshStandardMaterial({
     roughness: 0.75, map: paint(1024, 380, (c, w, h) => {
       c.fillStyle = '#f7f0e2'; c.fillRect(0, 0, w, h); c.fillStyle = '#e8380c'; c.fillRect(0, 0, w, 34); c.fillRect(0, h - 34, w, 34);
       c.font = `400 170px ${SCRIPT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; for (const x of [0.25, 0.75]) c.fillText('Spritz', w * x, h * 0.52);
     }),
   }));
-  body.position.y = -0.31; tag.position.y = -0.31 + 0.09; bottle.add(body, tag); scene.add(bottle);
-  const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.0036, 0.0022, 1, 10), new THREE.MeshStandardMaterial({ color: 0xff7a1c, emissive: 0xff5a00, emissiveIntensity: 0.5, roughness: 0.1, transparent: true, opacity: 0.9 }));
-  scene.add(stream);
+  body.position.y = -0.31; tag.position.y = -0.22; bottle.add(body, tag);
+  const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.0036, 0.0022, 1, 10), new THREE.MeshStandardMaterial({ color: 0xff7a1c, emissive: 0xff5a00, emissiveIntensity: 0.6, roughness: 0.1, transparent: true, opacity: 0.9 }));
   const drops = Array.from({ length: 26 }, (_, i) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.0022 + (i % 4) * 0.0009, 8, 6), stream.material);
-    const a = i * 2.39996; m.userData.v = new THREE.Vector3(Math.cos(a) * (0.05 + (i % 5) * 0.022), 0.13 + (i % 7) * 0.03, Math.sin(a) * 0.07);
-    scene.add(m); return m;
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.0022 + (i % 4) * 0.0009, 8, 6), stream.material), a = i * 2.39996;
+    m.userData.v = new THREE.Vector3(Math.cos(a) * (0.05 + (i % 5) * 0.022), 0.13 + (i % 7) * 0.03, Math.sin(a) * 0.07); return m;
   });
+  set.add(one.g, two.g, bottle, stream, ...drops);
 
-  // Tiefenunschärfe: Hintergrund klein rendern, weichzeichnen, Theke und Gläser scharf darüber
+  // Tiefenunschärfe mit runden Lichtpunkten: Hintergrund klein rendern, unscharf zeichnen, Theke und Gläser scharf darüber
   const NEAR = 1;
-  [...front, one.g, two.g, bottle, stream, ...drops].forEach(o => o.traverse(m => m.layers.set(NEAR)));
+  [counter, set].forEach(o => o.traverse(m => m.layers.set(NEAR)));
   scene.traverse(o => { if (o.isLight) o.layers.enable(NEAR); });
-  lights.forEach(l => l.layers.enable(NEAR));
-  const rt = () => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 0 });
-  const far = rt(), pong = rt(), tiny = new THREE.WebGLRenderTarget(1, 1);
+  const far = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), tiny = new THREE.WebGLRenderTarget(1, 1);
   const flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quadScene = new THREE.Scene();
-  const blur = final => new THREE.ShaderMaterial({
-    uniforms: { map: { value: null }, step: { value: new THREE.Vector2() }, dim: { value: 1 } }, depthTest: false, depthWrite: false, transparent: false, blending: THREE.NoBlending, toneMapped: final,
+  const lens = new THREE.ShaderMaterial({
+    uniforms: { map: { value: far.texture }, r: { value: new THREE.Vector2() }, lod: { value: 0 } }, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
     vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-    fragmentShader: `uniform sampler2D map; uniform vec2 step; uniform float dim; varying vec2 u;
+    fragmentShader: `uniform sampler2D map; uniform vec2 r; uniform float lod; varying vec2 u;
       void main(){ vec4 s = vec4(0.); float n = 0.;
-        for (int i = -10; i <= 10; i++) { float f = float(i), w = exp(-f * f / 42.); s += min(texture2D(map, u + step * f), vec4(6.)) * w; n += w; }
-        gl_FragColor = s / n; ${final ? 'gl_FragColor.rgb *= dim;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>' : ''} }`,
+        for (int i = 0; i < 64; i++) { float f = float(i), a = f * 2.39996, d = sqrt((f + .5) / 64.); vec4 c = min(textureLod(map, u + vec2(cos(a), sin(a)) * d * r, lod), vec4(9.)); float w = 1. + max(max(c.r, c.g) - 1., 0.) * .8; s += c * w; n += w; }
+        gl_FragColor = s / n;
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
   });
-  const passA = blur(false), passB = blur(true), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), passA);
-  quad.frustumCulled = false; quadScene.add(quad);
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), lens); quad.frustumCulled = false; quadScene.add(quad);
+  const all = () => { camera.layers.set(0); camera.layers.enable(NEAR); };
   const draw = amount => {
     renderer.shadowMap.autoUpdate = true;
-    if (amount <= 0.001) { camera.layers.set(0); camera.layers.enable(NEAR); renderer.render(scene, camera); return; }
-    const w = Math.round(size.w * 0.6), h = Math.round(size.h * 0.6);
-    if (far.width !== w || far.height !== h) { far.setSize(w, h); pong.setSize(w, h); }
-    camera.layers.set(0); camera.layers.enable(NEAR);
-    renderer.setRenderTarget(tiny); renderer.render(scene, camera);            // aktualisiert nur die Schatten
+    all();
+    if (amount <= 0.001) { renderer.render(scene, camera); return; }
+    const w = Math.round(size.w * 0.7), h = Math.round(size.h * 0.7);
+    if (far.width !== w || far.height !== h) far.setSize(w, h);
+    renderer.setRenderTarget(tiny); renderer.render(scene, camera);                    // aktualisiert nur die Schatten
     renderer.shadowMap.autoUpdate = false;
     camera.layers.set(0); renderer.setRenderTarget(far); renderer.clear(); renderer.render(scene, camera);
-    const r = amount * 0.0019 * Math.max(1, size.a > 1 ? 1 : 1.1);
-    quad.material = passA; passA.uniforms.map.value = far.texture; passA.uniforms.step.value.set(0, r * Math.max(1, size.a)); renderer.setRenderTarget(pong); renderer.render(quadScene, flat);
-    quad.material = passB; passB.uniforms.map.value = pong.texture; passB.uniforms.step.value.set(r * Math.max(1, 1 / size.a), 0); passB.uniforms.dim.value = 1 - 0.3 * amount;
+    const k = amount * 0.034; lens.uniforms.r.value.set(k / Math.max(size.a, 0.6), k); lens.uniforms.lod.value = amount * Math.log2(Math.max(1, h * k * 0.26));
     renderer.setRenderTarget(null); renderer.render(quadScene, flat);
     renderer.autoClear = false; renderer.clearDepth(); camera.layers.set(NEAR); renderer.render(scene, camera); renderer.autoClear = true;
   };
 
-  // Kamerafahrt
-  const pos = new THREE.Vector3(), aim = new THREE.Vector3(), tmpP = new THREE.Vector3(), tmpA = new THREE.Vector3();
+  // Kamerafahrt: Position plus Blickrichtung (Gier/Nick), damit sie sich im Container umdrehen kann
   const tan = Math.tan(THREE.MathUtils.degToRad(14));
+  const look = (p, a, turn = 0) => {
+    const dx = a[0] - p[0], dy = a[1] - p[1], dz = a[2] - p[2], flatD = Math.hypot(dx, dz);
+    let yaw = Math.atan2(dx, -dz); if (turn && yaw < 0) yaw += Math.PI * 2;
+    return { p, yaw, pitch: Math.atan2(dy, flatD), reach: Math.hypot(flatD, dy) };
+  };
   const shots = () => {
     const wide = size.a > 1, fitW = wide ? 8.5 : lerp(4.9, 6.6, clamp((size.a - 0.45) / 0.5));
-    const dist = Math.max(fitW / (2 * tan * size.a), wide ? 12.6 : 0), vis = 2 * tan * dist;
-    const near = wide ? 1.55 : 1.75;
+    const dist = Math.max(fitW / (2 * tan * size.a), wide ? 12.6 : 0), vis = 2 * tan * dist, nr = wide ? 1.55 : 1.75, x = G.x, z = G.z;
     return [
-      { p: [-dist * 0.3, 1.7 + dist * 0.035, dist * 0.95], a: [0, 1.35 + vis * (wide ? 0.045 : 0.1), 0] },
-      { p: [wide ? 4.4 : 4.6, 1.5, wide ? 8.2 : 8.6], a: wide ? [-2.95, 1.6, 0.6] : [0.1, 2.35, 0.6] },
-      { p: [G.x - (wide ? 0.2 : 0), top + 0.27, G.z + near], a: [G.x - (wide ? 0.27 : 0), top + (wide ? 0.16 : 0.27), G.z] },
-      { p: [G.x + (wide ? 0.0 : 0.06), top + 0.2, G.z + near * (wide ? 0.92 : 1)], a: [G.x - (wide ? 0.2 : -0.06), top + (wide ? 0.19 : 0.29), G.z] },
+      look([-dist * 0.3, 1.7 + dist * 0.035, dist * 0.95], [0, 1.35 + vis * (wide ? 0.045 : 0.1), 0]),
+      look([wide ? 4.4 : 4.6, 1.5, wide ? 8.2 : 8.6], wide ? [-2.95, 1.6, 0.6] : [0.1, 2.35, 0.6]),
+      look([0, 1.78, wide ? 3.9 : 5.2], [0, 1.8, 0]),
+      look([-1.25, 1.72, 0.92], wide ? [1.0, 1.72, 0.02] : [1.6, 1.84, 0.3]),
+      look([x + (wide ? 0.22 : 0), top + 0.25, z - nr], [x + (wide ? 0.28 : 0), top + (wide ? 0.17 : 0.27), z], 1),
+      look([x + (wide ? 0.08 : -0.06), top + 0.2, z - nr * (wide ? 0.92 : 1)], [x + (wide ? 0.2 : -0.06), top + (wide ? 0.2 : 0.29), z], 1),
     ];
   };
-  const KEYS = [0, 0.27, 0.5, 0.86];
+  const KEYS = [0, 0.17, 0.31, 0.45, 0.62, 0.9];
+  const range = [[0.1, 0.25], [0.35, 0.51], [0.585, 0.8], [0.85, 1.2]];
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; } }, { passive: true });
 
   let intro = calm ? 1 : 0, cur = null;
-  const range = [[0.13, 0.36], [0.44, 0.73], [0.79, 1.2]];
-  const readScroll = () => {
-    const r = section.getBoundingClientRect(), len = r.height - innerHeight;
-    return calm || len < 10 ? 0 : clamp(-r.top / len);
+  const readScroll = () => { const r = section.getBoundingClientRect(), len = r.height - innerHeight; return calm || len < 10 ? 0 : clamp(-r.top / len); };
+  const night = section.querySelector('.night');
+
+  // Ruckelt es, sinkt die Auflösung stufenweise
+  let slow = 0, ratio = renderer.getPixelRatio();
+  const pace = dt => {
+    slow = dt > 0.03 ? slow + 1 : Math.max(0, slow - 2);
+    if (slow > 45 && ratio > 1) { slow = 0; ratio = Math.max(1, ratio - 0.4); renderer.setPixelRatio(ratio); }
   };
 
   loopWhileVisible(canvas, (dt, t) => {
-    fit();
+    fit(); pace(dt);
     const target = readScroll();
-    cur = cur === null ? target : cur + (target - cur) * (1 - Math.exp(-dt * 7));
+    cur = cur === null ? target : cur + (target - cur) * (1 - Math.exp(-dt * 6));
     const p = cur;
-    intro = Math.min(1, intro + dt / 2.3);
-    setOpen(Math.max(intro, seg(p, 0, 0.1)));
+    intro = Math.min(1, intro + dt / 3.6); if (p > 0.08) intro = 1;
 
+    // Anlieferung: schwebt ein, setzt auf, klappt auf
+    const fall = seg(intro, 0.02, 0.44), y = 6.5 * Math.pow(1 - fall, 2.2), thump = seg(intro, 0.44, 0.56);
+    root.position.y = y + (thump > 0 && thump < 1 ? Math.sin(thump * Math.PI) * 0.05 : 0);
+    root.rotation.z = Math.sin(intro * 26) * 0.02 * (1 - fall); root.rotation.y = 0.1 * (1 - fall);
+    crane.position.y = 9 * Math.pow(seg(intro, 0.48, 0.8), 2); crane.visible = intro < 0.8;
+    soft.material.opacity = clamp(1 - y / 5);
+    dust.forEach(m => { const d = seg(intro, 0.43, 0.68), u = m.userData; m.visible = d > 0 && d < 1; m.position.set(u.x * (1 + d * 0.16), 0.1 + d * 0.3, u.z + u.s * d * 1.1); m.scale.setScalar(0.4 + d * 2.1); m.material.opacity = 0.34 * (1 - d); });
+    setOpen(seg(intro, 0.52, 1));
+
+    // Kamera
     const S = shots();
-    let k = KEYS.findIndex((v, i) => p <= (KEYS[i + 1] ?? 9)); if (k < 0) k = KEYS.length - 1;
-    const A = S[k], B = S[Math.min(k + 1, S.length - 1)], e = k === S.length - 1 ? 0 : smooth(seg(p, KEYS[k], KEYS[k + 1]));
-    pos.set(...A.p).lerp(tmpP.set(...B.p), e); aim.set(...A.a).lerp(tmpA.set(...B.a), e);
+    let k = 0; while (k < S.length - 2 && p > KEYS[k + 1]) k++;
+    const A = S[k], B = S[k + 1], e = smooth(seg(p, KEYS[k], KEYS[k + 1]));
+    const yaw = lerp(A.yaw, B.yaw, e), pitch = lerp(A.pitch, B.pitch, e), reach = lerp(A.reach, B.reach, e);
     mouse.sx += (mouse.x - mouse.sx) * 0.05; mouse.sy += (mouse.y - mouse.sy) * 0.05;
-    const reach = pos.distanceTo(aim), idle = calm ? 0 : Math.sin(t * 0.45) * 0.012;
-    pos.x += (mouse.sx * 0.16 + idle) * reach; pos.y += -mouse.sy * 0.05 * reach;
-    pos.z += (1 - smooth(intro)) * 1.6;
-    camera.position.copy(pos); camera.lookAt(aim);
+    const px = lerp(A.p[0], B.p[0], e), py = lerp(A.p[1], B.p[1], e), pz = lerp(A.p[2], B.p[2], e);
+    const cx = Math.sin(yaw) * Math.cos(pitch), cy = Math.sin(pitch), cz = -Math.cos(yaw) * Math.cos(pitch);
+    const tx = px + cx * reach, ty = py + cy * reach, tz = pz + cz * reach;
+    const sway = (mouse.sx * 0.13 + (calm ? 0 : Math.sin(t * 0.45) * 0.01)) * reach;
+    camera.position.set(px + Math.cos(yaw) * sway, py - mouse.sy * 0.05 * reach, pz + Math.sin(yaw) * sway);
+    camera.lookAt(tx, ty, tz);
+    const inside = p > 0.47;
+    out.visible = p > 0.4; plaza.children.forEach(m => { if (m.renderOrder < -3) m.visible = !inside; });
+    backdrop.forEach(m => { m.visible = p < 0.565; });                                  // steht sonst im Rücken der Kamera im Bild
+    mat.rotation.y = inside ? Math.PI : 0;
+    const close = smooth(seg(p, 0.47, 0.6));
+    scene.environmentIntensity = 0.55 - 0.1 * close; sun.intensity = 2.7 - 1.5 * close; lights[0].intensity *= 1 - 0.35 * close;
+    if (night) night.style.opacity = smooth(seg(p, 0.3, 0.6));
 
     // Einschenken
-    one.setIce(seg(p, 0.4, 0.5));
-    const tilt = smooth(seg(p, 0.46, 0.53)) * (1 - smooth(seg(p, 0.67, 0.72))), gone = seg(p, 0.67, 0.76), come = seg(p, 0.42, 0.52);
-    bottle.visible = p > 0.41 && p < 0.77;
-    bottle.position.set(G.x + 0.016 + 0.35 * (1 - smooth(come)) + 0.5 * smooth(gone), G.y + 0.262 + 0.05 * (1 - tilt), G.z);
-    bottle.rotation.z = lerp(0.5, 1.92, tilt);
-    const flow = seg(p, 0.53, 0.66);
-    one.setLevel(flow * 0.94);
-    const pouring = tilt > 0.96 && flow < 1;
-    stream.visible = pouring;
-    if (pouring) {
-      const y1 = bottle.position.y, y0 = G.y + one.top(), wob = 1 + Math.sin(t * 40) * 0.08;
-      stream.scale.set(wob, y1 - y0, wob); stream.position.set(G.x + 0.008, (y0 + y1) / 2, G.z);
-    }
-    one.setSlice(seg(p, 0.69, 0.75));
+    one.setIce(seg(p, 0.56, 0.63));
+    const tilt = smooth(seg(p, 0.6, 0.65)) * (1 - smooth(seg(p, 0.75, 0.785))), gone = seg(p, 0.75, 0.81), come = seg(p, 0.57, 0.64);
+    bottle.visible = p > 0.565 && p < 0.815;
+    bottle.position.set(0.016 + 0.35 * (1 - smooth(come)) + 0.5 * smooth(gone), 0.262 + 0.05 * (1 - tilt), 0); bottle.rotation.z = lerp(0.5, 1.92, tilt);
+    const flow = seg(p, 0.65, 0.745); one.setLevel(flow * 0.94);
+    stream.visible = tilt > 0.96 && flow < 1;
+    if (stream.visible) { const y1 = bottle.position.y, y0 = one.top(), wob = 1 + Math.sin(t * 40) * 0.08; stream.scale.set(wob, y1 - y0, wob); stream.position.set(0.008, (y0 + y1) / 2, 0); }
+    one.setSlice(seg(p, 0.77, 0.81));
 
     // Anstoßen
-    const inn = smooth(seg(p, 0.74, 0.82)), hit = seg(p, 0.82, 0.88), lean = Math.sin(clamp(hit) * Math.PI * 0.5), bounce = calm ? 0 : Math.sin(clamp(seg(p, 0.88, 0.93)) * Math.PI) * 0.01;
-    one.g.position.set(G.x, G.y + 0.05 * lean, G.z); one.g.rotation.z = -0.2 * lean;
-    two.g.visible = inn > 0;
-    two.g.position.set(G.x + lerp(0.75, 0.24, inn) - (0.24 - 0.166) * lean + bounce, G.y + 0.05 * lean, G.z); two.g.rotation.z = 0.2 * lean;
-    one.g.position.x -= bounce;
-    const burst = seg(p, 0.875, 0.985);
-    drops.forEach(m => {
-      m.visible = burst > 0 && burst < 1;
-      const v = m.userData.v, q = burst * 1.15;
-      m.position.set(G.x + 0.083 + v.x * q * 2, G.y + 0.25 + v.y * q * 1.6 - 0.36 * q * q, G.z + v.z * q);
-    });
+    const inn = smooth(seg(p, 0.81, 0.87)), lean = Math.sin(seg(p, 0.87, 0.915) * Math.PI / 2), bounce = calm ? 0 : Math.sin(seg(p, 0.915, 0.95) * Math.PI) * 0.01;
+    one.g.position.set(-bounce, 0.05 * lean, 0); one.g.rotation.z = -0.2 * lean;
+    two.g.visible = inn > 0; two.g.position.set(lerp(0.75, 0.24, inn) - 0.074 * lean + bounce, 0.05 * lean, 0); two.g.rotation.z = 0.2 * lean;
+    const burst = seg(p, 0.912, 0.99);
+    drops.forEach(m => { m.visible = burst > 0 && burst < 1; const v = m.userData.v, q = burst * 1.15; m.position.set(0.083 + v.x * q * 2, 0.25 + v.y * q * 1.6 - 0.36 * q * q, v.z * q); });
 
     // Text
     if (!calm) {
-      const out = seg(p, 0.02, 0.12);
-      [...title.children].forEach((n, i) => { n.style.opacity = 1 - out; n.style.transform = `translateY(${(i ? 6 : -12) * out}vh)`; n.style.visibility = out >= 1 ? 'hidden' : ''; });
+      const off = seg(p, 0.015, 0.09);
+      [...title.children].forEach((n, i) => { n.style.opacity = 1 - off; n.style.transform = `translateY(${(i ? 6 : -12) * off}vh)`; n.style.visibility = off >= 1 ? 'hidden' : ''; });
       captions.forEach((c, i) => {
-        const [a, b] = range[i], o = smooth(seg(p, a, a + 0.045)) * (1 - smooth(seg(p, b - 0.035, b)));
+        const [a, b] = range[i], o = smooth(seg(p, a, a + 0.035)) * (1 - smooth(seg(p, b - 0.03, b)));
         c.style.opacity = o; c.style.visibility = o > 0.01 ? 'visible' : 'hidden';
-        c.style.transform = `translateY(${(1 - smooth(seg(p, a, a + 0.06))) * 46 - smooth(seg(p, b - 0.04, b)) * 46}px)`;
+        c.style.transform = `translateY(${(1 - smooth(seg(p, a, a + 0.045))) * 46 - smooth(seg(p, b - 0.035, b)) * 46}px)`;
       });
-      section.classList.toggle('inside', p > 0.4);
+      section.classList.toggle('inside', p > 0.25);
     }
-    const close = smooth(seg(p, 0.36, 0.5));
-    lights[0].intensity *= 1 - 0.55 * close; scene.environmentIntensity = 0.55 - 0.15 * close;
     draw(close);
   });
 }
