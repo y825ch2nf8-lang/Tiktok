@@ -40,7 +40,7 @@ if (bau && !matchMedia('(prefers-reduced-motion:reduce)').matches && !navigator.
   const male = () => {
     const s = satz[art], n = Math.round(ist * (ANZ - 1)); let b = s[n]; for (let d = 1; !b && d < ANZ; d++) b = s[n - d] || s[n + d];
     const W = c.width, H = c.height, merk = b && b.src + W + 'x' + H; if (!b || zuletzt === merk) return; zuletzt = merk;
-    const bw = b.naturalWidth, bh = b.naturalHeight, h = W * bh / bw, y = art === 'q' ? (H - h) * (H < h ? .6 : .5) : H - h - 57 * W / c.clientWidth;
+    const bw = b.naturalWidth, bh = b.naturalHeight, h = W * bh / bw, y = art === 'q' ? (H - h) * (H < h * .7 ? .35 : H < h ? .7 : .5) : H - h - 57 * W / c.clientWidth;
     // Hintergrund oben und unten mit der Randzeile verlängern
     if (y > 0) g.drawImage(b, 0, 0, bw, 1, 0, 0, W, y + 1);
     if (y + h < H) g.drawImage(b, 0, bh - 1, bw, 1, 0, y + h - 1, W, H - y - h + 1);
@@ -52,7 +52,7 @@ if (bau && !matchMedia('(prefers-reduced-motion:reduce)').matches && !navigator.
     male(); let k = 0; AB.forEach((a, i) => { if (ist >= a) k = i; }); li.forEach((l, i) => l.classList.toggle('an', i === k));
     laeuft = false; if (ist !== z) weiter();
   };
-  const mass = () => { const p = Math.min(devicePixelRatio || 1, 2); c.width = Math.round(c.clientWidth * p); c.height = Math.round(c.clientHeight * p); art = c.clientWidth > c.clientHeight ? 'q' : 'h'; zuletzt = ''; lade(); weiter(); };
+  const mass = () => { const p = Math.min(devicePixelRatio || 1, 2); c.width = Math.round(c.clientWidth * p); c.height = Math.round(c.clientHeight * p); art = innerWidth > innerHeight ? 'q' : 'h'; zuletzt = ''; lade(); weiter(); };
   new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); nah = true; lade(); } }, { rootMargin: '1200px' }).observe(bau);
   addEventListener('scroll', weiter, { passive: true }); new ResizeObserver(mass).observe(c);
 }
