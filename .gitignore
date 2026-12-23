@@ -30,3 +30,6 @@ promo/*/out/
 promo/*/music.wav
 promo/*/*.log
 promo/engine/models/
+
+# Kehl website
+kehl_website/node_modules
