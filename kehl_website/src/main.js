@@ -1,8 +1,12 @@
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import { initHero } from './hero.js';
 import { initGin } from './gin.js';
 import { calm } from './kit.js';
 
 const MAIL = 'info@kehl-event.de';
+gsap.registerPlugin(ScrollTrigger, SplitText);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 // ---------- 3D (erst wenn die Schriften da sind, sie stehen auf Schildern und Etiketten) ----------
@@ -10,7 +14,9 @@ const fonts = ['800 40px "Big Shoulders"', '500 40px "Hanken Grotesk"', '400 40p
 Promise.race([Promise.all(fonts), new Promise(r => setTimeout(r, 2500))]).catch(() => {}).then(() => {
   const start = (fn, section) => { try { fn(); section.classList.add('live'); } catch (e) { console.warn('3D nicht verfügbar', e); section.classList.add('flat'); } };
   const hero = $('#start'), gin = $('#gin');
-  start(() => initHero(hero, $('canvas', hero), $$('.beat', hero), $('.title', hero)), hero);
+  start(() => initHero(hero, $('canvas', hero), $$('.beat', hero), $('.title', hero), { farewell: $('#abbau'), onLand: hop }), hero);
+  $('#abbau').classList.toggle('live', hero.classList.contains('live') && !calm);
+  ScrollTrigger.refresh();
   new IntersectionObserver((es, o) => {
     if (!es[0].isIntersecting) return;
     o.disconnect();
@@ -18,43 +24,48 @@ Promise.race([Promise.all(fonts), new Promise(r => setTimeout(r, 2500))]).catch(
   }, { rootMargin: '900px' }).observe(gin);
 });
 
-// ---------- Fotos klappen auf wie die Containerklappe ----------
-if (!calm) {
-  const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('open'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -18% 0px' });
-  $$('.flap').forEach(f => { f.classList.add('armed'); seen.observe(f); });
+// ---------- Setzt der Container auf, hüpft die Überschrift ----------
+const letters = calm ? null : SplitText.create('.title h1', { type: 'words,chars' });
+function hop() {
+  if (!letters) return;
+  gsap.timeline()
+    .to(letters.chars, { yPercent: -11, duration: 0.13, ease: 'power2.out', stagger: { each: 0.014, from: 'center' } })
+    .to(letters.chars, { yPercent: 0, duration: 0.5, ease: 'bounce.out', stagger: { each: 0.014, from: 'center' } }, 0.13);
 }
 
-// ---------- Satz leuchtet Wort für Wort auf, Galerie fährt seitlich ----------
-const glow = $('.glow'), words = glow.textContent.split(' ').map(w => { const s = document.createElement('span'); s.textContent = w; return s; });
-if (!calm) glow.replaceChildren(...words.flatMap(w => [w, ' ']));
-const gallery = $('#leistungen'), track = $('.track', gallery), sideways = matchMedia('(min-width:961px)');
-let travel = 0;
-const measure = () => {
-  const on = sideways.matches && !calm;
-  gallery.classList.toggle('ride', on);
-  travel = on ? Math.max(0, track.offsetWidth - innerWidth) : 0;
-  gallery.style.height = on ? `${innerHeight + travel}px` : ''; if (!on) track.style.transform = '';
-};
-const onMove = () => {
-  if (!calm) { const r = glow.getBoundingClientRect(), k = (innerHeight * 0.86 - r.top) / (r.height + innerHeight * 0.38); words.forEach((w, i) => { w.style.opacity = Math.max(0.3, Math.min(1, 0.3 + (k * words.length - i) * 0.5)); }); }
-  if (travel) track.style.transform = `translate3d(${-Math.max(0, Math.min(travel, -gallery.getBoundingClientRect().top))}px,0,0)`;
-};
-measure(); addEventListener('resize', () => { measure(); onMove(); }); addEventListener('load', () => { measure(); onMove(); });
-document.fonts.ready.then(measure);
-addEventListener('scroll', onMove, { passive: true }); onMove();
+// ---------- Bewegung beim Scrollen ----------
+const gallery = $('#leistungen'), track = $('.track', gallery);
+gsap.matchMedia().add({ move: '(prefers-reduced-motion: no-preference)', wide: '(min-width: 961px)' }, ({ conditions: { move, wide } }) => {
+  if (!move) return;
+  // Satz leuchtet Wort für Wort auf
+  const { words } = SplitText.create('.glow', { type: 'words' });
+  gsap.fromTo(words, { opacity: 0.3 }, { opacity: 1, ease: 'none', stagger: 0.4, scrollTrigger: { trigger: '.glow', start: 'top 80%', end: 'bottom 48%', scrub: 0.4 } });
 
-// ---------- Kopfzeile ----------
+  // Die Klappe zum Container-Foto geht mit dem Scrollen auf
+  gsap.fromTo('.hatch img', { rotationX: 68 }, { rotationX: 0, ease: 'none', scrollTrigger: { trigger: gallery, start: 'top 75%', end: 'top 5%', scrub: 0.5 } });
+  if (!wide) return;
+
+  // Galerie fährt seitlich. Der Abschnitt bekommt genau so viel Höhe, wie die Fahrt lang ist.
+  gallery.classList.add('ride');
+  const travel = () => Math.max(0, track.offsetWidth - innerWidth);
+  const measure = () => { gallery.style.height = `${innerHeight * 1.25 + travel()}px`; };   // am Ende kurz stehen bleiben
+  measure(); ScrollTrigger.addEventListener('refreshInit', measure);
+  const ride = gsap.to(track, { x: () => -travel(), ease: 'none', scrollTrigger: { trigger: gallery, start: 'top top', end: () => `+=${travel()}`, scrub: 0.6, invalidateOnRefresh: true } });
+  $$('article:not(:first-of-type) .flap img', track).forEach(img => gsap.fromTo(img, { xPercent: -5 }, { xPercent: 5, ease: 'none', scrollTrigger: { trigger: img.parentNode, containerAnimation: ride, start: 'left right', end: 'right left', scrub: true } }));
+  return () => { ScrollTrigger.removeEventListener('refreshInit', measure); gallery.classList.remove('ride'); gallery.style.height = ''; };
+});
+document.fonts.ready.then(() => ScrollTrigger.refresh());
+
+// ---------- Kopfzeile: nimmt die Farbe der Fläche an, auf der sie gerade liegt ----------
 const head = $('header'), menu = $('#menu'), burger = $('#burger');
 const setMenu = on => { menu.classList.toggle('on', on); burger.setAttribute('aria-expanded', on); burger.textContent = on ? 'Schließen' : 'Menü'; };
 burger.addEventListener('click', () => setMenu(!menu.classList.contains('on')));
 $$('a', menu).forEach(a => a.addEventListener('click', () => setMenu(false)));
-const inHero = $('#start');
-const onScroll = () => head.classList.toggle('solid', inHero.getBoundingClientRect().bottom < 80);
-addEventListener('scroll', onScroll, { passive: true }); onScroll();
+$$('main > section, footer').forEach(s => ScrollTrigger.create({ trigger: s, start: 'top 38px', end: 'bottom 38px', onToggle: t => { if (t.isActive) head.dataset.on = s.id || 'fuss'; } }));
 
 // ---------- Anlässe ----------
 const panels = $$('.occasions button');
-const show = p => panels.forEach(x => x.setAttribute('aria-expanded', x === p));
+const show = p => { panels.forEach(x => x.setAttribute('aria-expanded', x === p)); $('#take-occasion').textContent = `${$('b', p).textContent} anfragen`; };
 panels.forEach(p => { p.addEventListener('click', () => { show(p); }); p.addEventListener('pointerenter', e => e.pointerType === 'mouse' && show(p)); p.addEventListener('focus', () => show(p)); });
 $('#take-occasion').addEventListener('click', () => {
   const v = panels.find(p => p.getAttribute('aria-expanded') === 'true').dataset.v;

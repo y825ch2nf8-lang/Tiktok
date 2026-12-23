@@ -232,8 +232,9 @@ function buildContainer() {
 
   const reed = new THREE.MeshStandardMaterial({ color: 0xd9bd97, roughness: 1 });
   const plume = lathe([[0, 0], [0.012, 0.03], [0.026, 0.09], [0.022, 0.16], [0.008, 0.23], [0, 0.25]], 8);
+  const vases = [];
   for (const x of [-1.88, 1.88]) {
-    const v = new THREE.Group(); v.position.set(x, OPEN.y0 + 0.05, FRONT + 0.1); root.add(v);
+    const v = new THREE.Group(); vases.push(v); v.position.set(x, OPEN.y0 + 0.05, FRONT + 0.1); root.add(v);
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.062, 0.26, 20), gold); pot.position.y = 0.13; pot.castShadow = true; v.add(pot);
     for (let i = 0; i < 9; i++) {
       const s = new THREE.Group(), a = i * 2.4, t = 0.12 + (i % 3) * 0.13;
@@ -292,11 +293,12 @@ function buildContainer() {
   const setOpen = t => {                                       // 0 = zu, 1 = offen
     const h = outBack(seg(t, 0, 0.62)), c = outBack(seg(t, 0.42, 0.8)), s = outBack(seg(t, 0.55, 0.95)), l = seg(t, 0.3, 0.95);
     hatch.rotation.x = -h * 1.68;
-    counter.rotation.x = (1 - c) * 1.5; mat.visible = c > 0.5;
+    counter.rotation.x = (1 - c) * 1.5; mat.visible = c > 0.5; counter.visible = c > 0.06; vases.forEach(v => { v.visible = c > 0.7; v.scale.setScalar(clamp((c - 0.7) / 0.3, 0.01, 1)); });
     sign.rotation.x = -(1 - s) * 1.45;
     const flick = l < 1 ? (Math.sin(l * 70) > -0.2 ? l : l * 0.25) : 1;
     neon.material.opacity = flick; lamp.intensity = 9 * l; lamp2.intensity = 3 * l; purple.forEach(q => { q.intensity = 2.6 * l; }); led.color.setHex(0xffd9a0).multiplyScalar(0.15 + 1.2 * l);
     struts.forEach(m => {
+      m.visible = h > 0.04;
       a.set(m.userData.x, 1.62, FRONT - 0.04);
       const k = 0.78, r = hatch.rotation.x;
       b.set(m.userData.x, hatch.position.y - Math.cos(r) * k, hatch.position.z - Math.sin(r) * k);
@@ -346,8 +348,8 @@ function buildPlaza() {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
     m.position.set(0, y + h / 2, z); m.rotation.y = ry; m.renderOrder = -4; parent.add(m); return m;
   };
-  row(street('#e4611a', '#ffb35c', 1), 30, 4.4, -0.2, -17, near).renderOrder = -5;
-  row(street('#c94d10', '#ffc46b', 2), 24, 3.5, -0.2, -11, near);
+  const houses = [row(street('#e4611a', '#ffb35c', 1), 30, 4.4, -0.2, -17, near)]; houses[0].renderOrder = -5;
+  houses.push(row(street('#c94d10', '#ffc46b', 2), 24, 3.5, -0.2, -11, near));
   row(street('#7a2b0c', '#ffcf7d', 3), 34, 7, -0.2, 19, out, Math.PI);
 
   // Bäume
@@ -364,16 +366,16 @@ function buildPlaza() {
   // Lichterketten
   const strings = [[[-3, 2.72, 1.1], [-7, 2.5, 0.4], near], [[3, 2.72, 1.1], [7, 2.5, 0.4], near], [[-3, 2.72, -1.1], [-7, 3.0, -5], near], [[3, 2.72, -1.1], [7, 3.0, -5], near],
     [[-7, 3.3, 4.6], [7, 3.0, 5.4], out], [[-8, 3.5, 7.6], [8, 3.7, 7], out], [[-9, 4.2, 10.5], [9, 3.9, 11], out], [[-3, 2.72, 1.1], [-6, 3.2, 9], out], [[3, 2.72, 1.1], [6.4, 3.4, 9], out]];
-  const wire = new THREE.LineBasicMaterial({ color: 0x3a1608 });
+  const wire = new THREE.LineBasicMaterial({ color: 0x3a1608, transparent: true }), chains = [];
   for (const parent of [near, out]) {
     const pts = [];
     strings.filter(s => s[2] === parent).forEach(([a, b]) => {
       const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), n = Math.round(A.distanceTo(B) / 0.48), line = [];
       for (let i = 0; i <= n; i++) { const t = i / n, v = A.clone().lerp(B, t); v.y -= Math.sin(t * Math.PI) * A.distanceTo(B) * 0.075; line.push(v); if (i && i < n) pts.push(v); }
-      parent.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(line), wire));
+      const cable = new THREE.Line(new THREE.BufferGeometry().setFromPoints(line), wire); parent.add(cable); if (parent === near) chains.push(cable);
     });
     const m = new THREE.InstancedMesh(new THREE.SphereGeometry(parent === near ? 0.045 : 0.062, 10, 8), new THREE.MeshBasicMaterial({ color: parent === near ? new THREE.Color(1.7, 1.15, 0.5) : new THREE.Color(2.5, 1.05, 0.22) }), pts.length), M = new THREE.Matrix4();
-    pts.forEach((v, i) => m.setMatrixAt(i, M.makeTranslation(v.x, v.y - 0.06, v.z))); parent.add(m);
+    pts.forEach((v, i) => m.setMatrixAt(i, M.makeTranslation(v.x, v.y - 0.06, v.z))); parent.add(m); if (parent === near) chains.push(m);
   }
 
   // Stehtische und Gäste
@@ -390,10 +392,10 @@ function buildPlaza() {
     for (const s of [-1, 1]) { const l = new THREE.Mesh(legs, pants); l.position.set(s * 0.085, 0.39, 0); g.add(l); const a = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.42, 4, 8), cl); a.position.set(s * 0.21, 1.13, -0.08); a.rotation.set(i % 3 === s + 1 ? -0.9 : -0.25, 0, s * 0.14); g.add(a); }
     g.position.set(x, 0, z); g.rotation.y = i * 1.9; g.scale.setScalar(0.96 + (i % 4) * 0.035); out.add(g);
   });
-  return { near, out };
+  return { near, out, chains, houses };
 }
 
-export function initHero(section, canvas, captions, title) {
+export function initHero(section, canvas, captions, title, { farewell = null, onLand = () => {} } = {}) {
   const { renderer, scene, camera, size, fit } = makeStage(canvas, { shadows: true });
   renderer.toneMappingExposure = 1.05;
   const sun = new THREE.DirectionalLight(0xffe2bd, 2.7);
@@ -403,7 +405,7 @@ export function initHero(section, canvas, captions, title) {
   scene.add(sun);
 
   const { root, setOpen, counter, mat, backdrop, lights } = buildContainer();
-  const { near: plaza, out } = buildPlaza();
+  const { near: plaza, out, chains, houses } = buildPlaza();
   scene.add(root, plaza, out);
   const soft = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 4.6), new THREE.MeshBasicMaterial({
     transparent: true, depthWrite: false, toneMapped: false, map: paint(512, 276, (c, w, h) => { c.filter = 'blur(22px)'; c.fillStyle = 'rgba(50,12,0,.9)'; c.fillRect(74, 62, w - 148, h - 128); }),
@@ -417,8 +419,9 @@ export function initHero(section, canvas, captions, title) {
     m.position.copy(from).add(to).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize()); crane.add(m);
   }
   const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 14, 8), chain); rope.position.y = H + 10; crane.add(rope);
+  const puff = paint(128, 128, c => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,196,148,1)'); g.addColorStop(0.45, 'rgba(255,190,140,.5)'); g.addColorStop(1, 'rgba(255,186,134,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
   const dust = Array.from({ length: 22 }, (_, i) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffb27a, transparent: true, depthWrite: false }));
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, transparent: true, depthWrite: false }));
     const s = i % 2 ? 1 : -1; m.userData = { x: -3 + (i / 21) * 6, z: s * 1.25, s }; scene.add(m); return m;
   });
 
@@ -488,7 +491,7 @@ export function initHero(section, canvas, captions, title) {
     const wide = size.a > 1, fitW = wide ? 8.5 : lerp(4.9, 6.6, clamp((size.a - 0.45) / 0.5));
     const dist = Math.max(fitW / (2 * tan * size.a), wide ? 12.6 : 0), vis = 2 * tan * dist, nr = wide ? 1.55 : 1.75, x = G.x, z = G.z;
     return [
-      look([-dist * 0.3, 1.7 + dist * 0.035, dist * 0.95], [0, 1.35 + vis * (wide ? 0.045 : 0.1), 0]),
+      look([-dist * 0.3, 1.7 + dist * 0.035, dist * 0.95], [0, 1.35 + vis * (wide ? 0.06 : 0.1), 0]),
       look([wide ? 4.4 : 4.6, 1.5, wide ? 8.2 : 8.6], wide ? [-2.95, 1.6, 0.6] : [0.1, 2.35, 0.6]),
       look([0, 1.78, wide ? 3.9 : 5.2], [0, 1.8, 0]),
       look([-1.25, 1.72, 0.92], wide ? [1.0, 1.72, 0.02] : [1.6, 1.84, 0.3]),
@@ -497,7 +500,7 @@ export function initHero(section, canvas, captions, title) {
     ];
   };
   const KEYS = [0, 0.17, 0.31, 0.45, 0.62, 0.9];
-  const range = [[0.1, 0.25], [0.35, 0.51], [0.585, 0.8], [0.85, 1.2]];
+  const range = [[0.09, 0.212], [0.35, 0.51], [0.585, 0.8], [0.85, 1.2]];
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; } }, { passive: true });
 
@@ -512,12 +515,44 @@ export function initHero(section, canvas, captions, title) {
     if (slow > 45 && ratio > 1) { slow = 0; ratio = Math.max(1, ratio - 0.4); renderer.setPixelRatio(ratio); }
   };
 
+  // Schluss der Seite: dieselbe Bühne zieht nach unten um, die Klappe geht zu und der Kran holt den Container ab
+  const home = canvas.parentNode, after = canvas.nextSibling;
+  let leaving = false, gone = null, landed = false;
+  if (farewell && !calm) new IntersectionObserver(([e]) => {
+    if (e.isIntersecting === leaving) return;
+    leaving = e.isIntersecting; gone = null; cur = null;
+    if (leaving) farewell.firstElementChild.append(canvas); else home.insertBefore(canvas, after);
+  }, { rootMargin: '60% 0px 0px 0px' }).observe(farewell);
+  const dusk = new THREE.Color(0xff9c6b), day = sun.color.clone();
+  const depart = dt => {
+    const r = farewell.getBoundingClientRect(), goal = clamp(-r.top / Math.max(1, r.height - innerHeight));
+    gone = gone === null ? goal : gone + (goal - gone) * (1 - Math.exp(-dt * 6));
+    const q = gone, lift = seg(q, 0.5, 0.97), y = (size.a > 1 ? 7.5 : 10) * lift * lift;
+    root.position.y = y; root.rotation.z = Math.sin(lift * 15) * 0.022 * lift; root.rotation.y = -0.16 * smooth(lift);
+    crane.visible = q > 0.24; crane.position.y = 9 * Math.pow(1 - seg(q, 0.24, 0.48), 2);
+    setOpen(1 - seg(q, 0.04, 0.42));
+    soft.material.opacity = clamp(1 - y / 4);
+    dust.forEach(m => { m.visible = false; });
+    set.visible = out.visible = false; mat.rotation.y = 0;
+    backdrop.forEach(m => { m.visible = true; }); plaza.children.forEach(m => { m.visible = true; });
+    // Die Lichterketten hängen am Container: sie gehen aus und sind weg, bevor er abhebt
+    chains.forEach(m => { m.visible = q < 0.4; }); houses.forEach(m => m.material.color.setRGB(0.42, 0.24, 0.3));
+    sun.color.copy(dusk); sun.intensity = 0.95; scene.environmentIntensity = 0.36;
+    const A = shots()[0]; camera.position.set(-A.p[0], A.p[1], A.p[2]);
+    camera.lookAt(0, A.p[1] + Math.sin(A.pitch) * A.reach, 0);
+    draw(0);
+  };
+
   loopWhileVisible(canvas, (dt, t) => {
     fit(); pace(dt);
+    if (leaving) { depart(dt); return; }
+    set.visible = intro > 0.86; sun.color.copy(day); houses.forEach(m => m.material.color.set(0xffffff));
     const target = readScroll();
     cur = cur === null ? target : cur + (target - cur) * (1 - Math.exp(-dt * 6));
     const p = cur;
     intro = Math.min(1, intro + dt / 3.6); if (p > 0.08) intro = 1;
+
+    if (!landed && intro > 0.45) { landed = true; if (intro < 1) onLand(); }
 
     // Anlieferung: schwebt ein, setzt auf, klappt auf
     const fall = seg(intro, 0.02, 0.44), y = 6.5 * Math.pow(1 - fall, 2.2), thump = seg(intro, 0.44, 0.56);
