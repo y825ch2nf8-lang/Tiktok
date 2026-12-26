@@ -33,6 +33,18 @@ me=D.meshes.new('et'); bm.to_mesh(me); et=D.objects.new('et',me); sc.collection.
 em,eb=mat('papier',Roughness=.55); t=em.node_tree.nodes.new('ShaderNodeTexImage'); em.node_tree.links.new(t.outputs[0],eb.inputs['Base Color']); me.materials.append(em)
 noi=em.node_tree.nodes.new('ShaderNodeTexNoise'); noi.inputs['Scale'].default_value=220; bu=em.node_tree.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.12; bu.inputs['Distance'].default_value=.002; em.node_tree.links.new(noi.outputs[0],bu.inputs['Height']); em.node_tree.links.new(bu.outputs[0],eb.inputs['Normal'])
 bpy.ops.mesh.primitive_plane_add(size=12); bpy.context.object.is_shadow_catcher=True
+# Innenseite des Etiketts oben ausblenden, sonst scheint ihre Kante schwarz durchs klare Glas
+nt=em.node_tree; N=nt.nodes; V=nt.links; ge=N.new('ShaderNodeNewGeometry'); tr=N.new('ShaderNodeBsdfTransparent'); mx=N.new('ShaderNodeMixShader'); pr=N.new('ShaderNodeVectorMath'); pr.operation='MULTIPLY'; pr.inputs[1].default_value=(1,1,0)
+dt=N.new('ShaderNodeVectorMath'); dt.operation='DOT_PRODUCT'; V.new(ge.outputs['Position'],pr.inputs[0]); V.new(pr.outputs[0],dt.inputs[0]); V.new(ge.outputs['True Normal'],dt.inputs[1])
+def rech(op,x,y):
+    m=N.new('ShaderNodeMath'); m.operation=op
+    for i,q in enumerate((x,y)):
+        if isinstance(q,(int,float)): m.inputs[i].default_value=q
+        else: V.new(q,m.inputs[i])
+    return m.outputs[0]
+sx=N.new('ShaderNodeSeparateXYZ'); V.new(ge.outputs['Position'],sx.inputs[0])
+innen=rech('MULTIPLY',rech('MAXIMUM',rech('LESS_THAN',dt.outputs['Value'],0),ge.outputs['Backfacing']),rech('GREATER_THAN',sx.outputs['Z'],.7))
+V.new(innen,mx.inputs[0]); V.new(eb.outputs[0],mx.inputs[1]); V.new(tr.outputs[0],mx.inputs[2]); V.new(mx.outputs[0],[n for n in N if n.type=='OUTPUT_MATERIAL'][0].inputs[0])
 def area(loc,rot,sz,e):
     l=D.lights.new('a','AREA'); l.shape='RECTANGLE'; l.size,l.size_y=sz; l.energy=e; o=D.objects.new('a',l); o.location=loc; o.rotation_euler=[math.radians(x) for x in rot]; sc.collection.objects.link(o)
 area((-3.2,-1.6,2.2),(80,0,-62),(.9,3.6),150); area((3.0,-.6,2),(84,0,76),(.5,3.4),90); area((-.6,-2.6,5),(28,0,0),(2.4,1.6),110); area((.6,3,1.6),(-95,0,0),(2.6,3),60)
