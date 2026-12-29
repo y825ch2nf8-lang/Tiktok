@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Nur kurz Einkaufszähler</title>
+<meta name="claude:search" content="Einkaufszähler fürs Handy, auf Deutsch. Man tippt im Supermarkt Preise auf einem Tastenfeld ein und sieht sofort die Summe als Kassenbon. Beim Überschreiten des Limits wird der Bildschirm rot. Ein Preis-Check vergleicht zwei Packungen nach Preis pro Kilo oder Liter. Gelbe Oberfläche mit großer Zahl. Auch: Einkaufsrechner, Budget-App, Grundpreis-Rechner.">
+<meta name="description" content="Preise eintippen, Summe sehen, Limit halten. Der Einkaufszähler für alle, die nur kurz was holen wollen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFD21F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nur kurz">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:Jakarta;src:url(font.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{color-scheme:light;--yel:#FFD21F;--ink:#10131F;--red:#CF2410;--blue:#1746F0;--paper:#fff;--bg:var(--yel);--fg:var(--ink);--key:#FFE372;--track:rgba(16,19,31,.16)}
+:root.over{--bg:var(--red);--fg:#fff;--key:#E04A36;--track:rgba(255,255,255,.28)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:500 16px/1.4 Jakarta,system-ui,sans-serif;transition:background-color .25s;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit;border:0;background:none;border-radius:0;margin:0}
+button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.over :focus-visible{outline-color:#fff}
+input:focus-visible:not([type=checkbox]){outline:0;box-shadow:inset 0 -3px var(--blue)}
+[hidden]{display:none!important}
+#app{height:100%;max-width:1000px;margin:auto;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+h1{font-size:20px;font-weight:800;letter-spacing:-.03em;margin:0}
+nav{display:flex;gap:18px}
+nav button{height:44px;font-weight:700;opacity:.62;border-bottom:3px solid transparent}
+nav [aria-selected=true]{opacity:1;border-color:currentColor}
+
+#cart{flex:1;min-height:0;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"sum" "bon" "pad"}
+#sum{grid-area:sum;padding-bottom:12px}
+#total{font-size:clamp(56px,19vw,92px);font-weight:800;letter-spacing:-.055em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;transform-origin:0 70%}
+#total.pop{animation:pop .28s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(1.07)}100%{transform:none}}
+#limit{display:block;width:100%;min-height:44px;padding:0;text-align:left}
+#limit span{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+#limit u{text-underline-offset:3px;flex:none}
+#bar{display:block;height:8px;border-radius:4px;background:var(--track);overflow:hidden;margin-top:6px}
+#fill{display:block;height:100%;width:0;border-radius:4px;background:currentColor;transition:width .3s}
+
+#bon{grid-area:bon;min-height:0;display:flex;flex-direction:column;color:var(--ink);background:var(--paper);padding-bottom:9px;
+ -webkit-mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#000 90deg,#0000 0) 50% 100%/16px 8.5px repeat-x;
+ mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#000 90deg,#0000 0) 50% 100%/16px 8.5px repeat-x}
+#goalrow{display:flex;align-items:center;gap:8px;padding:4px 14px;color:var(--blue);font-weight:700;border-bottom:2px dashed #c9ccd6;flex:none}
+#goalrow label{white-space:nowrap}
+#goal{flex:1;height:44px;padding:0;font-weight:800;text-overflow:ellipsis}
+#got{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;border:3px solid var(--blue);border-radius:8px;display:grid;place-items:center;margin:8px;cursor:pointer}
+#got:checked{background:var(--blue)}
+#got:checked::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(42deg)}
+#list{flex:1;min-height:0;overflow-y:auto;margin:0;padding:0 6px 6px;list-style:none;overscroll-behavior:contain}
+#list li{display:grid;grid-template-columns:44px 22px 44px minmax(0,1fr) auto;align-items:center;border-bottom:1px solid #eceef3}
+#list li.new{animation:feed .22s ease-out}
+@keyframes feed{from{transform:translateY(-22px);opacity:0}}
+#list li.edit{background:#FFF3BD}
+#list .q{text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+#list .s{height:44px;font-size:24px;font-weight:600;color:#565c70}
+#list input{height:44px;padding:0 8px;text-overflow:ellipsis}
+#list input::placeholder{color:#6b7183;opacity:1}
+#list .p{height:44px;padding:0 8px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+#empty{margin:auto;padding:12px 28px;text-align:center;max-width:320px;color:#474d60}
+#empty b{display:block;color:var(--ink);font-size:20px;letter-spacing:-.02em;margin-bottom:2px}
+
+#pad{grid-area:pad;padding-top:12px}
+#entry{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-bottom:8px}
+#now{font-size:32px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#now.zero{opacity:.62}
+#end{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.25fr);gap:7px}
+#keys button{height:clamp(44px,7.2dvh,62px);border-radius:12px;background:var(--key);font-size:24px;font-weight:700}
+#keys button:active{filter:brightness(.92)}
+#keys #add{grid-area:2/4/5/5;height:auto;background:var(--ink);color:#fff;font-size:20px;font-weight:800}
+.over #keys #add{background:#fff;color:var(--red)}
+#keys [data-k="0"]{grid-column:span 2}
+#keys #del{grid-area:1/4;display:grid;place-items:center}
+#add:disabled{opacity:.42;cursor:default}
+
+#check{flex:1;min-height:0;overflow-y:auto;padding-top:8px}
+#check h2{font-size:clamp(32px,9vw,46px);line-height:1.05;letter-spacing:-.045em;font-weight:800;margin:6px 0 16px;text-wrap:balance}
+#tags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+fieldset{border:0;margin:0;padding:14px;background:#fff;color:var(--ink);border-radius:6px;border-top:10px solid var(--ink);transition:border-color .2s}
+fieldset.win{border-color:var(--blue)}
+legend{float:left;width:100%;padding:0;font-weight:800;font-size:18px;margin-bottom:8px}
+fieldset label{display:block;clear:both;font-size:14px;color:#474d60;margin-top:8px}
+fieldset input,fieldset select{display:block;width:100%;height:48px;border-bottom:2px solid var(--ink);font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--ink);padding:0}
+fieldset select{font-size:18px;cursor:pointer}
+.unit{margin-top:14px;font-weight:700;min-height:50px;line-height:1.25}
+.unit b{display:block;font-size:22px;font-weight:800;letter-spacing:-.03em}
+#take{width:100%;min-height:56px;margin-top:14px;border-radius:12px;background:var(--ink);color:#fff;font-weight:800;font-size:18px;padding:8px 14px}
+.over #take{background:#fff;color:var(--red)}
+#clear{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:0;margin-top:4px}
+
+dialog{border:0;padding:24px 20px 20px;width:min(420px,calc(100% - 32px));background:#fff;color:var(--ink);border-radius:6px;max-height:calc(100% - 32px);overflow:auto}
+dialog::backdrop{background:rgba(16,19,31,.62)}
+dialog h2{font-size:32px;line-height:1.05;letter-spacing:-.045em;font-weight:800;margin:0 0 14px;overflow-wrap:break-word}
+dialog p{margin:0 0 16px}
+dialog .big{font-size:22px;font-weight:800;letter-spacing:-.03em;color:var(--blue);line-height:1.2}
+#presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+#presets button{height:52px;border-radius:12px;background:var(--yel);font-weight:800}
+#own{width:100%;height:52px;border-bottom:2px solid var(--ink);font-size:24px;font-weight:800;padding:0;margin-bottom:16px}
+.acts{display:grid;gap:8px}
+.acts button{min-height:52px;border-radius:12px;font-weight:800;background:#eceef3}
+.acts .main{background:var(--ink);color:#fff}
+#toast{position:fixed;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;background:var(--ink);color:#fff;padding:4px 18px;border-radius:12px;font-weight:600;white-space:nowrap;max-width:calc(100% - 32px)}
+#toast span{overflow:hidden;text-overflow:ellipsis}
+#toast button{min-height:44px;font-weight:800;color:var(--yel)}
+@media(min-width:680px){
+ #app{padding-inline:28px;padding-bottom:24px}
+ #cart{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);grid-template-areas:"sum bon" "pad bon";column-gap:32px;padding-top:12px}
+ #total{font-size:clamp(56px,10.5vw,104px)}
+ #pad{align-self:end}
+ #tags{max-width:640px}#take{max-width:640px;display:block}
+}
+@media(max-height:620px) and (max-width:679px){#total{font-size:46px}#keys button{height:44px}#keys{gap:5px}#sum{padding-bottom:6px}#pad{padding-top:6px}#entry{margin-bottom:2px}#now{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header><h1>Nur kurz</h1>
+  <nav role="tablist" aria-label="Bereich"><button id="tab-cart" role="tab" aria-controls="cart" aria-selected="true">Wagen</button><button id="tab-check" role="tab" aria-controls="check" aria-selected="false">Preis-Check</button></nav></header>
+
+ <main id="cart" role="tabpanel" aria-labelledby="tab-cart">
+  <section id="sum"><div id="total" role="status" aria-label="Summe">0,00 €</div>
+   <button id="limit"><span><b id="left"></b><u id="lim"></u></span><i id="bar"><i id="fill"></i></i></button></section>
+  <section id="bon" aria-label="Kassenbon">
+   <div id="goalrow"><label for="goal">Eigentlich nur:</label><input id="goal" maxlength="30" autocomplete="off" enterkeyhint="done" placeholder="Was wolltest du?"><input id="got" type="checkbox" aria-label="Liegt im Wagen"></div>
+   <div id="empty"><b>Noch alles unter Kontrolle.</b>Tipp den ersten Preis ein, bevor er in den Wagen fliegt.</div>
+   <ul id="list"></ul></section>
+  <section id="pad" aria-label="Preis eintippen">
+   <div id="entry"><span id="now" role="status" aria-label="Eingabe">0,00 €</span><button id="end">Einkauf beenden</button></div>
+   <div id="keys"></div></section>
+ </main>
+
+ <main id="check" role="tabpanel" aria-labelledby="tab-check" hidden>
+  <h2 id="verdict" role="status">Welche Packung ist wirklich günstiger?</h2>
+  <div id="tags"></div>
+  <button id="take" hidden></button>
+  <button id="clear">Felder leeren</button>
+ </main>
+</div>
+
+<dialog id="dlg-limit" aria-labelledby="dl1"><form method="dialog"><h2 id="dl1">Wie viel darf es kosten?</h2><div id="presets"></div>
+ <label for="own">Eigenes Limit in Euro</label><input id="own" inputmode="decimal" autocomplete="off" placeholder="z. B. 25">
+ <div class="acts"><button class="main" id="own-ok" value="ok">Limit setzen</button><button id="nolimit" type="button">Ohne Limit einkaufen</button></div></form></dialog>
+<dialog id="dlg-end" aria-labelledby="fin"><h2 id="fin"></h2><p class="big" id="punch"></p><p id="facts"></p>
+ <div class="acts"><button class="main" id="reset">Neuen Einkauf starten</button><button id="back">Weiter einkaufen</button></div></dialog>
+<div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
+<script src="app.js"></script>
+</body></html>
