@@ -20,6 +20,17 @@ Eine Idee: **die Milch**. Alle wollen „nur kurz Milch“ holen, und genau die 
 - Gelb ist die Marke, Orange die Vorwarnung, **Rot steht nur für „Limit überschritten“** (und für Löschen).
 - Je häufiger eine Aktion, desto kleiner die Reaktion. Wer am Gerät „Bewegung reduzieren“ einstellt, bekommt keine Animationen. Töne lassen sich in den Einstellungen abschalten.
 
+## Veröffentlichen
+
+GitHub Pages liefert den Ordner `docs/` aus. Nach jeder Änderung an der App:
+
+```
+sh nurkurz_app/veroeffentlichen.sh   # kopiert die App ohne Tests nach docs/
+node nurkurz_app/tests/pages.mjs     # prüft genau diese Kopie über https
+```
+
+Die Seite trägt `noindex`, solange Impressum und Datenschutz fehlen.
+
 ## Aufbau
 
 | Datei | Aufgabe |

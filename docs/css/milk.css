@@ -1,0 +1,19 @@
+/* Die Milch: Gesichter, Haltung, Bewegung */
+.milk{display:block;--limb:#14151A}
+:root[data-mode=dark] .milk{--limb:#C9CDD9}
+.milk svg{display:block;width:100%;overflow:visible}
+.milk .limb{fill:none;stroke:var(--limb);stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round}
+.milk .line,.milk .line>*{stroke:#14151A;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}.milk g.line{fill:none}
+.milk .gnd{fill:#000;opacity:.16;transform-origin:62px 144px;transition:transform var(--mid) var(--spring)}
+.milk .body{transform-origin:62px 142px;transition:transform var(--mid) var(--spring)}
+.milk .arm{transition:transform var(--mid) var(--spring)}.milk .arm.l{transform-origin:25px 94px}.milk .arm.r{transform-origin:103px 94px}
+.milk :is(.open,.wide,.joy,.half,.m-smile,.m-joy,.m-wave,.m-o,.m-flat,.sweat,.splash){display:none}
+.milk[data-mood=calm] :is(.open,.m-smile),.milk[data-mood=near] :is(.wide,.m-wave,.sweat),.milk[data-mood=over] :is(.wide,.m-o,.splash),.milk[data-mood=joy] :is(.joy,.m-joy),.milk[data-mood=miffed] :is(.half,.m-flat){display:block}
+.milk[data-mood=near] .body{transform:rotate(-3deg) scale(1.03,.97)}.milk[data-mood=near] .arm.l{transform:rotate(-34deg)}.milk[data-mood=near] .arm.r{transform:rotate(34deg)}
+.milk[data-mood=over] .body{transform:rotate(7deg) scale(.96,1.05)}.milk[data-mood=over] .arm.l{transform:rotate(112deg)}.milk[data-mood=over] .arm.r{transform:rotate(-112deg)}
+.milk[data-mood=joy] .body{transform:translateY(-8px) rotate(-5deg)}.milk[data-mood=joy] .arm.l{transform:rotate(126deg)}.milk[data-mood=joy] .arm.r{transform:rotate(-126deg)}.milk[data-mood=joy] .gnd{transform:scaleX(.7)}
+.milk[data-mood=miffed] .body{transform:rotate(-6deg)}.milk[data-mood=miffed] .arm.l{transform:rotate(-58deg)}.milk[data-mood=miffed] .arm.r{transform:rotate(58deg)}
+.milk .open{transform-origin:54px 88px;animation:blink 5.2s linear infinite}
+@keyframes blink{0%,96.500%,100%{transform:none}98%{transform:scaleY(.08)}}
+.milk.hop svg{transform-origin:50% 96%;animation:hop .42s var(--ease)}
+@keyframes hop{0%{transform:scale(1.08,.9)}38%{transform:translateY(-10px) scale(.96,1.05)}74%{transform:scale(1.05,.95)}100%{transform:none}}

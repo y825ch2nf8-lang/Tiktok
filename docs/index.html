@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de" data-mode="light">
+<head>
+<meta charset="utf-8">
+<title>Nur kurz Einkaufszähler</title>
+<meta name="claude:search" content="Einkaufszähler fürs Handy, auf Deutsch. Man scannt Barcodes oder tippt Preise ein und sieht sofort Summe und Restbudget. Das Budget erscheint als Strichcode, der sich füllt; über dem Limit wird der Kopf rot. Dazu Einkaufsliste, Packungsvergleich nach Grundpreis und Verlauf. Gelb, hell und dunkel. Auch: Einkaufsrechner, Budget-App, Barcode-Scanner, Grundpreis-Rechner.">
+<meta name="description" content="Barcode scannen, Preis eintippen, Limit halten. Der Einkaufszähler für alle, die nur kurz was holen wollen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#FFD21F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nur kurz">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="noindex"><!-- Testphase: erst mit Impressum und Datenschutz für Suchmaschinen freigeben -->
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/milk.css">
+</head>
+<body data-tab="cart">
+<div id="app">
+ <main id="views">
+  <section id="view-cart" role="tabpanel" aria-labelledby="tab-cart">
+   <header id="hero">
+    <div class="hero-in">
+     <div class="hero-top"><h1>Nur kurz</h1><button class="round" id="gear" type="button" aria-label="Einstellungen"></button></div>
+     <div class="hero-mid"><div id="total" class="total" role="status"></div><button id="milk" type="button" aria-label="Milch antippen: ein Satz zu deinem Einkauf"></button></div>
+     <p id="say" role="status" hidden><span></span></p>
+     <button id="limit" type="button" aria-label="Budget ändern"><span class="foot"><b id="left"></b><span id="lim"></span></span></button>
+    </div>
+   </header>
+   <div class="cart-body">
+    <div id="scroll" class="scroller">
+     <div class="paper torn">
+     <div id="listhead" hidden><div><h2 id="count"></h2><p id="state"></p></div><button class="round quiet" id="clear" type="button" aria-label="Wagen leeren"></button><button class="btn small" id="done" type="button">Einkauf beenden</button></div>
+     <ul id="list" hidden></ul>
+     <p id="saved" hidden></p>
+     </div>
+     <button class="btn text all-products" id="more-products" type="button" hidden>Aus deinen Produkten</button>
+     <section id="again" hidden><h2>Kaufst du öfter</h2><ul id="again-list" class="products"></ul><button class="btn text all-products" type="button">Alle Produkte</button></section>
+     <div id="empty"><span id="empty-icon"></span><h2>Dein Wagen ist noch leer</h2><p>Scann ein Produkt oder tipp den Preis ein, bevor es in den Wagen fliegt.</p></div>
+    </div>
+    <div class="dock"><button class="btn primary" id="scan" type="button">Scannen</button><button class="btn" id="type" type="button">Preis eingeben</button></div>
+   </div>
+  </section>
+
+  <section id="view-list" role="tabpanel" aria-labelledby="tab-list" hidden>
+   <div class="scroller page">
+    <header class="page-top"><h1>Eigentlich nur</h1><button class="pill nums" type="button"></button></header>
+    <p id="todo-lead" class="lead"></p>
+    <form id="todo-form"><input class="field" id="todo" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Was brauchst du wirklich?" aria-label="Neuer Punkt"><button class="round" id="todo-add" type="submit" aria-label="Auf die Liste"></button></form>
+    <ul id="todo-open" class="todos"></ul>
+    <div id="todo-donehead" hidden><h2 class="sub">Im Wagen</h2></div>
+    <ul id="todo-done" class="todos"></ul>
+    <div id="todo-empty" class="blank"><span data-milk="calm"></span><p>Schreib auf, was du eigentlich nur holen willst. Am Ende sagt dir die Milch ehrlich, was du vergessen hast.</p></div>
+    <div id="todo-tips" hidden><h2 class="sub">Kaufst du öfter</h2><div class="chips wrap"></div></div>
+   </div>
+  </section>
+
+  <section id="view-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+   <div class="scroller page">
+    <header class="page-top"><h1 id="verdict" role="status"></h1><button class="pill nums" type="button"></button></header>
+    <p id="gain" class="lead"></p>
+    <div id="dims" class="seg" role="group" aria-label="Vergleichen nach"></div>
+    <div id="packs"></div>
+    <button class="btn ink wide" id="take" type="button" hidden></button>
+    <button class="btn text" id="chk-clear" type="button">Felder leeren</button>
+   </div>
+  </section>
+
+  <section id="view-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+   <div class="scroller page">
+    <header class="page-top"><h1>Verlauf</h1><button class="pill nums" type="button"></button></header>
+    <div id="hist"></div>
+    <div id="hist-empty" class="blank"><span data-milk="miffed"></span><p>Hier landen deine Einkäufe, sobald du einen beendest. So siehst du, was „nur kurz“ im Monat kostet.</p></div>
+   </div>
+  </section>
+ </main>
+ <section id="editor" aria-label="Preis eingeben" inert></section>
+ <nav id="tabs" role="tablist" aria-label="Bereiche"></nav>
+</div>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
