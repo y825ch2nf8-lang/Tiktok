@@ -260,6 +260,8 @@ dialog.scan[open]{animation:fade .2s}
 }
 @media(max-width:359px){
   .stepper button{width:30px}
+  .page-top h1{font-size:26px}
+  .pill{padding:0 11px}
   .units button{min-width:27px;padding:0 4px}
   .cats button{font-size:11px;letter-spacing:-.02em}
   .pack{padding-inline:11px}

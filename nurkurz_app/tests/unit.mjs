@@ -31,4 +31,12 @@ const total = m.sum(s.S.items); s.finishShopping(); eq(s.S.items.length, 0); eq(
 mem['nurkurz.v1'] = '{kaputt'; s.boot(); eq(Array.isArray(s.S.items), true, 'kaputter Speicher stürzt nicht ab');
 mem['nurkurz.v1'] = JSON.stringify({v: 2, items: 'x', limit: -5, history: null, products: 7, theme: 'lila', tab: '__proto__'}); s.boot(); eq([Array.isArray(s.S.items), Array.isArray(s.S.history), typeof s.S.products], [true, true, 'object']);
 mem['nurkurz.v1'] = JSON.stringify({v: 2, items: [], limit: null, history: null, products: 7, theme: 'lila', tab: '__proto__', chk: []}); s.boot(); eq([s.S.limit, s.S.history, s.S.products, s.S.theme, s.S.tab, s.S.chk.length], [null, [], {}, 'auto', 'cart', 2], 'falsche Werte fallen auf den Standard zurück');
+// Produktdaten, wie Open Food Facts sie wirklich liefert
+globalThis.navigator ??= {}; const {parseProduct, guessCat, lookup} = await import('../js/products.js');
+let p = parseProduct({product_name_de: 'Spaghetti Nº5', brands: 'Barilla, BARILLA NORGE', quantity: '500g', product_quantity: 500, product_quantity_unit: 'g', image_front_small_url: 'https://images.openfoodfacts.org/a.jpg', categories_tags: ['en:plant-based-foods-and-beverages', 'en:pastas']});
+eq([p.n, p.brand, p.size, p.cat, p.amt, p.unit, p.img], ['Spaghetti Nº5', 'Barilla', '500 g', 'vorrat', 500, 'g', 'https://images.openfoodfacts.org/a.jpg']);
+eq(parseProduct({product_name: 'Coca-Cola', brands: 'COCA-COLA SERVICES', categories_tags: ['en:beverages', 'en:sodas']}).brand, '', 'Marke nicht doppelt'); eq(parseProduct({product_name: 'Pizza', categories_tags: ['en:frozen-foods', 'en:meals']}).cat, 'tk'); eq(parseProduct({product_name: 'Kaffee', categories_tags: ['en:beverages', 'en:coffees']}).cat, 'vorrat');
+eq(parseProduct({}), null); eq(parseProduct({product_name: 'X', image_front_small_url: 'https://boese.example/a.jpg'}).img, '', 'fremde Bilder werden nicht geladen');
+eq(['Vollmilch', 'Bananen', 'Toastbrot', 'Klopapier', 'Reis', 'Eis', 'Eier', 'Xyz'].map(guessCat), ['kuehl', 'obst', 'brot', 'haushalt', 'vorrat', 'tk', 'kuehl', null], 'Kategorie aus dem Namen');
+let tries = 0; eq((await lookup('4008400401621', {fetcher: async () => ++tries === 1 ? {ok: false, status: 503} : {ok: true, status: 200, json: async () => ({product: {product_name: 'Nutella'}})}})).st, 'found', 'zweiter Versuch bei Überlastung'); eq(tries, 2);
 console.log(`Alle ${n} Rechenprüfungen bestanden`);

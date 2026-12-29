@@ -39,7 +39,7 @@ const INAPP = /BytedanceWebview|musical_ly|TikTok|trill|Instagram|FBAN|FBAV|Snap
 const trouble = e => {
   if (INAPP) return ['Hier im App-Browser geht die Kamera nicht', `Öffne „Nur kurz“ in ${IOS ? 'Safari' : 'Chrome'}: oben auf die drei Punkte tippen und „Im Browser öffnen“ wählen.`];
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || e === 'none') return ['Dieser Browser gibt keine Kamera frei', 'Mach ein Foto vom Barcode oder tipp die Nummer ein.'];
-  if (e.name === 'NotAllowedError' || e.name === 'SecurityError') return ['Die Kamera ist nicht erlaubt', window.claude?.use ? 'In dieser Vorschau ist die Kamera nicht freigegeben. Mach ein Foto vom Barcode oder tipp die Nummer ein.' : IOS ? 'Tipp in Safari links in der Adressleiste auf das Menü, dann „Website-Einstellungen“, und erlaube die Kamera.' : 'Tipp links in der Adressleiste auf das Symbol und erlaube die Kamera.'];
+  if (e.name === 'NotAllowedError' || e.name === 'SecurityError') return ['Die Kamera ist nicht erlaubt', window.claude ? 'In dieser Vorschau ist die Kamera nicht freigegeben. Mach ein Foto vom Barcode oder tipp die Nummer ein.' : IOS ? 'Tipp in Safari links in der Adressleiste auf das Menü, dann „Website-Einstellungen“, und erlaube die Kamera.' : 'Tipp links in der Adressleiste auf das Symbol und erlaube die Kamera.'];
   if (e.name === 'NotFoundError' || e.name === 'OverconstrainedError') return ['Keine Kamera gefunden', 'Mach ein Foto vom Barcode oder tipp die Nummer ein.'];
   if (e.name === 'NotReadableError' || e.name === 'AbortError') return ['Die Kamera ist gerade belegt', 'Schließ andere Apps, die sie benutzen, und versuch es noch einmal.'];
   return ['Die Kamera startet nicht', 'Mach ein Foto vom Barcode oder tipp die Nummer ein.'];

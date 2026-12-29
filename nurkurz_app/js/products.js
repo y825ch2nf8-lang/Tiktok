@@ -21,8 +21,20 @@ export function guessCat(name) {
   for (const [w, k] of WORDS) if (w.length > 4 && words.some(x => x.startsWith(w))) return k;
   return null;
 }
-// Kategorien aus Open Food Facts (vom Besonderen zum Allgemeinen)
-const TAGS = [[/frozen/, 'tk'], [/plant-based-milk|dairies|cheeses|yogurt|eggs|butters|creams$/, 'kuehl'], [/beverages|waters|juices|sodas|beers|wines/, 'drinks'], [/snacks|chocolates|confectioneries|biscuits|chips|candies/, 'snacks'], [/breads|pastries/, 'brot'], [/meats|fishes|seafood|sausages|hams/, 'fleisch'], [/fresh-(fruits|vegetables)|^en:(fruits|vegetables)$/, 'obst'], [/cereals|pastas|groceries|sauces|canned|spreads|condiments|coffees|teas|rices|flours|oils|legumes/, 'vorrat']];
+// Kategorien aus Open Food Facts. Ganze Einträge vergleichen: „plant-based-foods-and-beverages“ ist kein Getränk.
+const T = (cat, tags) => [cat, new Set(tags.split(' ').map(t => 'en:' + t))];
+const TAGS = [
+  T('tk', 'frozen-foods frozen-desserts ice-creams-and-sorbets ice-creams'),
+  T('kuehl', 'milks plant-based-milk-alternatives milk-substitutes cheeses yogurts fermented-milk-products dairy-desserts eggs butters margarines creams dairy-spreads tofu refrigerated-foods'),
+  T('fleisch', 'meats meats-and-their-products prepared-meats sausages hams seafood fishes canned-fishes fishes-and-their-products meat-alternatives'),
+  T('snacks', 'sweet-snacks salty-snacks chocolates confectioneries biscuits-and-cakes biscuits chips-and-fries crisps candies nuts bars'),
+  T('drinks', 'beverages waters juices-and-nectars fruit-juices sodas alcoholic-beverages beers wines dehydrated-beverages'),
+  T('brot', 'breads viennoiseries pastries sandwiches'),
+  T('obst', 'fresh-foods fresh-fruits fresh-vegetables fresh-plant-based-foods'),
+  T('vorrat', 'spreads pastas cereals-and-potatoes breakfast-cereals cereals-and-their-products sauces condiments canned-foods canned-plant-based-foods sweeteners sugars honeys coffees teas rices flours vegetable-fats vegetable-oils legumes legumes-and-their-products dried-products meals soups groceries pickles fruits-and-vegetables-based-foods cooking-helpers'),
+];
+const DRY = /^en:(coffees|teas|instant-coffees|ground-coffees|coffee-beans|cocoa-and-chocolate-powders)$/;
+function tagCat(tags) { if (tags.some(t => DRY.test(t)) && !tags.includes('en:iced-teas')) return 'vorrat'; return TAGS.find(([, set]) => tags.some(t => set.has(t)))?.[0] || null; }
 
 export function tile(item, size) {
   const c = CATS[item.cat || 'sonst'], t = h('.tile' + (item.cat && item.cat !== 'sonst' ? '' : '.plain'));
@@ -42,8 +54,9 @@ export function parseProduct(p) {
   const n = clean(p.product_name_de, 60) || clean(p.product_name, 60) || clean(p.generic_name_de, 60), brand = clean(p.brands, 80).split(',')[0].trim();
   if (!n && !brand) return null;
   const tags = Array.isArray(p.categories_tags) ? p.categories_tags : [], amt = +p.product_quantity, u = p.product_quantity_unit;
-  return {n: n || brand, brand: n ? brand : '', size: clean(p.quantity, 24), img: IMG.test(p.image_front_small_url || '') ? p.image_front_small_url : '',
-    cat: TAGS.find(([r]) => tags.some(t => r.test(t)))?.[1] || guessCat(n) || null,
+  const same = n && (brand.toLowerCase().startsWith(n.toLowerCase()) || n.toLowerCase().includes(brand.toLowerCase())), size = clean(p.quantity, 24).replace(/(\d)\s*(kg|gr(?:am(?:m|s)?)?|g|ml|cl|l)\b/gi, (_, d, x) => d + ' ' + x.toLowerCase().replace(/^gr.*/, 'g'));
+  return {n: n || brand, brand: n && !same ? brand : '', size, img: IMG.test(p.image_front_small_url || '') ? p.image_front_small_url : '',
+    cat: tagCat(tags) || guessCat(n) || null,
     amt: amt > 0 ? amt : null, unit: amt > 0 && (u === 'g' || u === 'ml') ? u : null};
 }
 // Ergebnis: {st: known | found | missing | offline | error | off | blocked, p}
@@ -53,10 +66,11 @@ export async function lookup(code, {fetcher = fetch, wait = 7000} = {}) {
   if (navigator.onLine === false) return {st: 'offline'};
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), wait);
   try {
-    const r = await fetcher(`${API}${code}.json?product_type=all&fields=${FIELDS}`, {signal: stop.signal, credentials: 'omit', referrerPolicy: 'no-referrer'});
+    const ask = () => fetcher(`${API}${code}.json?product_type=all&fields=${FIELDS}`, {signal: stop.signal, credentials: 'omit', referrerPolicy: 'no-referrer'});
+    let r = await ask(); if (r.status >= 500) { await new Promise(ok => setTimeout(ok, 700)); r = await ask(); } // kurz überlastet: ein zweiter Versuch
     if (r.status === 404) return {st: 'missing'};
     if (!r.ok) return {st: 'error'};
     const d = await r.json(), p = d?.product && parseProduct(d.product);
     return p ? {st: 'found', p} : {st: 'missing'};
-  } catch { return {st: window.claude?.use ? 'blocked' : navigator.onLine === false ? 'offline' : 'error'}; } finally { clearTimeout(timer); }
+  } catch { return {st: window.claude ? 'blocked' : navigator.onLine === false ? 'offline' : 'error'}; } finally { clearTimeout(timer); }
 }
