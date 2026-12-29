@@ -32,9 +32,11 @@
    </header>
    <div class="cart-body">
     <div id="scroll" class="scroller">
-     <div id="listhead" hidden><h2 id="count"></h2><button class="btn text" id="done" type="button">Einkauf beenden</button></div>
+     <div id="listhead" hidden><div><h2 id="count"></h2><p id="state"></p></div><button class="round quiet" id="clear" type="button" aria-label="Wagen leeren"></button><button class="btn small" id="done" type="button">Einkauf beenden</button></div>
      <ul id="list" hidden></ul>
      <p id="saved" hidden></p>
+     <button class="btn text all-products" id="more-products" type="button" hidden>Aus deinen Produkten</button>
+     <section id="again" hidden><h2>Kaufst du öfter</h2><ul id="again-list" class="products"></ul><button class="btn text all-products" type="button">Alle Produkte</button></section>
      <div id="empty"><span id="empty-icon"></span><h2>Dein Wagen ist noch leer</h2><p>Scann ein Produkt oder tipp den Preis ein, bevor es in den Wagen fliegt.</p></div>
     </div>
     <div class="dock"><button class="btn" id="scan" type="button">Scannen</button><button class="btn primary" id="type" type="button">Preis eingeben</button></div>

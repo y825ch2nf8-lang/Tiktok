@@ -1,7 +1,8 @@
 // Vergleich: welche Packung ist wirklich günstiger
-import {S, subscribe, update, addItem, blankPair, snapshot, restore} from './store.js';
+import {S, subscribe, update, addItem, rememberProduct, tickList, blankPair, snapshot, restore} from './store.js';
 import {$, h, icon, toast} from './ui.js';
 import {euro, num, compare, DIMS, UNITS, dimOf} from './money.js';
+import {parsePack} from './model.js';
 import {guessCat, lookup} from './products.js';
 import {meter} from './meter.js';
 
@@ -25,7 +26,9 @@ export function mountCompare({scan}) {
   $('chk-clear').onclick = () => { const old = snapshot(); update(() => { S.chk = blankPair(S.chk[0].u); }); toast('Felder geleert', () => restore(old)); };
   $('take').onclick = () => {
     const r = compare(S.chk), k = S.chk[r.winner], c = Math.round(num(k.p) * 100), name = k.n.trim() || `Produkt ${AB[r.winner]}`, old = snapshot();
-    addItem({n: name, c, q: 1, cat: guessCat(name), code: null, brand: '', size: `${k.m} ${UNITS[k.u].label}`, img: '', saved: r.saved});
+    const size = `${k.m} ${UNITS[k.u].label}`, item = {n: name, c, q: 1, cat: guessCat(name), size, ...parsePack(size), saved: r.saved};
+    if (k.n.trim()) { rememberProduct(item); tickList(k.n); }
+    addItem(item);
     toast(`${name} liegt im Wagen`, () => restore(old));
   };
   subscribe(() => {
@@ -40,7 +43,7 @@ export function mountCompare({scan}) {
     });
     const w = r.winner, nm = w === null ? '' : S.chk[w].n.trim() || `Produkt ${AB[w]}`;
     $('verdict').textContent = !r.ready ? 'Welche Packung ist wirklich günstiger?' : w === null ? 'Beide kosten gleich viel.' : `${nm} ist ${r.percent < 1 ? 'einen Hauch' : r.percent + '\u00a0%'} günstiger.`;
-    $('gain').textContent = !r.ready ? 'Trag bei beiden Preis und Menge ein.' : w === null ? 'Nimm, was dir besser schmeckt.' : r.saved ? `Du sparst ${euro(r.saved)} auf ${S.chk[w].m} ${UNITS[S.chk[w].u].label}.` : 'Der Unterschied liegt unter einem Cent.';
+    $('gain').textContent = !r.ready ? 'Trag bei beiden Preis und Menge ein.' : w === null ? 'Nimm, was dir besser schmeckt.' : r.saved ? `${euro(r.diff)} weniger ${DIMS[d].per}\nDu sparst ${euro(r.saved)} auf ${S.chk[w].m}\u00a0${UNITS[S.chk[w].u].label}.` : 'Der Unterschied liegt unter einem Cent.';
     $('take').hidden = w === null; if (w !== null) $('take').textContent = `${nm.length > 22 ? 'Produkt ' + AB[w] : nm} in den Wagen`;
     $('chk-clear').hidden = !S.chk.some(k => k.n || k.p || k.m);
   });

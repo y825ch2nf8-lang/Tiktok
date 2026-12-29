@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const mem = {}; globalThis.localStorage = {getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; }};
 globalThis.window ??= globalThis;
 const m = await import('../js/money.js'), s = await import('../js/store.js');
-let n = 0; const eq = (a, b, t) => { assert.deepEqual(a, b, t); n++; }, sp = x => x.replace(/\u00a0|\u202f/g, ' ');
+let n = 0; const eq = (a, b, t) => { assert.deepEqual(a, b, t); n++; }, ok = (v, t) => eq(!!v, true, t), sp = x => x.replace(/\u00a0|\u202f/g, ' ');
 
 eq(sp(m.euro(0)), '0,00 €'); eq(sp(m.euro(5)), '0,05 €'); eq(sp(m.euro(123456)), '1.234,56 €'); eq(sp(m.short(2000)), '20 €'); eq(sp(m.short(1650)), '16,50 €');
 eq(m.num('35,50'), 35.5); eq(m.num('1.29'), 1.29); eq(m.num(' 12 '), 12);
@@ -39,4 +39,20 @@ eq(parseProduct({product_name: 'Coca-Cola', brands: 'COCA-COLA SERVICES', catego
 eq(parseProduct({}), null); eq(parseProduct({product_name: 'X', image_front_small_url: 'https://boese.example/a.jpg'}).img, '', 'fremde Bilder werden nicht geladen');
 eq(['Vollmilch', 'Bananen', 'Toastbrot', 'Klopapier', 'Reis', 'Eis', 'Eier', 'Xyz'].map(guessCat), ['kuehl', 'obst', 'brot', 'haushalt', 'vorrat', 'tk', 'kuehl', null], 'Kategorie aus dem Namen');
 let tries = 0; eq((await lookup('4008400401621', {fetcher: async () => ++tries === 1 ? {ok: false, status: 503} : {ok: true, status: 200, json: async () => ({product: {product_name: 'Nutella'}})}})).st, 'found', 'zweiter Versuch bei Überlastung'); eq(tries, 2);
+// Prozent, Packungsgröße, Grundpreis, Produktmodell
+const M = await import('../js/model.js'), pct = (t, l) => m.percent(m.budget(t, l));
+eq([pct(0, 2000), pct(1562, 3000), pct(1999, 2000), pct(2000, 2000), pct(2001, 2000), pct(4000, 2000), pct(5, null)], [0, 52, 99, 100, 101, 200, null], 'Prozent lügt nie um die Grenze');
+eq(['500 g', '1,5 l', '6 x 0,33 l', '6x1,5l', '10 Stück', '1 kg', '33 cl', 'groß', '', '0 g'].map(x => { const p = M.parsePack(x); return p && p.amt + p.unit; }), ['500g', '1500ml', '1980ml', '9000ml', '10st', '1000g', '330ml', null, null, null]);
+eq([sp(M.baseText({c: 199, amt: 500, unit: 'g'})), sp(M.baseText({c: 89, amt: 330, unit: 'ml'})), sp(M.baseText({c: 300, amt: 10, unit: 'st'})), M.baseText({c: 0, amt: 500, unit: 'g'}), M.baseText({c: 5, amt: null, unit: null})], ['1 kg = 3,98 €', '1 l = 2,70 €', '1 Stück = 0,30 €', '', '']);
+const it = M.makeItem({n: ' Milch ', c: 129.4, q: 0, amt: 1000, unit: 'ml', code: 'böse', t: 5}); eq([it.n, it.c, it.q, it.code, it.amt, it.unit, it.t], ['Milch', 129, 1, null, 1000, 'ml', 5]); eq(M.makeItem({c: NaN, q: 500, amt: 5, unit: 'meter'}).unit, null); ok(M.makeItem({n: 'x'}).t > 1e12, 'Datum wird gesetzt');
+// Gedächtnis: zählt, merkt sich den alten Preis, füllt sich einmalig aus dem Verlauf
+mem['nurkurz.v1'] = JSON.stringify({v: 2, items: [], history: [{id: 2, t: 200, items: [{id: 1, n: 'Butter', c: 229, q: 1}, {id: 2, n: 'Brot', c: 199, q: 1}]}, {id: 1, t: 100, items: [{id: 1, n: 'butter', c: 209, q: 2}, {id: 3, n: '', c: 99, q: 1}]}]}); s.boot();
+eq(s.knownProducts().map(x => [x.n, x.c, x.prev, x.uses, x.t0]), [['Butter', 229, 209, 2, 100], ['Brot', 199, 0, 1, 200]], 'aus dem Verlauf gelernt'); s.forgetProduct('n:butter'); s.save(); s.boot(); eq(s.knownProducts().map(x => x.n), ['Brot'], 'Vergessenes bleibt vergessen');
+s.rememberProduct({n: 'Buttermilch', c: 99}); s.rememberProduct({n: 'Bio Butter', c: 299}); s.rememberProduct({n: 'Bio Butter', c: 0}); eq(s.knownProducts('butter').map(x => [x.n, x.c]), [['Buttermilch', 99], ['Bio Butter', 299]], 'Suche: Wortanfang zuerst, Preis geht nicht verloren'); s.rememberProduct({n: 'Ohne Preis', c: 0}); eq(s.knownProducts('ohne').length, 0);
+for (let i = 0; i < 520; i++) s.rememberProduct({n: 'P' + i, c: 1}); eq(Object.keys(s.S.products).length, 500, 'höchstens 500 Produkte');
+// Offline gescannt, später ergänzt
+s.boot({v: 2, mem: 1, items: [{id: 1, n: '', code: '4008400401621', c: 399, q: 2}], products: {'4008400401621': {n: '', code: '4008400401621', c: 399, t: 1}}}); const prod = await import('../js/products.js'); let asked = 0;
+const web = async () => { asked++; return {ok: true, status: 200, json: async () => ({product: {product_name: 'Nutella', brands: 'Ferrero', quantity: '450g', product_quantity: 450, product_quantity_unit: 'g'}})}; };
+eq(await prod.fillMissing({fetcher: web}), 1); eq([s.S.items[0].n, s.S.items[0].brand, s.S.items[0].amt, s.S.items[0].c, s.S.items[0].q, s.S.products['4008400401621'].n], ['Nutella', 'Ferrero', 450, 399, 2, 'Nutella'], 'Name nachgetragen, Preis und Menge bleiben'); await prod.fillMissing({fetcher: web}); eq(asked, 1, 'fragt nicht doppelt');
+s.boot({v: 2, mem: 1, items: [], products: {'4006381333931': {n: '', code: '4006381333931', c: 150, t: 1}}}); asked = 0; const none = async () => { asked++; return {ok: false, status: 404}; }; await prod.fillMissing({fetcher: none}); await prod.fillMissing({fetcher: none}); eq(asked, 1, 'Unbekanntes erst nach einer Woche wieder');
 console.log(`Alle ${n} Rechenprüfungen bestanden`);

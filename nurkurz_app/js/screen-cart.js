@@ -1,7 +1,8 @@
 // Wagen: Summe, Budget, Produktliste, Einkauf beenden
-import {S, subscribe, update, finishShopping, snapshot, restore} from './store.js';
+import {S, subscribe, update, addItem, clearCart, finishShopping, rememberProduct, tickList, knownProducts, snapshot, restore} from './store.js';
 import {$, h, icon, ticker, toast, sheet, stepper, swipe, buzz} from './ui.js';
-import {euro, short, num, sum, pieces, savings, plural, budget} from './money.js';
+import {euro, short, num, sum, pieces, savings, plural, budget, percent} from './money.js';
+import {productsSheet} from './screen-products.js';
 import {tile} from './products.js';
 import {meter} from './meter.js';
 import {editItem, removeItem, openEditor, closeEditor, editorOpen} from './editor.js';
@@ -15,6 +16,8 @@ export function mountCart({scan, settings}) {
   $('limit').onclick = limitSheet; $('gear').onclick = settings; $('gear').append(icon('gear'));
   $('scan').prepend(icon('scan', 22)); $('type').prepend(icon('plus', 22));
   $('scan').onclick = scan; $('type').onclick = () => openEditor(); $('done').onclick = finishSheet;
+  $('clear').append(icon('trash', 20)); $('clear').onclick = () => { const old = snapshot(); closeEditor(); clearCart(); toast('Wagen geleert', () => restore(old)); };
+  document.querySelectorAll('.all-products').forEach(b => { b.onclick = productsSheet; });
   $('empty-icon').append(icon('scan', 34));
 
   subscribe(() => {
@@ -22,15 +25,34 @@ export function mountCart({scan, settings}) {
     total(text); $('total').style.setProperty('--len', Math.max(6, text.length));
     v.dataset.budget = b.state; bar.set(b.used); bar.classList.toggle('off', b.state === 'none');
     $('left').textContent = b.state === 'none' ? 'Kein Limit gesetzt' : b.state === 'over' ? euro(-b.left) + ' drüber' : b.state === 'full' ? 'Limit genau erreicht' : 'Noch ' + euro(b.left);
-    $('lim').textContent = b.state === 'none' ? 'Limit setzen' : 'Limit ' + short(S.limit);
+    $('lim').textContent = b.state === 'none' ? 'Limit setzen' : `${percent(b)}\u00a0% von ${short(S.limit)}`;
+    $('limit').setAttribute('aria-label', `${$('left').textContent}, ${$('lim').textContent}. Budget ändern`);
     if (was && was !== 'over' && b.state === 'over') buzz([70, 60, 140]);
     was = b.state;
 
     const n = pieces(S.items), save = savings(S.items);
-    $('count').textContent = plural(n); $('listhead').hidden = $('list').hidden = !n; $('empty').hidden = !!n;
+    $('count').textContent = plural(n); $('listhead').hidden = $('list').hidden = !n;
     $('saved').hidden = !save; $('saved').textContent = `Durch Vergleichen ${euro(save)} gespart`;
+    // Was der Summe fehlt, steht direkt dabei; sonst der Stand der Liste
+    const open = S.items.filter(i => !i.c).length, done = S.list.filter(l => l.done).length;
+    $('state').textContent = open ? `${open} noch ohne Preis` : S.list.length ? `Liste: ${done} von ${S.list.length} im Wagen` : ''; $('state').hidden = !$('state').textContent; $('state').classList.toggle('warn', open > 0);
+    drawAgain(!n);
     drawRows();
   });
+}
+
+// Leerer Wagen: was oft gekauft wird, mit einem Tipp wieder hinein
+function drawAgain(empty) {
+  const top = empty ? knownProducts().slice(0, 5) : [], known = Object.keys(S.products).length > 0;
+  $('again').hidden = !top.length; $('empty').hidden = !empty || top.length > 0; $('more-products').hidden = empty || !known;
+  $('again-list').replaceChildren(...top.map(p => productRow(p)));
+}
+export function productRow(p) {
+  const inCart = pieces(S.items.filter(i => (p.code ? i.code === p.code : i.n.toLowerCase() === p.n.toLowerCase())));
+  const facts = [p.c ? euro(p.c) : 'Preis offen', p.size].filter(Boolean).join(', ');
+  const add = () => { rememberProduct(p); const hit = tickList(p.n); buzz(12); addItem({...p, q: 1, t: undefined}); if (hit) toast(`${hit.n} ist abgehakt`); };
+  return h('li', {}, h('button.row-main', {'aria-label': `${p.n} in den Wagen`, onclick: add}, h('span.pic', {}, tile(p)), h('span.txt', {}, h('strong', {textContent: p.n}), h('small', {textContent: facts}))),
+    h('button.round.plus' + (inCart ? '.has' : ''), {tabIndex: -1, 'aria-hidden': 'true', onclick: add}, inCart ? h('b.nums', {textContent: inCart}) : icon('plus', 20)));
 }
 
 function row(i) {
@@ -86,6 +108,6 @@ function finishSheet() {
   sheet('Dein Einkauf', close => [
     h('.bon', {}, h('h3', {id: 'fin', textContent: p.title}), h('p.fin-sum.nums', {id: 'fin-sum', textContent: euro(t), style: `--len:${Math.max(6, euro(t).length)}`}), p.line ? h('p.punch' + (p.forgot ? '.bad' : ''), {id: 'punch', textContent: p.line}) : '',
       h('.facts', {}, fact('Im Wagen', plural(pieces(S.items))), b.state === 'none' ? '' : fact(b.state === 'over' ? 'Über dem Limit' : 'Unter dem Limit', euro(Math.abs(b.left)), b.state === 'over' ? '.bad' : ''), save ? fact('Durch Vergleichen gespart', euro(save), '.good') : '', open ? fact('Noch ohne Preis', plural(open)) : '')),
-    h('button.btn.primary', {id: 'save', textContent: 'Einkauf speichern', onclick: async () => { const old = snapshot(); await close(); finishShopping(); toast('Einkauf gespeichert', () => restore(old)); }}),
+    h('button.btn.primary', {id: 'save', textContent: 'Einkauf speichern', onclick: async () => { const old = snapshot(); await close(); finishShopping(); navigator.storage?.persist?.().catch(() => {}); toast('Einkauf gespeichert', () => restore(old)); }}),
     h('button.btn.text', {id: 'back', textContent: 'Weiter einkaufen', onclick: close})]);
 }

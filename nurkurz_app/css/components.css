@@ -17,6 +17,8 @@ button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-se
 .btn.primary{background:var(--primary);color:var(--on-primary)}
 .btn.danger{color:var(--danger-ink)}
 .btn.wide{width:100%}
+.btn.small{min-height:40px;padding:0 var(--s4);border-radius:var(--r-full);font-size:var(--t-sm);position:relative}
+.btn.small::after{content:"";position:absolute;inset:-3px 0}
 .btn.text{background:none;min-height:44px;padding:0;color:var(--muted);font-weight:600;font-size:var(--t-sm)}
 .round{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:var(--r-full);transition:background-color var(--fast),transform var(--fast) var(--ease)}
 .round:active{transform:scale(.92);background:color-mix(in srgb,currentColor 10%,transparent)}
@@ -46,6 +48,7 @@ button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-se
 .chips{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:36px;padding:0 14px;border-radius:var(--r-full);background:var(--surface);font-weight:600;font-size:var(--t-sm);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:transform var(--fast) var(--ease)}
+.chip small{margin-left:2px;font-size:inherit;font-weight:500;color:var(--muted)}.chip[aria-pressed=true] small{color:inherit;opacity:.7}
 .chip:active{transform:scale(.95)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 
@@ -54,7 +57,7 @@ button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-se
 .switch:checked{background:var(--good)}.switch:checked::after{transform:translateX(20px)}
 
 /* Dialoge kommen als Blatt von unten, am Rechner mittig */
-dialog.sheet{border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;max-height:92%;overflow:auto;background:var(--raised);color:var(--ink);border-radius:var(--r-xl) var(--r-xl) 0 0;box-shadow:var(--e3);overscroll-behavior:contain}
+dialog.sheet{border:0;padding:0;margin:auto auto var(--kb,0px);width:100%;max-width:520px;max-height:calc(94% - var(--kb,0px));overflow:auto;background:var(--raised);color:var(--ink);border-radius:var(--r-xl) var(--r-xl) 0 0;box-shadow:var(--e3);overscroll-behavior:contain}
 dialog.sheet[open]{animation:up var(--mid) var(--ease)}
 dialog.sheet.bye{animation:down .2s ease-in forwards}
 dialog::backdrop{background:rgba(10,11,14,.45);animation:fade var(--mid)}

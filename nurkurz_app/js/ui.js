@@ -55,15 +55,16 @@ let tm;
 export function toast(text, undo) {
   const t = $('toast'); clearTimeout(tm);
   t.replaceChildren(h('span', {textContent: text}), undo ? h('button', {textContent: 'Rückgängig', onclick: () => { t.hidden = true; undo(); }}) : '');
+  const layer = document.querySelector('dialog[open]:not(.bye)') || document.body; if (t.parentNode !== layer) layer.append(t);
   t.hidden = true; void t.offsetWidth; t.hidden = false;
   tm = setTimeout(() => { t.hidden = true; }, undo ? 5000 : 2600);
 }
 
 // ---- Blatt von unten
-export function sheet(title, build) {
+export function sheet(title, build, onclose) {
   const d = h('dialog.sheet', {'aria-label': title}), close = () => new Promise(done => {
     if (!d.open) return done();
-    d.classList.add('bye'); setTimeout(() => { d.close(); d.remove(); done(); }, 190);
+    d.classList.add('bye'); setTimeout(() => { if (d.contains($('toast'))) document.body.append($('toast')); d.close(); d.remove(); onclose?.(); done(); }, 190);
   });
   const body = h('.stack');
   d.append(h('.sheet-in', {}, h('.sheet-top', {}, h('h2', {textContent: title}), h('button.round', {'aria-label': 'Schließen', onclick: close}, icon('x'))), body));

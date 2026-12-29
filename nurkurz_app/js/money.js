@@ -22,6 +22,8 @@ export function budget(total, limit) {
   const left = limit - total;
   return {state: left < 0 ? 'over' : left === 0 ? 'full' : total >= limit * .8 ? 'near' : 'safe', used: total / limit, left};
 }
+// Ganze Prozent, die nie lügen: 99 % solange noch etwas übrig ist, mindestens 101 % darüber
+export const percent = ({state, used}) => state === 'none' ? null : state === 'over' ? Math.max(101, Math.round(used * 100)) : Math.floor(used * 100 + 1e-9);
 
 // Grundpreis
 export const DIMS = {
@@ -40,7 +42,7 @@ export function compare(pair) {
   if (a === null || b === null) return {per, ready: false, winner: null};
   if (Math.abs(a - b) < 1e-9 * Math.max(a, b)) return {per, ready: true, winner: null};
   const winner = a < b ? 0 : 1, w = pair[winner], lo = per[winner], hi = per[1 - winner];
-  return {per, ready: true, winner, percent: Math.round((1 - lo / hi) * 100), saved: Math.round((hi - lo) * num(w.m) * UNITS[w.u].f * 100)};
+  return {per, ready: true, winner, percent: Math.round((1 - lo / hi) * 100), diff: Math.round((hi - lo) * 100), saved: Math.round((hi - lo) * num(w.m) * UNITS[w.u].f * 100)};
 }
 
 // Barcodes: EAN-13, EAN-8, UPC-A, UPC-E

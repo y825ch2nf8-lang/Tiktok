@@ -1,5 +1,5 @@
 // Produktwissen: Kategorien, gemerkte Produkte, Open Food Facts
-import {S} from './store.js';
+import {S, update} from './store.js';
 import {h, icon} from './ui.js';
 
 export const CATS = {
@@ -40,7 +40,7 @@ export function tile(item, size) {
   const c = CATS[item.cat || 'sonst'], t = h('.tile' + (item.cat && item.cat !== 'sonst' ? '' : '.plain'));
   t.style.setProperty('--h', c[1]); if (size) t.style.width = t.style.height = size + 'px';
   t.append(icon(item.cat || 'sonst', 22));
-  if (item.img) { const i = h('img', {alt: '', decoding: 'async', referrerPolicy: 'no-referrer'}); i.onload = () => t.replaceChildren(i); i.src = item.img; }
+  if (item.img) { const i = h('img', {alt: '', decoding: 'async', crossOrigin: 'anonymous', referrerPolicy: 'no-referrer'}); i.onload = () => t.replaceChildren(i); i.src = item.img; }
   return t;
 }
 
@@ -61,7 +61,7 @@ export function parseProduct(p) {
 }
 // Ergebnis: {st: known | found | missing | offline | error | off | blocked, p}
 export async function lookup(code, {fetcher = fetch, wait = 7000} = {}) {
-  if (S.products[code]) return {st: 'known', p: S.products[code]};
+  if (S.products[code]?.n) return {st: 'known', p: S.products[code]};
   if (!S.online) return {st: 'off'};
   if (navigator.onLine === false) return {st: 'offline'};
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), wait);
@@ -73,4 +73,24 @@ export async function lookup(code, {fetcher = fetch, wait = 7000} = {}) {
     const d = await r.json(), p = d?.product && parseProduct(d.product);
     return p ? {st: 'found', p} : {st: 'missing'};
   } catch { return {st: window.claude ? 'blocked' : navigator.onLine === false ? 'offline' : 'error'}; } finally { clearTimeout(timer); }
+}
+
+// Ohne Netz gescannt? Sobald es wieder da ist, werden Name und Bild nachgetragen.
+const WEEK = 6048e5;
+export async function fillMissing(options) {
+  if (!S.online || navigator.onLine === false) return 0;
+  const codes = new Set([...S.items.filter(i => i.code && !i.n).map(i => i.code), ...Object.values(S.products).filter(p => p.code && !p.n).map(p => p.code)]);
+  let done = 0;
+  for (const code of [...codes].filter(c => !(S.products[c]?.none > Date.now() - WEEK)).slice(0, 10)) {
+    const {st, p} = await lookup(code, options);
+    if (st === 'missing' && S.products[code]) update(() => { S.products[code].none = Date.now(); });
+    if (st !== 'found') { if (st !== 'missing') break; continue; }
+    const {n, brand, size, img, cat, amt, unit} = p, facts = {n, brand, size, img, amt, unit};
+    update(() => {
+      if (S.products[code] && !S.products[code].n) Object.assign(S.products[code], facts, {cat: S.products[code].cat || cat});
+      S.items.filter(i => i.code === code && !i.n).forEach(i => Object.assign(i, facts, {cat: i.cat || cat}));
+    });
+    done++;
+  }
+  return done;
 }
