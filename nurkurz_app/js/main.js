@@ -10,6 +10,8 @@ import {mountEditor, refreshEditor, press, scanned, closeEditor, editorOpen} fro
 import {openScanner, scannerOpen} from './scanner.js';
 import {settingsSheet, applyTheme} from './settings.js';
 import {fillMissing} from './products.js';
+import {mountMilk} from './milk.js';
+import {wake} from './sound.js';
 
 const TABS = [['cart', 'Wagen'], ['list', 'Liste'], ['compare', 'Vergleich'], ['history', 'Verlauf']];
 const go = t => { if (S.tab !== t) update(() => { S.tab = t; }); };
@@ -19,6 +21,7 @@ function start(data) {
   boot(data?.items ? data : null);
   $('tabs').append(...TABS.map(([k, t]) => h('button', {role: 'tab', id: 'tab-' + k, 'aria-controls': 'view-' + k, onclick: () => { closeEditorIfIdle(k); go(k); }}, icon(k, 24), h('span', {textContent: t}))));
   document.querySelectorAll('.pill').forEach(p => { p.onclick = () => go('cart'); });
+  mountMilk(); addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true);
   mountCart({scan: () => openScanner(scanned), settings: settingsSheet}); mountList(); mountCompare({scan: openScanner}); mountHistory(); mountEditor($('editor'), {scan: () => openScanner(scanned)});
   subscribe(() => {
     applyTheme(); const t = sum(S.items), b = budget(t, S.limit), open = S.list.filter(l => !l.done).length;

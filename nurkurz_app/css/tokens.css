@@ -1,15 +1,14 @@
 /* Designsystem: alle Farben, Größen und Bewegungen an einer Stelle */
-@font-face{font-family:Jakarta;src:url(../font.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Archivo;src:url(../font.woff2) format("woff2");font-weight:400 900;font-stretch:62% 100%;font-display:swap}
 :root{
   color-scheme:light;
   /* Farbe */
   --bg:#fff;--surface:#F4F4F5;--raised:#fff;--ink:#14151A;--muted:#666873;--line:#E8E8EB;
-  --brand:#FFD21F;--near:#FFB32C;--danger:#D22B14;--danger-ink:#C02410;--warn-ink:#8A4B00;--good:#0A7A4A;
-  --primary:var(--ink);--on-primary:#fff;
+  --brand:#FFD21F;--brand-edge:#D3A000;--counter:#E9E9ED;--paper:#fff;--key:#F1F1F4;--key-edge:#D2D3DA;--tile:#F1F1F4;--near:#FFB32C;--danger:#D22B14;--danger-ink:#C02410;--warn-ink:#8A4B00;--good:#0A7A4A;
   --hero:var(--brand);--on-hero:#14151A;--meter:#14151A;
-  --tint-l:.945;--tint-c:.035;--tint-ink-l:.42;
   /* Schrift */
-  --font:Jakarta,-apple-system,system-ui,"Segoe UI",sans-serif;
+  --font:Archivo,-apple-system,system-ui,"Segoe UI",sans-serif;
+  --flyer:900 1em var(--font); /* Preisschild: schmal und fett, immer mit font-stretch:66% */
   --t-xs:12px;--t-sm:14px;--t-md:16px;--t-lg:20px;--t-xl:32px;
   /* Abstand */
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;
@@ -25,11 +24,9 @@
 }
 :root[data-mode=dark]{
   color-scheme:dark;
-  --bg:#0D0E11;--surface:#1A1C21;--raised:#1F2127;--ink:#F4F4F6;--muted:#9FA1AC;--line:#2A2C34;
+  --bg:#0D0E11;--counter:#0B0C0E;--paper:#1B1D22;--key:#2E3139;--key-edge:#17191E;--tile:#2A2D35;--surface:#1A1C21;--raised:#1F2127;--ink:#F4F4F6;--muted:#9FA1AC;--line:#2A2C34;
   --danger:#C42A15;--danger-ink:#FF7A66;--warn-ink:#FFBE55;--good:#4CCB90;
-  --primary:var(--brand);--on-primary:#14151A;
   --hero:#1A1C21;--on-hero:#F4F4F6;--meter:var(--brand);
-  --tint-l:.28;--tint-c:.04;--tint-ink-l:.86;
   --e1:0 1px 2px rgba(0,0,0,.4);--e2:0 6px 20px rgba(0,0,0,.45);--e3:0 -8px 40px rgba(0,0,0,.6);
 }
 /* Auf erhöhten Flächen (Blätter) braucht Dunkel eine hellere Füllung */

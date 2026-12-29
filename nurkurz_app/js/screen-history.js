@@ -1,6 +1,6 @@
 // Verlauf: gespeicherte Einkäufe nach Monat
 import {S, subscribe, update, snapshot, restore} from './store.js';
-import {$, h, icon, toast, sheet} from './ui.js';
+import {$, h, icon, price, toast, sheet} from './ui.js';
 import {euro, pieces, plural} from './money.js';
 import {itemName} from './screen-cart.js';
 import {meter} from './meter.js';
@@ -12,7 +12,7 @@ export function mountHistory() {
     const months = new Map(); S.history.forEach(e => { const d = new Date(e.t), k = d.getFullYear() * 12 + d.getMonth(); months.set(k, [...(months.get(k) || []), e]); });
     $('hist').replaceChildren(...[...months.values()].map(l => h('section', {}, h('.month', {}, h('h2', {textContent: new Date(l[0].t).toLocaleDateString('de-DE', {month: 'long', year: 'numeric'})}), h('p', {}, h('b.nums', {textContent: euro(l.reduce((a, e) => a + e.total, 0))}), ` in ${l.length === 1 ? 'einem Einkauf' : l.length + ' Einkäufen'}`)),
       h('ul', {}, l.map(e => { const m = meter(), over = e.limit !== null && e.total > e.limit; m.set(e.limit ? e.total / e.limit : 0); m.classList.toggle('off', e.limit === null);
-        return h('li', {}, h('button.trip' + (over ? '.over' : ''), {onclick: () => detail(e)}, h('span.txt', {}, h('strong', {textContent: day(e.t)}), h('small', {textContent: `${plural(pieces(e.items))}, ${time(e.t)} Uhr`})), m, h('b.nums', {textContent: euro(e.total)}))); })))));
+        return h('li', {}, h('button.trip' + (over ? '.over' : ''), {onclick: () => detail(e)}, h('span.txt', {}, h('strong', {textContent: day(e.t)}), h('small', {textContent: `${plural(pieces(e.items))}, ${time(e.t)} Uhr`})), m, h('b', {}, price(e.total)))); })))));
   });
 }
 function detail(e) {

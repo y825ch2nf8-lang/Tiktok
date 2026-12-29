@@ -1,6 +1,8 @@
 // Eingabe-Blatt: Preis tippen, gescanntes Produkt ergänzen, Artikel bearbeiten
 import {S, update, save, addItem, rememberProduct, forgetProduct, knownProducts, tickList, snapshot, restore} from './store.js';
-import {$, h, icon, toast, stepper, buzz} from './ui.js';
+import {$, h, icon, toast, price, stepper, buzz} from './ui.js';
+import {tell, worry} from './milk.js';
+import {play} from './sound.js';
 import {euro, sum} from './money.js';
 import {parsePack, baseText} from './model.js';
 import {CATS, guessCat, tile, lookup} from './products.js';
@@ -29,7 +31,7 @@ export function mountEditor(root, {scan}) {
   // Fokus bleibt beim Tippen im Feld, sonst verschiebt sich das Blatt unter dem Finger
   const stayPut = e => { if (document.activeElement?.matches('#editor input')) e.preventDefault(); };
   E.chips = h('.chips', {onmousedown: stayPut});
-  E.amount = h('p.amount', {id: 'amount', role: 'status', 'aria-label': 'Preis'});
+  E.price = price(0); E.amount = h('p.amount', {id: 'amount', role: 'status'}, E.price);
   E.hint = h('span.ed-hint');
   qty = stepper({value: 1, name: 'Anzahl', big: true, onchange: d => { D.q = Math.min(99, Math.max(1, D.q + d)); draw(); }});
   E.keys = h('.keys', {}, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0'].map(k => h('button', {textContent: k, 'data-k': k, onclick: () => press(k)})),
@@ -112,8 +114,8 @@ function draw() {
   E.chips.replaceChildren(...chips.map(p => h('button.chip', {'aria-pressed': String(D.picked && D.name === p.n), onclick: () => pick(p)}, p.n + ' ', p.c ? h('small.nums', {textContent: euro(p.c)}) : '')));
   E.keepRow.hidden = !product || more; E.keep.checked = D.keep;
 
-  E.amount.textContent = euro(D.cents); E.amount.classList.toggle('zero', !D.cents);
-  const [note, tone] = hint();
+  E.price.set(D.cents); E.amount.classList.toggle('zero', !D.cents);
+  const [note, tone] = hint(); worry(tone === 'over');
   E.hint.textContent = note; E.hint.hidden = !note; E.hint.classList.toggle('over', tone === 'over');
   qty.set(D.q); E.keys.hidden = more; E.more.hidden = !more;
   E.cats.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === (D.cat || '')));
@@ -157,10 +159,10 @@ function commit() {
     return true;
   }
   const hit = name && tickList(name), stay = (!D.code || picked) && !wide.matches; // von Hand: Blatt bleibt für den nächsten Preis offen
-  buzz(12);
+  buzz(12); play('add');
   if (stay) { D = blank(); more = false; E.name.value = E.pack.value = ''; E.name.blur(); } else closeEditor();
   addItem(item); draw();
-  if (hit) toast(`${hit.n} ist abgehakt`);
+  if (hit && S.tab !== 'cart') tell(`${hit.n} ist abgehakt`);
   return true;
 }
 export function removeItem(id) {

@@ -1,5 +1,6 @@
 // Barcode-Scanner. Bilder werden nur auf dem Gerät ausgewertet, nie gespeichert oder verschickt.
 import {h, icon, buzz} from './ui.js';
+import {play} from './sound.js';
 import {normalizeCode} from './money.js';
 
 // ---- Erkennung: eingebauter Detektor (Android Chrome), sonst ZXing als WebAssembly (iPhone, Rest)
@@ -78,7 +79,7 @@ export function openScanner(onCode) {
     if (stream && video.videoWidth) { // letztes Bild bleibt stehen, die Kamera ist schon aus
       const still = h('canvas.still', {width: video.videoWidth, height: video.videoHeight}); still.getContext('2d').drawImage(video, 0, 0); video.after(still);
     }
-    dlg.classList.add('ok'); say('Erkannt'); buzz(45); stopCamera();
+    dlg.classList.add('ok'); say('Erkannt'); buzz(45); play('scan'); stopCamera();
     setTimeout(() => { if (over) return; close(); onCode(code); }, 380);
   }
   // Zwei gleiche Lesungen hintereinander, damit kein falscher Artikel im Wagen landet

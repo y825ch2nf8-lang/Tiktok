@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/milk.css">
 </head>
 <body data-tab="cart">
 <div id="app">
@@ -26,20 +27,23 @@
    <header id="hero">
     <div class="hero-in">
      <div class="hero-top"><h1>Nur kurz</h1><button class="round" id="gear" type="button" aria-label="Einstellungen"></button></div>
-     <div id="total" class="total" role="status" aria-label="Summe"></div>
+     <div class="hero-mid"><div id="total" class="total" role="status"></div><button id="milk" type="button" aria-label="Milch antippen: ein Satz zu deinem Einkauf"></button></div>
+     <p id="say" role="status" hidden><span></span></p>
      <button id="limit" type="button" aria-label="Budget ändern"><span class="foot"><b id="left"></b><span id="lim"></span></span></button>
     </div>
    </header>
    <div class="cart-body">
     <div id="scroll" class="scroller">
+     <div class="paper torn">
      <div id="listhead" hidden><div><h2 id="count"></h2><p id="state"></p></div><button class="round quiet" id="clear" type="button" aria-label="Wagen leeren"></button><button class="btn small" id="done" type="button">Einkauf beenden</button></div>
      <ul id="list" hidden></ul>
      <p id="saved" hidden></p>
+     </div>
      <button class="btn text all-products" id="more-products" type="button" hidden>Aus deinen Produkten</button>
      <section id="again" hidden><h2>Kaufst du öfter</h2><ul id="again-list" class="products"></ul><button class="btn text all-products" type="button">Alle Produkte</button></section>
      <div id="empty"><span id="empty-icon"></span><h2>Dein Wagen ist noch leer</h2><p>Scann ein Produkt oder tipp den Preis ein, bevor es in den Wagen fliegt.</p></div>
     </div>
-    <div class="dock"><button class="btn" id="scan" type="button">Scannen</button><button class="btn primary" id="type" type="button">Preis eingeben</button></div>
+    <div class="dock"><button class="btn primary" id="scan" type="button">Scannen</button><button class="btn" id="type" type="button">Preis eingeben</button></div>
    </div>
   </section>
 
@@ -51,7 +55,7 @@
     <ul id="todo-open" class="todos"></ul>
     <div id="todo-donehead" hidden><h2 class="sub">Im Wagen</h2></div>
     <ul id="todo-done" class="todos"></ul>
-    <p id="todo-empty" class="blank">Schreib auf, was du eigentlich nur holen willst. Am Ende sagt dir die App ehrlich, was du vergessen hast.</p>
+    <div id="todo-empty" class="blank"><span data-milk="calm"></span><p>Schreib auf, was du eigentlich nur holen willst. Am Ende sagt dir die Milch ehrlich, was du vergessen hast.</p></div>
     <div id="todo-tips" hidden><h2 class="sub">Kaufst du öfter</h2><div class="chips wrap"></div></div>
    </div>
   </section>
@@ -62,7 +66,7 @@
     <p id="gain" class="lead"></p>
     <div id="dims" class="seg" role="group" aria-label="Vergleichen nach"></div>
     <div id="packs"></div>
-    <button class="btn primary wide" id="take" type="button" hidden></button>
+    <button class="btn ink wide" id="take" type="button" hidden></button>
     <button class="btn text" id="chk-clear" type="button">Felder leeren</button>
    </div>
   </section>
@@ -71,7 +75,7 @@
    <div class="scroller page">
     <header class="page-top"><h1>Verlauf</h1><button class="pill nums" type="button"></button></header>
     <div id="hist"></div>
-    <p id="hist-empty" class="blank">Hier landen deine Einkäufe, sobald du einen beendest. So siehst du, was „nur kurz“ im Monat kostet.</p>
+    <div id="hist-empty" class="blank"><span data-milk="miffed"></span><p>Hier landen deine Einkäufe, sobald du einen beendest. So siehst du, was „nur kurz“ im Monat kostet.</p></div>
    </div>
   </section>
  </main>

@@ -9,7 +9,7 @@ export const fresh = () => ({
   v: 2, tab: 'cart', items: [], nr: 1, limit: 2000,
   list: [{id: 1, n: 'Milch', done: false}], ln: 2,
   chk: blankPair(), draft: null,
-  history: [], products: {}, mem: 1, theme: 'auto', online: true,
+  history: [], products: {}, mem: 1, theme: 'auto', online: true, sound: true, said: [],
 });
 
 const kind = x => (Array.isArray(x) ? 'array' : x === null ? 'null' : typeof x);
@@ -60,12 +60,12 @@ export function addItem(data) {
   update(() => { S.nr++; S.items.unshift({id, ...item}); });
   return id;
 }
-export const clearCart = () => update(() => Object.assign(S, {items: [], nr: 1, draft: null}));
+export const clearCart = () => update(() => Object.assign(S, {items: [], nr: 1, draft: null, said: []}));
 export function finishShopping() {
   update(() => {
     S.history.unshift({id: Date.now(), t: Date.now(), items: S.items, limit: S.limit, total: sum(S.items), missed: S.list.filter(l => !l.done).map(l => l.n)});
     S.history.length = Math.min(S.history.length, MAX_TRIPS);
-    Object.assign(S, {items: [], nr: 1, draft: null, list: S.list.filter(l => !l.done)});
+    Object.assign(S, {items: [], nr: 1, draft: null, said: [], list: S.list.filter(l => !l.done)});
   });
 }
 

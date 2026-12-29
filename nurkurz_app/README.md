@@ -10,13 +10,26 @@ python3 -m http.server 8000 --directory nurkurz_app
 
 Dann `http://localhost:8000` öffnen. **Auf dem Handy braucht die Kamera eine https-Adresse** (z. B. GitHub Pages); das gibt jeder Browser so vor.
 
+## Gestaltung
+
+Eine Idee: **die Milch**. Alle wollen „nur kurz Milch“ holen, und genau die wird vergessen. Alles drumherum kommt von der Supermarktkasse.
+
+- **Die Milch** zeigt den echten Stand: ruhig, besorgt ab 80 % oder wenn der getippte Preis das Limit sprengen würde, erschrocken darüber, fröhlich bei Treffern auf der Liste, beleidigt, wenn sie vergessen wurde. Jeden Kommentar sagt sie je Einkauf nur einmal, und nur, was stimmt. Antippen nennt einen Fakt zum Einkauf.
+- **Preise** sehen aus wie am Regal: große Euro, hochgestellte Cent (`price()` in `js/ui.js`). Vorgelesen wird immer „15,62 €“.
+- **Bon, Kassentasten, Angebots-Stern, Kassentöne**: Artikel und Kassenbon drucken sich ein, Tasten haben einen Druckpunkt.
+- Gelb ist die Marke, Orange die Vorwarnung, **Rot steht nur für „Limit überschritten“** (und für Löschen).
+- Je häufiger eine Aktion, desto kleiner die Reaktion. Wer am Gerät „Bewegung reduzieren“ einstellt, bekommt keine Animationen. Töne lassen sich in den Einstellungen abschalten.
+
 ## Aufbau
 
 | Datei | Aufgabe |
 |---|---|
 | `css/tokens.css` | Designsystem: Farben, Schrift, Abstände, Rundungen, Bewegung, hell und dunkel |
-| `css/components.css` | Knöpfe, Felder, Blätter, Meldungen, rollende Ziffern |
+| `css/components.css` | Tasten, Felder, Blätter, Meldungen, Preisschild mit rollenden Ziffern |
 | `css/screens.css` | Aufbau und Bereiche |
+| `css/milk.css`, `js/milk.js` | Die Milch: Zeichnung, Gesichter, Sprüche |
+| `js/pics.js` | Eigene Zeichnungen für die Kategorien |
+| `js/sound.js` | Kassentöne, im Gerät erzeugt, ohne Dateien |
 | `js/money.js` | Alle Rechnungen (in ganzen Cent), Grundpreise, Barcode-Prüfziffern |
 | `js/model.js` | Datenmodell für Artikel und Produkte, Packungsgröße („6 x 1,5 l“), Grundpreis |
 | `js/store.js` | Zustand, Speichern, Übernahme alter Daten, Produktgedächtnis (höchstens 500) |
@@ -38,7 +51,7 @@ Alles liegt nur auf dem Gerät (`localStorage`), Produktbilder in einem eigenen 
 
 ```
 node tests/unit.mjs      # Rechnen, Barcodes, Daten
-node tests/app.mjs       # Bedienung und Layout auf acht Größen
+node tests/app.mjs       # Bedienung, Milch, Töne und Layout auf neun Größen
 node tests/scanner.mjs   # Barcodes aus einem simulierten Kamerabild
 node tests/offline.mjs   # Start und Scan ohne Netz
 ```
@@ -47,4 +60,4 @@ Die drei Browser-Tests brauchen Playwright mit Chromium, die Scanner-Tests auch 
 
 ## Fremde Bestandteile
 
-ZXing über zxing-wasm (`vendor/zxing-LICENSE.txt`), Lucide-Icons (`vendor/lucide-LICENSE.txt`), Plus Jakarta Sans (`font-LICENSE.txt`), Produktdaten von Open Food Facts (ODbL, Bilder CC BY-SA).
+ZXing über zxing-wasm (`vendor/zxing-LICENSE.txt`), Lucide-Icons (`vendor/lucide-LICENSE.txt`), Archivo, auf den nötigen Zeichensatz verkleinert (`font-LICENSE.txt`), Produktdaten von Open Food Facts (ODbL, Bilder CC BY-SA).

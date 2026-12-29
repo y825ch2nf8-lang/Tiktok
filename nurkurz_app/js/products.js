@@ -1,20 +1,21 @@
 // Produktwissen: Kategorien, gemerkte Produkte, Open Food Facts
 import {S, update} from './store.js';
-import {h, icon} from './ui.js';
+import {h} from './ui.js';
+import {pic} from './pics.js';
 
 export const CATS = {
-  obst: ['Obst & Gemüse', 135, 'apfel|äpfel|banane|birne|orange|zitrone|traube|beere|gurke|tomate|salat|paprika|kartoffel|zwiebel|möhre|karotte|avocado|gemüse|obst|pilze|champignon|knoblauch|zucchini|brokkoli|mango|kiwi'],
-  kuehl: ['Kühlregal', 240, 'milch|joghurt|käse|butter|quark|sahne|ei|eier|gouda|mozzarella|frischkäse|skyr|margarine|pudding|tofu|hafermilch|haferdrink|feta'],
-  brot: ['Brot', 65, 'brot|brötchen|toast|baguette|croissant|brezel|laugen|wrap|wraps|kuchen'],
-  fleisch: ['Fleisch & Fisch', 20, 'fleisch|hack|hackfleisch|wurst|schinken|salami|hähnchen|huhn|pute|rind|schwein|lachs|fisch|thunfisch|speck|steak'],
-  tk: ['Tiefkühl', 215, 'tiefkühl|tk|pizza|pommes|eis|fischstäbchen|spinat'],
-  vorrat: ['Vorrat', 85, 'nudeln|spaghetti|pasta|reis|mehl|zucker|salz|öl|essig|müsli|haferflocken|konserve|dose|bohnen|linsen|ketchup|senf|sauce|soße|marmelade|honig|gewürz|kaffee|tee|suppe'],
-  drinks: ['Getränke', 195, 'wasser|cola|limo|limonade|saft|bier|wein|sekt|energy|sprudel|schorle|eistee|getränk'],
-  snacks: ['Süßes & Snacks', 340, 'schoko|schokolade|chips|kekse|gummibärchen|bonbon|riegel|nüsse|flips|popcorn|kaugummi|süßigkeiten|salzstangen'],
-  haushalt: ['Haushalt', 290, 'klopapier|toilettenpapier|küchenrolle|spülmittel|waschmittel|shampoo|duschgel|zahnpasta|seife|müllbeutel|putzmittel|taschentücher|deo|windeln|batterien'],
-  sonst: ['Sonstiges', 90, ''],
+  obst: ['Obst & Gemüse', 'apfel|äpfel|banane|birne|orange|zitrone|traube|beere|gurke|tomate|salat|paprika|kartoffel|zwiebel|möhre|karotte|avocado|gemüse|obst|pilze|champignon|knoblauch|zucchini|brokkoli|mango|kiwi'],
+  kuehl: ['Kühlregal', 'milch|joghurt|käse|butter|quark|sahne|ei|eier|gouda|mozzarella|frischkäse|skyr|margarine|pudding|tofu|hafermilch|haferdrink|feta'],
+  brot: ['Brot', 'brot|brötchen|toast|baguette|croissant|brezel|laugen|wrap|wraps|kuchen'],
+  fleisch: ['Fleisch & Fisch', 'fleisch|hack|hackfleisch|wurst|schinken|salami|hähnchen|huhn|pute|rind|schwein|lachs|fisch|thunfisch|speck|steak'],
+  tk: ['Tiefkühl', 'tiefkühl|tk|pizza|pommes|eis|fischstäbchen|spinat'],
+  vorrat: ['Vorrat', 'nudeln|spaghetti|pasta|reis|mehl|zucker|salz|öl|essig|müsli|haferflocken|konserve|dose|bohnen|linsen|ketchup|senf|sauce|soße|marmelade|honig|gewürz|kaffee|tee|suppe'],
+  drinks: ['Getränke', 'wasser|cola|limo|limonade|saft|bier|wein|sekt|energy|sprudel|schorle|eistee|getränk'],
+  snacks: ['Süßes & Snacks', 'schoko|schokolade|chips|kekse|gummibärchen|bonbon|riegel|nüsse|flips|popcorn|kaugummi|süßigkeiten|salzstangen'],
+  haushalt: ['Haushalt', 'klopapier|toilettenpapier|küchenrolle|spülmittel|waschmittel|shampoo|duschgel|zahnpasta|seife|müllbeutel|putzmittel|taschentücher|deo|windeln|batterien'],
+  sonst: ['Sonstiges', ''],
 };
-const WORDS = Object.entries(CATS).flatMap(([k, c]) => c[2].split('|').filter(Boolean).map(w => [w, k])).sort((a, b) => b[0].length - a[0].length);
+const WORDS = Object.entries(CATS).flatMap(([k, c]) => c[1].split('|').filter(Boolean).map(w => [w, k])).sort((a, b) => b[0].length - a[0].length);
 export function guessCat(name) {
   const words = name.toLowerCase().split(/[^a-zäöüß]+/).filter(Boolean);
   for (const [w, k] of WORDS) if (words.some(x => x === w || w.length > 3 && x.endsWith(w))) return k;
@@ -36,10 +37,9 @@ const TAGS = [
 const DRY = /^en:(coffees|teas|instant-coffees|ground-coffees|coffee-beans|cocoa-and-chocolate-powders)$/;
 function tagCat(tags) { if (tags.some(t => DRY.test(t)) && !tags.includes('en:iced-teas')) return 'vorrat'; return TAGS.find(([, set]) => tags.some(t => set.has(t)))?.[0] || null; }
 
+export const isMilk = n => /(^|[^a-zäöüß])(\S*[a-zäöüß])?milch($|[^a-zäöüß])/i.test(n) && !/butter|kokos|sonnen/i.test(n);
 export function tile(item, size) {
-  const c = CATS[item.cat || 'sonst'], t = h('.tile' + (item.cat && item.cat !== 'sonst' ? '' : '.plain'));
-  t.style.setProperty('--h', c[1]); if (size) t.style.width = t.style.height = size + 'px';
-  t.append(icon(item.cat || 'sonst', 22));
+  const t = h('.tile', {}, pic(isMilk(item.n || '') ? 'milch' : item.cat || 'sonst')); if (size) t.style.width = t.style.height = size + 'px';
   if (item.img) { const i = h('img', {alt: '', decoding: 'async', crossOrigin: 'anonymous', referrerPolicy: 'no-referrer'}); i.onload = () => t.replaceChildren(i); i.src = item.img; }
   return t;
 }

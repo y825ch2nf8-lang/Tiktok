@@ -1,7 +1,7 @@
 // Offline-Betrieb: Schale der App liegt im Speicher, Netz hat Vorrang (so kommen Updates an)
-const NAME = 'nurkurz-3', PICS = 'nurkurz-bilder', MAX_PICS = 150;
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'font.woff2', 'icon-192.png', 'icon-512.png', 'css/tokens.css', 'css/components.css', 'css/screens.css',
-  ...['main', 'store', 'money', 'icons', 'model', 'ui', 'meter', 'products', 'scanner', 'editor', 'screen-cart', 'screen-list', 'screen-compare', 'screen-history', 'screen-products', 'settings'].map(f => `js/${f}.js`), 'vendor/zxing-reader.js', 'vendor/zxing_reader.wasm'];
+const NAME = 'nurkurz-4', PICS = 'nurkurz-bilder', MAX_PICS = 150;
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'font.woff2', 'icon-192.png', 'icon-512.png', 'css/tokens.css', 'css/components.css', 'css/screens.css', 'css/milk.css',
+  ...['main', 'store', 'money', 'icons', 'model', 'milk', 'pics', 'sound', 'ui', 'meter', 'products', 'scanner', 'editor', 'screen-cart', 'screen-list', 'screen-compare', 'screen-history', 'screen-products', 'settings'].map(f => `js/${f}.js`), 'vendor/zxing-reader.js', 'vendor/zxing_reader.wasm'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('nurkurz-') && n !== NAME && n !== PICS).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

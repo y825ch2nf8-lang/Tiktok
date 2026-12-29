@@ -36,12 +36,14 @@ export const watchCamera = page => page.addInitScript(() => {
   md.getUserMedia = async c => { window.__asked = c; if (window.__fail) throw new DOMException('x', window.__fail); if (window.__slow) await new Promise(r => setTimeout(r, window.__slow)); const s = await real(c); window.__tracks.push(...s.getTracks()); return s; };
 });
 export const live = page => page.evaluate(() => window.__tracks.filter(t => t.readyState === 'live').length);
+// Text, wie ihn eine Vorlesestimme hört: ohne die rein optischen Preis-Ziffern
+const seen = e => { const off = [...e.querySelectorAll('.price [aria-hidden=true]')]; off.forEach(x => { x.style.display = 'none'; }); const t = e.innerText; off.forEach(x => { x.style.display = ''; }); return t; };
 export const norm = t => t.replace(/[\u00a0\u202f]/g, ' ').trim();
 export async function app(browser, url, {w = 390, h = 844, state, theme, touch = w < 800} = {}) {
   const ctx = await browser.newContext({viewport: {width: w, height: h}, hasTouch: touch, isMobile: touch, locale: 'de-DE', colorScheme: theme || 'light'}), page = await ctx.newPage(); page.setDefaultTimeout(6000); page.setDefaultNavigationTimeout(30000);
   page.errors = []; page.on('pageerror', e => page.errors.push(e.message)); page.on('dialog', d => { page.errors.push('Dialog: ' + d.message()); d.dismiss(); });
   if (state) await page.addInitScript(d => { if (!localStorage.getItem('nurkurz.v1')) localStorage.setItem('nurkurz.v1', d); }, JSON.stringify(state));
-  await watchCamera(page); page.text = async s => norm(await page.locator(s).innerText()); page.total = async () => norm(await page.locator('#total .sr').textContent()); page.type = async d => { for (const k of d.match(/00|\d/g)) await page.click(`.keys [data-k="${k}"]`); };
+  await watchCamera(page); page.text = async s => norm(await page.locator(s).evaluate(seen)); page.texts = async s => (await page.locator(s).evaluateAll((l, f) => l.map(eval(f)), String(seen))).map(norm); page.total = async () => norm(await page.locator('#total .sr').textContent()); page.type = async d => { for (const k of d.match(/00|\d/g)) await page.click(`.keys [data-k="${k}"]`); };
   page.open = async () => { await page.goto(url); await page.waitForSelector('html.ready'); };
   return page;
 }

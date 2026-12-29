@@ -1,6 +1,8 @@
 // Wagen: Summe, Budget, Produktliste, Einkauf beenden
 import {S, subscribe, update, addItem, clearCart, finishShopping, rememberProduct, tickList, knownProducts, snapshot, restore} from './store.js';
-import {$, h, icon, ticker, toast, sheet, stepper, swipe, buzz} from './ui.js';
+import {$, h, icon, ticker, price, toast, sheet, stepper, swipe, buzz} from './ui.js';
+import {milk, minutes, tell} from './milk.js';
+import {play} from './sound.js';
 import {euro, short, num, sum, pieces, savings, plural, budget, percent} from './money.js';
 import {productsSheet} from './screen-products.js';
 import {tile} from './products.js';
@@ -18,11 +20,11 @@ export function mountCart({scan, settings}) {
   $('scan').onclick = scan; $('type').onclick = () => openEditor(); $('done').onclick = finishSheet;
   $('clear').append(icon('trash', 20)); $('clear').onclick = () => { const old = snapshot(); closeEditor(); clearCart(); toast('Wagen geleert', () => restore(old)); };
   document.querySelectorAll('.all-products').forEach(b => { b.onclick = productsSheet; });
-  $('empty-icon').append(icon('scan', 34));
+  $('empty-icon').append(...['obst', 'haushalt', 'snacks'].map(cat => tile({cat}, 64)));
 
   subscribe(() => {
-    const t = sum(S.items), b = budget(t, S.limit), text = euro(t);
-    total(text); $('total').style.setProperty('--len', Math.max(6, text.length));
+    const t = sum(S.items), b = budget(t, S.limit);
+    total(t);
     v.dataset.budget = b.state; bar.set(b.used); bar.classList.toggle('off', b.state === 'none');
     $('left').textContent = b.state === 'none' ? 'Kein Limit gesetzt' : b.state === 'over' ? euro(-b.left) + ' drüber' : b.state === 'full' ? 'Limit genau erreicht' : 'Noch ' + euro(b.left);
     $('lim').textContent = b.state === 'none' ? 'Limit setzen' : `${percent(b)}\u00a0% von ${short(S.limit)}`;
@@ -35,7 +37,7 @@ export function mountCart({scan, settings}) {
     $('saved').hidden = !save; $('saved').textContent = `Durch Vergleichen ${euro(save)} gespart`;
     // Was der Summe fehlt, steht direkt dabei; sonst der Stand der Liste
     const open = S.items.filter(i => !i.c).length, done = S.list.filter(l => l.done).length;
-    $('state').textContent = open ? `${open} noch ohne Preis` : S.list.length ? `Liste: ${done} von ${S.list.length} im Wagen` : ''; $('state').hidden = !$('state').textContent; $('state').classList.toggle('warn', open > 0);
+    $('state').textContent = open ? `${open} noch ohne Preis` : S.list.length ? `Liste: ${done} von ${S.list.length}` : ''; $('state').hidden = !$('state').textContent; $('state').classList.toggle('warn', open > 0);
     drawAgain(!n);
     drawRows();
   });
@@ -49,24 +51,24 @@ function drawAgain(empty) {
 }
 export function productRow(p) {
   const inCart = pieces(S.items.filter(i => (p.code ? i.code === p.code : i.n.toLowerCase() === p.n.toLowerCase())));
-  const facts = [p.c ? euro(p.c) : 'Preis offen', p.size].filter(Boolean).join(', ');
-  const add = () => { rememberProduct(p); const hit = tickList(p.n); buzz(12); addItem({...p, q: 1, t: undefined}); if (hit) toast(`${hit.n} ist abgehakt`); };
-  return h('li', {}, h('button.row-main', {'aria-label': `${p.n} in den Wagen`, onclick: add}, h('span.pic', {}, tile(p)), h('span.txt', {}, h('strong', {textContent: p.n}), h('small', {textContent: facts}))),
+  const facts = [p.brand, p.size].filter(Boolean).join(', ');
+  const add = () => { rememberProduct(p); const hit = tickList(p.n); buzz(12); play('add'); addItem({...p, q: 1, t: undefined}); if (hit && S.tab !== 'cart') tell(`${hit.n} ist abgehakt`); };
+  return h('li', {}, h('button.row-main', {'aria-label': `${p.n} in den Wagen`, onclick: add}, h('span.pic', {}, tile(p)), h('span.txt', {}, h('strong', {textContent: p.n}), facts ? h('small', {textContent: facts}) : ''), p.c ? h('span.shelf', {}, price(p.c)) : ''),
     h('button.round.plus' + (inCart ? '.has' : ''), {tabIndex: -1, 'aria-hidden': 'true', onclick: add}, inCart ? h('b.nums', {textContent: inCart}) : icon('plus', 20)));
 }
 
 function row(i) {
-  const pic = h('span.pic'), name = h('strong'), sub = h('small'), price = h('b.nums'), step = stepper({value: i.q, name: itemName(i), removable: true, onchange: d => {
+  const pic = h('span.pic'), name = h('strong'), sub = h('small'), cost = h('b.cost'), step = stepper({value: i.q, name: itemName(i), removable: true, onchange: d => {
     const x = S.items.find(y => y.id === i.id); if (!x) return; if (d < 0 && x.q === 1) return removeItem(x.id); update(() => { x.q = Math.min(99, x.q + d); });
   }});
   const main = h('button.row-main', {onclick: () => editItem(S.items.find(y => y.id === i.id))}, pic, h('span.txt', {}, name, sub));
-  const inner = h('.row', {}, main, h('.right', {}, price, step)), li = h('li', {}, h('.bin', {'aria-hidden': 'true'}, icon('trash')), inner);
+  const inner = h('.row', {}, main, h('.right', {}, cost, step)), li = h('li', {}, h('.bin', {'aria-hidden': 'true'}, icon('trash')), inner);
   swipe(li, inner, () => removeItem(i.id));
   let key = '';
   li.set = x => {
     const nm = itemName(x), k = [x.img, x.cat].join(); if (k !== key) { key = k; pic.replaceChildren(tile(x)); }
     name.textContent = nm; sub.textContent = [x.brand, x.size].filter(Boolean).join(', ') || (x.q > 1 && x.c ? 'je ' + euro(x.c) : ''); if (x.q > 1 && x.c && (x.brand || x.size)) sub.textContent = 'je ' + euro(x.c) + ', ' + sub.textContent;
-    sub.hidden = !sub.textContent; price.textContent = x.c ? euro(x.c * x.q) : 'Preis fehlt'; price.classList.toggle('none', !x.c);
+    sub.hidden = !sub.textContent; cost.replaceChildren(x.c ? price(x.c * x.q) : 'Preis fehlt'); cost.classList.toggle('none', !x.c);
     main.setAttribute('aria-label', `${nm} bearbeiten`); step.set(x.q, nm);
   };
   return li;
@@ -105,9 +107,10 @@ export function punch(list) {
 function finishSheet() {
   closeEditor(); const t = sum(S.items), b = budget(t, S.limit), p = punch(S.list), save = savings(S.items), open = S.items.filter(i => !i.c).length;
   const fact = (a, c, cls = '') => h('.fact' + cls, {}, h('span', {textContent: a}), h('b.nums', {textContent: c}));
+  const long = minutes(); play('receipt');
   sheet('Dein Einkauf', close => [
-    h('.bon', {}, h('h3', {id: 'fin', textContent: p.title}), h('p.fin-sum.nums', {id: 'fin-sum', textContent: euro(t), style: `--len:${Math.max(6, euro(t).length)}`}), p.line ? h('p.punch' + (p.forgot ? '.bad' : ''), {id: 'punch', textContent: p.line}) : '',
-      h('.facts', {}, fact('Im Wagen', plural(pieces(S.items))), b.state === 'none' ? '' : fact(b.state === 'over' ? 'Über dem Limit' : 'Unter dem Limit', euro(Math.abs(b.left)), b.state === 'over' ? '.bad' : ''), save ? fact('Durch Vergleichen gespart', euro(save), '.good') : '', open ? fact('Noch ohne Preis', plural(open)) : '')),
+    h('.printer', {}, milk(p.forgot ? 'miffed' : b.state === 'over' ? 'over' : 'joy'), h('.slot'), h('.feed', {}, h('.bon.torn', {}, h('h3', {id: 'fin', textContent: p.title}), h('p.fin-sum', {id: 'fin-sum', style: `--len:${euro(t).length - 5}`}, price(t)), p.line ? h('p.punch' + (p.forgot ? '.bad' : ''), {id: 'punch', textContent: p.line}) : '',
+      h('.facts', {}, fact('Im Wagen', plural(pieces(S.items))), long > 1 ? fact('Seit dem ersten Teil', `${long} Minuten`) : '', b.state === 'none' ? '' : fact(b.state === 'over' ? 'Über dem Limit' : 'Unter dem Limit', euro(Math.abs(b.left)), b.state === 'over' ? '.bad' : ''), save ? fact('Durch Vergleichen gespart', euro(save), '.good') : '', open ? fact('Noch ohne Preis', plural(open)) : '')))),
     h('button.btn.primary', {id: 'save', textContent: 'Einkauf speichern', onclick: async () => { const old = snapshot(); await close(); finishShopping(); navigator.storage?.persist?.().catch(() => {}); toast('Einkauf gespeichert', () => restore(old)); }}),
     h('button.btn.text', {id: 'back', textContent: 'Weiter einkaufen', onclick: close})]);
 }

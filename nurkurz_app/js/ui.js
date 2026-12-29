@@ -1,5 +1,6 @@
 // Wiederverwendbare Oberflächen-Bausteine
 import {icon} from './icons.js';
+import {euro} from './money.js';
 export {icon};
 export const $ = id => document.getElementById(id);
 
@@ -17,37 +18,30 @@ export function h(sel, props, ...kids) {
 }
 export const buzz = p => { try { navigator.vibrate?.(p); } catch { /* nicht unterstützt */ } };
 
-// ---- Rollende Ziffern
-let widths = null;
-function digitWidths() {
-  if (widths) return widths;
-  const g = document.createElement('canvas').getContext('2d'); g.font = '800 100px Jakarta, system-ui';
-  const w = [...'0123456789'].map(d => g.measureText(d).width / 100 - .045);
-  if (document.fonts.check('800 20px Jakarta')) widths = w;
-  return w;
+// ---- Preise wie auf dem Preisschild: große Euro, hochgestellte Cent. Vorgelesen wird „15,62 €“.
+const split = cents => euro(cents).replace(/\s*€$/, '').split(',');
+export function price(cents) {
+  const el = h('span.price'); el.set = c => { if (el.c === c) return; el.c = c; const [e, ct] = split(c); el.replaceChildren(h('span.sr', {textContent: euro(c)}), h('span.tag', {'aria-hidden': 'true'}, h('b', {textContent: e}), h('span.ct', {}, h('b', {textContent: ct}), h('i', {textContent: '€'})))); };
+  el.set(cents); return el;
 }
-export function ticker(host) {
-  const live = h('span.sr'), box = h('span.ticker', {'aria-hidden': 'true'});
-  host.append(live, box);
-  let now = '', nodes = []; // von rechts gezählt, damit Cent-Stellen stehen bleiben
-  const draw = text => {
-    const w = digitWidths(), chars = [...text].reverse();
-    nodes.splice(chars.length).forEach(n => n.el.remove());
+// Dasselbe mit rollenden Ziffern für die Summe
+function reel(box) { // von rechts gezählt, damit die hinteren Stellen stehen bleiben
+  let nodes = [];
+  return text => {
+    const chars = [...text].reverse(); nodes.splice(chars.length).forEach(n => n.el.remove());
     chars.forEach((c, i) => {
       const digit = c >= '0' && c <= '9', old = nodes[i];
-      if (old && old.digit === digit) {
-        if (digit) { old.el.style.setProperty('--w', w[c] + 'em'); old.col.style.setProperty('--n', c); } else if (old.el.textContent !== c) old.el.textContent = c;
-        return;
-      }
-      const col = digit && h('b', {}, [...'0123456789'].map(x => h('u', {textContent: x})));
-      const el = digit ? h('i', {}, h('span.d', {}, col)) : h('i', {textContent: c});
-      if (digit) { el.style.setProperty('--w', w[c] + 'em'); col.style.setProperty('--n', c); }
-      old ? old.el.replaceWith(el) : box.prepend(el);
-      nodes[i] = {el, col, digit};
+      if (old && old.digit === digit) { if (digit) old.col.style.setProperty('--n', c); return; }
+      const col = digit && h('b', {}, [...'0123456789'].map(x => h('u', {textContent: x}))), el = digit ? h('i.d', {}, h('u.z', {textContent: '0'}), col) : h('i', {textContent: c});
+      if (digit) col.style.setProperty('--n', c);
+      old ? old.el.replaceWith(el) : box.prepend(el); nodes[i] = {el, col, digit};
     });
   };
-  document.fonts.ready.then(() => { widths = null; if (now) draw(now); });
-  return text => { if (text === now) return; now = text; live.textContent = text; draw(text); };
+}
+export function ticker(host) {
+  const live = h('span.sr'), e = h('span.reel'), ct = h('span.reel'); host.classList.add('price');
+  host.append(live, h('span.tag', {'aria-hidden': 'true'}, e, h('span.ct', {}, ct, h('i', {textContent: '€'})))); const eu = reel(e), cent = reel(ct); let now = null;
+  return cents => { if (cents === now) return; now = cents; live.textContent = euro(cents); const [a, b] = split(cents); host.style.setProperty('--len', a.length); eu(a); cent(b); };
 }
 
 // ---- Meldung oben, optional mit Rückgängig
