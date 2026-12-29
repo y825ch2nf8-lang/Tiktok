@@ -1,2 +1,2 @@
-{"name":"Nur kurz","short_name":"Nur kurz","description":"Preise eintippen, Summe sehen, Limit halten.","lang":"de","start_url":"./","scope":"./","display":"standalone","background_color":"#FFD21F","theme_color":"#FFD21F",
+{"name":"Nur kurz","short_name":"Nur kurz","description":"Barcode scannen, Preis eintippen, Limit halten.","lang":"de","start_url":"./","scope":"./","display":"standalone","background_color":"#FFD21F","theme_color":"#FFD21F",
 "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

@@ -1,13 +1,45 @@
 # Nur kurz
 
-Einkaufszähler als Web-App (ohne Installation, ohne Konto, ohne Server):
+Einkaufszähler fürs Handy: Barcode scannen oder Preis tippen, Summe und Restbudget sofort sehen. Läuft im Browser, funktioniert offline, braucht kein Konto. Kein Build-Schritt, keine Abhängigkeiten zum Installieren.
 
-- **Wagen:** Preise wie an der Kasse eintippen (`1 2 9` = 1,29 €), Anzahl, Namen, Summe.
-- **Limit:** Standard 20 €. Darüber wird der ganze Bildschirm rot.
-- **Preis-Check:** zwei Packungen nach Preis pro Kilo, Liter oder Stück vergleichen.
+## Starten
 
-Alle Eingaben bleiben auf dem Gerät (localStorage). Keine Cookies, kein Tracking, Schrift liegt lokal bei.
+```
+python3 -m http.server 8000 --directory nurkurz_app
+```
 
-Testen: `node test.js` (braucht Playwright). Veröffentlichen: den Ordner auf einen beliebigen
-HTTPS-Webspace legen, dann läuft die App auch offline und lässt sich auf den Startbildschirm legen.
-Vor dem öffentlichen Start Impressum und Datenschutzhinweis ergänzen.
+Dann `http://localhost:8000` öffnen. **Auf dem Handy braucht die Kamera eine https-Adresse** (z. B. GitHub Pages); das gibt jeder Browser so vor.
+
+## Aufbau
+
+| Datei | Aufgabe |
+|---|---|
+| `css/tokens.css` | Designsystem: Farben, Schrift, Abstände, Rundungen, Bewegung, hell und dunkel |
+| `css/components.css` | Knöpfe, Felder, Blätter, Meldungen, rollende Ziffern |
+| `css/screens.css` | Aufbau und Bereiche |
+| `js/money.js` | Alle Rechnungen (in ganzen Cent), Grundpreise, Barcode-Prüfziffern |
+| `js/store.js` | Zustand, Speichern, Übernahme alter Daten |
+| `js/scanner.js` | Kamera, Erkennung, Foto und Handeingabe |
+| `js/products.js` | Kategorien, gemerkte Produkte, Open Food Facts |
+| `js/editor.js` | Eingabe-Blatt für neue, gescannte und bearbeitete Artikel |
+| `js/screen-*.js`, `js/settings.js` | Wagen, Liste, Vergleich, Verlauf, Einstellungen |
+| `sw.js` | Offline-Betrieb. Bei neuen Dateien Liste ergänzen und `NAME` hochzählen |
+
+## Scanner
+
+Liest EAN-13, EAN-8, UPC-A und UPC-E. Zuerst über den eingebauten `BarcodeDetector` (Android), sonst über ZXing als WebAssembly (iPhone). Eine Nummer zählt erst nach zwei gleichen Lesungen mit richtiger Prüfziffer. Die Kamera läuft nur, solange der Scanner offen ist; Bilder verlassen das Gerät nicht. An Open Food Facts geht nur die Barcode-Nummer, abschaltbar in den Einstellungen.
+
+## Tests
+
+```
+node tests/unit.mjs      # Rechnen, Barcodes, Daten
+node tests/app.mjs       # Bedienung und Layout auf acht Größen
+node tests/scanner.mjs   # Barcodes aus einem simulierten Kamerabild
+node tests/offline.mjs   # Start und Scan ohne Netz
+```
+
+Die drei Browser-Tests brauchen Playwright mit Chromium, die Scanner-Tests auch ffmpeg. Echte Handys ersetzen sie nicht.
+
+## Fremde Bestandteile
+
+ZXing über zxing-wasm (`vendor/zxing-LICENSE.txt`), Lucide-Icons (`vendor/lucide-LICENSE.txt`), Plus Jakarta Sans (`font-LICENSE.txt`), Produktdaten von Open Food Facts (ODbL, Bilder CC BY-SA).
