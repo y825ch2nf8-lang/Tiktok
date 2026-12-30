@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/feedback";
+import { loadPage } from "@/lib/load-page";
 
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
@@ -19,9 +20,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
             <Button size="sm" onClick={reset}>
               Erneut laden
             </Button>
-            {/* Voller Seitenwechsel, weil der Zustand dieser Seite defekt sein kann. */}
-            {/* eslint-disable-next-line @next/next/no-location-assign-relative-destination */}
-            <Button size="sm" variant="secondary" onClick={() => window.location.assign("/")}>
+            <Button size="sm" variant="secondary" onClick={() => loadPage("/")}>
               Zur Startseite
             </Button>
           </>

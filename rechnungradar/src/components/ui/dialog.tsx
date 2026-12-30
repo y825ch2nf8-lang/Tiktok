@@ -72,6 +72,15 @@ export function Dialog({
   );
 }
 
+/** Auf dem Handy genügt das Kreuz oben. So bleibt über der Tastatur mehr Platz für das Formular. */
+export function DialogCancel(props: { onClick: () => void; disabled?: boolean }) {
+  return (
+    <Button variant="secondary" className="max-sm:hidden" {...props}>
+      Abbrechen
+    </Button>
+  );
+}
+
 /** Rückfrage vor Dingen, die sich nicht rückgängig machen lassen. */
 export function ConfirmDialog({
   open,

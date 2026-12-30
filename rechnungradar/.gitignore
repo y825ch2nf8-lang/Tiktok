@@ -13,3 +13,4 @@ playwright-report/
 supabase/.temp/
 supabase/.branches/
 preview/dist/
+next-env.d.ts

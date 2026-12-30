@@ -15,7 +15,7 @@ import type {
   ProjectEvent,
   Task,
 } from "@/domain/types";
-import { MODE_COOKIE } from "@/lib/config";
+import { setDemoMode } from "@/lib/demo-mode";
 import { newId } from "@/lib/id";
 import {
   DataError,
@@ -105,7 +105,7 @@ export class DemoRepository implements Repository {
   }
 
   async signOut(): Promise<void> {
-    document.cookie = `${MODE_COOKIE}=; path=/; max-age=0; samesite=lax`;
+    setDemoMode(false);
   }
 
   /** In der Demo gibt es kein Konto. Gelöscht wird, was in diesem Browser liegt. */
@@ -367,11 +367,17 @@ export class DemoRepository implements Repository {
         findingCount: result.findings.length, notes: result.notes, startedBy: current.user.id, finishedAt,
       };
       current.runs.unshift(run);
-      current.findings = current.findings.filter((entry) => entry.projectId !== projectId || entry.status !== "open");
+      const isOpen = (entry: Finding) => entry.projectId === projectId && entry.status === "open";
+      const before = current.findings.filter(isOpen);
+      current.findings = current.findings.filter((entry) => !isOpen(entry));
       for (const { fingerprint: _fingerprint, ...draft } of result.findings) {
+        // Wird ein offener Hinweis wieder gefunden, behält er sein Datum. Sonst spränge er im Monatsbericht weiter.
+        const known = before.find(
+          (entry) => entry.category === draft.category && entry.title === draft.title && entry.evidence[0]?.quote === draft.evidence[0]?.quote,
+        );
         current.findings.push({
           ...draft, id: newId(), companyId: target.companyId, projectId, runId: run.id, status: "open", confirmedAmount: null,
-          decisionNote: "", decidedBy: null, decidedAt: null, createdAt: finishedAt,
+          decisionNote: "", decidedBy: null, decidedAt: null, createdAt: known?.createdAt ?? finishedAt,
         });
       }
       target.lastReviewedAt = finishedAt;

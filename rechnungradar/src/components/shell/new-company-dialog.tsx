@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { Dialog, DialogCancel } from "@/components/ui/dialog";
 import { Field, Input } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { errorMessage } from "@/data/repository";
@@ -49,9 +49,7 @@ export function NewCompanyDialog({ open, onOpenChange }: { open: boolean; onOpen
       dismissable={!busy}
       footer={
         <>
-          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={busy}>
-            Abbrechen
-          </Button>
+          <DialogCancel onClick={() => onOpenChange(false)} disabled={busy} />
           <Button type="submit" form="unternehmen-anlegen" busy={busy}>
             Unternehmen anlegen
           </Button>

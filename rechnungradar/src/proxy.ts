@@ -3,9 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { MODE_COOKIE, readSupabaseConfig } from "@/lib/config";
 
 /** Diese Bereiche brauchen eine Anmeldung oder den Demo-Modus. */
-const PROTECTED = /^\/(?:uebersicht|projekte|rechnungspruefung|aufgaben|berichte|projects-plus|einstellungen)(?:\/|$)/;
-/** Diese Bereiche brauchen ein Konto, aber noch kein Unternehmen. */
-const ACCOUNT_ONLY = /^\/(?:onboarding|einladung)(?:\/|$)/;
+const PROTECTED = /^\/(?:uebersicht|projekte|rechnungspruefung|aufgaben|berichte|projects-plus|einstellungen|onboarding)(?:\/|$)/;
+/** Einladungen gelten für echte Konten, auch wenn im selben Browser die Demo läuft. */
+const ACCOUNT_ONLY = /^\/einladung(?:\/|$)/;
 
 function contentSecurityPolicy(nonce: string, supabaseUrl: string | null, https: boolean): string {
   const isDev = process.env.NODE_ENV === "development";

@@ -175,11 +175,12 @@ function DemoNotice() {
   const { mode, signOut } = useWorkspace();
   if (mode !== "demo") return null;
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-3 bg-mint-50 px-4 py-1 text-sm text-mint-700">
+    <div className="flex items-center justify-between gap-x-4 bg-mint-50 px-4 text-sm text-mint-700 sm:justify-center">
       <p>
-        <strong>Demo:</strong> Alle Daten sind erfunden und bleiben in diesem Browser.
+        <strong>Demo</strong> mit erfundenen Daten
+        <span className="max-sm:hidden">. Alles bleibt in diesem Browser.</span>
       </p>
-      <button type="button" onClick={() => void signOut()} className="min-h-9 font-bold underline underline-offset-3">
+      <button type="button" onClick={() => void signOut()} className="min-h-11 font-bold underline underline-offset-3 sm:min-h-10">
         Demo beenden
       </button>
     </div>

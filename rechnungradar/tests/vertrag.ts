@@ -89,6 +89,9 @@ export function repositoryContract(name: string, create: () => Promise<Repositor
       expect(outcome.newFindings).toBe(2);
       const after = await repository.listFindings(companyId);
       expect(after).toHaveLength(4);
+      for (const entry of after.filter((item) => item.status === "open")) {
+        expect(entry.createdAt).toBe(before.find((old) => old.title === entry.title)?.createdAt);
+      }
       const me = (await repository.loadSession()).user.id;
       expect(after.find((entry) => entry.id === first.id)).toMatchObject({ status: "confirmed", confirmedAmount: 123.45, decisionNote: "Mit Kunde geklärt", decidedBy: me });
       expect(after.find((entry) => entry.id === second.id)).toMatchObject({ status: "rejected", confirmedAmount: null });

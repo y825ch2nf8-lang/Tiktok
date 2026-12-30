@@ -264,6 +264,7 @@ create function public.store_analysis_result(
 language plpgsql security definer set search_path = '' as $$
 declare
   run public.analysis_runs;
+  first_seen jsonb;
   inserted integer;
 begin
   select * into run from public.analysis_runs
@@ -274,12 +275,16 @@ begin
   if jsonb_array_length(result_findings) > 200 then raise exception 'too_many_findings' using errcode = 'P0001'; end if;
 
   -- Entschiedene Hinweise bleiben unangetastet. Nur offene werden durch das neue Ergebnis ersetzt.
+  -- Wird ein offener Hinweis wieder gefunden, behält er sein Datum. Sonst spränge er im Monatsbericht mit jeder Prüfung weiter.
+  select coalesce(jsonb_object_agg(fingerprint, created_at), '{}'::jsonb) into first_seen
+  from public.findings where project_id = run.project_id and status = 'open';
   delete from public.findings where project_id = run.project_id and status = 'open';
 
   insert into public.findings (company_id, project_id, run_id, engine, category, title, what_found, why_notable, evidence,
-    amount, amount_basis, direction, confidence, confidence_reason, fingerprint)
+    amount, amount_basis, direction, confidence, confidence_reason, fingerprint, created_at)
   select distinct on (f.fingerprint) run.company_id, run.project_id, run.id, f.engine, f.category, f.title, f.what_found,
-    f.why_notable, f.evidence, f.amount, f.amount_basis, f.direction, f.confidence, f.confidence_reason, f.fingerprint
+    f.why_notable, f.evidence, f.amount, f.amount_basis, f.direction, f.confidence, f.confidence_reason, f.fingerprint,
+    coalesce((first_seen ->> f.fingerprint)::timestamptz, now())
   from jsonb_to_recordset(result_findings) as f (
     engine text, category text, title text, what_found text, why_notable text, evidence jsonb, amount numeric,
     amount_basis text, direction text, confidence smallint, confidence_reason text, fingerprint text

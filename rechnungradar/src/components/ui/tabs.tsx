@@ -96,7 +96,12 @@ export function Segmented<Key extends string>({
   className?: string;
 }) {
   return (
-    <div role="group" aria-label={label} className={cn("flex flex-wrap gap-1.5", className)}>
+    <div
+      role="group"
+      aria-label={label}
+      // Auf dem Handy eine Zeile zum Wischen, sonst nähmen viele Filter den halben Bildschirm ein.
+      className={cn("-mx-4 flex gap-1.5 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0", className)}
+    >
       {items.map((item) => {
         const active = item.key === value;
         return (
@@ -106,7 +111,7 @@ export function Segmented<Key extends string>({
             aria-pressed={active}
             onClick={() => onChange(item.key)}
             className={cn(
-              "flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition-colors",
+              "flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors",
               active ? "border-ink bg-ink text-white" : "border-line-strong bg-surface text-ink-2 hover:border-teal-500 hover:text-ink",
             )}
           >

@@ -82,6 +82,8 @@
   --animate-fade-in: fade-in 160ms ease-out;
   --animate-sheet-in: sheet-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-dialog-in: dialog-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-radar-sweep: radar-sweep 1250ms cubic-bezier(0.35, 0, 0.45, 1) both;
+  --animate-radar-dot: radar-dot 260ms ease-out both;
 
   @keyframes fade-in {
     from { opacity: 0; }
@@ -91,6 +93,15 @@
   }
   @keyframes dialog-in {
     from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  }
+  /* Der Strahl läuft einmal von links nach rechts und lässt die Punkte aufleuchten. */
+  @keyframes radar-sweep {
+    from { transform: rotate(0deg); opacity: 1; }
+    82% { opacity: 1; }
+    to { transform: rotate(180deg); opacity: 0; }
+  }
+  @keyframes radar-dot {
+    from { opacity: 0; }
   }
 }
 
@@ -153,6 +164,7 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

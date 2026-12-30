@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Notice, Skeleton } from "@/components/ui/feedback";
 import type { Company, Id, MemberRole } from "@/domain/types";
 import type { Mode, PublicConfig } from "@/lib/config";
+import { loadPage } from "@/lib/load-page";
 import { createRepository } from "./create-repository";
 import { errorMessage, type Membership, type Repository, type SessionUser } from "./repository";
 
@@ -50,11 +51,12 @@ export function useWorkspace(): Workspace {
   return workspace;
 }
 
-const storageKey = (mode: Mode) => `rr_company_${mode}`;
+/** Merkt sich pro Browser, welches Unternehmen zuletzt offen war. */
+export const companyStorageKey = (mode: Mode) => `rr_company_${mode}`;
 
 function readStoredCompany(mode: Mode): Id | null {
   try {
-    return window.localStorage.getItem(storageKey(mode));
+    return window.localStorage.getItem(companyStorageKey(mode));
   } catch {
     return null;
   }
@@ -75,9 +77,7 @@ export function WorkspaceProvider({ mode, children }: { mode: Mode; children: Re
   const signOut = useCallback(async () => {
     await repository.signOut();
     queryClient.clear();
-    // Voller Seitenwechsel: So bleibt garantiert nichts aus der alten Sitzung im Speicher.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign("/login");
+    loadPage("/login");
   }, [repository, queryClient]);
 
   const memberships = session.data?.memberships;
@@ -102,7 +102,7 @@ export function WorkspaceProvider({ mode, children }: { mode: Mode; children: Re
       switchCompany: (companyId) => {
         setSelected(companyId);
         try {
-          window.localStorage.setItem(storageKey(mode), companyId);
+          window.localStorage.setItem(companyStorageKey(mode), companyId);
         } catch {
           // Ohne Speicher gilt die Auswahl nur bis zum Neuladen.
         }
