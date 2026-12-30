@@ -30,7 +30,7 @@ export function ProjectRow({ summary }: { summary: ProjectSummary }) {
   const done = state === "Alles entschieden";
   return (
     <Link
-      href={projectPath(project.id, totals.open > 0 ? { tab: "pruefung" } : {})}
+      href={projectPath(project.id)}
       className="group flex min-h-18 items-center gap-3 px-5 py-3.5 transition-colors hover:bg-sunken"
     >
       <span className="min-w-0 flex-1">

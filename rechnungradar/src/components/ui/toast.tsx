@@ -56,7 +56,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         data-toasts
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 lg:inset-x-auto lg:right-6 lg:bottom-6 lg:items-end"
+        // Auf dem Handy oben: Unten lägen sie auf den Knöpfen der Fenster und der Menüleiste.
+        className="pointer-events-none fixed inset-x-3 top-[calc(0.5rem+env(safe-area-inset-top))] z-[60] flex flex-col items-center gap-2 lg:inset-x-auto lg:top-auto lg:right-6 lg:bottom-6 lg:items-end"
       >
         {items.map((item) => (
           <div

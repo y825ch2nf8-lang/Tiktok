@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export interface TabItem<Key extends string> {
@@ -26,6 +26,13 @@ export function Tabs<Key extends string>({
 }) {
   const id = useId();
   const refs = useRef(new Map<Key, HTMLButtonElement>());
+  const strip = useRef<HTMLDivElement>(null);
+
+  // Auf dem Handy passen nicht alle Reiter nebeneinander. Der aktive ist immer zu sehen.
+  useEffect(() => {
+    const tab = refs.current.get(value);
+    if (strip.current && tab) strip.current.scrollTo({ left: tab.offsetLeft - (strip.current.clientWidth - tab.offsetWidth) / 2 });
+  }, [value]);
 
   const onKeyDown = (event: KeyboardEvent) => {
     const index = items.findIndex((item) => item.key === value);
@@ -40,7 +47,7 @@ export function Tabs<Key extends string>({
 
   return (
     <>
-      <div className="-mx-4 mb-5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+      <div ref={strip} className="relative -mx-4 mb-5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
         <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex min-w-max gap-1 border-b border-line">
           {items.map((item) => {
             const active = item.key === value;

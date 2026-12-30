@@ -168,6 +168,12 @@ function fromText(raw: string, line: number): LineItem | null {
   return null;
 }
 
+/**
+ * Längere Zeilen sind Fließtext, keine Tabellenzeile. Die Grenze hält außerdem die Suchmuster schnell:
+ * Eine einzige Zeile mit zehntausenden Leerzeichen würde den Browser sonst sekundenlang blockieren.
+ */
+const MAX_ROW_LENGTH = 1000;
+
 /** Liest Leistungspositionen aus ausgelesenem Dokumenttext. */
 export function parseLineItems(text: string): LineItem[] {
   const items: LineItem[] = [];
@@ -177,7 +183,7 @@ export function parseLineItems(text: string): LineItem[] {
 
   text.split(/\r?\n/).forEach((raw, index) => {
     const line = index + 1;
-    if (!raw.trim()) {
+    if (!raw.trim() || raw.length > MAX_ROW_LENGTH) {
       current = null;
       return;
     }

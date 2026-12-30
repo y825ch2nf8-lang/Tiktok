@@ -1,4 +1,4 @@
-import { runAnalysis, checkReadiness, type AiAnalyzer } from "@/analysis/run";
+import { AiUnavailableError, checkReadiness, runAnalysis, type AiAnalyzer } from "@/analysis/run";
 import type { AnalysisInput, AnalysisResult } from "@/analysis/types";
 import { createDemoState, DEMO_SCHEMA } from "@/demo/create-state";
 import type {
@@ -15,6 +15,7 @@ import type {
   ProjectEvent,
   Task,
 } from "@/domain/types";
+import { assetUrl } from "@/lib/asset-url";
 import { setDemoMode } from "@/lib/demo-mode";
 import { newId } from "@/lib/id";
 import {
@@ -44,7 +45,10 @@ const demoAi: AiAnalyzer = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
     });
-    if (!response.ok) throw new Error("Demo-KI nicht verfügbar");
+    if (!response.ok) {
+      const body = (await response.json().catch(() => null)) as { error?: string } | null;
+      throw new AiUnavailableError(body?.error ?? "Die KI ist gerade nicht erreichbar.");
+    }
     return (await response.json()) as AnalysisResult;
   },
 };
@@ -333,7 +337,7 @@ export class DemoRepository implements Repository {
     const document = (await this.store.read()).documents.find((entry) => entry.id === documentId);
     if (!document) throw notFound();
     if (document.samplePath) {
-      const response = await fetch(`/${document.samplePath}`).catch(() => null);
+      const response = await fetch(assetUrl(document.samplePath)).catch(() => null);
       if (!response?.ok) throw new DataError("Die Beispieldatei ist hier nicht verfügbar. Den ausgelesenen Text können Sie trotzdem ansehen.", "offline");
       return new Blob([await response.arrayBuffer()], { type: document.mimeType });
     }

@@ -12,9 +12,9 @@ import { Segmented } from "@/components/ui/tabs";
 import { projectStatusLabel } from "@/domain/labels";
 import { byUrgency, type ProjectSummary } from "@/domain/stats";
 import { PROJECT_STATUSES, type ProjectStatus } from "@/domain/types";
-import { fold } from "@/analysis/matching";
 import { count } from "@/lib/format";
 import { projectPath } from "@/lib/routes";
+import { matchesSearch } from "@/lib/search";
 import { ProjectDialog } from "./project-dialog";
 import { ProjectRow } from "./project-row";
 import { useProjectSummaries } from "./use-summaries";
@@ -36,23 +36,19 @@ export function ProjectList() {
   const { summaries, error, retry } = useProjectSummaries();
   const [creating, setCreating] = useState(false);
   const [search, setSearch] = useState("");
-  const term = fold(useDeferredValue(search).trim());
+  const term = useDeferredValue(search).trim();
   const requested = params.get("status") as Filter | null;
   const filter: Filter = requested && requested in matches ? requested : "alle";
 
   const visible = useMemo(() => {
     if (!summaries) return [];
-    const words = term.split(/\s+/).filter(Boolean);
     return summaries
       .filter((summary) => {
         // Beim Suchen zählt nur der Suchbegriff, auch Archiviertes soll man finden.
-        if (words.length > 0 && filter === "alle") return true;
+        if (term && filter === "alle") return true;
         return matches[filter](summary);
       })
-      .filter(({ project }) => {
-        const text = fold(`${project.name} ${project.customerName} ${project.description}`);
-        return words.every((word) => text.includes(word));
-      })
+      .filter(({ project }) => matchesSearch(`${project.name} ${project.customerName} ${project.description}`, term))
       .sort(byUrgency);
   }, [summaries, filter, term]);
 

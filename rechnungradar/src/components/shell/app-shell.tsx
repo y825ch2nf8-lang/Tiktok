@@ -33,7 +33,7 @@ export function Avatar({ name, className }: { name: string; className?: string }
 function CountBadge({ value }: { value: number }) {
   if (value === 0) return null;
   return (
-    <span className="tabular ml-auto min-w-6 rounded-full bg-amber-100 px-1.5 text-center text-sm font-bold text-amber-700">
+    <span className="tabular ml-auto min-w-6 shrink-0 rounded-full bg-amber-100 px-1.5 text-center text-sm font-bold text-amber-700">
       {value}
       <span className="sr-only"> offene Hinweise</span>
     </span>

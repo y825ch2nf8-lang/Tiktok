@@ -8,6 +8,7 @@ import { Notice, Skeleton } from "@/components/ui/feedback";
 import type { Company, Id, MemberRole } from "@/domain/types";
 import type { Mode, PublicConfig } from "@/lib/config";
 import { loadPage } from "@/lib/load-page";
+import { rememberCompany, rememberedCompany } from "./company-choice";
 import { createRepository } from "./create-repository";
 import { errorMessage, type Membership, type Repository, type SessionUser } from "./repository";
 
@@ -51,17 +52,6 @@ export function useWorkspace(): Workspace {
   return workspace;
 }
 
-/** Merkt sich pro Browser, welches Unternehmen zuletzt offen war. */
-export const companyStorageKey = (mode: Mode) => `rr_company_${mode}`;
-
-function readStoredCompany(mode: Mode): Id | null {
-  try {
-    return window.localStorage.getItem(companyStorageKey(mode));
-  } catch {
-    return null;
-  }
-}
-
 export function WorkspaceProvider({ mode, children }: { mode: Mode; children: ReactNode }) {
   const repository = useRepository(mode);
   const queryClient = useQueryClient();
@@ -81,7 +71,7 @@ export function WorkspaceProvider({ mode, children }: { mode: Mode; children: Re
   }, [repository, queryClient]);
 
   const memberships = session.data?.memberships;
-  const wanted = selected ?? (typeof window === "undefined" ? null : readStoredCompany(mode));
+  const wanted = selected ?? (typeof window === "undefined" ? null : rememberedCompany(mode));
   const active = memberships?.find((entry) => entry.company.id === wanted) ?? memberships?.[0];
   const needsCompany = memberships?.length === 0;
 
@@ -101,11 +91,7 @@ export function WorkspaceProvider({ mode, children }: { mode: Mode; children: Re
       canManage: active.role !== "member",
       switchCompany: (companyId) => {
         setSelected(companyId);
-        try {
-          window.localStorage.setItem(companyStorageKey(mode), companyId);
-        } catch {
-          // Ohne Speicher gilt die Auswahl nur bis zum Neuladen.
-        }
+        rememberCompany(mode, companyId);
       },
       reloadSession: async () => {
         await queryClient.invalidateQueries({ queryKey: ["session", mode] });

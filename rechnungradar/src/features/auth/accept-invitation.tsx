@@ -4,8 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Notice, Skeleton } from "@/components/ui/feedback";
+import { rememberCompany } from "@/data/company-choice";
 import { errorMessage } from "@/data/repository";
-import { companyStorageKey, useRepository } from "@/data/workspace";
+import { useRepository } from "@/data/workspace";
 import { memberRoleLabel } from "@/domain/labels";
 import { AuthHeading, TextLink } from "./parts";
 import { enterApp } from "./use-auth";
@@ -21,11 +22,7 @@ export function AcceptInvitation({ token }: { token: string }) {
     setError(null);
     try {
       const companyId = await repository.acceptInvitation(token);
-      try {
-        window.localStorage.setItem(companyStorageKey("cloud"), companyId);
-      } catch {
-        // Dann öffnet sich das zuerst beigetretene Unternehmen.
-      }
+      rememberCompany("cloud", companyId);
       enterApp("/uebersicht");
     } catch (cause) {
       setError(errorMessage(cause));

@@ -39,7 +39,7 @@ export default defineConfig({
   timeout: 45_000,
   expect: { timeout: 8_000 },
   reporter: [["list"]],
-  use: { locale: "de-DE", timezoneId: "Europe/Berlin", screenshot: "only-on-failure" },
+  use: { locale: "de-DE", timezoneId: "Europe/Berlin", screenshot: "only-on-failure", actionTimeout: 10_000 },
   projects: [
     { name: "handy", testMatch: /demo\/.*\.spec\.ts/, use: { ...iPhone, ...demo } },
     { name: "desktop", testMatch: /demo\/.*\.spec\.ts/, use: { viewport: { width: 1360, height: 860 }, ...demo } },

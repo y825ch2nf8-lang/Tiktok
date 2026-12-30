@@ -4,10 +4,12 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/feedback";
 import { Field, Input } from "@/components/ui/field";
+import { rememberCompany } from "@/data/company-choice";
 import { errorMessage } from "@/data/repository";
 import { useRepository } from "@/data/workspace";
 import type { Mode } from "@/lib/config";
 import { loadPage } from "@/lib/load-page";
+import { DeleteAccountDialog } from "../settings/delete-account-dialog";
 import { AuthHeading } from "./parts";
 
 export function OnboardingForm({ mode }: { mode: Mode }) {
@@ -16,6 +18,17 @@ export function OnboardingForm({ mode }: { mode: Mode }) {
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const resetDemo = async () => {
+    try {
+      await repository.deleteAccount();
+      rememberCompany("demo", null);
+      loadPage("/uebersicht");
+    } catch (cause) {
+      setError(errorMessage(cause));
+    }
+  };
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -50,15 +63,26 @@ export function OnboardingForm({ mode }: { mode: Mode }) {
       <p className="mt-6 text-sm text-ink-2">
         Sie gehören zu einem bestehenden Unternehmen? Dann legen Sie hier nichts an, sondern öffnen Sie den Einladungslink, den Sie bekommen haben.
       </p>
-      <Button
-        variant="quiet"
-        className="mt-1 -ml-4"
-        onClick={() => {
-          void repository.signOut().finally(() => loadPage("/login"));
-        }}
-      >
-        {mode === "demo" ? "Demo beenden" : "Abmelden"}
-      </Button>
+      <div className="mt-1 -ml-4 flex flex-wrap">
+        <Button
+          variant="quiet"
+          onClick={() => {
+            void repository.signOut().finally(() => loadPage("/login"));
+          }}
+        >
+          {mode === "demo" ? "Demo beenden" : "Abmelden"}
+        </Button>
+        {mode === "demo" ? (
+          <Button variant="quiet" onClick={() => void resetDemo()}>
+            Beispieldaten wiederherstellen
+          </Button>
+        ) : (
+          <Button variant="quiet" onClick={() => setDeleting(true)}>
+            Konto löschen
+          </Button>
+        )}
+      </div>
+      {deleting && <DeleteAccountDialog onClose={() => setDeleting(false)} />}
     </>
   );
 }
