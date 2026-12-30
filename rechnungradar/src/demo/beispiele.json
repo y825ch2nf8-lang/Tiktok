@@ -1,0 +1,266 @@
+[
+ {
+  "project": "albers",
+  "kind": "offer",
+  "fileName": "Angebot_AN-2026-118.pdf",
+  "mimeType": "application/pdf",
+  "sizeBytes": 4180,
+  "text": "Berger Projektbau GmbH\nMusterweg 12, 00000 Musterstadt\n\nZahnarztpraxis Dr. Albers\n\nAngebot\nNummer: AN-2026-118\nDatum: 08.09.2026\nUmbau der Praxisräume im 1. Obergeschoss\n\nPos.   Bezeichnung   Menge   Einheit   Einzelpreis   Gesamt\n1   Rückbau Trennwände inkl. Entsorgung   1   psch   2.450,00 €   2.450,00 €\n2   Trockenbauwände doppelt beplankt, gedämmt   86   m²   74,50 €   6.407,00 €\n3   Schallschutztüren liefern und einbauen   4   Stk   1.180,00 €   4.720,00 €\n4   Vinylboden Objektqualität verlegen   124   m²   46,00 €   5.704,00 €\n5   Sockelleisten montieren   96   m   11,50 €   1.104,00 €\n6   Elektroinstallation Behandlungszimmer   3   Stk   1.340,00 €   4.020,00 €\n7   Malerarbeiten Wände und Decken   410   m²   9,80 €   4.018,00 €\nNettobetrag   28.423,00 €\nzzgl. 19 % MwSt.   5.400,37 €\nGesamtbetrag   33.823,37 €\n\nZusätzliche Arbeiten werden nach Aufwand mit 62,00 €/Std. berechnet.\nDas Angebot gilt vier Wochen.\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "albers",
+  "kind": "order",
+  "fileName": "Auftrag_AB-2026-118.docx",
+  "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "sizeBytes": 1354,
+  "text": "Berger Projektbau GmbH, Musterweg 12, 00000 Musterstadt\nAuftragsbestätigung\nNummer: AB-2026-118\nDatum: 15.09.2026\nKunde: Zahnarztpraxis Dr. Albers\nWir bestätigen den Auftrag gemäß unserem Angebot AN-2026-118 vom 08.09.2026 in vollem Umfang.\nAusführung ab 21.09.2026. Regiestunden werden mit 62,00 €/Std. berechnet und durch Stundennachweise belegt.\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "albers",
+  "kind": "email",
+  "fileName": "E-Mail_Empfang_und_Flur.eml",
+  "mimeType": "message/rfc822",
+  "sizeBytes": 681,
+  "text": "Von: Praxis Dr. Albers <praxis@dr-albers.example>\nAn: Jana Berger <jana.berger@berger-projektbau.example>\nDatum: 02.10.2026\nBetreff: Praxisumbau: Empfang und Flur\n\nGuten Morgen Frau Berger,\n\nbeim Rundgang gestern sind uns noch zwei Dinge aufgefallen.\n\nAm Empfang brauchen wir bitte zusätzlich zwei Netzwerkdosen. Bitte bauen Sie außerdem noch eine Revisionsklappe im Flur ein, die 145,00 € dafür sind in Ordnung.\n\nViele Grüße\nPraxis Dr. Albers"
+ },
+ {
+  "project": "albers",
+  "kind": "change",
+  "fileName": "Nachtrag_1_Roentgenraum.docx",
+  "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "sizeBytes": 1777,
+  "text": "Berger Projektbau GmbH, Musterweg 12, 00000 Musterstadt\nNachtrag 1\nNummer: NT-2026-031\nDatum: 06.10.2026\nKunde: Zahnarztpraxis Dr. Albers\nNachtrag zum Auftrag AB-2026-118\nPos.\tBezeichnung\tMenge\tEinheit\tEinzelpreis\tGesamt\n1\tStrahlenschutz-Auskleidung Röntgenraum, Bleieinlage 1 mm\t14\tm²\t168,00 €\t2.352,00 €\n2\tSteckdosenleiste im Labor\t2\tStk\t135,00 €\t270,00 €\n\tNettobetrag\t\t\t\t2.622,00 €\n\tzzgl. 19 % MwSt.\t\t\t\t498,18 €\n\tGesamtbetrag\t\t\t\t3.120,18 €\n\nFreigegeben durch die Praxis am 07.10.2026.\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "albers",
+  "kind": "timesheet",
+  "fileName": "Stundennachweis_Oktober.xlsx",
+  "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "sizeBytes": 2503,
+  "text": "Stundennachweis Regiearbeiten Praxisumbau Albers\n\nDatum\tMitarbeiter\tTätigkeit\tStunden\n12.10.2026\tM. Krüger\tLeitungen im Röntgenraum umlegen\t6\n13.10.2026\tM. Krüger\tLeitungen im Röntgenraum umlegen\t4,5\n14.10.2026\tS. Yilmaz\tUntergrund im Flur ausgleichen\t7\n16.10.2026\tS. Yilmaz\tSchlitze schließen und spachteln\t5\nSumme\t\t\t22,5\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "albers",
+  "kind": "invoice",
+  "fileName": "Schlussrechnung_RE-2026-204.pdf",
+  "mimeType": "application/pdf",
+  "sizeBytes": 4279,
+  "text": "Berger Projektbau GmbH\nMusterweg 12, 00000 Musterstadt\n\nZahnarztpraxis Dr. Albers\n\nSchlussrechnung\nNummer: RE-2026-204\nDatum: 11.12.2026\nUmbau der Praxisräume, Auftrag AB-2026-118\n\nPos.   Bezeichnung   Menge   Einheit   Einzelpreis   Gesamt\n1   Rückbau Trennwände inkl. Entsorgung   1   psch   2.450,00 €   2.450,00 €\n2   Trockenbauwände doppelt beplankt, gedämmt   86   m²   74,50 €   6.407,00 €\n3   Schallschutztüren geliefert und eingebaut   3   Stk   1.180,00 €   3.540,00 €\n4   Vinylboden Objektqualität verlegt   124   m²   43,00 €   5.332,00 €\n5   Elektroinstallation Behandlungszimmer   3   Stk   1.340,00 €   4.020,00 €\n6   Malerarbeiten Wände und Decken   410   m²   9,80 €   4.018,00 €\n7   Steckdosenleiste im Labor   2   Stk   135,00 €   270,00 €\n8   Regiestunden laut Nachweis   14   Std   62,00 €   868,00 €\nNettobetrag   26.905,00 €\nzzgl. 19 % MwSt.   5.111,95 €\nGesamtbetrag   32.016,95 €\n\nZahlbar innerhalb von 14 Tagen ohne Abzug.\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "kontor",
+  "kind": "offer",
+  "fileName": "Angebot_AN-2026-097.pdf",
+  "mimeType": "application/pdf",
+  "sizeBytes": 3980,
+  "text": "Berger Projektbau GmbH\nMusterweg 12, 00000 Musterstadt\n\nNordlicht Media GmbH\n\nAngebot\nNummer: AN-2026-097\nDatum: 17.08.2026\nAusbau der Büroetage Kontor 7\n\nPos.   Bezeichnung   Menge   Einheit   Einzelpreis   Gesamt\n1   Glastrennwand mit Tür liefern und montieren   2   Stk   2.890,00 €   5.780,00 €\n2   Akustikdecke montieren   140   m²   58,00 €   8.120,00 €\n3   Teppichfliesen verlegen   165   m²   36,50 €   6.022,50 €\n4   Netzwerkdose Cat 7 setzen und messen   24   Stk   52,00 €   1.248,00 €\n5   Teeküche liefern und montieren   1   psch   4.350,00 €   4.350,00 €\n6   Endreinigung   1   psch   480,00 €   480,00 €\n7   Kernbohrungen   nach Aufwand\nNettobetrag   26.000,50 €\nzzgl. 19 % MwSt.   4.940,10 €\nGesamtbetrag   30.940,60 €\n\nRegiestunden werden mit 58,00 €/Std. berechnet.\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "kontor",
+  "kind": "email",
+  "fileName": "E-Mail_Teamraum.eml",
+  "mimeType": "message/rfc822",
+  "sizeBytes": 493,
+  "text": "Von: Tim Harms <t.harms@nordlicht-media.example>\nAn: Jana Berger <jana.berger@berger-projektbau.example>\nDatum: 14.09.2026\nBetreff: Änderung im Teamraum\n\nHallo Frau Berger,\n\nim Teamraum kommt ein weiterer Tisch dazu. Statt 24 brauchen wir bitte 30 Netzwerkdosen.\n\nDanke und viele Grüße\nTim Harms"
+ },
+ {
+  "project": "kontor",
+  "kind": "email",
+  "fileName": "E-Mail_Reinigung.eml",
+  "mimeType": "message/rfc822",
+  "sizeBytes": 438,
+  "text": "Von: Tim Harms <t.harms@nordlicht-media.example>\nAn: Jana Berger <jana.berger@berger-projektbau.example>\nDatum: 21.09.2026\nBetreff: Reinigung nach dem Ausbau\n\nHallo Frau Berger,\n\ndie Endreinigung übernehmen wir selbst, die können Sie weglassen.\n\nViele Grüße\nTim Harms"
+ },
+ {
+  "project": "kontor",
+  "kind": "change",
+  "fileName": "Nachtrag_1_Bodentanks.docx",
+  "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "sizeBytes": 1755,
+  "text": "Berger Projektbau GmbH, Musterweg 12, 00000 Musterstadt\nNachtrag 1\nNummer: NT-2026-024\nDatum: 28.09.2026\nKunde: Nordlicht Media GmbH\nNachtrag zum Angebot AN-2026-097\nPos.\tBezeichnung\tMenge\tEinheit\tEinzelpreis\tGesamt\n1\tBodentanks setzen und anschließen\t6\tStk\t185,00 €\t1.110,00 €\n2\tFolierung der Glastrennwand mit Logo\t2\tStk\t240,00 €\t480,00 €\n\tNettobetrag\t\t\t\t1.590,00 €\n\tzzgl. 19 % MwSt.\t\t\t\t302,10 €\n\tGesamtbetrag\t\t\t\t1.892,10 €\n\nFreigegeben durch Tim Harms am 29.09.2026.\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "kontor",
+  "kind": "invoice",
+  "fileName": "Schlussrechnung_RE-2026-171.pdf",
+  "mimeType": "application/pdf",
+  "sizeBytes": 3914,
+  "text": "Berger Projektbau GmbH\nMusterweg 12, 00000 Musterstadt\n\nNordlicht Media GmbH\n\nSchlussrechnung\nNummer: RE-2026-171\nDatum: 06.11.2026\nAusbau der Büroetage Kontor 7\n\nPos.   Bezeichnung   Menge   Einheit   Einzelpreis   Gesamt\n1   Glastrennwand mit Tür geliefert und montiert   2   Stk   2.890,00 €   5.780,00 €\n2   Akustikdecke montiert   140   m²   58,00 €   8.120,00 €\n3   Teppichfliesen verlegt   165   m²   34,90 €   5.758,50 €\n4   Netzwerkdose Cat 7 gesetzt und gemessen   24   Stk   52,00 €   1.248,00 €\n5   Teeküche geliefert und montiert   1   psch   4.350,00 €   4.350,00 €\n6   Bodentanks gesetzt und angeschlossen   4   Stk   185,00 €   740,00 €\nNettobetrag   25.996,50 €\nzzgl. 19 % MwSt.   4.939,34 €\nGesamtbetrag   30.935,84 €\n\nZahlbar innerhalb von 14 Tagen ohne Abzug.\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "kita",
+  "kind": "offer",
+  "fileName": "Angebot_AN-2026-126.pdf",
+  "mimeType": "application/pdf",
+  "sizeBytes": 3872,
+  "text": "Berger Projektbau GmbH\nMusterweg 12, 00000 Musterstadt\n\nGemeinde Wolkenburg\n\nAngebot\nNummer: AN-2026-126\nDatum: 22.09.2026\nSanierung der Sanitärräume in der Kita Wolkenburg\n\nPos.   Bezeichnung   Menge   Einheit   Einzelpreis   Gesamt\n1   Sanitärtrennwände demontieren und entsorgen   1   psch   780,00 €   780,00 €\n2   Kinder-WC liefern und montieren   5   Stk   690,00 €   3.450,00 €\n3   Waschrinne mit vier Armaturen   2   Stk   1.480,00 €   2.960,00 €\n4   Wandfliesen verlegen 20x20   42   m²   68,00 €   2.856,00 €\n5   Bodenfliesen rutschhemmend R10 verlegen   24   m²   79,00 €   1.896,00 €\n6   Klemmschutz an Türen montieren   8   Stk   64,00 €   512,00 €\nNettobetrag   12.454,00 €\nzzgl. 19 % MwSt.   2.366,26 €\nGesamtbetrag   14.820,26 €\n\nRegiestunden werden mit 59,00 €/Std. berechnet.\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "kita",
+  "kind": "order",
+  "fileName": "Auftrag_Gemeinde_Wolkenburg.docx",
+  "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "sizeBytes": 1301,
+  "text": "Berger Projektbau GmbH, Musterweg 12, 00000 Musterstadt\nAuftrag\nNummer: GW-2026-77\nDatum: 30.09.2026\nKunde: Gemeinde Wolkenburg\nDie Gemeinde Wolkenburg beauftragt die Leistungen gemäß Angebot AN-2026-126 vom 22.09.2026.\nZusätzliche Arbeiten nur nach vorheriger Freigabe per E-Mail.\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "kita",
+  "kind": "email",
+  "fileName": "E-Mail_Spiegel_und_Leitung.eml",
+  "mimeType": "message/rfc822",
+  "sizeBytes": 619,
+  "text": "Von: Petra Lang <p.lang@gemeinde-wolkenburg.example>\nAn: Jana Berger <jana.berger@berger-projektbau.example>\nDatum: 21.10.2026\nBetreff: Kita: Spiegel und alte Leitung\n\nSehr geehrte Frau Berger,\n\nbitte montieren Sie zusätzlich zwei Spiegel in Kinderhöhe.\n\nDie alte Leitung hinter der Vorwand muss raus, das können Sie auf Stundenbasis abrechnen. Hiermit freigegeben.\n\nMit freundlichen Grüßen\nPetra Lang"
+ },
+ {
+  "project": "kita",
+  "kind": "timesheet",
+  "fileName": "Stundennachweis_Kita.xlsx",
+  "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "sizeBytes": 2420,
+  "text": "Stundennachweis Regiearbeiten Kita Wolkenburg\n\nDatum\tMitarbeiter\tTätigkeit\tStunden\n26.10.2026\tM. Krüger\tAlte Leitung hinter Vorwand ausbauen\t6,5\n27.10.2026\tM. Krüger\tLeitung neu verlegen und abdrücken\t4,5\nSumme\t\t\t11\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "kita",
+  "kind": "invoice",
+  "fileName": "Schlussrechnung_RE-2026-211.pdf",
+  "mimeType": "application/pdf",
+  "sizeBytes": 3759,
+  "text": "Berger Projektbau GmbH\nMusterweg 12, 00000 Musterstadt\n\nGemeinde Wolkenburg\n\nSchlussrechnung\nNummer: RE-2026-211\nDatum: 17.12.2026\nSanierung der Sanitärräume in der Kita Wolkenburg\n\nPos.   Bezeichnung   Menge   Einheit   Einzelpreis   Gesamt\n1   Sanitärtrennwände demontiert und entsorgt   1   psch   780,00 €   780,00 €\n2   Kinder-WC geliefert und montiert   5   Stk   690,00 €   3.450,00 €\n3   Waschrinne mit vier Armaturen   2   Stk   1.480,00 €   2.960,00 €\n4   Wandfliesen verlegt 20x20   38   m²   68,00 €   2.584,00 €\n5   Bodenfliesen rutschhemmend R10 verlegt   24   m²   79,00 €   1.896,00 €\nNettobetrag   11.670,00 €\nzzgl. 19 % MwSt.   2.217,30 €\nGesamtbetrag   13.887,30 €\n\nZahlbar innerhalb von 30 Tagen ohne Abzug.\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "cafe",
+  "kind": "offer",
+  "fileName": "Angebot_AN-2026-131.pdf",
+  "mimeType": "application/pdf",
+  "sizeBytes": 3408,
+  "text": "Berger Projektbau GmbH\nMusterweg 12, 00000 Musterstadt\n\nCafé Morgenrot GbR\n\nAngebot\nNummer: AN-2026-131\nDatum: 02.11.2026\nUmbau des Gastraums\n\nPos.   Bezeichnung   Menge   Einheit   Einzelpreis   Gesamt\n1   Theke liefern und montieren   1   psch   6.900,00 €   6.900,00 €\n2   Dielenboden abschleifen und ölen   58   m²   34,00 €   1.972,00 €\n3   Wandverkleidung aus Eiche montieren   22   m²   118,00 €   2.596,00 €\nNettobetrag   11.468,00 €\nzzgl. 19 % MwSt.   2.178,92 €\nGesamtbetrag   13.646,92 €\n\nRegiestunden werden mit 57,00 €/Std. berechnet.\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "cafe",
+  "kind": "email",
+  "fileName": "E-Mail_Thekenbeleuchtung.eml",
+  "mimeType": "message/rfc822",
+  "sizeBytes": 491,
+  "text": "Von: Lea Winter <hallo@cafe-morgenrot.example>\nAn: Jana Berger <jana.berger@berger-projektbau.example>\nDatum: 24.11.2026\nBetreff: Licht über der Theke\n\nLiebe Frau Berger,\n\nbitte nehmen Sie noch eine Beleuchtung über der Theke dazu, die 620,00 € sind in Ordnung.\n\nHerzliche Grüße\nLea Winter"
+ },
+ {
+  "project": "cafe",
+  "kind": "timesheet",
+  "fileName": "Stundennachweis_Cafe.xlsx",
+  "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "sizeBytes": 2421,
+  "text": "Stundennachweis Regiearbeiten Café Morgenrot\n\nDatum\tMitarbeiter\tTätigkeit\tStunden\n01.12.2026\tS. Yilmaz\tUnebenheiten im Altboden ausgleichen\t5\n02.12.2026\tS. Yilmaz\tZusätzliche Unterkonstruktion Theke\t4\nSumme\t\t\t9\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "lindner",
+  "kind": "offer",
+  "fileName": "Angebot_AN-2026-041.pdf",
+  "mimeType": "application/pdf",
+  "sizeBytes": 3818,
+  "text": "Berger Projektbau GmbH\nMusterweg 12, 00000 Musterstadt\n\nFamilie Lindner\n\nAngebot\nNummer: AN-2026-041\nDatum: 14.07.2026\nBadsanierung im Einfamilienhaus\n\nPos.   Bezeichnung   Menge   Einheit   Einzelpreis   Gesamt\n1   Demontage Altbad inkl. Entsorgung   1   psch   1.850,00 €   1.850,00 €\n2   Wandfliesen verlegen 30x60   28   m²   64,00 €   1.792,00 €\n3   Bodenfliesen verlegen 60x60   9   m²   72,00 €   648,00 €\n4   Bodengleiche Dusche einbauen   1   Stk   2.380,00 €   2.380,00 €\n5   Handtuchheizkörper liefern und anschließen   1   Stk   540,00 €   540,00 €\n6   Malerarbeiten Decke   9   m²   18,50 €   166,50 €\nNettobetrag   7.376,50 €\nzzgl. 19 % MwSt.   1.401,54 €\nGesamtbetrag   8.778,04 €\n\nRegiestunden werden mit 58,00 €/Std. berechnet.\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "lindner",
+  "kind": "email",
+  "fileName": "E-Mail_Steckdose.eml",
+  "mimeType": "message/rfc822",
+  "sizeBytes": 449,
+  "text": "Von: Sabine Lindner <s.lindner@mail.example>\nAn: Jana Berger <jana.berger@berger-projektbau.example>\nDatum: 20.08.2026\nBetreff: Bad: noch eine Steckdose\n\nHallo Frau Berger,\n\nkönnten Sie bitte zusätzlich eine zweite Steckdose am Waschtisch setzen?\n\nLiebe Grüße\nSabine Lindner"
+ },
+ {
+  "project": "lindner",
+  "kind": "change",
+  "fileName": "Nachtrag_1_Wandnische.docx",
+  "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "sizeBytes": 1676,
+  "text": "Berger Projektbau GmbH, Musterweg 12, 00000 Musterstadt\nNachtrag 1\nNummer: NT-2026-012\nDatum: 12.08.2026\nKunde: Familie Lindner\nNachtrag zum Angebot AN-2026-041\nPos.\tBezeichnung\tMenge\tEinheit\tEinzelpreis\tGesamt\n1\tBeleuchtete Wandnische in der Dusche\t1\tStk\t480,00 €\t480,00 €\n\tNettobetrag\t\t\t\t480,00 €\n\tzzgl. 19 % MwSt.\t\t\t\t91,20 €\n\tGesamtbetrag\t\t\t\t571,20 €\n\nFreigegeben durch Familie Lindner am 13.08.2026.\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "lindner",
+  "kind": "timesheet",
+  "fileName": "Stundennachweis_August.xlsx",
+  "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "sizeBytes": 2401,
+  "text": "Stundennachweis Regiearbeiten Haus Lindner\n\nDatum\tMitarbeiter\tTätigkeit\tStunden\n18.08.2026\tM. Krüger\tEstrich ausgleichen\t4,5\n19.08.2026\tM. Krüger\tRohrleitung versetzen\t7\nSumme\t\t\t11,5\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "lindner",
+  "kind": "invoice",
+  "fileName": "Schlussrechnung_RE-2026-087.pdf",
+  "mimeType": "application/pdf",
+  "sizeBytes": 3825,
+  "text": "Berger Projektbau GmbH\nMusterweg 12, 00000 Musterstadt\n\nFamilie Lindner\n\nSchlussrechnung\nNummer: RE-2026-087\nDatum: 18.09.2026\nBadsanierung im Einfamilienhaus\n\nPos.   Bezeichnung   Menge   Einheit   Einzelpreis   Gesamt\n1   Demontage Altbad inkl. Entsorgung   1   psch   1.850,00 €   1.850,00 €\n2   Wandfliesen verlegt 30x60   28   m²   64,00 €   1.792,00 €\n3   Bodenfliesen verlegt 60x60   9   m²   72,00 €   648,00 €\n4   Bodengleiche Dusche eingebaut   1   Stk   2.380,00 €   2.380,00 €\n5   Malerarbeiten Decke   9   m²   18,50 €   166,50 €\n6   Regiestunden laut Nachweis   8   Std   58,00 €   464,00 €\nNettobetrag   7.300,50 €\nzzgl. 19 % MwSt.   1.387,10 €\nGesamtbetrag   8.687,60 €\n\nZahlbar innerhalb von 14 Tagen ohne Abzug.\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "petersen",
+  "kind": "offer",
+  "fileName": "Angebot_AN-2026-033.pdf",
+  "mimeType": "application/pdf",
+  "sizeBytes": 3380,
+  "text": "Berger Projektbau GmbH\nMusterweg 12, 00000 Musterstadt\n\nBlumen Petersen\n\nAngebot\nNummer: AN-2026-033\nDatum: 11.05.2026\nUmbau des Ladenlokals\n\nPos.   Bezeichnung   Menge   Einheit   Einzelpreis   Gesamt\n1   Regalwand nach Maß liefern und montieren   3   Stk   890,00 €   2.670,00 €\n2   Kassentresen liefern und montieren   1   Stk   2.150,00 €   2.150,00 €\n3   Bodenbeschichtung aufbringen   46   m²   39,00 €   1.794,00 €\nNettobetrag   6.614,00 €\nzzgl. 19 % MwSt.   1.256,66 €\nGesamtbetrag   7.870,66 €\n\nRegiestunden werden mit 56,00 €/Std. berechnet.\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "petersen",
+  "kind": "email",
+  "fileName": "E-Mail_Schaufenster.eml",
+  "mimeType": "message/rfc822",
+  "sizeBytes": 506,
+  "text": "Von: Ole Petersen <ole@blumen-petersen.example>\nAn: Jana Berger <jana.berger@berger-projektbau.example>\nDatum: 15.06.2026\nBetreff: Schaufenster\n\nMoin Frau Berger,\n\nbitte montieren Sie noch ein Hängesystem im Schaufenster, die 240,00 € passen.\n\nWas würde eine zusätzliche Markise kosten?\n\nBeste Grüße\nOle Petersen"
+ },
+ {
+  "project": "petersen",
+  "kind": "invoice",
+  "fileName": "Schlussrechnung_RE-2026-064.pdf",
+  "mimeType": "application/pdf",
+  "sizeBytes": 3405,
+  "text": "Berger Projektbau GmbH\nMusterweg 12, 00000 Musterstadt\n\nBlumen Petersen\n\nSchlussrechnung\nNummer: RE-2026-064\nDatum: 17.07.2026\nUmbau des Ladenlokals\n\nPos.   Bezeichnung   Menge   Einheit   Einzelpreis   Gesamt\n1   Regalwand nach Maß geliefert und montiert   2   Stk   890,00 €   1.780,00 €\n2   Kassentresen geliefert und montiert   1   Stk   2.150,00 €   2.150,00 €\n3   Bodenbeschichtung aufgebracht   46   m²   39,00 €   1.794,00 €\nNettobetrag   5.724,00 €\nzzgl. 19 % MwSt.   1.087,56 €\nGesamtbetrag   6.811,56 €\n\nZahlbar innerhalb von 14 Tagen ohne Abzug.\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "treppenhaus",
+  "kind": "offer",
+  "fileName": "Angebot_AN-2026-019.pdf",
+  "mimeType": "application/pdf",
+  "sizeBytes": 3430,
+  "text": "Berger Projektbau GmbH\nMusterweg 12, 00000 Musterstadt\n\nHausverwaltung Gartenstraße\n\nAngebot\nNummer: AN-2026-019\nDatum: 24.03.2026\nRenovierung des Treppenhauses\n\nPos.   Bezeichnung   Menge   Einheit   Einzelpreis   Gesamt\n1   Malerarbeiten Treppenhaus   320   m²   11,20 €   3.584,00 €\n2   Handlauf aus Edelstahl montieren   28   m   96,00 €   2.688,00 €\n3   Fluchtwegbeleuchtung nachrüsten   1   psch   1.260,00 €   1.260,00 €\nNettobetrag   7.532,00 €\nzzgl. 19 % MwSt.   1.431,08 €\nGesamtbetrag   8.963,08 €\n\nRegiestunden werden mit 56,00 €/Std. berechnet.\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "treppenhaus",
+  "kind": "invoice",
+  "fileName": "Schlussrechnung_RE-2026-048.pdf",
+  "mimeType": "application/pdf",
+  "sizeBytes": 3261,
+  "text": "Berger Projektbau GmbH\nMusterweg 12, 00000 Musterstadt\n\nHausverwaltung Gartenstraße\n\nSchlussrechnung\nNummer: RE-2026-048\nDatum: 19.06.2026\nRenovierung des Treppenhauses\n\nPos.   Bezeichnung   Menge   Einheit   Einzelpreis   Gesamt\n1   Malerarbeiten Treppenhaus   320   m²   11,20 €   3.584,00 €\n2   Handlauf aus Edelstahl montiert   26   m   96,00 €   2.496,00 €\nNettobetrag   6.080,00 €\nzzgl. 19 % MwSt.   1.155,20 €\nGesamtbetrag   7.235,20 €\n\nZahlbar innerhalb von 14 Tagen ohne Abzug.\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "weingut",
+  "kind": "offer",
+  "fileName": "Angebot_AN-2026-012.pdf",
+  "mimeType": "application/pdf",
+  "sizeBytes": 3618,
+  "text": "Studio Hellblau\nBeispielallee 3, 00000 Musterstadt\n\nWeingut Sonnental\n\nAngebot\nNummer: AN-2026-012\nDatum: 04.09.2026\nNeue Website mit Onlineshop\n\nPos.   Bezeichnung   Menge   Einheit   Einzelpreis   Gesamt\n1   Konzept und Seitenstruktur   1   psch   2.400,00 €   2.400,00 €\n2   Webdesign Startseite   1   Stk   1.900,00 €   1.900,00 €\n3   Webdesign Unterseiten   8   Stk   320,00 €   2.560,00 €\n4   Umsetzung Onlineshop   1   psch   5.800,00 €   5.800,00 €\n5   Texterstellung Produktseiten   8   Stk   145,00 €   1.160,00 €\nNettobetrag   13.820,00 €\nzzgl. 19 % MwSt.   2.625,80 €\nGesamtbetrag   16.445,80 €\n\nZusätzliche Arbeiten werden nach Aufwand mit 95,00 €/Std. berechnet.\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "weingut",
+  "kind": "email",
+  "fileName": "E-Mail_Unterseiten.eml",
+  "mimeType": "message/rfc822",
+  "sizeBytes": 538,
+  "text": "Von: Clara Sonnental <clara@weingut-sonnental.example>\nAn: Mara Voss <mara@studio-hellblau.example>\nDatum: 08.10.2026\nBetreff: Website: Unterseiten und Sprache\n\nHallo Mara,\n\nwir haben das Sortiment erweitert. Statt 8 brauchen wir bitte 11 Unterseiten.\n\nBitte ergänzen Sie außerdem zusätzlich eine englische Sprachversion.\n\nViele Grüße\nClara"
+ },
+ {
+  "project": "weingut",
+  "kind": "timesheet",
+  "fileName": "Stundennachweis_Korrekturen.xlsx",
+  "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "sizeBytes": 2455,
+  "text": "Stundennachweis Zusatzaufwand Website Sonnental\n\nDatum\tMitarbeiter\tTätigkeit\tStunden\n02.11.2026\tM. Voss\tDritte Korrekturschleife Startseite\t6\n05.11.2026\tJ. Ernst\tZusätzliche Produktfilter im Shop\t7\n09.11.2026\tJ. Ernst\tZusätzliche Produktfilter im Shop\t3\nSumme\t\t\t16\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ },
+ {
+  "project": "weingut",
+  "kind": "invoice",
+  "fileName": "Schlussrechnung_RE-2026-039.pdf",
+  "mimeType": "application/pdf",
+  "sizeBytes": 3789,
+  "text": "Studio Hellblau\nBeispielallee 3, 00000 Musterstadt\n\nWeingut Sonnental\n\nSchlussrechnung\nNummer: RE-2026-039\nDatum: 04.12.2026\nNeue Website mit Onlineshop\n\nPos.   Bezeichnung   Menge   Einheit   Einzelpreis   Gesamt\n1   Konzept und Seitenstruktur   1   psch   2.400,00 €   2.400,00 €\n2   Webdesign Startseite   1   Stk   1.900,00 €   1.900,00 €\n3   Webdesign Unterseiten   8   Stk   320,00 €   2.560,00 €\n4   Umsetzung Onlineshop   1   psch   5.800,00 €   5.800,00 €\n5   Texterstellung Produktseiten   8   Stk   145,00 €   1.160,00 €\n6   Zusatzaufwand laut Stundennachweis   6   Std   95,00 €   570,00 €\nNettobetrag   14.390,00 €\nzzgl. 19 % MwSt.   2.734,10 €\nGesamtbetrag   17.124,10 €\n\nZahlbar innerhalb von 14 Tagen ohne Abzug.\n\nMuster: Firmen, Personen und Zahlen sind frei erfunden."
+ }
+]
