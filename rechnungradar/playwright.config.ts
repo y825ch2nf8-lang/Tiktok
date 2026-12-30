@@ -1,5 +1,5 @@
-import { execFileSync } from "node:child_process";
 import { defineConfig, devices } from "@playwright/test";
+import { localKeys } from "./tests/lokale-supabase";
 
 /**
  * Testet die gebaute App im echten Browser: vorher „npm run build“.
@@ -8,17 +8,16 @@ import { defineConfig, devices } from "@playwright/test";
 const withSupabase = Boolean(process.env.SUPABASE_TESTS);
 const DEMO_PORT = 3100;
 const CLOUD_PORT = 3000; // steht so in supabase/config.jsonc, damit Links in E-Mails stimmen
+const AI_PORT = 3190;
 
-function supabaseEnv(): Record<string, string> {
-  const output = execFileSync("npx", ["supabase", "status", "-o", "json"], {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "ignore"],
-    env: { ...process.env, DO_NOT_TRACK: "1", SUPABASE_TELEMETRY_DISABLED: "1" },
-  });
-  const keys = JSON.parse(output.slice(output.indexOf("{"))) as Record<string, string>;
+function cloudEnv(): Record<string, string> {
+  const keys = localKeys();
   return {
-    NEXT_PUBLIC_SUPABASE_URL: keys.API_URL ?? "",
-    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: keys.PUBLISHABLE_KEY ?? "",
+    NEXT_PUBLIC_SUPABASE_URL: keys.API_URL,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: keys.PUBLISHABLE_KEY,
+    // Nachgebauter OpenAI-Server, siehe tests/e2e/openai-attrappe.mjs. Der Schlüssel ist erfunden.
+    OPENAI_API_KEY: "nur-ein-test",
+    OPENAI_BASE_URL: `http://127.0.0.1:${AI_PORT}/v1`,
   };
 }
 
@@ -49,6 +48,11 @@ export default defineConfig({
   ],
   webServer: [
     server(DEMO_PORT, { NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "", OPENAI_API_KEY: "" }),
-    ...(withSupabase ? [server(CLOUD_PORT, supabaseEnv())] : []),
+    ...(withSupabase
+      ? [
+          { command: `node tests/e2e/openai-attrappe.mjs ${AI_PORT}`, url: `http://127.0.0.1:${AI_PORT}/v1/models/test`, reuseExistingServer: !process.env.CI },
+          server(CLOUD_PORT, cloudEnv()),
+        ]
+      : []),
   ],
 });

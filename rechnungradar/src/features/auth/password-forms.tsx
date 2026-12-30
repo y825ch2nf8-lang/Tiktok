@@ -7,12 +7,12 @@ import { Field, Input } from "@/components/ui/field";
 import { isEmail, MIN_PASSWORD_LENGTH } from "./messages";
 import { AuthHeading, PasswordInput, SetupNotice, TextLink } from "./parts";
 import { callbackUrl } from "./resend";
-import { enterApp, useAuthClient, useSubmit } from "./use-auth";
+import { enterApp, useAuthClient, useEmail, useSubmit } from "./use-auth";
 
 export function ForgotPasswordForm() {
   const client = useAuthClient();
   const { busy, setBusy, error, submit } = useSubmit();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useEmail();
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
 

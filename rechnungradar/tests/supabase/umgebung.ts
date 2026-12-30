@@ -1,29 +1,8 @@
-import { execFileSync } from "node:child_process";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import postgres from "postgres";
+import { localKeys } from "../lokale-supabase";
 
-interface LocalKeys {
-  API_URL: string;
-  PUBLISHABLE_KEY: string;
-  SECRET_KEY: string;
-  MAILPIT_URL: string;
-  DB_URL: string;
-}
-
-let keys: LocalKeys | null = null;
-
-/** Zugangsdaten der lokalen Testdatenbank. Sie gelten nur auf diesem Rechner. */
-export function localKeys(): LocalKeys {
-  if (!keys) {
-    const output = execFileSync("npx", ["supabase", "status", "-o", "json"], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-      env: { ...process.env, DO_NOT_TRACK: "1", SUPABASE_TELEMETRY_DISABLED: "1" },
-    });
-    keys = JSON.parse(output.slice(output.indexOf("{"))) as LocalKeys;
-  }
-  return keys;
-}
+export { localKeys };
 
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
 
@@ -38,6 +17,7 @@ export const admin = () => createClient(localKeys().API_URL, localKeys().SECRET_
 export interface TestUser {
   id: string;
   email: string;
+  password: string;
   client: SupabaseClient;
 }
 
@@ -57,7 +37,7 @@ export async function createUser(name: string): Promise<TestUser> {
   const client = anonymous();
   const signIn = await client.auth.signInWithPassword({ email, password });
   if (signIn.error) throw signIn.error;
-  return { id: data.user.id, email, client };
+  return { id: data.user.id, email, password, client };
 }
 
 /** Holt das Ergebnis oder wirft den Datenbankfehler. */

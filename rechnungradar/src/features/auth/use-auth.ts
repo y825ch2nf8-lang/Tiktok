@@ -14,6 +14,19 @@ export function useAuthClient(): SupabaseClient | null {
   return useMemo(() => (supabase ? createBrowserClient(supabase.url, supabase.publishableKey) : null), [supabase]);
 }
 
+/** Lebt nur bis zum nächsten Laden der Seite und wird ausschließlich im Browser gesetzt. */
+let typedEmail = "";
+
+/** Die eingetippte Adresse bleibt beim Wechsel zwischen Anmelden, Registrieren und „Passwort vergessen“ stehen. */
+export function useEmail() {
+  const [email, setEmail] = useState(typedEmail);
+  const change = (value: string) => {
+    typedEmail = value;
+    setEmail(value);
+  };
+  return [email, change] as const;
+}
+
 /** Führt eine Anfrage aus und merkt sich, ob sie läuft und was schiefging. */
 export function useSubmit() {
   const [busy, setBusy] = useState(false);

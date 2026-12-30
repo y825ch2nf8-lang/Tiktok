@@ -7,12 +7,12 @@ import { Field, Input } from "@/components/ui/field";
 import { isEmail } from "./messages";
 import { AuthHeading, DemoOffer, PasswordInput, SetupNotice, TextLink } from "./parts";
 import { ResendConfirmation } from "./resend";
-import { enterApp, useAuthClient, useSubmit } from "./use-auth";
+import { enterApp, useAuthClient, useEmail, useSubmit } from "./use-auth";
 
 export function LoginForm({ next, linkFailed }: { next: string; linkFailed: boolean }) {
   const client = useAuthClient();
   const { busy, error, submit } = useSubmit();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useEmail();
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const invited = next.startsWith("/einladung/");

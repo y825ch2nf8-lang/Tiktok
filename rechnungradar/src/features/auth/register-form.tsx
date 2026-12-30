@@ -8,13 +8,13 @@ import { Field, Input } from "@/components/ui/field";
 import { isEmail, MIN_PASSWORD_LENGTH } from "./messages";
 import { AuthHeading, PasswordInput, SetupNotice, TextLink } from "./parts";
 import { callbackUrl, ResendConfirmation } from "./resend";
-import { enterApp, rememberNext, useAuthClient, useSubmit } from "./use-auth";
+import { enterApp, rememberNext, useAuthClient, useEmail, useSubmit } from "./use-auth";
 
 export function RegisterForm({ next }: { next: string }) {
   const client = useAuthClient();
   const { busy, setBusy, error, submit } = useSubmit();
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useEmail();
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; email?: string; password?: string }>({});
   const [sentTo, setSentTo] = useState<string | null>(null);
