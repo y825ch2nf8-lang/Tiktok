@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
-import { anonymous, createCompany, createProject, createUser, join, localKeys, ok, type TestUser } from "./umgebung";
+import { anonymous, createCompany, createProject, createUser, documentRow, join, localKeys, ok, type TestUser } from "./umgebung";
 
 const pdf = new Blob([readFileSync("tests/fixtures/angebot.pdf")], { type: "application/pdf" });
 const upload = (user: TestUser, path: string, file = pdf, type = "application/pdf") =>
@@ -69,5 +69,31 @@ describe("Dateispeicher", () => {
     expect((await mitarbeit.client.storage.from("documents").remove([chef])).data ?? []).toEqual([]);
     expect((await mitarbeit.client.storage.from("documents").remove([eigene])).data).toHaveLength(1);
     expect((await inhaber.client.storage.from("documents").remove([chef])).data).toHaveLength(1);
+  });
+
+  it("entscheidet bei Datei und Eintrag immer gleich, wer löschen darf", async () => {
+    const [company] = folder.split("/") as [string, string];
+    const vonMio = await createProject(mitarbeit, company, "Projekt von Mio");
+    const vonIna = folder.split("/")[1] as string;
+    const add = async (user: TestUser, project: string) => {
+      const id = crypto.randomUUID();
+      const path = `${company}/${project}/${id}/angebot.pdf`;
+      await ok(upload(user, path));
+      await ok(user.client.from("documents").insert(documentRow(company, project, { id, storage_path: path })));
+      return { id, path };
+    };
+    const cases = [
+      { actor: mitarbeit, uploader: inhaber, project: vonMio, allowed: true },
+      { actor: mitarbeit, uploader: mitarbeit, project: vonIna, allowed: true },
+      { actor: mitarbeit, uploader: inhaber, project: vonIna, allowed: false },
+      { actor: inhaber, uploader: mitarbeit, project: vonMio, allowed: true },
+      { actor: fremd, uploader: mitarbeit, project: vonMio, allowed: false },
+    ];
+    for (const { actor, uploader, project, allowed } of cases) {
+      const { id, path } = await add(uploader, project);
+      const file = (await actor.client.storage.from("documents").remove([path])).data ?? [];
+      const row = await ok<unknown[]>(actor.client.from("documents").delete().eq("id", id).select("id"));
+      expect({ file: file.length, row: row.length }).toEqual(allowed ? { file: 1, row: 1 } : { file: 0, row: 0 });
+    }
   });
 });

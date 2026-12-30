@@ -31,6 +31,8 @@ alter table public.findings enable row level security;
 alter table public.tasks enable row level security;
 alter table public.project_events enable row level security;
 alter table public.activities enable row level security;
+alter table private.ai_usage enable row level security;
+revoke all on private.ai_usage from public, anon, authenticated;
 
 -- Rechte auf Tabellen und Spalten. Was hier fehlt, lässt sich auch mit gültiger Anmeldung nicht ändern.
 revoke all on all tables in schema public from anon, authenticated;
@@ -122,10 +124,17 @@ create policy "Dokumente anlegen" on public.documents for insert to authenticate
   with check (company_id in (select private.my_company_ids()));
 create policy "Dokumente ändern" on public.documents for update to authenticated
   using (company_id in (select private.my_company_ids())) with check (company_id in (select private.my_company_ids()));
-create policy "Dokumente löschen: Verwaltung oder wer sie hochgeladen hat" on public.documents for delete to authenticated
+-- Dieselbe Regel wie private.can_delete_file. Sonst wäre die Datei weg und der Eintrag noch da.
+create policy "Dokumente löschen" on public.documents for delete to authenticated
   using (
     private.has_role(company_id, array['owner', 'admin'])
-    or (uploaded_by = (select auth.uid()) and company_id in (select private.my_company_ids()))
+    or (
+      company_id in (select private.my_company_ids())
+      and (
+        uploaded_by = (select auth.uid())
+        or exists (select 1 from public.projects p where p.id = project_id and p.created_by = (select auth.uid()))
+      )
+    )
   );
 
 -- Prüfungen und Hinweise entstehen nur über die Funktionen in der nächsten Migration.

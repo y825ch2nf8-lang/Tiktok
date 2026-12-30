@@ -103,6 +103,15 @@ create table public.analysis_runs (
 create index analysis_runs_company on public.analysis_runs (company_id, started_at desc);
 create index analysis_runs_project on public.analysis_runs (project_id, started_at desc);
 
+-- Zählt KI-Prüfungen für das Stundenlimit. Absichtlich ohne Verweise auf andere Tabellen: Sonst ließe sich der Zähler
+-- zurücksetzen, indem man das Projekt oder das Unternehmen löscht. Einträge verschwinden nach einem Tag.
+create table private.ai_usage (
+  company_id uuid not null,
+  user_id uuid not null,
+  used_at timestamptz not null default now()
+);
+create index ai_usage_used_at on private.ai_usage (used_at);
+
 create table public.findings (
   id uuid primary key default gen_random_uuid(),
   company_id uuid not null,

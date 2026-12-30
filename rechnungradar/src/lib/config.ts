@@ -57,5 +57,6 @@ export type Mode = "demo" | "cloud";
 export function safeNextPath(value: string | null | undefined): string {
   if (!value || !value.startsWith("/") || value.startsWith("//") || /[\\\u0000-\u001f]/.test(value)) return "/uebersicht";
   const url = new URL(value, "http://intern");
-  return url.origin === "http://intern" ? `${url.pathname}${url.search}` : "/uebersicht";
+  // Aus „/.//fremd.de“ wird beim Auflösen „//fremd.de“, und das ist wieder eine fremde Adresse.
+  return url.origin === "http://intern" && !url.pathname.startsWith("//") ? `${url.pathname}${url.search}` : "/uebersicht";
 }

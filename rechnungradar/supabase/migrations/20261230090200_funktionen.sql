@@ -229,7 +229,8 @@ end;
 $$;
 
 -- Prüfung starten und Ergebnis speichern -------------------------------------
--- Begrenzt die Zahl der KI-Prüfungen pro Stunde, damit ein Konto keine hohen Kosten auslösen kann.
+-- Begrenzt die KI-Prüfungen pro Stunde, damit niemand hohe Kosten auslösen kann. Gezählt wird pro Unternehmen und
+-- pro Person, so hilft es auch nicht, immer neue Unternehmen anzulegen.
 create function public.start_analysis_run(target_project uuid, run_engine text, run_model text default null) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -246,11 +247,14 @@ begin
   ) then
     raise exception 'run_in_progress' using errcode = 'P0001';
   end if;
-  if run_engine = 'openai' and (
-    select count(*) from public.analysis_runs
-    where company_id = company and engine = 'openai' and started_at > now() - interval '1 hour'
-  ) >= 30 then
-    raise exception 'rate_limited' using errcode = 'P0001';
+  if run_engine = 'openai' then
+    perform pg_advisory_xact_lock(hashtextextended(auth.uid()::text, 0)); -- viele gleichzeitige Aufrufe der Reihe nach
+    delete from private.ai_usage where used_at < now() - interval '1 day';
+    if (select count(*) from private.ai_usage u where u.company_id = company and u.used_at > now() - interval '1 hour') >= 30
+      or (select count(*) from private.ai_usage u where u.user_id = auth.uid() and u.used_at > now() - interval '1 hour') >= 30 then
+      raise exception 'rate_limited' using errcode = 'P0001';
+    end if;
+    insert into private.ai_usage (company_id, user_id) values (company, auth.uid());
   end if;
   insert into public.analysis_runs (company_id, project_id, engine, model, started_by)
   values (company, target_project, run_engine, run_model, auth.uid()) returning id into created;
@@ -275,10 +279,12 @@ begin
   if jsonb_array_length(result_findings) > 200 then raise exception 'too_many_findings' using errcode = 'P0001'; end if;
 
   -- Entschiedene Hinweise bleiben unangetastet. Nur offene werden durch das neue Ergebnis ersetzt.
+  -- Hat die KI diesmal nicht mitgeprüft, bleiben auch ihre früheren Hinweise stehen (wie isReplacedBy in src/analysis/run.ts).
   -- Wird ein offener Hinweis wieder gefunden, behält er sein Datum. Sonst spränge er im Monatsbericht mit jeder Prüfung weiter.
   select coalesce(jsonb_object_agg(fingerprint, created_at), '{}'::jsonb) into first_seen
   from public.findings where project_id = run.project_id and status = 'open';
-  delete from public.findings where project_id = run.project_id and status = 'open';
+  delete from public.findings
+  where project_id = run.project_id and status = 'open' and (final_engine = 'openai' or engine = 'rules');
 
   insert into public.findings (company_id, project_id, run_id, engine, category, title, what_found, why_notable, evidence,
     amount, amount_basis, direction, confidence, confidence_reason, fingerprint, created_at)

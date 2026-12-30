@@ -14,7 +14,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:datenbank": "SUPABASE_TESTS=1 vitest run",
+    "test:datenbank": "SUPABASE_TESTS=1 vitest run tests/supabase",
+    "test:browser": "playwright test --project handy --project desktop",
+    "test:konto": "SUPABASE_TESTS=1 playwright test --project konto",
     "beispiele": "tsx scripts/beispiele/erzeugen.tsx"
   },
   "dependencies": {

@@ -10,7 +10,7 @@ import { Notice, Skeleton } from "@/components/ui/feedback";
 import { Field, Textarea } from "@/components/ui/field";
 import { LoadError } from "@/components/ui/load-error";
 import { useToast } from "@/components/ui/toast";
-import { useAction, useDocumentText, useFindings } from "@/data/queries";
+import { useAction, useDocumentText, useFindings, useProjects } from "@/data/queries";
 import { errorMessage, type DocumentChange } from "@/data/repository";
 import { useWorkspace } from "@/data/workspace";
 import type { DocumentKind, ProjectDocument } from "@/domain/types";
@@ -24,13 +24,14 @@ export function DocumentDialog({ document, quote, onClose }: { document: Project
   const toast = useToast();
   const text = useDocumentText(document.id);
   const findings = useFindings();
+  const project = useProjects().data?.find((entry) => entry.id === document.projectId);
   const [draft, setDraft] = useState<string | null>(null);
   const [loadingFile, setLoadingFile] = useState(false);
   const [confirming, setConfirming] = useState(false);
 
   const change = useAction((repo, input: DocumentChange) => repo.updateDocument(document.id, input), ["documents"]);
   const remove = useAction((repo, _: void) => repo.deleteDocument(document.id), ["documents", "findings"]);
-  const mayDelete = canManage || document.uploadedBy === user.id;
+  const mayDelete = canManage || document.uploadedBy === user.id || project?.createdBy === user.id;
   const affected = findings.data?.filter((finding) => finding.status === "open" && finding.evidence.some((entry) => entry.documentId === document.id)).length ?? 0;
 
   const setKind = async (kind: DocumentKind) => {

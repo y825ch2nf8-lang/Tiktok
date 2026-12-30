@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { detectSignals, splitSentences } from "@/analysis/signals";
 
 describe("splitSentences", () => {
+  it("trennt die Anrede ab, auch ohne Leerzeile", () => {
+    expect(splitSentences("Sehr geehrte Frau Berger,\nbitte rufen Sie an.\nLieber wäre uns Montag.")).toEqual([
+      "Sehr geehrte Frau Berger,", "bitte rufen Sie an.", "Lieber wäre uns Montag.",
+    ]);
+  });
+
   it("fügt umbrochene Zeilen zusammen und trennt nicht an Abkürzungen", () => {
     const sentences = splitSentences(
       "Hallo Herr Berger,\n\nbitte setzen Sie ca. 4 Std. später\nnoch eine Steckdose. Danke, z. B. am Freitag.\n",
@@ -27,6 +33,27 @@ describe("detectSignals", () => {
       "Die beleuchtete Wandnische nehmen wir zusätzlich dazu, 480,00 € sind in Ordnung.",
     );
     expect(signal).toMatchObject({ kind: "extra", amount: 480, approved: true });
+  });
+
+  it("findet Preis und Zusage auch im nächsten Satz", () => {
+    const wish = "Bitte setzen Sie zusätzlich eine zweite Steckdose am Waschtisch.";
+    const price = (next: string) => detectSignals(`Guten Tag,\n${wish} ${next}\nViele Grüße`)[0];
+    expect(price("Der Aufpreis von 180,00 € ist in Ordnung.")).toMatchObject({
+      sentence: wish, amount: 180, approved: true, priceSentence: "Der Aufpreis von 180,00 € ist in Ordnung.",
+    });
+    expect(price("Mit 1.180 Euro sind wir einverstanden.")).toMatchObject({ amount: 1180, approved: true });
+    expect(price("Das kostet 180 Euro netto.")).toMatchObject({ amount: 180, approved: false });
+    expect(price("Dafür rechnen wir mit 3 Stunden.")).toMatchObject({ amount: null, hours: 3 });
+  });
+
+  it.each([
+    "Ihre Rechnung über 500,00 € haben wir bezahlt.",
+    "Die Abschlagszahlung von 2.000 € ist unterwegs, der Preis passt.",
+    "Insgesamt kostet das Projekt nun 12.500 €.",
+    "Außerdem nehmen wir die Beleuchtung für 320,00 € dazu.",
+    "Wir sind ab 10 Uhr vor Ort und haben 180 Fotos gemacht.",
+  ])("hält den nächsten Satz nicht für den Preis: %j", (next) => {
+    expect(detectSignals(`Bitte setzen Sie zusätzlich eine zweite Steckdose am Waschtisch. ${next}`)[0]).toMatchObject({ amount: null, hours: null, priceSentence: null });
   });
 
   it("erkennt eine geänderte Stückzahl", () => {

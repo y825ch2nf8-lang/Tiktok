@@ -169,14 +169,41 @@ describe("Prüfungen", () => {
     expect(results.find((result) => result.error)?.error?.message).toBe("run_in_progress");
   });
 
-  it("sind mit KI auf 30 pro Stunde begrenzt", async () => {
+  it("ersetzen frühere KI-Hinweise nur, wenn die KI wieder mitgeprüft hat", async () => {
     const other = await createProject(anna, annaCompany);
-    await sql()`
-      insert into public.analysis_runs (company_id, project_id, engine, status)
-      select ${annaCompany}, ${other}, 'openai', 'finished' from generate_series(1, 30)`;
-    const limited = await anna.client.rpc("start_analysis_run", { target_project: other, run_engine: "openai" });
-    expect(limited.error?.message).toBe("rate_limited");
-    expect((await anna.client.rpc("start_analysis_run", { target_project: other, run_engine: "rules" })).error).toBeNull();
+    const paper = (await ok<{ id: string }>(anna.client.from("documents").insert(documentRow(annaCompany, other)).select("id").single())).id;
+    const store = async (engine: "openai" | "rules", findings: object[]) => {
+      const run = await ok<string>(anna.client.rpc("start_analysis_run", { target_project: other, run_engine: engine }));
+      await ok(anna.client.rpc("store_analysis_result", {
+        target_run: run, final_engine: engine, final_model: null, documents: 1, result_notes: [], result_findings: findings,
+      }));
+      const rows = await ok<Array<{ fingerprint: string }>>(anna.client.from("findings").select("fingerprint").eq("project_id", other).order("fingerprint"));
+      return rows.map((row) => row.fingerprint);
+    };
+    expect(await store("openai", [findingRow(paper, "ki-1", { engine: "openai" }), findingRow(paper, "regel-1")])).toEqual(["ki-1", "regel-1"]);
+    expect(await store("rules", [findingRow(paper, "regel-2")])).toEqual(["ki-1", "regel-2"]);
+    expect(await store("openai", [findingRow(paper, "ki-2", { engine: "openai" })])).toEqual(["ki-2"]);
+  });
+
+  it("sind mit KI auf 30 pro Stunde begrenzt, und Löschen setzt den Zähler nicht zurück", async () => {
+    const eva = await createUser("Eva");
+    const first = await createCompany(eva, "Erste GmbH");
+    const start = (project: string, engine: string) => eva.client.rpc("start_analysis_run", { target_project: project, run_engine: engine });
+    await sql()`insert into private.ai_usage (company_id, user_id) select ${first}, ${eva.id} from generate_series(1, 29)`;
+    expect((await start(await createProject(eva, first), "openai")).error).toBeNull();
+    await ok(eva.client.from("companies").delete().eq("id", first).select("id"));
+
+    const second = await createProject(eva, await createCompany(eva, "Zweite GmbH"));
+    expect((await start(second, "openai")).error?.message).toBe("rate_limited");
+    expect((await start(second, "rules")).error).toBeNull();
+
+    // Wer dazugehört, aber selbst nichts verbraucht hat, stößt an das Limit des Unternehmens.
+    await sql()`insert into private.ai_usage (company_id, user_id) select ${annaCompany}, ${eva.id} from generate_series(1, 30)`;
+    expect((await anna.client.rpc("start_analysis_run", { target_project: await createProject(anna, annaCompany), run_engine: "openai" })).error?.message).toBe("rate_limited");
+  });
+
+  it("verraten niemandem den Zähler", async () => {
+    expect((await anna.client.schema("private").from("ai_usage").select("*")).error).not.toBeNull();
   });
 });
 

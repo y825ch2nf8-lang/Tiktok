@@ -620,7 +620,7 @@ function checkSignals(context: Context): void {
       whyNotable: noInvoice
         ? "Es gibt noch keine Rechnung. Falls die Leistung ausgeführt wurde, gehört sie in die Schlussrechnung."
         : "Weder Angebot noch Nachtrag noch Rechnung enthalten dazu eine passende Position.",
-      evidence: [evidenceFrom(doc, signal.sentence)],
+      evidence: [signal.sentence, ...(signal.priceSentence ? [signal.priceSentence] : [])].map((sentence) => evidenceFrom(doc, sentence)),
       amount,
       amountBasis:
         signal.amount !== null

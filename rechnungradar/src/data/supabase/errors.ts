@@ -19,7 +19,7 @@ const KNOWN: Record<string, [DataErrorKind, string]> = {
   invitation_invalid: ["not_found", "Diese Einladung ist abgelaufen, widerrufen oder wurde schon benutzt. Bitte um einen neuen Link."],
   invitation_other_email: ["forbidden", "Diese Einladung gilt für eine andere E-Mail-Adresse. Bitte melden Sie sich mit der eingeladenen Adresse an."],
   run_in_progress: ["invalid", "Für dieses Projekt läuft gerade schon eine Prüfung. Bitte kurz warten."],
-  rate_limited: ["invalid", "Ihr Unternehmen hat das Limit von 30 KI-Prüfungen pro Stunde erreicht. Bitte später erneut versuchen."],
+  rate_limited: ["invalid", "Das Limit von 30 KI-Prüfungen pro Stunde ist erreicht. Bitte später erneut versuchen."],
   still_member: ["invalid", "Bitte löschen oder verlassen Sie zuerst alle Unternehmen. Danach können Sie das Konto löschen."],
 };
 

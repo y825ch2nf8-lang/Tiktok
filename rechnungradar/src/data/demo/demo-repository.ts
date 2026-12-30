@@ -1,4 +1,4 @@
-import { AiUnavailableError, checkReadiness, runAnalysis, type AiAnalyzer } from "@/analysis/run";
+import { AiUnavailableError, checkReadiness, isReplacedBy, runAnalysis, type AiAnalyzer } from "@/analysis/run";
 import type { AnalysisInput, AnalysisResult } from "@/analysis/types";
 import { createDemoState, DEMO_SCHEMA } from "@/demo/create-state";
 import type {
@@ -317,7 +317,8 @@ export class DemoRepository implements Repository {
     await this.store.update((state) => {
       const document = state.documents.find((entry) => entry.id === documentId);
       if (!document) throw notFound();
-      if (document.uploadedBy !== state.user.id) this.requireManager(state, document.companyId);
+      const mine = document.uploadedBy === state.user.id || this.project(state, document.projectId).createdBy === state.user.id;
+      if (!mine) this.requireManager(state, document.companyId);
       state.documents = state.documents.filter((entry) => entry.id !== documentId);
       state.findings = state.findings.filter(
         (finding) => finding.status !== "open" || !finding.evidence.some((evidence) => evidence.documentId === documentId),
@@ -356,10 +357,9 @@ export class DemoRepository implements Repository {
     if (!readiness.ready) throw new DataError(readiness.missing.join(" "), "invalid");
 
     const readable = documents.filter((entry) => entry.extractionStatus === "done");
-    const decided = state.findings.filter((entry) => entry.projectId === projectId && entry.status !== "open");
     const result = await runAnalysis(
       { hourlyRate: project.hourlyRate, documents: readable.map(({ id, kind, fileName, text }) => ({ id, kind, fileName, text })) },
-      decided,
+      state.findings.filter((entry) => entry.projectId === projectId),
       this.options.aiAvailable ? demoAi : null,
     );
 
@@ -371,9 +371,9 @@ export class DemoRepository implements Repository {
         findingCount: result.findings.length, notes: result.notes, startedBy: current.user.id, finishedAt,
       };
       current.runs.unshift(run);
-      const isOpen = (entry: Finding) => entry.projectId === projectId && entry.status === "open";
-      const before = current.findings.filter(isOpen);
-      current.findings = current.findings.filter((entry) => !isOpen(entry));
+      const isReplaced = (entry: Finding) => entry.projectId === projectId && isReplacedBy(result.engine, entry);
+      const before = current.findings.filter(isReplaced);
+      current.findings = current.findings.filter((entry) => !isReplaced(entry));
       for (const { fingerprint: _fingerprint, ...draft } of result.findings) {
         // Wird ein offener Hinweis wieder gefunden, behält er sein Datum. Sonst spränge er im Monatsbericht weiter.
         const known = before.find(

@@ -74,16 +74,16 @@ function checksum(text: string): string {
   return run(0x811c9dc5) + run(0x1b873593);
 }
 
-/** Führt die Ergebnisse mehrerer Prüfer zusammen. Der zuerst genannte hat Vorrang. */
+/** Führt die Ergebnisse mehrerer Prüfer zusammen. Der zuerst genannte hat Vorrang, bekannte Hinweise kommen nicht noch einmal. */
 export function prepareFindings(
   sources: Array<{ engine: AnalysisEngine; findings: DraftFinding[] }>,
-  decided: ComparableFinding[],
+  known: ComparableFinding[],
   texts: Texts,
 ): PreparedFinding[] {
   const result: PreparedFinding[] = [];
   const used = new Set<string>();
   for (const { engine, findings } of sources) {
-    const fresh = withoutKnown(withoutKnown(findings, decided, texts), [...result], texts);
+    const fresh = withoutKnown(withoutKnown(findings, known, texts), [...result], texts);
     for (const finding of fresh) {
       const [main] = finding.evidence;
       const base = checksum([finding.category, main?.documentId, normalize(main?.quote ?? ""), normalize(finding.title)].join("|"));

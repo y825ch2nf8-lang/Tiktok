@@ -27,10 +27,14 @@ export interface Signal {
   from: number | null;
   to: number | null;
   additional: number | null;
+  /** Der Folgesatz, wenn Preis oder Dauer erst dort stehen. */
+  priceSentence: string | null;
 }
 
 const ABBREVIATIONS =
   /\b(?:z|B|d|h|u|a|o|ca|inkl|exkl|zzgl|abzgl|bzw|Std|Stk|Stck|St|Nr|Pos|Dr|Prof|Fa|Hr|Fr|ggf|evtl|lt|gem|usw|etc|Tel|Str|max|min|vgl|Mo|Di|Mi|Do|Sa|So|Cat|lfm|qm|Jan|Feb|Apr|Aug|Sept|Okt|Nov|Dez|\d{1,2})\.$/i;
+
+const GREETING = /^(?:hallo|hi|moin|servus|grüß gott|guten (?:tag|morgen|abend)|sehr geehrte[rs]?|liebe[rs]?)\b.{0,80}[,!]$/i;
 
 /** Zerlegt Text in Sätze. Umbrochene Zeilen gehören zusammen, Tabellen und Listen nicht. */
 export function splitSentences(text: string): string[] {
@@ -45,6 +49,11 @@ export function splitSentences(text: string): string[] {
     const line = raw.trim();
     if (!line) {
       flush();
+      continue;
+    }
+    if (GREETING.test(line)) {
+      flush();
+      paragraphs.push(line);
       continue;
     }
     const startsBlock =
@@ -113,6 +122,13 @@ const APPROVED =
 const PENDING =
   /(?<![A-Za-zÄÖÜäöüß0-9])(?:was (?:würde|kostet|kosten)|kostenvoranschlag|unverbindlich|noch nicht beauftragt|überlegen (?:wir )?noch|bitte um (?:ein )?angebot|vorab klären|noch offen)\b/i;
 
+/** Der Satz spricht über den Preis oder die Dauer von etwas … */
+const PRICE =
+  /\b(?:aufpreis|mehrpreis|mehrkosten|zusatzkosten|preis|festpreis|kosten|kostet|betrag|pauschal\w*|dauert|mehraufwand|aufwand|dafür|hierfür|wären|macht)\b/i;
+/** … aber nicht über Zahlungen oder Gesamtsummen. */
+const OTHER_MONEY =
+  /(?<![A-Za-zÄÖÜäöüß0-9])(?:\w*rechnung\w*|überwies\w*|überweis\w*|\w*zahl(?:t|en|ung)|abschlag\w*|skonto|gesamt\w*|insgesamt|auftragssumme|angebotssumme|budget|rabatt|nachlass)(?![A-Za-zÄÖÜäöüß0-9])/i;
+
 const PLACE =
   /(?<![A-Za-zÄÖÜäöüß0-9])(?:in|im|am|an|auf|beim|bei|neben|vor|hinter|über|unter|zwischen|aus|vom|zum|zur|ins|ans)\s+(?:(?:der|die|das|dem|den|einem|einer|eine|unserem|unserer|ihrem|ihrer|jedem|jeder)\s+)?(?:[a-zäöüß]+(?:en|er|em)\s+)?$/i;
 
@@ -148,49 +164,64 @@ function readQuantity(sentence: string): Pick<Signal, "from" | "to" | "additiona
   return null;
 }
 
-export function detectSignals(text: string): Signal[] {
-  const signals: Signal[] = [];
-  for (const sentence of splitSentences(text)) {
-    // Tabellenzeilen liest line-items.ts.
-    if (sentence.includes("\t") || sentence.length > 600) continue;
+function readAmount(sentence: string): number | null {
+  const match = /(-?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?)\s?(?:€|EUR|Euro)(?!\s?(?:\/|pro|je))/i.exec(sentence);
+  return match ? parseGermanNumber(match[1] ?? "") : null;
+}
 
-    const topics = topicWords(sentence);
-    if (topics.length === 0) continue;
+function readHours(sentence: string): number | null {
+  const match = /(\d{1,3}(?:,\d+)?)\s?(?:Std\b\.?|Stunden\b|h\b)/i.exec(sentence);
+  return match ? parseGermanNumber(match[1] ?? "") : null;
+}
 
-    const amountMatch = /(-?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?)\s?(?:€|EUR|Euro)(?!\s?(?:\/|pro|je))/i.exec(sentence);
-    const hoursMatch = /(\d{1,3}(?:,\d+)?)\s?(?:Std\b\.?|Stunden\b|h\b)/i.exec(sentence);
-    const base = {
-      sentence,
-      topics,
-      objects: objectsOf(sentence, topics),
-      amount: amountMatch ? parseGermanNumber(amountMatch[1] ?? "") : null,
-      hours: hoursMatch ? parseGermanNumber(hoursMatch[1] ?? "") : null,
-      approved: APPROVED.test(sentence),
-      pending: PENDING.test(sentence),
-      from: null,
-      to: null,
-      additional: null,
-    };
+function readSignal(sentence: string): Signal | null {
+  // Tabellenzeilen liest line-items.ts.
+  if (sentence.includes("\t") || sentence.length > 600) return null;
 
-    if (NO_EXTRA_COST.test(sentence)) continue;
-    if (FREE.test(sentence)) {
-      signals.push({ ...base, kind: "free" });
-      continue;
-    }
-    if (CANCELLED.test(sentence)) {
-      signals.push({ ...base, kind: "cancelled" });
-      continue;
-    }
-    const quantity = readQuantity(sentence);
-    if (quantity) {
-      // „eine zusätzliche Glastrennwand“ ist meist etwas Neues, keine geänderte Stückzahl.
-      const single = quantity.additional === 1 && !/\b1\s+(?:weitere|zusätzliche)/.test(sentence);
-      signals.push({ ...base, ...quantity, kind: single ? "extra" : "quantity" });
-      continue;
-    }
-    if (EXTRA.test(sentence) && (REQUEST.test(sentence) || base.amount !== null || base.hours !== null)) {
-      signals.push({ ...base, kind: "extra" });
-    }
+  const topics = topicWords(sentence);
+  if (topics.length === 0 || NO_EXTRA_COST.test(sentence)) return null;
+
+  const base = {
+    sentence,
+    topics,
+    objects: objectsOf(sentence, topics),
+    amount: readAmount(sentence),
+    hours: readHours(sentence),
+    approved: APPROVED.test(sentence),
+    pending: PENDING.test(sentence),
+    from: null,
+    to: null,
+    additional: null,
+    priceSentence: null,
+  };
+  if (FREE.test(sentence)) return { ...base, kind: "free" };
+  if (CANCELLED.test(sentence)) return { ...base, kind: "cancelled" };
+
+  const quantity = readQuantity(sentence);
+  if (quantity) {
+    // „eine zusätzliche Glastrennwand“ ist meist etwas Neues, keine geänderte Stückzahl.
+    const single = quantity.additional === 1 && !/\b1\s+(?:weitere|zusätzliche)/.test(sentence);
+    return { ...base, ...quantity, kind: single ? "extra" : "quantity" };
   }
-  return signals;
+  if (EXTRA.test(sentence) && (REQUEST.test(sentence) || base.amount !== null || base.hours !== null)) return { ...base, kind: "extra" };
+  return null;
+}
+
+/** „Bitte setzen Sie noch eine Steckdose. Der Aufpreis von 180 € ist in Ordnung.“ */
+function withPriceFrom(next: string | undefined, signal: Signal): Signal {
+  if (!next || (signal.kind !== "extra" && signal.kind !== "quantity") || signal.amount !== null || signal.hours !== null) return signal;
+  if (next.includes("\t") || next.length > 300 || OTHER_MONEY.test(next) || readSignal(next)) return signal;
+  const approved = APPROVED.test(next);
+  const amount = readAmount(next);
+  const hours = amount === null ? readHours(next) : null;
+  if ((amount === null && hours === null) || !(approved || PRICE.test(next))) return signal;
+  return { ...signal, amount, hours, approved: signal.approved || approved, pending: signal.pending && !approved, priceSentence: next };
+}
+
+export function detectSignals(text: string): Signal[] {
+  const sentences = splitSentences(text);
+  return sentences.flatMap((sentence, index) => {
+    const signal = readSignal(sentence);
+    return signal ? [withPriceFrom(sentences[index + 1], signal)] : [];
+  });
 }

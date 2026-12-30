@@ -1,11 +1,10 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { checkReadiness, runAnalysis, type AiAnalyzer } from "@/analysis/run";
-import type { ComparableFinding } from "@/analysis/merge";
+import { AiUnavailableError, checkReadiness, runAnalysis, type AiAnalyzer, type ExistingFinding } from "@/analysis/run";
 import { DataError, type AnalysisOutcome } from "@/data/repository";
 import { toDataError } from "@/data/supabase/errors";
 import { RUN_COLUMNS, toRun, type RunRow } from "@/data/supabase/rows";
-import type { DocumentKind, ExtractionStatus } from "@/domain/types";
+import type { AnalysisEngine, DocumentKind, ExtractionStatus } from "@/domain/types";
 
 interface DocumentTextRow {
   id: string;
@@ -21,6 +20,12 @@ async function must<T>(request: PromiseLike<{ data: unknown; error: unknown }>):
   if (error) throw toDataError(error);
   return data as T;
 }
+
+/** Ist das Stundenlimit erreicht, läuft die Prüfung trotzdem, nur eben ohne KI. */
+const overLimit: AiAnalyzer = {
+  model: "",
+  analyze: () => Promise.reject(new AiUnavailableError("Das Limit von 30 KI-Prüfungen pro Stunde ist erreicht.")),
+};
 
 /**
  * Prüft ein Projekt mit der Sitzung des Nutzers. Die Zugriffsregeln der Datenbank gelten also auch hier:
@@ -43,12 +48,18 @@ export async function analyzeProject(client: SupabaseClient, projectId: string, 
   const readiness = checkReadiness(documents.map((row) => ({ kind: row.kind, extractionStatus: row.extraction_status })));
   if (!readiness.ready) throw new DataError(readiness.missing.join(" "), "invalid");
 
-  const runId = await must<string>(
-    client.rpc("start_analysis_run", { target_project: projectId, run_engine: ai ? "openai" : "rules", run_model: ai?.model ?? null }),
-  );
+  const start = async (engine: AnalysisEngine) =>
+    client.rpc("start_analysis_run", { target_project: projectId, run_engine: engine, run_model: engine === "openai" ? ai?.model : null });
+  let analyzer = ai;
+  let started = await start(ai ? "openai" : "rules");
+  if (started.error?.message === "rate_limited") {
+    analyzer = overLimit;
+    started = await start("rules");
+  }
+  const runId = await must<string>(Promise.resolve(started));
   try {
-    const decided = await must<ComparableFinding[]>(
-      client.from("findings").select("category, title, evidence, amount").eq("project_id", projectId).neq("status", "open"),
+    const existing = await must<ExistingFinding[]>(
+      client.from("findings").select("category, title, evidence, amount, engine, status").eq("project_id", projectId),
     );
     const readable = documents.filter((row) => row.extraction_status === "done");
     const result = await runAnalysis(
@@ -56,8 +67,8 @@ export async function analyzeProject(client: SupabaseClient, projectId: string, 
         hourlyRate: project.hourly_rate,
         documents: readable.map((row) => ({ id: row.id, kind: row.kind, fileName: row.file_name, text: row.extracted_text })),
       },
-      decided,
-      ai,
+      existing,
+      analyzer,
     );
     const newFindings = await must<number>(
       client.rpc("store_analysis_result", {
