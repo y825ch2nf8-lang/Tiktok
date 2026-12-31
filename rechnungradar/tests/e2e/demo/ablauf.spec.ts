@@ -18,15 +18,19 @@ test("in vier Schritten vom neuen Projekt zum Prüfbericht", async ({ page }) =>
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("heading", { name: "Die Dokumente sind da" })).toBeVisible();
   await expect(page.getByText("5 Dokumente liegen bereit.")).toBeVisible();
+  // Keine Meldung darf auf dem Knopf für die nächste Aktion liegen.
+  await expectInReach(page.getByRole("button", { name: "Weiter zur KI-Prüfung" }));
   await page.getByRole("button", { name: "Weiter zur KI-Prüfung" }).click();
 
   // Schritt 3: Die Demo sagt offen, dass kein KI-Dienst verbunden ist.
   await expect(currentStep(page)).toContainText("KI-Prüfung");
   await expect(page.getByText("Demo ohne KI-Dienst")).toBeVisible();
   await page.getByRole("button", { name: "KI-Prüfung starten" }).click();
-  await expect(page.getByRole("heading", { name: "Ihre Dokumente werden verglichen" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "4 Hinweise gefunden" })).toBeVisible();
+  await expectInReach(page.getByRole("heading", { name: "Ihre Dokumente werden verglichen" }));
   await expect(page.getByTestId("gefunden")).toHaveText("1.433,00\u00a0€");
+  // Das Ergebnis steht oben im Bild, nicht irgendwo über dem Rand.
+  await expectInReach(page.getByRole("heading", { name: "4 Hinweise gefunden" }));
+  await expectInReach(page.getByTestId("gefunden"));
   await expectNoSidewaysScroll(page);
   await page.getByRole("button", { name: "Hinweise prüfen" }).click();
 

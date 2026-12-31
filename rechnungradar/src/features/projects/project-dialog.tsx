@@ -89,7 +89,8 @@ function ProjectForm({
         status: values.status,
         hourlyRate: rate,
       });
-      toast.success(project ? "Projekt gespeichert" : "Projekt angelegt");
+      // Ein neues Projekt öffnet sich sofort, mit Schritt 1 als erledigt. Das sagt genug.
+      if (project) toast.success("Projekt gespeichert");
       onOpenChange(false);
       onSaved?.(id);
     } catch {

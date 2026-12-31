@@ -3,7 +3,7 @@
 import { ChevronLeft, FolderX } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState, ListSkeleton, Skeleton } from "@/components/ui/feedback";
@@ -65,6 +65,15 @@ function ProjectView({ summary, onDelete }: { summary: ProjectSummary; onDelete:
   const step = requested && STEPS.includes(requested) ? requested : params.get("hinweis") ? "hinweise" : arrival;
   const analysis = useAnalysis(project.id, step === "pruefung");
   const flow: Flow = analysis.running ? { ...actual, step: "pruefung", done: { ...actual.done, pruefung: false, hinweise: false } } : actual;
+
+  // Start und Ende der Prüfung tauschen den Inhalt aus. Ohne das hier stünde die neue Überschrift oft über dem oberen Rand.
+  const { running } = analysis;
+  const shownRunning = useRef(running);
+  useEffect(() => {
+    if (shownRunning.current === running) return;
+    shownRunning.current = running;
+    if (step === "pruefung") top.current?.scrollIntoView({ block: "start" });
+  }, [running, step]);
 
   const goTo = (next: Step) => {
     replaceUrl(projectPath(project.id, { step: next }));

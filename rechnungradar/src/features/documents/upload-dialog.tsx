@@ -82,6 +82,7 @@ export function UploadDialog({ projectId, existing, presetKind, files, startWith
 
   const saveAll = async () => {
     let saved = 0;
+    let failed = 0;
     for (const item of items) {
       if (!item.draft || (item.state !== "ready" && item.state !== "failed")) continue;
       patch(item.id, { state: "saving", message: null });
@@ -91,9 +92,11 @@ export function UploadDialog({ projectId, existing, presetKind, files, startWith
         saved += 1;
       } catch (cause) {
         patch(item.id, { state: "failed", message: errorMessage(cause) });
+        failed += 1;
       }
     }
-    if (saved > 0) toast.success(`${count(saved, "Dokument", "Dokumente")} gespeichert`);
+    // Hat alles geklappt, zeigt Schritt 2 die Dokumente. Sonst bleiben hier nur die übrig, die noch fehlen.
+    if (saved > 0 && failed > 0) toast.success(`${count(saved, "Dokument", "Dokumente")} gespeichert`);
     setItems((current) => {
       // Nur schließen, wenn nichts mehr offen ist. Abgelehnte Dateien soll man noch lesen können.
       if (current.length === 0) window.setTimeout(onClose, 0);
