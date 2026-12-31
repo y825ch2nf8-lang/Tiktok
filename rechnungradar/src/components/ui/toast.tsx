@@ -2,7 +2,6 @@
 
 import { CircleAlert, CircleCheck, X } from "lucide-react";
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
-import { cn } from "@/lib/cn";
 
 interface ToastAction {
   label: string;
@@ -40,7 +39,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const api = useMemo<ToastApi>(() => {
     const show = (item: Omit<ToastItem, "id">) => {
       const id = nextId.current++;
-      setItems((current) => [...current.slice(-2), { ...item, id }]);
+      // Nur die neueste Meldung bleibt stehen, damit sie bei schnellen Entscheidungen nichts verdecken. Ein Fehler steht daneben.
+      setItems((current) => [...current.filter((other) => other.tone !== item.tone), { ...item, id }]);
       // Fehler und Meldungen mit Knopf bleiben länger stehen, damit man reagieren kann.
       window.setTimeout(() => dismiss(id), item.tone === "error" || item.action ? 9000 : 4500);
     };
@@ -87,7 +87,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               type="button"
               aria-label="Meldung schließen"
               onClick={() => dismiss(item.id)}
-              className={cn("flex size-10 shrink-0 items-center justify-center rounded-chip text-white/75 hover:bg-white/10 hover:text-white")}
+              className="flex size-10 shrink-0 items-center justify-center rounded-chip text-white/75 hover:bg-white/10 hover:text-white"
             >
               <X className="size-4.5" aria-hidden="true" />
             </button>

@@ -15,6 +15,7 @@ import { byUrgency, type ProjectSummary } from "@/domain/stats";
 import { formatNumber } from "@/lib/format";
 import { projectPath } from "@/lib/routes";
 import { HowItWorks } from "../flow/how-it-works";
+import { ActionBar } from "../flow/step-frame";
 import { ProjectDialog } from "../projects/project-dialog";
 import { ProjectRow } from "../projects/project-row";
 import { useProjectSummaries } from "../projects/use-summaries";
@@ -66,13 +67,17 @@ export function Dashboard() {
 
 function FirstSteps({ onCreate }: { onCreate: () => void }) {
   return (
-    <Card className="max-w-2xl p-5 sm:p-8">
-      <h2 className="mb-5 text-xl font-bold">In vier Schritten zum Ergebnis</h2>
-      <HowItWorks />
-      <Button size="lg" className="mt-7 w-full sm:w-auto" onClick={onCreate}>
-        Erstes Projekt anlegen
-      </Button>
-    </Card>
+    <div className="max-w-2xl">
+      <Card className="p-5 sm:p-8">
+        <h2 className="mb-5 text-xl font-bold">In vier Schritten zum Ergebnis</h2>
+        <HowItWorks />
+      </Card>
+      <ActionBar>
+        <Button size="lg" onClick={onCreate}>
+          Erstes Projekt anlegen
+        </Button>
+      </ActionBar>
+    </div>
   );
 }
 

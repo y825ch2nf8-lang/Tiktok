@@ -9,19 +9,22 @@ import { extname, join, normalize } from "node:path";
 
 const DIST = new URL("../../preview/dist", import.meta.url).pathname;
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".ttf": "font/ttf" };
+const PORT = Number(process.argv[2] ?? 3200);
+// Ein Rahmen ohne eigene Herkunft kennt in Safari kein 'self', darum steht die Adresse zusätzlich da.
+const SELF = `'self' http://127.0.0.1:${PORT}`;
 const POLICY = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:",
-  "style-src 'self' 'unsafe-inline'",
-  "font-src 'self' data: blob:",
-  "img-src 'self' data: blob:",
-  "media-src 'self' data: blob:",
-  "connect-src 'self' blob:",
-  "worker-src 'self' blob:",
-  "frame-src 'self' data: blob:",
-  "form-action 'self'",
+  `default-src ${SELF}`,
+  `script-src ${SELF} 'unsafe-inline' 'unsafe-eval' blob:`,
+  `style-src ${SELF} 'unsafe-inline'`,
+  `font-src ${SELF} data: blob:`,
+  `img-src ${SELF} data: blob:`,
+  `media-src ${SELF} data: blob:`,
+  `connect-src ${SELF} blob:`,
+  `worker-src ${SELF} blob:`,
+  `frame-src ${SELF} data: blob:`,
+  `form-action ${SELF}`,
   "object-src 'none'",
-  "base-uri 'self'",
+  `base-uri ${SELF}`,
 ].join("; ");
 const BRIDGE = `<script>
   sessionStorage.setItem("rr_vorschau_adresse", location.pathname + location.search);
@@ -37,7 +40,6 @@ const BRIDGE = `<script>
 const frame = (port, withStorage) => `<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rahmen</title>
 <style>body{margin:0}iframe{border:0;width:100vw;height:100dvh;display:block}</style>
 <iframe sandbox="allow-scripts allow-forms allow-pointer-lock${withStorage ? " allow-same-origin" : ""}" src="http://127.0.0.1:${port}/rahmen/app"></iframe>`;
-const PORT = Number(process.argv[2] ?? 3200);
 
 createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", "http://intern");

@@ -120,6 +120,8 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 5rem;
+    /* Unten liegen Menüleiste und Aktionsleiste. Wer mit der Tastatur weiterspringt, soll trotzdem alles sehen. */
+    scroll-padding-bottom: calc(11rem + env(safe-area-inset-bottom));
   }
   body {
     background: var(--color-page);

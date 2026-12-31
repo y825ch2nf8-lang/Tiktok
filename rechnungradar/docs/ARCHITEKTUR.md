@@ -6,7 +6,7 @@ Für alle, die den Code ändern oder prüfen wollen. Die Einrichtung steht in de
 
 ```
 src/app         Seiten und Server-Schnittstellen (Next.js). Hier steht so wenig wie möglich.
-src/features    Oberfläche pro Bereich: Übersicht, Projekte, Dokumente, Prüfung, Aufgaben, Berichte …
+src/features    Oberfläche pro Bereich: Startseite, Projekte, Dokumente, Prüfung, Aufgaben, Berichte …
 src/components  Bausteine ohne Fachwissen: Knöpfe, Dialoge, Diagramme
 src/data        Datenzugriff hinter einer Schnittstelle (repository.ts)
 src/domain      Fachlogik ohne Oberfläche: Summen, Fristen, Berichte, Begriffe
@@ -19,6 +19,14 @@ supabase        Datenbankmodell, Zugriffsregeln, Funktionen, E-Mail-Vorlagen
 ```
 
 `src/data/repository.ts` beschreibt alles, was die App mit Daten tun kann. Dahinter stehen zwei vollständige Umsetzungen: `SupabaseRepository` für echte Konten und `DemoRepository`, das alles im Browser speichert. Die Demo ist deshalb keine Attrappe, sondern dieselbe App mit anderem Speicher. `tests/vertrag.ts` prüft beide mit denselben Tests.
+
+## Der Ablauf in vier Schritten
+
+`src/domain/flow.ts` ist die einzige Stelle, die weiß, wo ein Projekt steht und was als Nächstes kommt. Startseite, Projektliste, Schrittanzeige und Knöpfe fragen alle dort nach, darum widersprechen sie sich nie. Welche Dokumente fehlen, sagt `src/domain/readiness.ts`, was in den Vergleich eingeht, `src/domain/chain.ts`.
+
+Der aktuelle Schritt steht in der Adresse (`?schritt=dokumente`). Neu laden, zurück und geteilte Links funktionieren deshalb wie erwartet.
+
+Fehlermeldungen stehen gesammelt in `src/data/messages.ts`. Jede sagt, was passiert ist und was hilft.
 
 ## So läuft eine Prüfung
 

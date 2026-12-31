@@ -63,7 +63,7 @@ test("in vier Schritten vom neuen Projekt zum Prüfbericht", async ({ page }) =>
   await expect(page.getByText("3 von 4 entschieden")).toBeVisible();
 
   // Zurücknehmen geht auch, und nach dem Neuladen ist alles noch da.
-  await page.getByRole("button", { name: "Rückgängig" }).last().click();
+  await page.getByRole("button", { name: "Rückgängig" }).click();
   await expect(page.getByText("2 von 4 entschieden")).toBeVisible();
   await page.reload();
   await expect(page.getByText("2 von 4 entschieden")).toBeVisible();

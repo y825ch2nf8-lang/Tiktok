@@ -1,4 +1,4 @@
-import { contentOf, expect, expectNoSidewaysScroll, isPhone, startDemo, test } from "../basis";
+import { contentOf, expect, expectInReach, expectNoSidewaysScroll, isPhone, startDemo, test } from "../basis";
 
 const START = "Was fehlt noch auf Ihren Rechnungen?";
 
@@ -72,7 +72,7 @@ test("ein leeres Unternehmen hat keine leeren Seiten", async ({ page }) => {
   ] as const) {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: heading })).toBeVisible();
-    await expect(page.locator("main").getByRole(action.startsWith("Erstes") ? "button" : "link", { name: action })).toBeVisible();
+    await expectInReach(page.locator("main").getByRole(action.startsWith("Erstes") ? "button" : "link", { name: action }));
   }
   await page.goto("/uebersicht");
   await page.getByRole("button", { name: "Erstes Projekt anlegen" }).click();

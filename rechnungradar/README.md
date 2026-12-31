@@ -2,6 +2,15 @@
 
 RechnungRadar vergleicht Angebot, Auftrag, Änderungswünsche, E-Mails, Stundennachweise und Schlussrechnung eines Projekts. Die App zeigt, was vielleicht vergessen wurde, und belegt jeden Hinweis mit der Stelle im Dokument. Entscheiden muss immer ein Mensch: bestätigen, ablehnen oder als unklar markieren. Die App verschickt nie eine Rechnung.
 
+## In vier Schritten
+
+1. **Projekt anlegen:** Projektname und Kunde genügen.
+2. **Dokumente hinzufügen:** Angebot, Auftrag, Änderungen, Stunden und Rechnung, gern alle auf einmal. Die App erkennt selbst, was was ist.
+3. **KI-Prüfung starten:** Die Dokumente werden miteinander verglichen.
+4. **Hinweise entscheiden:** Zu jedem Hinweis sehen Sie Fundstelle, Grund, Betrag und Sicherheit. Danach gibt es einen Prüfbericht als PDF oder eine Liste als CSV.
+
+Die Startseite zeigt immer, was als Nächstes zu tun ist, und führt mit einem Knopf dorthin.
+
 ## Sofort ausprobieren
 
 Sie brauchen [Node.js](https://nodejs.org) ab Version 22.13.
@@ -12,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Öffnen Sie <http://localhost:3000> und wählen Sie **Demo starten**. Die Demo braucht keine Zugangsdaten. Sie enthält zwei erfundene Unternehmen mit Projekten und echten Beispieldateien (PDF, Word, Excel, E-Mail). Alles, was Sie dort ändern, bleibt in Ihrem Browser.
+Öffnen Sie <http://localhost:3000> und wählen Sie **Demo starten**. Die Demo braucht keine Zugangsdaten. Sie enthält zwei erfundene Unternehmen mit Projekten und echten Beispieldateien (PDF, Word, Excel, E-Mail). Alles, was Sie dort ändern, bleibt in Ihrem Browser. Für ein eigenes Projekt bietet Schritt 2 Beispieldokumente an, falls Sie gerade keine zur Hand haben.
 
 Die Prüfung in der Demo rechnet mit der eingebauten Regelprüfung, ohne KI-Dienst und ohne Kosten.
 

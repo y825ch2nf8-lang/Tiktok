@@ -1,5 +1,5 @@
 import { createCompany, createProject as insertProject, createUser } from "../../supabase/umgebung";
-import { contentOf, createProject, expect, KITA_FILES, sample, test, uploadFiles } from "../basis";
+import { contentOf, createProject, currentStep, expect, expectInReach, goToStep, KITA_FILES, sample, test, uploadFiles } from "../basis";
 import { login, mailLink, newEmail, PASSWORD } from "./hilfen";
 
 test("eine Kollegin einladen, die noch kein Konto hat", async ({ page, browser }) => {
@@ -48,42 +48,53 @@ test("Dokumente hochladen, mit KI prüfen, entscheiden, und niemand sonst sieht 
   const owner = await createUser("olga");
   await createCompany(owner, "Olga Bau GmbH");
   await login(page, owner);
+  // Ein neues Unternehmen beginnt mit einer Einladung zum ersten Projekt, nicht mit leeren Karten.
+  await expect(page.getByRole("heading", { name: "In vier Schritten zum Ergebnis" })).toBeVisible();
+  await expectInReach(page.getByRole("button", { name: "Erstes Projekt anlegen" }));
   await createProject(page, "Kita Cloud");
-  const url = page.url();
+  const path = new URL(page.url()).pathname;
   const { dialog, save } = await uploadFiles(page, KITA_FILES);
   await save.click();
   await expect(dialog).toBeHidden({ timeout: 20_000 });
 
-  await page.getByRole("tab", { name: /KI-Prüfung/ }).click();
-  await page.getByRole("button", { name: "Prüfung starten" }).click();
-  await expect(page.getByText(/KI-Prüfung \(OpenAI\)/)).toBeVisible({ timeout: 20_000 });
-  const real = page.getByTestId("hinweis").filter({ hasText: "Von der KI gefunden" });
-  await expect(real).toContainText("hohe Sicherheit");
-  await real.getByRole("button").first().click();
-  await expect(real.getByText("Warum ist es auffällig?")).toBeVisible();
-  await expect(real.getByText("88 %")).toBeVisible();
-  await real.getByRole("button", { name: "Bestätigen" }).click();
-  await expect(page.getByText(/bestätigt/i).first()).toBeVisible();
+  await page.getByRole("button", { name: "Weiter zur KI-Prüfung" }).click();
+  await expect(page.getByText("Mit KI-Dienst")).toBeVisible();
+  await page.getByRole("button", { name: "KI-Prüfung starten" }).click();
+  await expect(page.getByRole("heading", { name: /\d Hinweise gefunden$/ })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("KI-Prüfung (OpenAI)")).toBeVisible();
+  await page.getByRole("button", { name: "Hinweise prüfen" }).click();
 
   // Ein erfundenes Zitat bleibt sichtbar unsicher, egal wie überzeugt die KI ist.
-  const invented = page.getByTestId("hinweis").filter({ hasText: "Von der KI erfunden" });
-  if (!(await invented.getByText("Warum ist es auffällig?").isVisible())) await invented.getByRole("button").first().click();
-  await expect(invented.getByText("Das Zitat steht nicht wörtlich im Dokument.")).toBeVisible();
-  await expect(invented.getByText("45 %")).toBeVisible();
+  const list = page.getByRole("complementary", { name: "Alle Hinweise dieses Projekts" });
+  await list.getByRole("button", { name: /^Alle \d Hinweise$/ }).click();
+  await list.getByRole("button", { name: /Von der KI erfunden/ }).click();
+  await expect(page.getByRole("heading", { name: "Von der KI erfunden" })).toBeVisible();
+  await expect(page.getByText("Dieses Zitat steht nicht wörtlich im Dokument.", { exact: false })).toBeVisible();
+  await expect(page.getByText("45 %")).toBeVisible();
+
+  await list.getByRole("button", { name: /Von der KI gefunden/ }).click();
+  await expect(page.getByRole("heading", { name: /Von der KI gefunden/ })).toBeVisible();
+  await expect(page.getByText("88 %, hohe Sicherheit")).toBeVisible();
+  await expect(page.getByText("Dieses Zitat steht nicht wörtlich im Dokument.", { exact: false })).toBeHidden();
+  await page.getByRole("button", { name: "Bestätigen", exact: true }).click();
+  await expect(page.getByText(/^1 von \d entschieden$/)).toBeVisible();
 
   // Nach dem Neuladen ist alles noch da, und das Original lässt sich laden.
-  await page.goto(url);
-  await page.getByRole("button", { name: /Angebot_AN-2026-126\.pdf/ }).click();
-  const [original] = await Promise.all([page.waitForEvent("download"), page.getByRole("dialog").getByRole("button", { name: /Original/ }).click()]);
+  await page.goto(path);
+  await expect(currentStep(page)).toContainText("Hinweise");
+  await expect(page.getByText(/^1 von \d entschieden$/)).toBeVisible();
+  await goToStep(page, "Dokumente");
+  await page.getByRole("button", { name: /Angebot AN-2026-126/ }).click();
+  const [original] = await Promise.all([page.waitForEvent("download"), page.getByRole("dialog").getByRole("button", { name: "Original herunterladen" }).click()]);
   expect((await contentOf(original)).subarray(0, 5).toString()).toBe("%PDF-");
 
   const stranger = await createUser("fritz");
   await createCompany(stranger, "Fremd AG");
   const context = await browser.newContext();
   const other = await context.newPage();
-  await login(other, stranger, new URL(url).pathname);
+  await login(other, stranger, path);
   await expect(other.getByText("Dieses Projekt gibt es hier nicht")).toBeVisible();
-  const answer = await other.request.post("/api/pruefung", { data: { projectId: url.split("/").pop() }, headers: { Origin: new URL(url).origin } });
+  const answer = await other.request.post("/api/pruefung", { data: { projectId: path.split("/").pop() }, headers: { Origin: new URL(page.url()).origin } });
   expect(answer.status()).toBe(404);
   await context.close();
 });
@@ -93,20 +104,18 @@ test("fällt die KI aus, springt die Regelprüfung ein", async ({ page }) => {
   await createCompany(owner, "Rita GmbH");
   await login(page, owner);
   await createProject(page, "Ausfallprobe");
-  const [offer, invoice] = sample("kita", "Angebot_AN-2026-126.pdf", "Schlussrechnung_RE-2026-211.pdf") as [string, string];
-  const { dialog, save } = await uploadFiles(page, [offer, invoice]);
+  const { dialog, save } = await uploadFiles(page, sample("kita", "Angebot_AN-2026-126.pdf", "Schlussrechnung_RE-2026-211.pdf"));
   await save.click();
   await expect(dialog).toBeHidden({ timeout: 20_000 });
-  await page.getByRole("button", { name: /^(Dokumente hinzufügen|Hinzufügen)$/ }).first().click();
-  const paste = page.getByRole("dialog");
-  await paste.getByRole("button", { name: "Text einfügen" }).click();
-  await paste.getByLabel("Name").fill("Ausfall-Notiz");
-  await paste.getByLabel("Text").fill("Bitte bauen Sie zusätzlich eine zweite Steckdose ein. Der Aufpreis von 90,00 € ist in Ordnung.");
-  await paste.getByRole("button", { name: "Text übernehmen" }).click();
-  await paste.getByRole("button", { name: "1 Dokument speichern" }).click();
-  await expect(paste).toBeHidden();
-  await page.getByRole("tab", { name: /KI-Prüfung/ }).click();
-  await page.getByRole("button", { name: "Prüfung starten" }).click();
+  await page.getByRole("button", { name: "Text einfügen" }).click();
+  await dialog.getByLabel("Name").fill("Ausfall-Notiz");
+  await dialog.getByLabel("Text").fill("Bitte bauen Sie zusätzlich eine zweite Steckdose ein. Der Aufpreis von 90,00 € ist in Ordnung.");
+  await dialog.getByRole("button", { name: "Text übernehmen" }).click();
+  await dialog.getByRole("button", { name: "1 Dokument speichern" }).click();
+  await expect(dialog).toBeHidden();
+  await page.getByRole("button", { name: "Weiter zur KI-Prüfung" }).click();
+  await page.getByRole("button", { name: "KI-Prüfung starten" }).click();
   await expect(page.getByText(/Sie sehen das Ergebnis der eingebauten Regelprüfung\./)).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByTestId("hinweis").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Hinweise? gefunden$/ })).toBeVisible();
+  await expect(page.getByText(/^Geprüft am .* von: Regelprüfung$/)).toBeVisible();
 });
