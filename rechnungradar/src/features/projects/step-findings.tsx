@@ -80,7 +80,6 @@ function Review({ summary, findings, current, onOpen }: { summary: ProjectSummar
           step="hinweise"
           name="Hinweise prüfen"
           title={findings.length === 1 ? "Ein Hinweis" : `Hinweis ${index + 1} von ${findings.length}`}
-          description={decided === 0 ? "Sie entscheiden. Alles lässt sich später ändern." : `${decided} von ${findings.length} entschieden`}
           aside={
             findings.length > 1 && (
               <div className="flex shrink-0 gap-1.5">
@@ -94,11 +93,11 @@ function Review({ summary, findings, current, onOpen }: { summary: ProjectSummar
             )
           }
         >
-          <Progress findings={findings} currentId={current.id} />
+          <Progress findings={findings} currentId={current.id} decided={decided} />
           <FindingView finding={current} documents={summary.documents} onDecided={(finding) => finding.status === "open" && onOpen(nextOpen?.id ?? null)}>
             {({ answers, decision, deciding }) => (
               <div>
-                <Card className="p-5 sm:p-6">
+                <Card className="px-5 pt-4 pb-5 sm:p-6">
                   <h3 className="text-xl font-bold break-words">{current.title}</h3>
                   <p className="mt-0.5 mb-5 flex flex-wrap items-baseline gap-x-3">
                     <FindingAmount finding={current} className="text-2xl font-extrabold!" />
@@ -108,7 +107,10 @@ function Review({ summary, findings, current, onOpen }: { summary: ProjectSummar
                 </Card>
                 <StickyBar>
                   {deciding ? (
-                    decision
+                    <>
+                      {decision}
+                      {decided === 0 && <p className="mt-2 text-sm text-ink-2 max-sm:hidden">Alles lässt sich später ändern.</p>}
+                    </>
                   ) : (
                     <div className="grid gap-3">
                       {decision}
@@ -153,14 +155,19 @@ function Review({ summary, findings, current, onOpen }: { summary: ProjectSummar
 
 const segment: Record<FindingStatus, string> = { open: "bg-line-strong", confirmed: "bg-mint-400", rejected: "bg-ink-3", unclear: "bg-amber-500" };
 
-/** Ein Strich je Hinweis, gefärbt nach der Entscheidung. Die Zahlen dazu stehen als Text darüber. */
-function Progress({ findings, currentId }: { findings: Finding[]; currentId: Id }) {
+/** Ein Strich je Hinweis, gefärbt nach der Entscheidung, daneben der Stand in Worten. */
+function Progress({ findings, currentId, decided }: { findings: Finding[]; currentId: Id; decided: number }) {
   if (findings.length < 2) return null;
   return (
-    <div className="flex gap-1" aria-hidden="true">
-      {findings.map((finding) => (
-        <span key={finding.id} className={cn("h-2 min-w-1 flex-1 rounded-full transition-colors", segment[finding.status], finding.id === currentId && "ring-2 ring-ink ring-offset-2 ring-offset-page")} />
-      ))}
+    <div className="flex items-center gap-4">
+      <span className="flex flex-1 gap-1" aria-hidden="true">
+        {findings.map((finding) => (
+          <span key={finding.id} className={cn("h-2 min-w-1 flex-1 rounded-full transition-colors", segment[finding.status], finding.id === currentId && "ring-2 ring-ink ring-offset-2 ring-offset-page")} />
+        ))}
+      </span>
+      <span className="tabular shrink-0 text-sm text-ink-2">
+        {decided} von {findings.length} entschieden
+      </span>
     </div>
   );
 }

@@ -82,14 +82,14 @@ function ProjectView({ summary, onDelete }: { summary: ProjectSummary; onDelete:
         </Link>
         <div className="min-w-0">
           <h1 className="text-2xl font-bold break-words sm:text-3xl">{project.name}</h1>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-ink-2">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-ink-2 max-sm:text-sm sm:mt-0.5">
             {project.customerName}
             {project.status !== "active" && <ProjectStatusBadge status={project.status} />}
           </p>
         </div>
       </header>
 
-      <Stepper flow={flow} value={step} onChange={goTo} className="my-4 sm:my-7 lg:max-w-3xl" />
+      <Stepper flow={flow} value={step} onChange={goTo} className="my-3 sm:my-7 lg:max-w-3xl" />
 
       {step === "projekt" && <ProjectStep summary={summary} onStep={goTo} onDelete={onDelete} />}
       {step === "dokumente" && <DocumentsStep summary={summary} flow={flow} onStep={goTo} />}

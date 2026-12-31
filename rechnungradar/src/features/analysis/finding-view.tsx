@@ -100,13 +100,13 @@ function View({ finding, documents, onDecided, children }: Parameters<typeof Fin
   const decision = deciding ? (
     <div className="w-full">
       <p className="mb-2 flex items-baseline justify-between gap-3">
-        <span className="font-bold">{overbilled ? "Wurde hier zu viel berechnet?" : "Gehört das auf die Rechnung?"}</span>
+        <span className="font-bold max-sm:text-sm">{overbilled ? "Wurde hier zu viel berechnet?" : "Gehört das auf die Rechnung?"}</span>
         {changing ? (
           <button type="button" onClick={() => setChanging(false)} disabled={form.busy} className="text-sm font-semibold text-teal-700 underline underline-offset-3">
             Nicht ändern
           </button>
         ) : (
-          form.amountLabel && <span className="tabular shrink-0 font-bold">{form.amountLabel}</span>
+          form.amountLabel && <span className="tabular shrink-0 font-bold max-sm:text-sm">{form.amountLabel}</span>
         )}
       </p>
       <DecisionButtons form={form} current={changing ? finding.status : undefined} />

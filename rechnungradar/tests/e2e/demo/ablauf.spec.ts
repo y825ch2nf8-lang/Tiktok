@@ -109,6 +109,9 @@ test("die Startseite führt genau zur nächsten Aufgabe", async ({ page }) => {
   // Der Knopf für die nächste Aktion ist ohne Scrollen zu sehen.
   await expectInReach(next.getByRole("link", { name: "Hinweise prüfen" }));
   await next.getByRole("link", { name: "Hinweise prüfen" }).click();
+  // Worum es geht, um wie viel, und die Entscheidung: alles ohne Scrollen zu sehen.
+  await expectInReach(page.getByRole("heading", { name: /^Strahlenschutz-Auskleidung/ }));
+  await expectInReach(page.getByRole("button", { name: "Bestätigen", exact: true }));
   await expect(page.getByRole("heading", { level: 1, name: "Praxisumbau Albers" })).toBeVisible();
   await expect(currentStep(page)).toContainText("Hinweise");
 
