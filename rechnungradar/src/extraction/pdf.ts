@@ -47,13 +47,17 @@ function toLines(pieces: Piece[]): string[] {
   return lines;
 }
 
-export async function readPdf(data: Uint8Array): Promise<{ text: string; pages: number; readPages: number }> {
-  const [pdfjs, worker] = await Promise.all([
+/** pdf.js ist groß und wird darum erst mit dem ersten PDF geladen. */
+export const loadPdfReader = () =>
+  Promise.all([
     import("pdfjs-dist/legacy/build/pdf.mjs"),
     // Direkt eingebunden statt als eigene Datei: läuft so in Browser, Node und Vorschau gleich.
     // @ts-expect-error pdf.js liefert für den Worker keine Typen mit.
     import("pdfjs-dist/legacy/build/pdf.worker.mjs"),
   ]);
+
+export async function readPdf(data: Uint8Array): Promise<{ text: string; pages: number; readPages: number }> {
+  const [pdfjs, worker] = await loadPdfReader();
   (globalThis as { pdfjsWorker?: unknown }).pdfjsWorker = worker;
 
   const task = pdfjs.getDocument({

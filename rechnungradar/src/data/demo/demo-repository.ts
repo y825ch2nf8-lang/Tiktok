@@ -342,8 +342,9 @@ export class DemoRepository implements Repository {
       if (!data) throw new DataError("Die Beispieldatei ist hier nicht verfügbar. Den ausgelesenen Text können Sie trotzdem ansehen.", "offline");
       return new Blob([data], { type: document.mimeType });
     }
+    if (!document.hasFile) throw new DataError("Zu diesem Eintrag gibt es keine Originaldatei.", "not_found");
     const file = await this.store.getFile(documentId);
-    if (!file) throw new DataError("Zu diesem Eintrag gibt es keine Originaldatei.", "not_found");
+    if (!file) throw new DataError("Die Originaldatei ist in diesem Browser nicht mehr da. Den ausgelesenen Text können Sie weiter benutzen.", "not_found");
     return file;
   }
 

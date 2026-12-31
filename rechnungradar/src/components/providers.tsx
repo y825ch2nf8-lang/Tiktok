@@ -12,7 +12,11 @@ export function Providers({ config, children }: { config: PublicConfig; children
     () =>
       new QueryClient({
         defaultOptions: {
+          // Nie auf „Netz ist wieder da“ warten: Die Demo braucht keines, und mit Konto ist eine klare Meldung besser als endloses Laden.
+          mutations: { networkMode: "always" },
           queries: {
+            networkMode: "always",
+            refetchOnReconnect: true,
             staleTime: 30_000,
             // Fehlende Rechte werden durch Wiederholen nicht besser, Netzfehler oft schon.
             retry: (failures, error) => failures < 2 && !(error instanceof DataError && error.kind !== "offline" && error.kind !== "unknown"),

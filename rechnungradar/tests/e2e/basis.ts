@@ -2,13 +2,14 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test as base, type Download, type Page } from "@playwright/test";
 
-/** Jeder Test schlägt fehl, wenn die Seite dabei einen Fehler in die Konsole schreibt. */
-export const test = base.extend<{ konsole: string[] }>({
+/** Jeder Test schlägt fehl, wenn die Seite dabei einen Fehler in die Konsole schreibt. Ausnahmen stehen in „erwartet“. */
+export const test = base.extend<{ konsole: string[]; erwartet: RegExp | null }>({
+  erwartet: [null, { option: true }],
   konsole: [
-    async ({ page }, use) => {
+    async ({ page, erwartet }, use) => {
       const problems: string[] = [];
       page.on("console", (message) => {
-        if (message.type() === "error") problems.push(message.text());
+        if (message.type() === "error" && !erwartet?.test(message.text())) problems.push(message.text());
       });
       page.on("pageerror", (error) => problems.push(error.message));
       await use(problems);

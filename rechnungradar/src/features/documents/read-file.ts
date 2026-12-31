@@ -19,8 +19,9 @@ export async function readFile(file: File, presetKind: DocumentKind | null): Pro
     return { ok: false, message: "Die Datei konnte nicht geöffnet werden. Liegt sie noch in der Cloud? Dann bitte zuerst laden." };
   }
   // Erst bei Bedarf laden: Der PDF-Leser ist groß.
-  const { extractDocument } = await import("@/extraction");
-  const result = await extractDocument({ name: file.name, data });
+  const extraction = await import("@/extraction").catch(() => null);
+  if (!extraction) return { ok: false, message: "Das Programmteil zum Lesen von Dateien konnte nicht geladen werden. Bitte prüfen Sie die Internetverbindung und laden Sie die Seite neu." };
+  const result = await extraction.extractDocument({ name: file.name, data });
   if (result.status === "failed") return { ok: false, message: result.note ?? "Die Datei konnte nicht gelesen werden." };
 
   const extension = (file.name.split(".").pop() ?? "").toLowerCase() as keyof typeof MIME_TYPES;
