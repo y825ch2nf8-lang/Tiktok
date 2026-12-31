@@ -13,18 +13,59 @@ const wedge = (degrees: number) => {
   return `M${cx} ${cy}L${cx - radius} ${cy}A${radius} ${radius} 0 0 0 ${cx - radius * Math.cos(angle)} ${cy + radius * Math.sin(angle)}Z`;
 };
 
-/** Der Suchstrahl läuft nur beim ersten Öffnen. Danach wäre er Ablenkung. */
-let hasSwept = false;
+function Beam() {
+  return (
+    <>
+      {[34, 22, 11].map((degrees) => (
+        <path key={degrees} d={wedge(degrees)} className="fill-teal-500/12" />
+      ))}
+      <line x1={cx} y1={cy} x2={cx - radius} y2={cy} className="stroke-teal-500" strokeWidth={2} />
+    </>
+  );
+}
+
+function Rings() {
+  return (
+    <>
+      <path d={`${arc(radius)}Z`} className="fill-sunken" />
+      <path d={`${arc(radiusFor(HIGH_CONFIDENCE))}Z`} className="fill-teal-50" />
+      {[radius, radiusFor(MEDIUM_CONFIDENCE), radiusFor(HIGH_CONFIDENCE)].map((r) => (
+        <path key={r} d={arc(r)} fill="none" className="stroke-line-strong" strokeWidth={r === radius ? 1.5 : 1} />
+      ))}
+      <line x1={cx - radius} x2={cx + radius} y1={cy} y2={cy} className="stroke-line-strong" strokeWidth={1.5} />
+    </>
+  );
+}
+
+const pivot = { transformOrigin: `${cx}px ${cy}px` };
+
+/** Radar während der Prüfung: Der Strahl sucht, bis das Ergebnis da ist. */
+export function RadarScan({ className }: { className?: string }) {
+  return (
+    <svg viewBox={`0 0 ${RADAR.width} ${RADAR.height}`} aria-hidden="true" className={cn("block w-full overflow-hidden", className)}>
+      <Rings />
+      <clipPath id="radar-halbkreis">
+        <path d={`${arc(radius)}Z`} />
+      </clipPath>
+      <g clipPath="url(#radar-halbkreis)">
+        <g className="animate-radar-scan" style={pivot}>
+          <Beam />
+        </g>
+      </g>
+    </svg>
+  );
+}
 
 /**
  * Halbkreis-Radar der offenen Hinweise. Nah an der Mitte = sicher, großer Punkt = hoher Betrag.
- * Dieselben Angaben stehen als Text daneben und vollständig in der Rechnungsprüfung.
+ * Dieselben Angaben stehen als Text daneben und vollständig in der Hinweisliste.
+ * Mit reveal läuft der Strahl einmal durch und lässt die Punkte nacheinander aufleuchten.
  */
-export function Radar({ items, activeId, onActivate }: { items: RadarItem[]; activeId: string | null; onActivate: (id: string) => void }) {
+export function Radar({ items, activeId, onActivate, reveal = false }: { items: RadarItem[]; activeId: string | null; onActivate: (id: string) => void; reveal?: boolean }) {
   const dots = useMemo(() => layoutRadar(items), [items]);
   const svg = useRef<SVGSVGElement>(null);
   const [hovered, setHovered] = useState<string | null>(null);
-  const [sweeping] = useState(() => !hasSwept && items.length > 0);
+  const [sweeping] = useState(() => reveal && items.length > 0);
 
   const locate = (event: PointerEvent, reach: number) => {
     const box = svg.current?.getBoundingClientRect();
@@ -61,19 +102,10 @@ export function Radar({ items, activeId, onActivate }: { items: RadarItem[]; act
       }}
       onPointerLeave={() => setHovered(null)}
     >
-      <path d={`${arc(radius)}Z`} className="fill-sunken" />
-      <path d={`${arc(radiusFor(HIGH_CONFIDENCE))}Z`} className="fill-teal-50" />
-      {[radius, radiusFor(MEDIUM_CONFIDENCE), radiusFor(HIGH_CONFIDENCE)].map((r) => (
-        <path key={r} d={arc(r)} fill="none" className="stroke-line-strong" strokeWidth={r === radius ? 1.5 : 1} />
-      ))}
-      <line x1={cx - radius} x2={cx + radius} y1={cy} y2={cy} className="stroke-line-strong" strokeWidth={1.5} />
-
+      <Rings />
       {sweeping && (
-        <g className="animate-radar-sweep" style={{ transformOrigin: `${cx}px ${cy}px` }} onAnimationEnd={() => (hasSwept = true)} aria-hidden="true">
-          {[34, 22, 11].map((degrees) => (
-            <path key={degrees} d={wedge(degrees)} className="fill-teal-500/12" />
-          ))}
-          <line x1={cx} y1={cy} x2={cx - radius} y2={cy} className="stroke-teal-500" strokeWidth={2} />
+        <g className="animate-radar-sweep" style={pivot} aria-hidden="true">
+          <Beam />
         </g>
       )}
 

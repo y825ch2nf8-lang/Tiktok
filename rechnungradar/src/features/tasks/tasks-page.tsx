@@ -1,7 +1,6 @@
 "use client";
 
 import { CircleCheck, ListChecks, Plus } from "lucide-react";
-import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Button, LinkButton } from "@/components/ui/button";
 import { Card, PageHeader, SectionHeader } from "@/components/ui/card";
@@ -14,14 +13,14 @@ import { useWorkspace } from "@/data/workspace";
 import { byCompletion, dueGroupLabel, groupByDue } from "@/domain/due";
 import type { Task } from "@/domain/types";
 import { toIsoDate } from "@/lib/format";
-import { replaceUrl } from "@/lib/replace-url";
+import { useUrlFilter } from "@/lib/use-url-filter";
 import { TaskDialog } from "./task-dialog";
 import { TaskRows } from "./task-rows";
 
 type View = "offen" | "meine" | "erledigt";
 
 export function TasksPage() {
-  const params = useSearchParams();
+  const [params, setFilter] = useUrlFilter("/aufgaben");
   const { user } = useWorkspace();
   const tasks = useTasks();
   const projects = useProjects();
@@ -30,10 +29,7 @@ export function TasksPage() {
   const requested = params.get("ansicht");
   const view: View = requested === "meine" || requested === "erledigt" ? requested : "offen";
   const projectId = projects.data?.find((project) => project.id === params.get("projekt"))?.id ?? "";
-  const go = (nextView: View, nextProject: string) => {
-    const query = new URLSearchParams({ ...(nextView === "offen" ? {} : { ansicht: nextView }), ...(nextProject ? { projekt: nextProject } : {}) }).toString();
-    replaceUrl(`/aufgaben${query ? `?${query}` : ""}`);
-  };
+  const show = (next: View) => setFilter({ ansicht: next === "offen" ? "" : next });
 
   const all = (tasks.data ?? []).filter((task) => !projectId || task.projectId === projectId);
   const lists: Record<View, Task[]> = {
@@ -49,6 +45,7 @@ export function TasksPage() {
     <>
       <PageHeader
         title="Aufgaben"
+        description="Was noch zu klären ist, zum Beispiel eine Rückfrage beim Kunden."
         actions={
           (projects.data?.length ?? 0) > 0 && (
             <Button icon={<Plus className="size-5" aria-hidden="true" />} onClick={() => setCreating(true)}>
@@ -88,10 +85,10 @@ export function TasksPage() {
                 { key: "erledigt", label: "Erledigt", badge: lists.erledigt.length },
               ]}
               value={view}
-              onChange={(next: View) => go(next, projectId)}
+              onChange={show}
             />
             {selectable.length > 1 && (
-              <Select aria-label="Nach Projekt filtern" className="sm:w-72" value={projectId} onChange={(event) => go(view, event.target.value)}>
+              <Select aria-label="Nach Projekt filtern" className="sm:w-72" value={projectId} onChange={(event) => setFilter({ projekt: event.target.value })}>
                 <option value="">Alle Projekte</option>
                 {selectable.map((project) => (
                   <option key={project.id} value={project.id}>
@@ -111,7 +108,7 @@ export function TasksPage() {
                   view === "offen" ? (
                     <Button onClick={() => setCreating(true)}>Aufgabe anlegen</Button>
                   ) : (
-                    <Button variant="secondary" onClick={() => go("offen", projectId)}>
+                    <Button variant="secondary" onClick={() => show("offen")}>
                       Offene Aufgaben zeigen
                     </Button>
                   )

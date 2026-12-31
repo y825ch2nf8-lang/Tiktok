@@ -1,6 +1,6 @@
 import type { ExtractionStatus } from "@/domain/types";
 import { count } from "@/lib/format";
-import { checkFile } from "./file-check";
+import { BROKEN, checkFile } from "./file-check";
 import { UnpackedTooLargeError } from "./zip";
 
 /** Obergrenze für gespeicherten Text. Das sind mehrere hundert Seiten. */
@@ -98,12 +98,12 @@ export async function extractDocument(file: { name: string; data: Uint8Array }):
   } catch (error) {
     if (error instanceof UnpackedTooLargeError) return failed(error.message);
     if (error instanceof ReaderMissingError) return failed("Das Programmteil zum Lesen dieser Datei konnte nicht geladen werden. Bitte prüfen Sie die Internetverbindung und wählen Sie die Datei noch einmal aus.");
-    return failed("Die Datei ist beschädigt und lässt sich nicht lesen. Bitte öffnen und neu speichern.");
+    return failed(BROKEN);
   }
 
   // Steuerzeichen stören Anzeige und Datenbank (Postgres lehnt \u0000 ab).
   text = text.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim();
-  if (!text) return { status: "no_text", text: "", note: "In der Datei wurde kein Text gefunden." };
+  if (!text) return { status: "no_text", text: "", note: "In der Datei wurde kein Text gefunden. Sie können ihn von Hand ergänzen oder eine andere Datei wählen." };
   if (text.length > MAX_TEXT_LENGTH) {
     text = text.slice(0, MAX_TEXT_LENGTH);
     notes.push("Der Text war sehr lang und wurde gekürzt.");

@@ -1,21 +1,21 @@
-import { ChartColumn, ClipboardCheck, FolderOpen, KanbanSquare, ListChecks, Radar, Settings, type LucideIcon } from "lucide-react";
+import { ChartColumn, ClipboardCheck, FolderOpen, House, KanbanSquare, ListChecks, Settings, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
   label: string;
-  /** Kurzform für die schmale Leiste am unteren Rand. */
-  short?: string;
   icon: LucideIcon;
+  /** Erklärt im Menü „Mehr“, was einen dort erwartet. */
+  hint?: string;
 }
 
 export const NAV = {
-  overview: { href: "/uebersicht", label: "Übersicht", icon: Radar },
+  start: { href: "/uebersicht", label: "Start", icon: House },
   projects: { href: "/projekte", label: "Projekte", icon: FolderOpen },
-  check: { href: "/rechnungspruefung", label: "Rechnungsprüfung", short: "Prüfung", icon: ClipboardCheck },
+  findings: { href: "/rechnungspruefung", label: "Hinweise", icon: ClipboardCheck },
   tasks: { href: "/aufgaben", label: "Aufgaben", icon: ListChecks },
-  reports: { href: "/berichte", label: "Berichte", icon: ChartColumn },
-  plus: { href: "/projects-plus", label: "Projects Plus", icon: KanbanSquare },
-  settings: { href: "/einstellungen", label: "Einstellungen", icon: Settings },
+  reports: { href: "/berichte", label: "Berichte", icon: ChartColumn, hint: "Gefundene und bestätigte Beträge, Monat für Monat" },
+  plus: { href: "/projects-plus", label: "Projects Plus", icon: KanbanSquare, hint: "Zusatzmodul: Aufgabentafel, Team und Termine" },
+  settings: { href: "/einstellungen", label: "Einstellungen", icon: Settings, hint: "Unternehmen, Team, Verbindungen und Daten" },
 } satisfies Record<string, NavItem>;
 
 export const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);

@@ -1,3 +1,4 @@
+import { MESSAGES } from "../messages";
 import { DataError, type DataErrorKind } from "../repository";
 
 interface ErrorLike {
@@ -10,10 +11,10 @@ interface ErrorLike {
 
 /** Eigene Kennungen aus den Datenbankfunktionen und bekannte Meldungen von Supabase Auth. */
 const KNOWN: Record<string, [DataErrorKind, string]> = {
-  last_owner: ["invalid", "Ein Unternehmen braucht mindestens einen Inhaber. Bitte zuerst eine andere Person zum Inhaber machen."],
-  owner_only: ["forbidden", "Das darf nur ein Inhaber des Unternehmens."],
-  forbidden: ["forbidden", "Dafür fehlt Ihnen die Berechtigung."],
-  not_found: ["not_found", "Der Eintrag wurde nicht gefunden. Vielleicht hat ihn jemand gelöscht."],
+  last_owner: ["invalid", MESSAGES.lastOwner],
+  owner_only: ["forbidden", MESSAGES.ownerOnly],
+  forbidden: ["forbidden", MESSAGES.forbidden],
+  not_found: ["not_found", MESSAGES.notFound],
   too_many_companies: ["invalid", "Sie haben bereits 20 Unternehmen angelegt. Bitte zuerst eines löschen."],
   too_many_invitations: ["invalid", "Es gibt bereits 50 offene Einladungen. Bitte zuerst alte widerrufen."],
   invitation_invalid: ["not_found", "Diese Einladung ist abgelaufen, widerrufen oder wurde schon benutzt. Bitte um einen neuen Link."],
@@ -40,18 +41,18 @@ export function toDataError(cause: unknown): DataError {
   if (error.code === "PGRST301" || error.code === "PGRST303" || /jwt expired|invalid jwt|session missing|refresh token/i.test(message)) {
     return new DataError("Ihre Sitzung ist abgelaufen. Bitte melden Sie sich neu an.", "signed_out");
   }
-  if (error.code === "42501" || status === 403) return new DataError("Dafür fehlt Ihnen die Berechtigung.", "forbidden");
+  if (error.code === "42501" || status === 403) return new DataError(MESSAGES.forbidden, "forbidden");
   if (["42P01", "42883", "PGRST202", "PGRST205", "PGRST106"].includes(error.code ?? "") || /bucket not found/i.test(message)) {
-    return new DataError("Die Datenbank ist noch nicht vollständig eingerichtet. Bitte spielen Sie die Migrationen aus supabase/migrations ein.", "unknown");
+    return new DataError("Die Datenbank ist noch nicht fertig eingerichtet. Wer RechnungRadar betreut, muss die Migrationen aus supabase/migrations einspielen.", "unknown");
   }
   if (error.code === "23514" || error.code === "22001" || error.code === "22P02") {
-    return new DataError("Eine Eingabe ist zu lang oder hat ein ungültiges Format.", "invalid");
+    return new DataError("Eine Eingabe ist zu lang oder passt nicht ins Feld. Bitte kürzen Sie den Text und prüfen Sie Beträge und Datum.", "invalid");
   }
   if (error.code === "23503") {
     return new DataError("Der Eintrag gehört zu etwas, das es nicht mehr gibt. Bitte laden Sie die Seite neu.", "not_found");
   }
-  if (status === 413 || /maximum allowed size/i.test(message)) return new DataError("Die Datei ist zu groß. Erlaubt sind höchstens 20 MB.", "invalid");
-  if (status === 415 || /mime type/i.test(message)) return new DataError("Dieser Dateityp ist nicht erlaubt.", "invalid");
+  if (status === 413 || /maximum allowed size/i.test(message)) return new DataError("Die Datei ist zu groß. Erlaubt sind höchstens 20 MB. Bitte speichern Sie sie kleiner, zum Beispiel ohne Bilder.", "invalid");
+  if (status === 415 || /mime type/i.test(message)) return new DataError("Dieser Dateityp ist nicht erlaubt. Möglich sind PDF, Word (.docx), Excel (.xlsx) und E-Mail (.eml).", "invalid");
   if (status === 429 || /rate limit/i.test(message)) return new DataError("Zu viele Versuche in kurzer Zeit. Bitte warten Sie einen Moment.", "invalid");
   if (status >= 500) return new DataError("Der Server hat gerade ein Problem. Bitte versuchen Sie es in ein paar Minuten erneut.", "offline");
 

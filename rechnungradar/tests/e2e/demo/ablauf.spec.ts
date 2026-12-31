@@ -1,12 +1,12 @@
 import { extractDocument } from "@/extraction";
-import { contentOf, createProject, expect, expectNoSidewaysScroll, KITA_FILES, startDemo, test, uploadFiles } from "../basis";
+import { contentOf, createProject, currentStep, expect, expectInReach, expectNoSidewaysScroll, goToStep, KITA_FILES, startDemo, test, uploadFiles } from "../basis";
 
-test("vom neuen Projekt bis zum Prüfbericht", async ({ page }) => {
+test("in vier Schritten vom neuen Projekt zum Prüfbericht", async ({ page }) => {
   await startDemo(page);
   await createProject(page, "Umbau Testkita");
 
-  // Hochladen: Die App erkennt die Art jedes Dokuments selbst.
-  await expect(page.getByText("Laden Sie zuerst Angebot und Rechnung hoch")).toBeVisible();
+  // Schritt 2: Die App erkennt die Art jedes Dokuments selbst.
+  await expect(page.getByRole("heading", { name: "Dokumente hinzufügen" })).toBeVisible();
   const { dialog, save } = await uploadFiles(page, KITA_FILES);
   await expect(dialog.getByLabel("Art von Angebot_AN-2026-126.pdf")).toHaveValue("offer");
   await expect(dialog.getByLabel("Art von Auftrag_Gemeinde_Wolkenburg.docx")).toHaveValue("order");
@@ -16,57 +16,72 @@ test("vom neuen Projekt bis zum Prüfbericht", async ({ page }) => {
   await expectNoSidewaysScroll(page);
   await save.click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText("5 Dokumente gespeichert")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Die Dokumente sind da" })).toBeVisible();
+  await expect(page.getByText("5 Dokumente liegen bereit.")).toBeVisible();
+  await page.getByRole("button", { name: "Weiter zur KI-Prüfung" }).click();
 
-  // Prüfen
-  await page.getByRole("button", { name: "Prüfung starten" }).click();
-  await expect(page.getByRole("heading", { name: "4 Hinweise warten auf Ihre Entscheidung" })).toBeVisible();
-  const rows = page.getByTestId("hinweis");
-  await expect(rows).toHaveCount(4);
-
-  // Der größte Betrag steht oben. Aufgeklappt beantwortet der Hinweis alle fünf Fragen.
-  const first = rows.first();
-  await first.getByRole("button").first().click();
-  for (const question of ["Was wurde gefunden?", "In welchem Dokument steht es?", "Warum ist es auffällig?", "Welcher Betrag könnte betroffen sein?", "Wie sicher ist die Einschätzung?"]) {
-    await expect(first.getByText(question)).toBeVisible();
-  }
-  await expect(first.getByText("649,00 € netto")).toBeVisible();
+  // Schritt 3: Die Demo sagt offen, dass kein KI-Dienst verbunden ist.
+  await expect(currentStep(page)).toContainText("KI-Prüfung");
+  await expect(page.getByText("Demo ohne KI-Dienst")).toBeVisible();
+  await page.getByRole("button", { name: "KI-Prüfung starten" }).click();
+  await expect(page.getByRole("heading", { name: "Ihre Dokumente werden verglichen" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "4 Hinweise gefunden" })).toBeVisible();
+  await expect(page.getByTestId("gefunden")).toHaveText("1.433,00\u00a0€");
   await expectNoSidewaysScroll(page);
+  await page.getByRole("button", { name: "Hinweise prüfen" }).click();
+
+  // Schritt 4: Der größte Betrag kommt zuerst. Jeder Hinweis beantwortet alle fünf Fragen.
+  const finding = (position: number) => page.getByRole("heading", { name: `Hinweis ${position} von 4` });
+  await expect(currentStep(page)).toContainText("Hinweise");
+  await expect(finding(1)).toBeVisible();
+  for (const question of ["Was wurde gefunden?", "In welchem Dokument steht es?", "Warum ist es auffällig?", "Welcher Betrag könnte betroffen sein?", "Wie sicher ist die Einschätzung?"]) {
+    await expect(page.getByText(question)).toBeVisible();
+  }
+  await expect(page.getByText("649,00 € netto")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  // Entscheiden geht, ohne zu scrollen.
+  for (const choice of ["Bestätigen", "Ablehnen", "Unklar"]) await expectInReach(page.getByRole("button", { name: choice, exact: true }));
 
   // Die Fundstelle ist im Dokument markiert.
-  await first.locator("ul button").first().click();
+  await page.locator("dl ul button").first().click();
   await expect(page.getByRole("dialog").locator("mark")).toBeInViewport();
   await page.getByRole("dialog").getByRole("button", { name: "Schließen" }).click();
 
-  // Bestätigen mit geändertem Betrag, danach öffnet sich der nächste Hinweis von selbst.
-  await first.getByRole("button", { name: "Betrag oder Notiz anpassen" }).click();
-  await first.getByLabel(/Übernommener Betrag/).fill("600,50");
-  await first.getByLabel(/Notiz/).fill("Mit Frau Beispiel abgestimmt");
-  await first.getByRole("button", { name: "Bestätigen" }).click();
-  await expect(page.getByRole("heading", { name: "3 Hinweise warten auf Ihre Entscheidung" })).toBeVisible();
-  await expect(first.getByText("512,00 € netto")).toBeVisible();
-  await first.getByRole("button", { name: "Ablehnen" }).click();
-  await expect(page.getByRole("heading", { name: "2 Hinweise warten auf Ihre Entscheidung" })).toBeVisible();
-  await expect(first.getByText("272,00 € netto")).toBeVisible();
-  await first.getByRole("button", { name: "Unklar" }).click();
-  await expect(page.getByRole("heading", { name: "1 Hinweis wartet auf Ihre Entscheidung" })).toBeVisible();
+  // Bestätigen mit geändertem Betrag, danach kommt der nächste Hinweis von selbst.
+  await page.getByRole("button", { name: "Betrag oder Notiz anpassen" }).click();
+  await page.getByLabel(/Übernommener Betrag/).fill("600,50");
+  await page.getByLabel(/Notiz/).fill("Mit Frau Beispiel abgestimmt");
+  await page.getByRole("button", { name: "Bestätigen" }).click();
+  await expect(finding(2)).toBeVisible();
+  await expect(page.getByText("1 von 4 entschieden")).toBeVisible();
+  await expect(page.getByText("512,00 € netto")).toBeVisible();
+  await page.getByRole("button", { name: "Ablehnen" }).click();
+  await expect(finding(3)).toBeVisible();
+  await expect(page.getByText("272,00 € netto")).toBeVisible();
+  await page.getByRole("button", { name: "Unklar" }).click();
+  await expect(finding(4)).toBeVisible();
+  await expect(page.getByText("3 von 4 entschieden")).toBeVisible();
 
-  // Zurücknehmen geht auch.
+  // Zurücknehmen geht auch, und nach dem Neuladen ist alles noch da.
   await page.getByRole("button", { name: "Rückgängig" }).last().click();
-  await expect(page.getByRole("heading", { name: "2 Hinweise warten auf Ihre Entscheidung" })).toBeVisible();
-
-  // Alles bleibt nach dem Neuladen erhalten.
+  await expect(page.getByText("2 von 4 entschieden")).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("heading", { name: "2 Hinweise warten auf Ihre Entscheidung" })).toBeVisible();
+  await expect(page.getByText("2 von 4 entschieden")).toBeVisible();
+  await expect(finding(4)).toBeVisible();
+  await page.getByRole("button", { name: "Ablehnen" }).click();
+  await expect(finding(3)).toBeVisible();
+  await page.getByRole("button", { name: "Unklar" }).click();
 
-  // Rechnungsprüfung rechnet vor, was sich ändern würde.
-  await page.getByRole("tab", { name: "Rechnungsprüfung" }).click();
-  await expect(page.getByText("Neue Nettosumme")).toBeVisible();
-  await expect(page.getByRole("term").filter({ hasText: "Bestätigte Zusatzleistungen" }).locator("..")).toContainText("600,50 €");
+  // Das Ergebnis rechnet vor, was sich auf der Rechnung ändern würde.
+  await expect(page.getByRole("heading", { name: "Fertig geprüft" })).toBeVisible();
+  await expect(page.getByText("1 bestätigt, 2 abgelehnt und 1 unklar")).toBeVisible();
+  await expect(page.getByTestId("bestaetigt")).toHaveText("600,50\u00a0€");
+  await expect(page.getByRole("term").filter({ hasText: "Neue Nettosumme" }).locator("..")).toContainText("12.270,50 €");
+  await expect(page.getByText("Ein Hinweis ist noch unklar")).toBeVisible();
   await expectNoSidewaysScroll(page);
 
   // Export
-  await page.getByRole("button", { name: "Exportieren" }).click();
+  await page.getByRole("button", { name: "Ergebnis exportieren" }).click();
   await expect(page.getByText("Es wird nichts verschickt")).toBeVisible();
   const [csv] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Speichern" }).click()]);
   expect(csv.suggestedFilename()).toMatch(/^Bestaetigte-Hinweise-Umbau-Testkita-\d{4}-\d{2}-\d{2}\.csv$/);
@@ -85,13 +100,88 @@ test("vom neuen Projekt bis zum Prüfbericht", async ({ page }) => {
   expect(report.text).toMatch(/ersetzt keine Rechts- oder Steuerberatung/);
 });
 
-test("Entscheidungen in der Rechnungsprüfung über alle Projekte", async ({ page }) => {
+test("die Startseite führt genau zur nächsten Aufgabe", async ({ page }) => {
+  await startDemo(page);
+  const next = page.getByTestId("naechster-schritt");
+  await expect(next.getByRole("heading", { name: "Als Nächstes: 7 Hinweise prüfen" })).toBeVisible();
+  await expect(next.getByRole("link", { name: "Praxisumbau Albers" })).toBeVisible();
+  await expect(page.getByTestId("potenzial")).toHaveText("7.183\u00a0€");
+  // Der Knopf für die nächste Aktion ist ohne Scrollen zu sehen.
+  await expectInReach(next.getByRole("link", { name: "Hinweise prüfen" }));
+  await next.getByRole("link", { name: "Hinweise prüfen" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Praxisumbau Albers" })).toBeVisible();
+  await expect(currentStep(page)).toContainText("Hinweise");
+
+  // Blättern, ohne zu entscheiden
+  await expect(page.getByRole("heading", { name: "Hinweis 1 von 7" })).toBeVisible();
+  await page.getByRole("button", { name: "Nächster Hinweis" }).click();
+  await expect(page.getByRole("heading", { name: "Hinweis 2 von 7" })).toBeVisible();
+  await page.getByRole("button", { name: "Vorheriger Hinweis" }).click();
+  await expect(page.getByRole("heading", { name: "Hinweis 1 von 7" })).toBeVisible();
+
+  // Jeder Schritt lässt sich antippen und bietet genau eine nächste Aktion an.
+  for (const [step, heading, action] of [
+    ["Projekt", "Angaben zum Projekt", "Weiter zu den Dokumenten"],
+    ["Dokumente", "Die Dokumente sind da", "Weiter zur KI-Prüfung"],
+    ["KI-Prüfung", "7 Hinweise gefunden", "Hinweise prüfen"],
+  ] as const) {
+    await goToStep(page, step);
+    await expect(currentStep(page)).toContainText(step);
+    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    await expectInReach(page.getByRole("button", { name: action }));
+  }
+});
+
+test("ohne eigene Dateien mit den Beispieldokumenten ausprobieren", async ({ page }) => {
+  await startDemo(page);
+  await createProject(page, "Probelauf");
+  await page.getByRole("button", { name: "Beispieldokumente nehmen" }).click();
+  const dialog = page.getByRole("dialog", { name: "Dokumente hinzufügen" });
+  await dialog.getByRole("button", { name: "5 Dokumente speichern" }).click({ timeout: 20_000 });
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText("5 Dokumente liegen bereit.")).toBeVisible();
+
+  // Wer mitten im Ablauf aussteigt, landet beim nächsten Öffnen beim richtigen Schritt.
+  await page.goto("/projekte");
+  await expect(page.getByRole("link", { name: /Probelauf/ })).toContainText("Bereit zur KI-Prüfung");
+  await page.getByRole("link", { name: /Probelauf/ }).click();
+  await expect(currentStep(page)).toContainText("KI-Prüfung");
+  await expectInReach(page.getByRole("button", { name: "KI-Prüfung starten" }));
+});
+
+test("fehlt ein Dokument, sagt jeder Schritt, welches", async ({ page }) => {
+  await startDemo(page);
+  await page.goto("/projekte/demo-cafe?schritt=dokumente");
+  await expect(page.getByRole("button", { name: "Rechnung hinzufügen" }).first()).toBeVisible();
+
+  await createProject(page, "Nur Angebot");
+  const { dialog, save } = await uploadFiles(page, [KITA_FILES[0] as string]);
+  await save.click();
+  await expect(dialog).toBeHidden();
+  await goToStep(page, "KI-Prüfung");
+  await expect(page.getByRole("heading", { name: "Für die Prüfung fehlt noch etwas" })).toBeVisible();
+  await goToStep(page, "Hinweise");
+  await expect(page.getByText("Zuerst braucht die Prüfung Ihre Dokumente.")).toBeVisible();
+  await page.getByRole("button", { name: "Dokumente hinzufügen" }).click();
+  await expect(currentStep(page)).toContainText("Dokumente");
+
+  // Der Knopf in der Leiste öffnet gleich das Fenster für das fehlende Dokument.
+  await page.getByRole("button", { name: "Rechnung hinzufügen" }).last().click();
+  await expect(page.getByRole("dialog", { name: "Rechnung hinzufügen" })).toBeVisible();
+  await page.getByTestId("weitere-dateien").setInputFiles(KITA_FILES[3] as string);
+  await page.getByRole("button", { name: "1 Dokument speichern" }).click({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Weiter zur KI-Prüfung" })).toBeVisible();
+});
+
+test("Hinweise aller Projekte der Reihe nach entscheiden", async ({ page }) => {
   await startDemo(page);
   await page.goto("/rechnungspruefung");
   await expect(page.getByRole("button", { name: /^Zu entscheiden 11$/ })).toBeVisible();
-  await page.getByRole("button", { name: /Strahlenschutz-Auskleidung/ }).click();
+  await expect(page.getByTestId("summe")).toHaveText("7.183,00\u00a0€");
+  await page.getByRole("button", { name: "Der Reihe nach prüfen" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Hinweis 1 von 11");
+  await expect(dialog.getByRole("heading").first()).toContainText("Strahlenschutz-Auskleidung");
   await dialog.getByRole("button", { name: "Bestätigen" }).click();
   await expect(dialog).toContainText("Hinweis 1 von 10");
   await expect(dialog.getByRole("heading").first()).toContainText("Schallschutztüren");

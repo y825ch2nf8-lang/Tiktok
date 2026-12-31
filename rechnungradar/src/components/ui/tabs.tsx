@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export interface TabItem<Key extends string> {
@@ -10,7 +10,10 @@ export interface TabItem<Key extends string> {
   badge?: number;
 }
 
-/** Reiter mit Pfeiltasten-Bedienung. Der Inhalt wird für den aktiven Reiter gezeichnet. */
+/**
+ * Reiter mit Pfeiltasten-Bedienung. Der Inhalt wird für den aktiven Reiter gezeichnet.
+ * Auf dem Handy brechen sie um, damit keiner abgeschnitten ist.
+ */
 export function Tabs<Key extends string>({
   label,
   items,
@@ -26,13 +29,6 @@ export function Tabs<Key extends string>({
 }) {
   const id = useId();
   const refs = useRef(new Map<Key, HTMLButtonElement>());
-  const strip = useRef<HTMLDivElement>(null);
-
-  // Auf dem Handy passen nicht alle Reiter nebeneinander. Der aktive ist immer zu sehen.
-  useEffect(() => {
-    const tab = refs.current.get(value);
-    if (strip.current && tab) strip.current.scrollTo({ left: tab.offsetLeft - (strip.current.clientWidth - tab.offsetWidth) / 2 });
-  }, [value]);
 
   const onKeyDown = (event: KeyboardEvent) => {
     const index = items.findIndex((item) => item.key === value);
@@ -47,39 +43,38 @@ export function Tabs<Key extends string>({
 
   return (
     <>
-      <div ref={strip} className="relative -mx-4 mb-5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
-        <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex min-w-max gap-1 border-b border-line">
-          {items.map((item) => {
-            const active = item.key === value;
-            return (
-              <button
-                key={item.key}
-                ref={(node) => {
-                  if (node) refs.current.set(item.key, node);
-                  else refs.current.delete(item.key);
-                }}
-                type="button"
-                role="tab"
-                id={`${id}-tab-${item.key}`}
-                aria-selected={active}
-                aria-controls={`${id}-panel`}
-                tabIndex={active ? 0 : -1}
-                onClick={() => onChange(item.key)}
-                className={cn(
-                  "-mb-px flex min-h-11 items-center gap-1.5 border-b-3 px-3 font-semibold whitespace-nowrap transition-colors",
-                  active ? "border-teal-600 text-ink" : "border-transparent text-ink-2 hover:text-ink",
-                )}
-              >
-                {item.label}
-                {item.badge ? (
-                  <span className="tabular min-w-6 rounded-full bg-amber-100 px-1.5 text-center text-sm font-bold text-amber-700">
-                    {item.badge}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
+      <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="mb-5 flex flex-wrap gap-1.5 sm:gap-1 sm:border-b sm:border-line">
+        {items.map((item) => {
+          const active = item.key === value;
+          return (
+            <button
+              key={item.key}
+              ref={(node) => {
+                if (node) refs.current.set(item.key, node);
+                else refs.current.delete(item.key);
+              }}
+              type="button"
+              role="tab"
+              id={`${id}-tab-${item.key}`}
+              aria-selected={active}
+              aria-controls={`${id}-panel`}
+              tabIndex={active ? 0 : -1}
+              onClick={() => onChange(item.key)}
+              className={cn(
+                "flex min-h-11 items-center gap-1.5 px-3.5 font-semibold whitespace-nowrap transition-colors",
+                "max-sm:rounded-full max-sm:border max-sm:text-sm sm:-mb-px sm:border-b-3",
+                active ? "max-sm:border-ink max-sm:bg-ink max-sm:text-white sm:border-teal-600 sm:text-ink" : "text-ink-2 hover:text-ink max-sm:border-line-strong max-sm:bg-surface sm:border-transparent",
+              )}
+            >
+              {item.label}
+              {item.badge ? (
+                <span className="tabular min-w-6 rounded-full bg-amber-100 px-1.5 text-center text-sm font-bold text-amber-700">
+                  {item.badge}
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
       </div>
       <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${value}`}>
         {children}
@@ -106,8 +101,8 @@ export function Segmented<Key extends string>({
     <div
       role="group"
       aria-label={label}
-      // Auf dem Handy eine Zeile zum Wischen, sonst nähmen viele Filter den halben Bildschirm ein.
-      className={cn("-mx-4 flex gap-1.5 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0", className)}
+      // Umbrechen statt wischen: Abgeschnittene Filter findet auf dem Handy niemand.
+      className={cn("flex flex-wrap gap-1.5", className)}
     >
       {items.map((item) => {
         const active = item.key === value;
@@ -118,7 +113,7 @@ export function Segmented<Key extends string>({
             aria-pressed={active}
             onClick={() => onChange(item.key)}
             className={cn(
-              "flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors",
+              "flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors",
               active ? "border-ink bg-ink text-white" : "border-line-strong bg-surface text-ink-2 hover:border-teal-500 hover:text-ink",
             )}
           >

@@ -1,8 +1,7 @@
 import { classifyDocument, extractFacts } from "@/analysis/facts";
 import type { DocumentInput } from "@/data/repository";
 import type { DocumentKind, Id } from "@/domain/types";
-import { formatBytes } from "@/lib/format";
-import { MAX_FILE_BYTES, MIME_TYPES } from "@/extraction/file-check";
+import { BROKEN, MAX_FILE_BYTES, MIME_TYPES, tooLarge } from "@/extraction/file-check";
 
 /** Dokument, das ausgelesen, aber noch nicht gespeichert ist. */
 export type DraftDocument = Omit<DocumentInput, "projectId">;
@@ -11,18 +10,18 @@ export type ReadResult = { ok: true; draft: DraftDocument } | { ok: false; messa
 
 /** Liest eine Datei auf dem Gerät aus. Abgelehnte Dateien werden nie hochgeladen. */
 export async function readFile(file: File, presetKind: DocumentKind | null): Promise<ReadResult> {
-  if (file.size > MAX_FILE_BYTES) return { ok: false, message: `Die Datei ist ${formatBytes(file.size)} groß. Erlaubt sind höchstens 20 MB.` };
+  if (file.size > MAX_FILE_BYTES) return { ok: false, message: tooLarge(file.size) };
   let data: Uint8Array;
   try {
     data = new Uint8Array(await file.arrayBuffer());
   } catch {
-    return { ok: false, message: "Die Datei konnte nicht geöffnet werden. Liegt sie noch in der Cloud? Dann bitte zuerst laden." };
+    return { ok: false, message: "Die Datei konnte nicht geöffnet werden. Liegt sie noch in der Cloud? Dann laden Sie sie bitte zuerst auf Ihr Gerät." };
   }
   // Erst bei Bedarf laden: Der PDF-Leser ist groß.
   const extraction = await import("@/extraction").catch(() => null);
   if (!extraction) return { ok: false, message: "Das Programmteil zum Lesen von Dateien konnte nicht geladen werden. Bitte prüfen Sie die Internetverbindung und laden Sie die Seite neu." };
   const result = await extraction.extractDocument({ name: file.name, data });
-  if (result.status === "failed") return { ok: false, message: result.note ?? "Die Datei konnte nicht gelesen werden." };
+  if (result.status === "failed") return { ok: false, message: result.note ?? BROKEN };
 
   const extension = (file.name.split(".").pop() ?? "").toLowerCase() as keyof typeof MIME_TYPES;
   const kind = presetKind ?? classifyDocument(file.name, result.text);

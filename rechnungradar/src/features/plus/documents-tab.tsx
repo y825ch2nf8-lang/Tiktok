@@ -8,6 +8,7 @@ import { Card, SectionHeader } from "@/components/ui/card";
 import { EmptyState, ListSkeleton } from "@/components/ui/feedback";
 import { SearchField, Select } from "@/components/ui/field";
 import { LoadError } from "@/components/ui/load-error";
+import { documentTitle } from "@/domain/document-title";
 import { documentKindLabel } from "@/domain/labels";
 import { DOCUMENT_KINDS, type DocumentKind, type ProjectDocument } from "@/domain/types";
 import { count, formatDate } from "@/lib/format";
@@ -60,7 +61,7 @@ export function DocumentsTab() {
     <div className="space-y-5">
       {incomplete.length > 0 && (
         <Card className="overflow-hidden">
-          <SectionHeader title="Hier fehlt noch etwas" description="Aktive Projekte ohne vollständige Belegkette" className="px-5 pt-4 pb-2" />
+          <SectionHeader title="Hier fehlt noch etwas" description="In diesen Projekten fehlt ein Dokument für die Prüfung." className="px-5 pt-4 pb-2" />
           <ul className="divide-y divide-line">
             {incomplete.map(({ project, missing }) => (
               <li key={project.id}>
@@ -114,10 +115,8 @@ export function DocumentsTab() {
                 <button type="button" onClick={() => setViewing(document)} className="flex min-h-15 w-full items-center gap-3.5 px-5 py-2.5 text-left transition-colors hover:bg-sunken">
                   <DocumentIcon fileName={document.fileName} />
                   <span className="min-w-0 flex-1">
-                    <span className="block font-medium break-words">{document.fileName}</span>
-                    <span className="block text-sm text-ink-2">
-                      {documentKindLabel[document.kind]}, {project.name}
-                    </span>
+                    <span className="block font-semibold break-words">{documentTitle(document)}</span>
+                    <span className="block text-sm break-words text-ink-2">{project.name}</span>
                   </span>
                   <span className="tabular shrink-0 text-sm text-ink-2 max-sm:hidden">{formatDate(document.createdAt)}</span>
                   <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden="true" />

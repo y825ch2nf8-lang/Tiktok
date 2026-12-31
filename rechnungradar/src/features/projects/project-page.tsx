@@ -1,33 +1,26 @@
 "use client";
 
-import { ChevronLeft, FolderX, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft, FolderX } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { Button, IconButton, LinkButton } from "@/components/ui/button";
-import { Card, PageHeader, SectionHeader } from "@/components/ui/card";
-import { ConfirmDialog } from "@/components/ui/dialog";
+import { useSearchParams } from "next/navigation";
+import { useRef, useState } from "react";
+import { LinkButton } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { EmptyState, ListSkeleton, Skeleton } from "@/components/ui/feedback";
 import { LoadError } from "@/components/ui/load-error";
-import { Tabs, type TabItem } from "@/components/ui/tabs";
-import { useToast } from "@/components/ui/toast";
-import { useAction, useTasks } from "@/data/queries";
-import { useWorkspace } from "@/data/workspace";
+import { flowOf, STEPS, type Flow, type Step } from "@/domain/flow";
 import type { ProjectSummary } from "@/domain/stats";
-import type { DocumentKind, Id, ProjectDocument } from "@/domain/types";
-import { count, formatDate } from "@/lib/format";
+import type { Id } from "@/domain/types";
 import { replaceUrl } from "@/lib/replace-url";
-import { PROJECT_TABS, projectPath, type ProjectTab } from "@/lib/routes";
-import { AnalysisTab } from "../analysis/analysis-tab";
+import { projectPath } from "@/lib/routes";
 import { useAnalysis } from "../analysis/use-analysis";
-import { DocumentChain } from "../documents/document-chain";
-import { DocumentDialog } from "../documents/document-dialog";
-import { UploadDialog } from "../documents/upload-dialog";
-import { InvoiceCheck } from "../invoice-check/invoice-check";
+import { Stepper } from "../flow/stepper";
 import { ProjectTasks } from "../tasks/project-tasks";
-import { NextStep } from "./next-step";
-import { ProjectDialog } from "./project-dialog";
 import { ProjectStatusBadge } from "./project-row";
+import { CheckStep } from "./step-check";
+import { DocumentsStep } from "./step-documents";
+import { FindingsStep } from "./step-findings";
+import { ProjectStep } from "./step-project";
 import { useProjectSummaries } from "./use-summaries";
 
 export function ProjectPage({ projectId }: { projectId: Id }) {
@@ -60,141 +53,61 @@ export function ProjectPage({ projectId }: { projectId: Id }) {
   return <ProjectView key={projectId} summary={summary} onDelete={() => setLeaving(true)} />;
 }
 
+/** Ein Projekt ist ein Weg in vier Schritten. Ohne Angabe in der Adresse öffnet es dort, wo es weitergeht. */
 function ProjectView({ summary, onDelete }: { summary: ProjectSummary; onDelete: () => void }) {
-  const { project, documents, findings, totals } = summary;
+  const { project } = summary;
   const params = useSearchParams();
-  const { user, canManage } = useWorkspace();
-  const tasks = useTasks();
-  const analysis = useAnalysis(project.id);
-  const [editing, setEditing] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const [upload, setUpload] = useState<{ kind: DocumentKind | null } | null>(null);
-  const [viewing, setViewing] = useState<ProjectDocument | null>(null);
+  const top = useRef<HTMLDivElement>(null);
+  const actual = flowOf(summary);
+  // Bleibt nach dem Hochladen stehen: Weiter geht es erst, wenn man selbst auf den Knopf tippt.
+  const [arrival] = useState<Step>(actual.step);
+  const requested = params.get("schritt") as Step | null;
+  const step = requested && STEPS.includes(requested) ? requested : params.get("hinweis") ? "hinweise" : arrival;
+  const analysis = useAnalysis(project.id, step === "pruefung");
+  const flow: Flow = analysis.running ? { ...actual, step: "pruefung", done: { ...actual.done, pruefung: false, hinweise: false } } : actual;
 
-  const requested = params.get("ansicht") as ProjectTab | null;
-  const tab: ProjectTab = requested && PROJECT_TABS.includes(requested) ? requested : "dokumente";
-  const show = (next: ProjectTab, finding?: Id) => replaceUrl(projectPath(project.id, { ...(next === "dokumente" ? {} : { tab: next }), ...(finding ? { finding } : {}) }));
-  const openTasks = tasks.data?.filter((task) => task.projectId === project.id && task.status !== "done").length ?? 0;
-  const items: Array<TabItem<ProjectTab>> = [
-    { key: "dokumente", label: "Dokumente" },
-    { key: "pruefung", label: "KI-Prüfung", badge: totals.open },
-    { key: "rechnung", label: "Rechnungsprüfung" },
-    { key: "aufgaben", label: "Aufgaben", badge: openTasks },
-  ];
-  const mayDelete = canManage || project.createdBy === user.id;
+  const goTo = (next: Step) => {
+    replaceUrl(projectPath(project.id, { step: next }));
+    top.current?.scrollIntoView({ block: "start" });
+  };
+  const openFinding = (id: Id | null) => replaceUrl(projectPath(project.id, { step: "hinweise", ...(id ? { finding: id } : {}) }));
 
   return (
-    <>
-      <PageHeader
-        title={project.name}
-        above={
-          <Link href="/projekte" className="-ml-1.5 mb-1 inline-flex min-h-11 items-center gap-0.5 rounded-control pr-2 text-sm font-semibold text-teal-700 hover:underline">
-            <ChevronLeft className="size-5" aria-hidden="true" />
-            Alle Projekte
-          </Link>
-        }
-        description={
-          <>
-            <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <span className="font-semibold text-ink">{project.customerName}</span>
-              <ProjectStatusBadge status={project.status} />
-              {project.startDate && <span>Start am {formatDate(project.startDate)}</span>}
-            </span>
-            {project.description && <span className="mt-2 block whitespace-pre-line">{project.description}</span>}
-          </>
-        }
-        actions={
-          <>
-            <Button size="sm" variant="secondary" icon={<Pencil className="size-4.5" aria-hidden="true" />} onClick={() => setEditing(true)}>
-              Bearbeiten
-            </Button>
-            {mayDelete && (
-              <IconButton label="Projekt löschen" onClick={() => setDeleting(true)} className="size-10">
-                <Trash2 className="size-5" aria-hidden="true" />
-              </IconButton>
-            )}
-          </>
-        }
-      />
+    <div ref={top} className="scroll-mt-6">
+      {/* Auf dem Handy nur der Pfeil neben dem Namen: Der Platz gehört dem aktuellen Schritt. */}
+      <header className="max-sm:flex max-sm:items-start max-sm:gap-0.5">
+        <Link href="/projekte" className="inline-flex min-h-11 items-center gap-0.5 rounded-control text-sm font-semibold text-teal-700 hover:underline max-sm:-mt-1.5 max-sm:-ml-3 max-sm:w-10 max-sm:justify-center sm:-mt-2 sm:-ml-1.5 sm:pr-2">
+          <ChevronLeft className="size-6 sm:size-5" aria-hidden="true" />
+          <span className="max-sm:sr-only">Alle Projekte</span>
+        </Link>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold break-words sm:text-3xl">{project.name}</h1>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-ink-2">
+            {project.customerName}
+            {project.status !== "active" && <ProjectStatusBadge status={project.status} />}
+          </p>
+        </div>
+      </header>
 
-      <Tabs label="Bereiche des Projekts" items={items} value={tab} onChange={(next) => show(next)}>
-        {tab === "dokumente" && (
-          <>
-            <NextStep
-              summary={summary}
-              onAdd={() => setUpload({ kind: null })}
-              onTab={(next) => show(next)}
-              onCheck={() => {
-                show("pruefung");
-                analysis.start();
-              }}
-            />
-            <SectionHeader
-              title="Belegkette"
-              description="Vom Angebot bis zur Rechnung. Tippen Sie auf ein Dokument, um den ausgelesenen Text zu sehen."
-              className="mb-3 px-1"
-              action={
-                <Button size="sm" variant="secondary" icon={<Plus className="size-4.5" aria-hidden="true" />} onClick={() => setUpload({ kind: null })}>
-                  Hinzufügen
-                </Button>
-              }
-            />
-            <DocumentChain documents={documents} onOpen={setViewing} onAdd={(kind) => setUpload({ kind })} />
-          </>
-        )}
-        {tab === "pruefung" && (
-          <AnalysisTab
-            summary={summary}
-            analysis={analysis}
-            openId={params.get("hinweis")}
-            onOpen={(id) => show("pruefung", id ?? undefined)}
-            onAddDocument={() => setUpload({ kind: null })}
-          />
-        )}
-        {tab === "rechnung" && <InvoiceCheck summaries={[summary]} showProject={false} />}
-        {tab === "aufgaben" && <ProjectTasks projectId={project.id} />}
-      </Tabs>
+      <Stepper flow={flow} value={step} onChange={goTo} className="my-4 sm:my-7 lg:max-w-3xl" />
 
-      <ProjectDialog open={editing} onOpenChange={setEditing} project={project} />
-      {upload && <UploadDialog projectId={project.id} existing={documents} presetKind={upload.kind} onClose={() => setUpload(null)} />}
-      {viewing && <DocumentDialog document={documents.find((document) => document.id === viewing.id) ?? viewing} onClose={() => setViewing(null)} />}
-      {deleting && (
-        <DeleteProject
-          projectId={project.id}
-          name={project.name}
-          contents={[
-            documents.length > 0 && count(documents.length, "Dokument", "Dokumente"),
-            findings.length > 0 && count(findings.length, "Hinweis", "Hinweise"),
-            (tasks.data?.some((task) => task.projectId === project.id) ?? false) && "alle Aufgaben",
-          ].filter((entry) => entry !== false)}
-          onStart={onDelete}
-          onClose={() => setDeleting(false)}
+      {step === "projekt" && <ProjectStep summary={summary} onStep={goTo} onDelete={onDelete} />}
+      {step === "dokumente" && <DocumentsStep summary={summary} flow={flow} onStep={goTo} />}
+      {step === "pruefung" && (
+        <CheckStep
+          summary={summary}
+          flow={flow}
+          analysis={analysis}
+          onStep={goTo}
+          onOpenFinding={(id) => {
+            openFinding(id);
+            top.current?.scrollIntoView({ block: "start" });
+          }}
         />
       )}
-    </>
-  );
-}
+      {step === "hinweise" && <FindingsStep summary={summary} flow={flow} openId={params.get("hinweis")} onOpen={openFinding} onStep={goTo} />}
 
-function DeleteProject({ projectId, name, contents, onStart, onClose }: { projectId: Id; name: string; contents: string[]; onStart: () => void; onClose: () => void }) {
-  const router = useRouter();
-  const toast = useToast();
-  const remove = useAction((repository, id: Id) => repository.deleteProject(id), ["projects", "documents", "findings", "runs", "tasks", "events"]);
-  const onConfirm = async () => {
-    onStart();
-    try {
-      await remove.mutateAsync(projectId);
-      toast.success("Projekt gelöscht");
-      router.replace("/projekte");
-    } catch {
-      onClose(); // Die Meldung zeigt useAction.
-    }
-  };
-  return (
-    <ConfirmDialog open onOpenChange={(open) => !open && onClose()} title="Projekt löschen?" confirmLabel="Projekt löschen" onConfirm={() => void onConfirm()} busy={remove.isPending}>
-      <p>
-        <strong className="text-ink">{name}</strong> wird endgültig gelöscht{contents.length > 0 && `, zusammen mit ${contents.join(", ").replace(/, ([^,]*)$/, " und $1")}`}. Das lässt sich nicht rückgängig machen.
-      </p>
-      <p>Wenn Sie das Projekt nur aus der Liste nehmen möchten, setzen Sie den Status auf „Archiviert“.</p>
-    </ConfirmDialog>
+      <ProjectTasks projectId={project.id} />
+    </div>
   );
 }

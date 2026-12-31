@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { expect, test as base, type Download, type Page } from "@playwright/test";
+import { expect, test as base, type Download, type FrameLocator, type Locator, type Page } from "@playwright/test";
 
 /** Jeder Test schlägt fehl, wenn die Seite dabei einen Fehler in die Konsole schreibt. Ausnahmen stehen in „erwartet“. */
 export const test = base.extend<{ konsole: string[]; erwartet: RegExp | null }>({
@@ -26,7 +26,7 @@ export const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 700;
 export async function startDemo(page: Page) {
   await page.goto("/login");
   await page.getByRole("button", { name: "Demo starten" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByTestId("naechster-schritt")).toBeVisible();
   await expect(page).toHaveURL(/\/uebersicht$/);
 }
 
@@ -42,6 +42,13 @@ export const KITA_FILES = sample(
   "Stundennachweis_Kita.xlsx",
 );
 
+/** Der Weg in vier Schritten oben im Projekt. */
+type Step = "Projekt" | "Dokumente" | "KI-Prüfung" | "Hinweise";
+const steps = (page: Page | FrameLocator) => page.getByRole("list", { name: "Schritte" });
+export const currentStep = (page: Page | FrameLocator) => steps(page).locator("[aria-current=step]");
+export const goToStep = (page: Page | FrameLocator, step: Step) => steps(page).getByRole("button", { name: step }).click();
+
+/** Schritt 1. Danach steht man von selbst in Schritt 2. */
 export async function createProject(page: Page, name: string) {
   await page.goto("/projekte");
   await page.getByRole("button", { name: "Neues Projekt" }).click();
@@ -50,12 +57,15 @@ export async function createProject(page: Page, name: string) {
   await dialog.getByLabel("Kundenname").fill("Gemeinde Testdorf");
   await dialog.getByRole("button", { name: "Projekt anlegen" }).click();
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  await expect(currentStep(page)).toContainText("Dokumente");
 }
 
+/** Schritt 2: Dateien über den sichtbaren Knopf auswählen. Das Fenster zeigt, was erkannt wurde, gespeichert wird erst danach. */
 export async function uploadFiles(page: Page, files: string[]) {
-  await page.getByRole("button", { name: /^(Dokumente hinzufügen|Hinzufügen)$/ }).first().click();
+  const button = page.locator("button").filter({ hasText: /^(Dateien auswählen|Weitere Dateien)$/ }).first();
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), button.click()]);
+  await chooser.setFiles(files);
   const dialog = page.getByRole("dialog", { name: "Dokumente hinzufügen" });
-  await dialog.getByTestId("dateien").setInputFiles(files);
   const save = dialog.getByRole("button", { name: `${files.length} ${files.length === 1 ? "Dokument" : "Dokumente"} speichern` });
   await expect(save).toBeEnabled({ timeout: 20_000 });
   return { dialog, save };
@@ -67,4 +77,14 @@ export const contentOf = async (download: Download) => readFile(await download.p
 export async function expectNoSidewaysScroll(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+}
+
+/** Der Knopf ist ohne Scrollen ganz zu sehen und nicht von der Menüleiste verdeckt. */
+export async function expectInReach(target: Locator) {
+  await expect(target).toBeInViewport({ ratio: 1 });
+  const free = await target.evaluate((element) => {
+    const { left, width, top, bottom } = element.getBoundingClientRect();
+    return [top + 2, bottom - 2].every((y) => element.contains(document.elementFromPoint(left + width / 2, y)));
+  });
+  expect(free, "Der Knopf ist verdeckt").toBe(true);
 }

@@ -59,7 +59,7 @@ export function TaskRow({
 }) {
   const done = task.status === "done";
   return (
-    <li className="flex items-start gap-1 px-2.5 py-1.5 transition-colors hover:bg-sunken sm:px-3.5">
+    <li className="flex items-start gap-1 py-1.5 pr-5 pl-2.5 transition-colors hover:bg-sunken">
       <button
         type="button"
         role="checkbox"

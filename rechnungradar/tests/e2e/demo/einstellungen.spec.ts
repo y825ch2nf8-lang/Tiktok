@@ -15,7 +15,7 @@ test("Profil, Unternehmen und Zusatzmodul ändern", async ({ page }) => {
   await expect(page.getByText("Projects Plus ist ausgeschaltet")).toBeVisible();
   await page.goto("/projects-plus");
   await page.getByRole("button", { name: "Projects Plus einschalten" }).click();
-  await expect(page.getByRole("tab", { name: "Projektstatus" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Status" })).toBeVisible();
   await page.goto("/projects-plus?ansicht=team");
   await expect(page.getByText("Jana Berger-Klein").filter({ visible: true }).first()).toBeVisible();
 });

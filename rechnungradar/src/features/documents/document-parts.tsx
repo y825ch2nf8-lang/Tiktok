@@ -1,4 +1,5 @@
 import { FileSpreadsheet, FileText, FileType2, Mail, StickyNote } from "lucide-react";
+import { Fragment } from "react";
 import { Select } from "@/components/ui/field";
 import { documentKindLabel } from "@/domain/labels";
 import { DOCUMENT_KINDS, type DocumentFacts, type DocumentKind } from "@/domain/types";
@@ -34,4 +35,14 @@ export function KindSelect({ value, onChange, label, id }: { value: DocumentKind
       ))}
     </Select>
   );
+}
+
+/** Dateiname, der an Unterstrichen und Bindestrichen umbricht statt mitten im Wort. */
+export function FileName({ name }: { name: string }) {
+  return name.split(/([_-])/).map((part, index) => (
+    <Fragment key={index}>
+      {part}
+      {index % 2 === 1 && <wbr />}
+    </Fragment>
+  ));
 }

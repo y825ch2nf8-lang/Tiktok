@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 import { Spinner } from "./feedback";
 
 type Variant = "primary" | "secondary" | "quiet" | "danger";
-type Size = "md" | "sm";
+type Size = "lg" | "md" | "sm";
 
 const base =
   "inline-flex shrink-0 items-center justify-center gap-2 rounded-control font-semibold whitespace-nowrap transition-colors select-none disabled:opacity-55 aria-disabled:opacity-55";
@@ -18,6 +18,7 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
+  lg: "min-h-13 px-6 text-lg",
   md: "min-h-11 px-4.5 text-base",
   sm: "min-h-10 px-3.5 text-sm",
 };

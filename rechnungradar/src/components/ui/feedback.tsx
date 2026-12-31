@@ -60,7 +60,7 @@ export function EmptyState({
   return (
     <div className={cn("flex flex-col items-center px-5 py-10 text-center", className)}>
       {icon && <div className="mb-3 text-teal-500">{icon}</div>}
-      <p className="text-lg font-semibold">{title}</p>
+      <h2 className="text-lg font-semibold">{title}</h2>
       {children && <div className="mt-1 max-w-[44ch] text-sm text-ink-2">{children}</div>}
       {action && <div className="mt-5 flex flex-wrap justify-center gap-2.5">{action}</div>}
     </div>

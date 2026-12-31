@@ -6,6 +6,7 @@ import { extractFacts } from "@/analysis/facts";
 import { locateQuote } from "@/analysis/quotes";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
+import { Disclosure } from "@/components/ui/disclosure";
 import { Notice, Skeleton } from "@/components/ui/feedback";
 import { Field, Textarea } from "@/components/ui/field";
 import { LoadError } from "@/components/ui/load-error";
@@ -13,10 +14,11 @@ import { useToast } from "@/components/ui/toast";
 import { useAction, useDocumentText, useFindings, useProjects } from "@/data/queries";
 import { errorMessage, type DocumentChange } from "@/data/repository";
 import { useWorkspace } from "@/data/workspace";
+import { documentTitle } from "@/domain/document-title";
 import type { DocumentKind, ProjectDocument } from "@/domain/types";
 import { count, formatBytes, formatDate } from "@/lib/format";
 import { saveFile } from "@/lib/save-file";
-import { factsLine, KindSelect } from "./document-parts";
+import { KindSelect } from "./document-parts";
 
 /** Ausgelesener Text eines Dokuments, auf Wunsch mit markierter Fundstelle. */
 export function DocumentDialog({ document, quote, onClose }: { document: ProjectDocument; quote?: string | null; onClose: () => void }) {
@@ -71,8 +73,12 @@ export function DocumentDialog({ document, quote, onClose }: { document: Project
       <Dialog
         open={!confirming}
         onOpenChange={(open) => !open && onClose()}
-        title={document.fileName}
-        description={`${factsLine(document.facts) || (document.hasFile ? formatBytes(document.sizeBytes) : "Eingefügter Text")}. Hinzugefügt am ${formatDate(document.createdAt)}.`}
+        title={documentTitle(document)}
+        description={
+          document.hasFile
+            ? `${document.fileName} (${formatBytes(document.sizeBytes)}), hinzugefügt am ${formatDate(document.createdAt)}`
+            : `Eingefügter Text, hinzugefügt am ${formatDate(document.createdAt)}`
+        }
         size="lg"
         dismissable={!change.isPending}
         footer={
@@ -85,7 +91,20 @@ export function DocumentDialog({ document, quote, onClose }: { document: Project
                 Text speichern
               </Button>
             </>
-          ) : undefined
+          ) : (
+            <>
+              {mayDelete && (
+                <Button variant="quiet" icon={<Trash2 className="size-4.5" aria-hidden="true" />} onClick={() => setConfirming(true)}>
+                  Dokument löschen
+                </Button>
+              )}
+              {document.hasFile && (
+                <Button variant="secondary" icon={<Download className="size-4.5" aria-hidden="true" />} onClick={() => void openFile()} busy={loadingFile}>
+                  Original herunterladen
+                </Button>
+              )}
+            </>
+          )
         }
       >
         {draft !== null ? (
@@ -94,29 +113,6 @@ export function DocumentDialog({ document, quote, onClose }: { document: Project
           </Field>
         ) : (
           <>
-            <div className="mb-4 flex flex-wrap items-end gap-2.5">
-              <Field label="Art des Dokuments" className="w-full sm:w-60">
-                {({ id }) => <KindSelect id={id} value={document.kind} onChange={(kind) => void setKind(kind)} />}
-              </Field>
-              {document.hasFile && (
-                <Button variant="secondary" icon={<Download className="size-4.5" aria-hidden="true" />} onClick={() => void openFile()} busy={loadingFile}>
-                  Original
-                </Button>
-              )}
-              <Button
-                variant="secondary"
-                icon={<Pencil className="size-4.5" aria-hidden="true" />}
-                onClick={() => setDraft(text.data ?? "")}
-                disabled={text.data === undefined}
-              >
-                Text bearbeiten
-              </Button>
-              {mayDelete && (
-                <Button variant="quiet" icon={<Trash2 className="size-4.5" aria-hidden="true" />} onClick={() => setConfirming(true)}>
-                  Löschen
-                </Button>
-              )}
-            </div>
             {document.extractionNote && (
               <Notice tone="warning" className="mb-4">
                 {document.extractionNote}
@@ -128,10 +124,24 @@ export function DocumentDialog({ document, quote, onClose }: { document: Project
               <Skeleton className="h-64 w-full" />
             ) : text.data === "" ? (
               <Notice tone="warning" title="Kein Text vorhanden">
-                Ohne Text kann dieses Dokument nicht geprüft werden. Tippen Sie auf „Text bearbeiten“, um die wichtigsten Zeilen von Hand einzutragen.
+                Ohne Text kann dieses Dokument nicht geprüft werden. Tragen Sie die wichtigsten Zeilen unten mit „Text bearbeiten“ von Hand ein.
               </Notice>
             ) : (
-              <TextView text={text.data} quote={quote ?? null} />
+              <>
+                <p className="mb-2 text-sm font-semibold text-ink-2">{quote ? "Die Fundstelle ist markiert" : "Das wurde aus dem Dokument gelesen"}</p>
+                <TextView text={text.data} quote={quote ?? null} />
+              </>
+            )}
+            {text.data !== undefined && (
+              <Disclosure title="Wurde etwas falsch erkannt?" defaultOpen={text.data === ""} className="mt-3">
+                <div className="grid gap-4 pt-1 text-ink sm:grid-cols-2 sm:items-end">
+                  <Field label="Art des Dokuments">{({ id }) => <KindSelect id={id} value={document.kind} onChange={(kind) => void setKind(kind)} />}</Field>
+                  <Button variant="secondary" className="sm:justify-self-start" icon={<Pencil className="size-4.5" aria-hidden="true" />} onClick={() => setDraft(text.data ?? "")}>
+                    Text bearbeiten
+                  </Button>
+                </div>
+                <p className="mt-3">Danach bitte die KI-Prüfung wiederholen, damit die Korrektur berücksichtigt wird.</p>
+              </Disclosure>
             )}
           </>
         )}
@@ -153,7 +163,7 @@ export function DocumentDialog({ document, quote, onClose }: { document: Project
         }}
       >
         <p>
-          <strong className="text-ink">{document.fileName}</strong> wird endgültig gelöscht.
+          <strong className="text-ink">{documentTitle(document)}</strong> wird endgültig gelöscht.
           {affected > 0 && ` ${count(affected, "offener Hinweis", "offene Hinweise")} aus diesem Dokument ${affected === 1 ? "verschwindet" : "verschwinden"} ebenfalls.`} Bereits
           entschiedene Hinweise bleiben erhalten.
         </p>

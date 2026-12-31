@@ -33,9 +33,13 @@ const server = (port: number, env: Record<string, string>) => ({
 
 const { defaultBrowserType: _browser, ...iPhone } = devices["iPhone 14"];
 const demo = { baseURL: `http://localhost:${DEMO_PORT}` };
-const preview = { baseURL: `http://localhost:${PREVIEW_PORT}` };
+const preview = {
+  baseURL: `http://localhost:${PREVIEW_PORT}`,
+  // Der PDF-Baukasten versucht zuerst eine data:-Adresse, die der Rahmen ablehnt. Danach rechnet er ohne sie weiter.
+  erwartet: /data:application\/octet-stream/,
+};
 
-export default defineConfig({
+export default defineConfig<{ erwartet: RegExp | null }>({
   testDir: "tests/e2e",
   fullyParallel: true,
   workers: 3,

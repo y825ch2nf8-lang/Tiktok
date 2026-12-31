@@ -23,7 +23,7 @@ export function SettingsPage() {
   const tab = TABS.find((item) => item.key === requested)?.key ?? "allgemein";
   return (
     <>
-      <PageHeader title="Einstellungen" />
+      <PageHeader title="Einstellungen" description="Ihr Profil, Ihr Unternehmen, das Team und Ihre Daten." />
       <Tabs
         label="Bereiche der Einstellungen"
         items={TABS}

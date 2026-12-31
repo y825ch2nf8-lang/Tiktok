@@ -1,13 +1,17 @@
 import { contentOf, expect, expectNoSidewaysScroll, isPhone, startDemo, test } from "../basis";
 
+const START = "Was fehlt noch auf Ihren Rechnungen?";
+
 const PAGES = [
-  ["/uebersicht", "Übersicht"],
+  ["/uebersicht", START],
   ["/projekte", "Projekte"],
-  ["/projekte/demo-albers", "Praxisumbau Albers"],
-  ["/projekte/demo-albers?ansicht=pruefung", "Praxisumbau Albers"],
-  ["/projekte/demo-albers?ansicht=rechnung", "Praxisumbau Albers"],
-  ["/projekte/demo-albers?ansicht=aufgaben", "Praxisumbau Albers"],
-  ["/rechnungspruefung", "Rechnungsprüfung"],
+  ["/projekte/demo-albers?schritt=projekt", "Praxisumbau Albers"],
+  ["/projekte/demo-albers?schritt=dokumente", "Praxisumbau Albers"],
+  ["/projekte/demo-albers?schritt=pruefung", "Praxisumbau Albers"],
+  ["/projekte/demo-albers?schritt=hinweise", "Praxisumbau Albers"],
+  ["/projekte/demo-ahornweg", "Dachgeschoss Ahornweg"],
+  ["/projekte/demo-lindner", "Badsanierung Haus Lindner"],
+  ["/rechnungspruefung", "Hinweise"],
   ["/aufgaben", "Aufgaben"],
   ["/berichte", "Berichte"],
   ["/projects-plus", "Projects Plus"],
@@ -34,7 +38,7 @@ test("jede Seite lädt ohne Fehler und passt in die Breite", async ({ page }) =>
 test("Navigation erreicht alle Bereiche", async ({ page }) => {
   await startDemo(page);
   const navigation = page.getByRole("navigation", { name: "Hauptbereiche" }).filter({ visible: true });
-  for (const [label, heading] of [["Projekte", "Projekte"], [/^(Prüfung|Rechnungsprüfung)/, "Rechnungsprüfung"], ["Aufgaben", "Aufgaben"]] as const) {
+  for (const [label, heading] of [["Projekte", "Projekte"], [/^Hinweise/, "Hinweise"], ["Aufgaben", "Aufgaben"], ["Start", START]] as const) {
     await navigation.getByRole("link", { name: label }).click();
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
   }
@@ -47,6 +51,40 @@ test("Navigation erreicht alle Bereiche", async ({ page }) => {
     }
     await expect(page.getByRole("heading", { level: 1, name: label })).toBeVisible();
   }
+});
+
+test("ein leeres Unternehmen hat keine leeren Seiten", async ({ page }) => {
+  await startDemo(page);
+  await page.getByRole("button", { name: /Berger Projektbau/ }).click();
+  await page.getByRole("button", { name: "Weiteres Unternehmen anlegen" }).click();
+  await page.getByLabel("Name des Unternehmens").fill("Neu GmbH");
+  await page.getByRole("dialog").getByRole("button", { name: "Unternehmen anlegen" }).click();
+  await expect(page.getByRole("button", { name: /Neu GmbH/ })).toBeVisible();
+
+  // Jede Seite erklärt sich und bietet einen Weg weiter.
+  for (const [path, heading, action] of [
+    ["/uebersicht", "In vier Schritten zum Ergebnis", "Erstes Projekt anlegen"],
+    ["/projekte", "Legen Sie Ihr erstes Projekt an", "Erstes Projekt anlegen"],
+    ["/rechnungspruefung", "Noch keine Hinweise", "Zu den Projekten"],
+    ["/berichte", "Noch nichts zu berichten", "Zu den Projekten"],
+    ["/projects-plus", "Noch kein Projekt", "Projekt anlegen"],
+    ["/projects-plus?ansicht=dokumente", "Noch keine Dokumente", "Zu den Projekten"],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    await expect(page.locator("main").getByRole(action.startsWith("Erstes") ? "button" : "link", { name: action })).toBeVisible();
+  }
+  await page.goto("/uebersicht");
+  await page.getByRole("button", { name: "Erstes Projekt anlegen" }).click();
+  await expect(page.getByRole("dialog", { name: "Neues Projekt" })).toContainText("Schritt 1 von 4");
+});
+
+test("Demo beenden und wieder starten", async ({ page }) => {
+  await startDemo(page);
+  await page.getByRole("button", { name: "Demo beenden" }).filter({ visible: true }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "RechnungRadar findet, was auf Ihrer Rechnung fehlt" })).toBeVisible();
+  await page.getByRole("button", { name: "Demo starten" }).click();
+  await expect(page.getByTestId("naechster-schritt")).toBeVisible();
 });
 
 test("Aufgaben: anlegen, filtern, bearbeiten, erledigen, löschen", async ({ page }) => {
@@ -89,6 +127,11 @@ test("Berichte: Zeitraum wählen und als PDF und CSV speichern", async ({ page }
   await page.getByRole("figure").getByRole("button").nth(0).click();
   await expect(page.locator("figcaption")).toContainText("Gefunden");
 
+  // Lange Listen sind gekürzt und lassen sich ganz aufklappen.
+  await expect(page.getByRole("link", { name: /Fluchtwegbeleuchtung nachrüsten/ })).toBeVisible();
+  await page.getByRole("button", { name: "Alle 8 zeigen" }).click();
+  await expect(page.getByRole("button", { name: "Alle 8 zeigen" })).toHaveCount(0);
+
   await page.getByRole("button", { name: "Exportieren" }).click();
   const dialog = page.getByRole("dialog", { name: "Bericht exportieren" });
   const [months] = await Promise.all([page.waitForEvent("download"), dialog.getByRole("button", { name: "Monatsübersicht speichern" }).click()]);
@@ -121,7 +164,7 @@ test("Projects Plus: Status, Tafel, Dokumente und Team", async ({ page }) => {
   await page.getByRole("button", { name: "Rückgängig" }).click();
   await expect(status).toHaveValue("paused");
 
-  await page.getByRole("tab", { name: "Aufgabentafel" }).click();
+  await page.getByRole("tab", { name: "Tafel" }).click();
   const card = page.getByTestId("karte").filter({ hasText: "Statiker anrufen" });
   if (isPhone(page)) {
     await card.getByRole("button", { name: "Beginnen" }).click();
@@ -139,8 +182,8 @@ test("Projects Plus: Status, Tafel, Dokumente und Team", async ({ page }) => {
   await page.getByLabel("Dokument oder Projekt suchen").fill("cafe");
   await page.getByLabel("Art filtern").selectOption({ label: "Angebot" });
   await expect(page.getByRole("heading", { name: "1 Dokument", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: /Angebot_AN-2026-131\.pdf/ }).click();
-  await expect(page.getByRole("dialog")).toContainText("AN-2026-131");
+  await page.getByRole("button", { name: /Angebot AN-2026-131/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Angebot_AN-2026-131.pdf");
   await page.getByRole("dialog").getByRole("button", { name: "Schließen" }).click();
 
   await page.getByRole("tab", { name: "Team" }).click();

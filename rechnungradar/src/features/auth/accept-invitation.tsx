@@ -47,7 +47,7 @@ export function AcceptInvitation({ token }: { token: string }) {
   return (
     <>
       <AuthHeading title={`Einladung von ${invitation.data.companyName}`}>
-        Sie sollen Projekte und Rechnungsprüfungen gemeinsam bearbeiten. Ihre Rolle: {memberRoleLabel[invitation.data.role]}.
+        Sie bearbeiten dann gemeinsam Projekte und prüfen Rechnungen. Ihre Rolle: {memberRoleLabel[invitation.data.role]}.
       </AuthHeading>
       {error && (
         <Notice tone="error" className="mb-4">

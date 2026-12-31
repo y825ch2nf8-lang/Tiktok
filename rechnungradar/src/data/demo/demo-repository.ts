@@ -1,7 +1,8 @@
-import { AiUnavailableError, checkReadiness, isReplacedBy, runAnalysis, type AiAnalyzer } from "@/analysis/run";
+import { AiUnavailableError, isReplacedBy, runAnalysis, type AiAnalyzer } from "@/analysis/run";
 import type { AnalysisInput, AnalysisResult } from "@/analysis/types";
 import { loadSampleFile } from "@/data/demo/sample-file";
 import { createDemoState, DEMO_SCHEMA } from "@/demo/create-state";
+import { checkReadiness } from "@/domain/readiness";
 import type {
   Activity,
   ActivityType,
@@ -18,6 +19,7 @@ import type {
 } from "@/domain/types";
 import { setDemoMode } from "@/lib/demo-mode";
 import { newId } from "@/lib/id";
+import { MESSAGES } from "../messages";
 import {
   DataError,
   type AnalysisOutcome,
@@ -33,7 +35,7 @@ import {
 } from "../repository";
 import { DemoStore, type DemoState } from "./store";
 
-const notFound = () => new DataError("Der Eintrag wurde nicht gefunden. Vielleicht wurde er schon gelöscht.", "not_found");
+const notFound = () => new DataError(MESSAGES.notFound, "not_found");
 const byNewest = <T extends { createdAt: string }>(a: T, b: T) => b.createdAt.localeCompare(a.createdAt);
 
 /** Fragt den Server nach einer KI-Prüfung der Demo. Nur möglich, wenn ALLOW_DEMO_AI eingeschaltet ist. */
@@ -82,7 +84,7 @@ export class DemoRepository implements Repository {
 
   private requireManager(state: DemoState, companyId: Id): MemberRole {
     const role = state.members.find((entry) => entry.companyId === companyId && entry.userId === state.user.id)?.role;
-    if (!role || role === "member") throw new DataError("Dafür fehlt Ihnen die Berechtigung.", "forbidden");
+    if (!role || role === "member") throw new DataError(MESSAGES.forbidden, "forbidden");
     return role;
   }
 
@@ -140,7 +142,7 @@ export class DemoRepository implements Repository {
 
   async deleteCompany(companyId: Id): Promise<void> {
     const files = await this.store.update((state) => {
-      if (this.requireManager(state, companyId) !== "owner") throw new DataError("Das darf nur ein Inhaber des Unternehmens.", "forbidden");
+      if (this.requireManager(state, companyId) !== "owner") throw new DataError(MESSAGES.ownerOnly, "forbidden");
       const removed = state.documents.filter((entry) => entry.companyId === companyId).map((entry) => entry.id);
       const keep = <T extends { companyId: Id }>(list: T[]) => list.filter((entry) => entry.companyId !== companyId);
       state.companies = state.companies.filter((entry) => entry.id !== companyId);
@@ -167,7 +169,7 @@ export class DemoRepository implements Repository {
   private ensureOwnerRemains(state: DemoState, companyId: Id, userId: Id): void {
     const owners = state.members.filter((entry) => entry.companyId === companyId && entry.role === "owner");
     if (owners.length === 1 && owners[0]?.userId === userId) {
-      throw new DataError("Ein Unternehmen braucht mindestens einen Inhaber. Bitte zuerst eine andere Person zum Inhaber machen.", "invalid");
+      throw new DataError(MESSAGES.lastOwner, "invalid");
     }
   }
 
@@ -176,7 +178,7 @@ export class DemoRepository implements Repository {
       const mine = this.requireManager(state, companyId);
       const member = state.members.find((entry) => entry.companyId === companyId && entry.userId === userId);
       if (!member) throw notFound();
-      if (mine !== "owner" && (member.role === "owner" || role === "owner")) throw new DataError("Das darf nur ein Inhaber des Unternehmens.", "forbidden");
+      if (mine !== "owner" && (member.role === "owner" || role === "owner")) throw new DataError(MESSAGES.ownerOnly, "forbidden");
       if (role !== "owner") this.ensureOwnerRemains(state, companyId, userId);
       member.role = role;
     });
@@ -187,7 +189,7 @@ export class DemoRepository implements Repository {
       const member = state.members.find((entry) => entry.companyId === companyId && entry.userId === userId);
       if (!member) throw notFound();
       if (userId !== state.user.id && this.requireManager(state, companyId) !== "owner" && member.role === "owner") {
-        throw new DataError("Das darf nur ein Inhaber des Unternehmens.", "forbidden");
+        throw new DataError(MESSAGES.ownerOnly, "forbidden");
       }
       this.ensureOwnerRemains(state, companyId, userId);
       state.members = state.members.filter((entry) => entry !== member);
@@ -342,7 +344,7 @@ export class DemoRepository implements Repository {
       if (!data) throw new DataError("Die Beispieldatei ist hier nicht verfügbar. Den ausgelesenen Text können Sie trotzdem ansehen.", "offline");
       return new Blob([data], { type: document.mimeType });
     }
-    if (!document.hasFile) throw new DataError("Zu diesem Eintrag gibt es keine Originaldatei.", "not_found");
+    if (!document.hasFile) throw new DataError(MESSAGES.noOriginal, "not_found");
     const file = await this.store.getFile(documentId);
     if (!file) throw new DataError("Die Originaldatei ist in diesem Browser nicht mehr da. Den ausgelesenen Text können Sie weiter benutzen.", "not_found");
     return file;

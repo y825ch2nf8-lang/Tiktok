@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { AiUnavailableError, checkReadiness, isReplacedBy, runAnalysis, type AiAnalyzer, type ExistingFinding } from "@/analysis/run";
+import { AiUnavailableError, isReplacedBy, runAnalysis, type AiAnalyzer, type ExistingFinding } from "@/analysis/run";
 import type { AnalysisInput, DraftFinding } from "@/analysis/types";
+import { checkReadiness } from "@/domain/readiness";
 import type { DocumentKind, ExtractionStatus } from "@/domain/types";
 
 const quote = "zusätzlich eine zweite Steckdose am Waschtisch. Der Aufpreis von 180,00 € ist in Ordnung";
@@ -56,7 +57,7 @@ describe("Ist ein Projekt bereit für die Prüfung?", () => {
     expect(check()).toMatchObject({ ready: false, missing: [expect.stringContaining("Angebot"), expect.stringContaining("Rechnung")] });
     expect(check("offer").missing).toEqual([expect.stringContaining("Es fehlt eine Rechnung")]);
     expect(check("invoice").missing).toEqual([expect.stringContaining("Es fehlt ein Angebot")]);
-    expect(check("offer", "invoice")).toEqual({ ready: true, missing: [], hints: [] });
+    expect(check("offer", "invoice")).toEqual({ ready: true, gaps: [], missing: [], hints: [] });
   });
 
   it("sagt, wenn etwas nur eingeschränkt geht", () => {

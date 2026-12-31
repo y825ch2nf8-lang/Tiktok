@@ -7,9 +7,11 @@ import { useMemo, useState, type ReactNode } from "react";
 import { MonthChart } from "@/components/charts/month-chart";
 import { Button, LinkButton } from "@/components/ui/button";
 import { Card, PageHeader, SectionHeader } from "@/components/ui/card";
+import { Disclosure } from "@/components/ui/disclosure";
 import { EmptyState, ListSkeleton } from "@/components/ui/feedback";
 import { Select } from "@/components/ui/field";
 import { LoadError } from "@/components/ui/load-error";
+import { ShortList } from "@/components/ui/short-list";
 import { useRuns } from "@/data/queries";
 import { findingCategoryLabel } from "@/domain/labels";
 import { monthDate, monthlyFigures, monthSummary, periodReport, reportPeriods, type MonthFigures, type PeriodReport } from "@/domain/report";
@@ -71,7 +73,7 @@ export function ReportsPage() {
     <>
       <PageHeader
         title="Berichte"
-        description="Was geprüft, gefunden und bestätigt wurde."
+        description="Was geprüft, gefunden und bestätigt wurde. Auch als PDF oder CSV zum Mitnehmen."
         actions={
           everReviewed && (
             <Button icon={<FileDown className="size-5" aria-hidden="true" />} onClick={() => setExporting(true)} disabled={empty}>
@@ -112,7 +114,9 @@ export function ReportsPage() {
             <Card className="p-5">
               <SectionHeader title="Monatliche Übersicht" description="Mögliche und bestätigte Zusatzbeträge, netto" className="mb-5" />
               <MonthChart key={period.key} rows={months} />
-              <MonthTable rows={months} onChoose={choose} />
+              <Disclosure title="Zahlen je Monat" wide className="mt-3">
+                <MonthTable rows={months} onChoose={choose} />
+              </Disclosure>
             </Card>
           )}
 
@@ -149,7 +153,7 @@ function Figure({ label, value, className }: { label: string; value: string; cla
 function MonthTable({ rows, onChoose }: { rows: MonthFigures[]; onChoose: (month: string) => void }) {
   const number = "tabular py-2 pl-2 text-right whitespace-nowrap sm:pl-3";
   return (
-    <table className="mt-6 w-full border-t border-line text-left">
+    <table className="w-full border-t border-line text-left text-ink">
       <thead className="text-sm text-ink-2">
         <tr className="border-b border-line">
           <th className="py-2.5 font-semibold">Monat</th>
@@ -228,20 +232,20 @@ function ConfirmedList({ title, findings, names, empty }: { title: string; findi
       {findings.length === 0 ? (
         <p className="px-5 pb-5 text-ink-2">{empty}</p>
       ) : (
-        <ul className="divide-y divide-line">
-          {forExport(findings).map((finding) => {
+        <ShortList items={forExport(findings)}>
+          {(finding) => {
             const amount = signedAmount(finding);
             return (
               <LinkRow
                 key={finding.id}
-                href={projectPath(finding.projectId, { tab: "pruefung", finding: finding.id })}
+                href={projectPath(finding.projectId, { step: "hinweise", finding: finding.id })}
                 title={finding.title}
                 detail={`${names.get(finding.projectId) ?? ""}${finding.decidedAt ? `, bestätigt am ${formatDate(finding.decidedAt)}` : ""}`}
                 amount={amount === null ? "Betrag offen" : formatEuro(amount)}
               />
             );
-          })}
-        </ul>
+          }}
+        </ShortList>
       )}
     </Card>
   );
@@ -254,8 +258,8 @@ function ReviewedProjects({ report }: { report: PeriodReport }) {
       {report.reviewed.length === 0 ? (
         <p className="px-5 pb-5 text-ink-2">In diesem Zeitraum wurde kein Projekt geprüft.</p>
       ) : (
-        <ul className="divide-y divide-line">
-          {report.reviewed.map(({ summary, reviewedAt, found, foundAmount, confirmedAmount }) => (
+        <ShortList items={report.reviewed}>
+          {({ summary, reviewedAt, found, foundAmount, confirmedAmount }) => (
             <LinkRow
               key={summary.project.id}
               href={projectPath(summary.project.id)}
@@ -270,8 +274,8 @@ function ReviewedProjects({ report }: { report: PeriodReport }) {
                 )
               }
             />
-          ))}
-        </ul>
+          )}
+        </ShortList>
       )}
     </Card>
   );

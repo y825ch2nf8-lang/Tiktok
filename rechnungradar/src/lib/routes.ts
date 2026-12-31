@@ -1,12 +1,10 @@
+import type { Step } from "@/domain/flow";
 import type { Id } from "@/domain/types";
 
-export const PROJECT_TABS = ["dokumente", "pruefung", "rechnung", "aufgaben"] as const;
-export type ProjectTab = (typeof PROJECT_TABS)[number];
-
-/** Adresse eines Projekts, wahlweise mit geöffnetem Reiter oder Hinweis. */
-export function projectPath(projectId: Id, target: { tab?: ProjectTab; finding?: Id } = {}): string {
+/** Adresse eines Projekts, wahlweise mit geöffnetem Schritt oder Hinweis. Ohne Schritt öffnet es dort, wo es weitergeht. */
+export function projectPath(projectId: Id, target: { step?: Step; finding?: Id } = {}): string {
   const query = new URLSearchParams();
-  if (target.tab) query.set("ansicht", target.tab);
+  if (target.step) query.set("schritt", target.step);
   if (target.finding) query.set("hinweis", target.finding);
   const search = query.toString();
   return `/projekte/${projectId}${search ? `?${search}` : ""}`;

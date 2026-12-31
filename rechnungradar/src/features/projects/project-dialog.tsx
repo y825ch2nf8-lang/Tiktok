@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogCancel } from "@/components/ui/dialog";
+import { Disclosure } from "@/components/ui/disclosure";
 import { Notice } from "@/components/ui/feedback";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
@@ -96,11 +97,43 @@ function ProjectForm({
     }
   };
 
+  const details = (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Field label="Startdatum" optional>
+        {(props) => <Input {...props} type="date" value={values.startDate} onChange={(event) => set("startDate", event.target.value)} />}
+      </Field>
+      <Field label="Status">
+        {(props) => (
+          <Select {...props} value={values.status} onChange={(event) => set("status", event.target.value as ProjectStatus)}>
+            {PROJECT_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {projectStatusLabel[status]}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
+      <Field label="Beschreibung" optional className="sm:col-span-2">
+        {(props) => <Textarea {...props} value={values.description} onChange={(event) => set("description", event.target.value)} maxLength={4000} />}
+      </Field>
+      <Field
+        label="Stundensatz netto in Euro"
+        optional
+        hint="Nur nötig, wenn er in keinem Dokument steht. Damit werden offene Stunden berechnet."
+        error={errors.hourlyRate}
+        className="sm:col-span-2"
+      >
+        {(props) => <Input {...props} inputMode="decimal" value={values.hourlyRate} onChange={(event) => set("hourlyRate", event.target.value)} placeholder="62,00" />}
+      </Field>
+    </div>
+  );
+
   return (
     <Dialog
       open
       onOpenChange={onOpenChange}
       title={project ? "Projekt bearbeiten" : "Neues Projekt"}
+      description={project ? undefined : "Schritt 1 von 4. Danach fügen Sie die Dokumente hinzu."}
       dismissable={!save.isPending}
       footer={
         <>
@@ -111,43 +144,22 @@ function ProjectForm({
         </>
       }
     >
-      <form id="projekt" onSubmit={onSubmit} noValidate className="grid gap-4 sm:grid-cols-2">
-        <Field label="Projektname" error={errors.name} className="sm:col-span-2">
+      <form id="projekt" onSubmit={onSubmit} noValidate className="space-y-4">
+        <Field label="Projektname" error={errors.name}>
           {(props) => <Input {...props} value={values.name} onChange={(event) => set("name", event.target.value)} maxLength={160} placeholder="z. B. Umbau Bürofläche" />}
         </Field>
-        <Field label="Kundenname" error={errors.customerName} className="sm:col-span-2">
-          {(props) => <Input {...props} value={values.customerName} onChange={(event) => set("customerName", event.target.value)} maxLength={160} />}
+        <Field label="Kundenname" error={errors.customerName}>
+          {(props) => <Input {...props} value={values.customerName} onChange={(event) => set("customerName", event.target.value)} maxLength={160} placeholder="z. B. Müller GmbH" />}
         </Field>
-        <Field label="Startdatum" optional>
-          {(props) => <Input {...props} type="date" value={values.startDate} onChange={(event) => set("startDate", event.target.value)} />}
-        </Field>
-        <Field label="Status">
-          {(props) => (
-            <Select {...props} value={values.status} onChange={(event) => set("status", event.target.value as ProjectStatus)}>
-              {PROJECT_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {projectStatusLabel[status]}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Beschreibung" optional className="sm:col-span-2">
-          {(props) => <Textarea {...props} value={values.description} onChange={(event) => set("description", event.target.value)} maxLength={4000} />}
-        </Field>
-        <Field
-          label="Stundensatz netto in Euro"
-          optional
-          hint="Nur nötig, wenn er in keinem Dokument steht. Damit werden offene Stunden berechnet."
-          error={errors.hourlyRate}
-          className="sm:col-span-2"
-        >
-          {(props) => <Input {...props} inputMode="decimal" value={values.hourlyRate} onChange={(event) => set("hourlyRate", event.target.value)} placeholder="62,00" />}
-        </Field>
+        {project ? (
+          details
+        ) : (
+          <Disclosure key={errors.hourlyRate ? "fehler" : "ruhig"} title="Weitere Angaben (freiwillig)" wide defaultOpen={Boolean(errors.hourlyRate)}>
+            <div className="pt-2 text-ink">{details}</div>
+          </Disclosure>
+        )}
         {save.isError && (
-          <Notice tone="error" className="sm:col-span-2">
-            {errorMessage(save.error)}
-          </Notice>
+          <Notice tone="error">{errorMessage(save.error)}</Notice>
         )}
       </form>
     </Dialog>

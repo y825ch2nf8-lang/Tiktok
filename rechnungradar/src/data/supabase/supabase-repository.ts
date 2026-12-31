@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Activity, AnalysisRun, Finding, Id, Invitation, Member, MemberRole, Project, ProjectDocument, ProjectEvent, Task } from "@/domain/types";
 import { safeFileName } from "@/extraction/file-check";
 import { newId } from "@/lib/id";
+import { MESSAGES } from "../messages";
 import {
   DataError,
   type AnalysisOutcome,
@@ -72,7 +73,7 @@ export class SupabaseRepository implements Repository {
   private async change(request: PromiseLike<Response<unknown[]>>): Promise<void> {
     const changed = await this.run(request);
     if (changed.length === 0) {
-      throw new DataError("Das ging nicht: Der Eintrag wurde gelöscht oder Ihnen fehlt die Berechtigung.", "forbidden");
+      throw new DataError("Das ging nicht: Der Eintrag wurde gelöscht oder Ihnen fehlt die Berechtigung. Bitte laden Sie die Seite neu.", "forbidden");
     }
   }
 
@@ -371,7 +372,7 @@ export class SupabaseRepository implements Repository {
     const document = await this.run<{ storage_path: string | null } | null>(
       this.client.from("documents").select("storage_path").eq("id", documentId).maybeSingle(),
     );
-    if (!document?.storage_path) throw new DataError("Zu diesem Eintrag gibt es keine Originaldatei.", "not_found");
+    if (!document?.storage_path) throw new DataError(MESSAGES.noOriginal, "not_found");
     return this.run<Blob>(this.client.storage.from(BUCKET).download(document.storage_path));
   }
 

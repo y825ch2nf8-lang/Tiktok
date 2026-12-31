@@ -22,7 +22,7 @@ import { addDays, toIsoDate } from "@/lib/format";
 import samples from "./beispiele.json";
 
 /** Bei jeder Änderung am Aufbau oder an den Beispieldaten erhöhen. */
-export const DEMO_SCHEMA = 1;
+export const DEMO_SCHEMA = 2;
 
 const BERGER = "demo-berger";
 const HELLBLAU = "demo-hellblau";
@@ -139,7 +139,7 @@ const TASKS: Array<[project: string, title: string, status: TaskStatus, priority
   ["albers", "Hinweise zur Schlussrechnung entscheiden", "open", "high", 1, JANA, ""],
   ["albers", "Aufmaß Sockelleisten heraussuchen", "in_progress", "medium", 3, "demo-selin", "Liegt im Bauordner, Register 4."],
   ["kontor", "Preis der Teppichfliesen klären", "open", "medium", -2, "demo-tom", "Wurde ein Nachlass zugesagt?"],
-  ["kita", "Rechnungsprüfung starten", "open", "high", 0, "demo-tom", ""],
+  ["kita", "KI-Prüfung starten", "open", "high", 0, "demo-tom", ""],
   ["cafe", "Schlussrechnung vorbereiten", "open", "medium", 9, JANA, "Thekenbeleuchtung und Regiestunden mit aufnehmen."],
   ["ahornweg", "Statiker anrufen", "open", "low", 16, "demo-selin", ""],
   ["lindner", "Nachberechnung an Familie Lindner schicken", "done", "high", -55, JANA, ""],

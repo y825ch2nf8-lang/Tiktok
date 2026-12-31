@@ -1,69 +1,66 @@
 "use client";
 
 import { FolderPlus, Plus } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, PageHeader } from "@/components/ui/card";
 import { EmptyState, ListSkeleton } from "@/components/ui/feedback";
-import { SearchField } from "@/components/ui/field";
+import { SearchField, Select } from "@/components/ui/field";
 import { LoadError } from "@/components/ui/load-error";
 import { Segmented } from "@/components/ui/tabs";
 import { projectStatusLabel } from "@/domain/labels";
 import { byUrgency, type ProjectSummary } from "@/domain/stats";
-import { PROJECT_STATUSES, type ProjectStatus } from "@/domain/types";
+import { PROJECT_STATUSES } from "@/domain/types";
 import { count } from "@/lib/format";
 import { projectPath } from "@/lib/routes";
 import { matchesSearch } from "@/lib/search";
+import { useUrlFilter } from "@/lib/use-url-filter";
 import { ProjectDialog } from "./project-dialog";
 import { ProjectRow } from "./project-row";
 import { useProjectSummaries } from "./use-summaries";
 
-type Filter = "alle" | "geprueft" | ProjectStatus;
+/** Wo die Prüfung steht. */
+type Stage = "alle" | "hinweise" | "ungeprueft" | "geprueft";
 
-const matches: Record<Filter, (summary: ProjectSummary) => boolean> = {
-  alle: ({ project }) => project.status !== "archived",
+const inStage: Record<Stage, (summary: ProjectSummary) => boolean> = {
+  alle: () => true,
+  hinweise: ({ totals }) => totals.open > 0,
+  ungeprueft: ({ project }) => project.lastReviewedAt === null,
   geprueft: ({ project }) => project.lastReviewedAt !== null,
-  active: ({ project }) => project.status === "active",
-  paused: ({ project }) => project.status === "paused",
-  completed: ({ project }) => project.status === "completed",
-  archived: ({ project }) => project.status === "archived",
 };
+const stageLabel: Record<Stage, string> = { alle: "Alle", hinweise: "Hinweise offen", ungeprueft: "Nicht geprüft", geprueft: "Geprüft" };
+const STAGES = Object.keys(stageLabel) as Stage[];
 
 export function ProjectList() {
   const router = useRouter();
-  const params = useSearchParams();
+  const [params, setFilter] = useUrlFilter("/projekte");
   const { summaries, error, retry } = useProjectSummaries();
   const [creating, setCreating] = useState(false);
   const [search, setSearch] = useState("");
   const term = useDeferredValue(search).trim();
-  const requested = params.get("status") as Filter | null;
-  const filter: Filter = requested && requested in matches ? requested : "alle";
+  const stage = STAGES.find((entry) => entry === params.get("stand")) ?? "alle";
+  const status = PROJECT_STATUSES.find((entry) => entry === params.get("status")) ?? null;
 
-  const visible = useMemo(() => {
-    if (!summaries) return [];
-    return summaries
-      .filter((summary) => {
-        // Beim Suchen zählt nur der Suchbegriff, auch Archiviertes soll man finden.
-        if (term && filter === "alle") return true;
-        return matches[filter](summary);
-      })
+  const byStatus = useMemo(() => {
+    // Archiviertes stört in der normalen Liste. Beim Suchen und bei „Geprüft“ zählt es mit.
+    const hidesArchived = status === null && !term && stage !== "geprueft";
+    return (summaries ?? [])
+      .filter(({ project }) => (status ? project.status === status : !hidesArchived || project.status !== "archived"))
       .filter(({ project }) => matchesSearch(`${project.name} ${project.customerName} ${project.description}`, term))
       .sort(byUrgency);
-  }, [summaries, filter, term]);
-
-  const items = summaries
-    ? [
-        { key: "alle" as const, label: "Alle", badge: summaries.filter(matches.alle).length },
-        { key: "geprueft" as const, label: "Geprüft", badge: summaries.filter(matches.geprueft).length },
-        ...PROJECT_STATUSES.map((status) => ({ key: status, label: projectStatusLabel[status], badge: summaries.filter(matches[status]).length })),
-      ].filter((item) => item.badge > 0 || item.key === filter || item.key === "alle")
-    : [];
+  }, [summaries, status, stage, term]);
+  const visible = byStatus.filter(inStage[stage]);
+  const reset = () => {
+    setSearch("");
+    setFilter({ stand: "", status: "" });
+  };
 
   return (
     <>
       <PageHeader
         title="Projekte"
+        description="Ein Projekt ist ein Kundenauftrag mit allen Unterlagen, vom Angebot bis zur Rechnung."
         actions={
           <Button icon={<Plus className="size-5" aria-hidden="true" />} onClick={() => setCreating(true)}>
             Neues Projekt
@@ -78,38 +75,46 @@ export function ProjectList() {
         <Card>
           <EmptyState
             icon={<FolderPlus className="size-10" strokeWidth={1.5} aria-hidden="true" />}
-            title="Noch kein Projekt"
-            action={<Button onClick={() => setCreating(true)}>Erstes Projekt anlegen</Button>}
+            title="Legen Sie Ihr erstes Projekt an"
+            action={
+              <Button size="lg" onClick={() => setCreating(true)}>
+                Erstes Projekt anlegen
+              </Button>
+            }
           >
-            Ein Projekt bündelt Angebot, Änderungen, Stunden und Rechnung eines Kundenauftrags.
+            Projektname und Kunde genügen. Danach fügen Sie Angebot und Rechnung hinzu.
           </EmptyState>
         </Card>
       ) : (
         <>
           <div className="mb-4 space-y-3">
-            <SearchField value={search} onChange={setSearch} label="Projekt oder Kunde suchen" className="sm:max-w-md" />
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_15rem]">
+              <SearchField value={search} onChange={setSearch} label="Projekt oder Kunde suchen" />
+              <Select aria-label="Nach Status filtern" value={status ?? ""} onChange={(event) => setFilter({ status: event.target.value })}>
+                <option value="">Jeder Status</option>
+                {PROJECT_STATUSES.map((entry) => (
+                  <option key={entry} value={entry}>
+                    {projectStatusLabel[entry]} ({summaries.filter(({ project }) => project.status === entry).length})
+                  </option>
+                ))}
+              </Select>
+            </div>
             <Segmented
-              label="Nach Status filtern"
-              items={items}
-              value={filter}
-              onChange={(key) => router.replace(key === "alle" ? "/projekte" : `/projekte?status=${key}`, { scroll: false })}
+              label="Nach Stand der Prüfung filtern"
+              items={STAGES.map((key) => ({ key, label: stageLabel[key] }))}
+              value={stage}
+              onChange={(next) => setFilter({ stand: next === "alle" ? "" : next })}
             />
           </div>
-          <p className="sr-only" role="status">
-            {count(visible.length, "Projekt", "Projekte")} gefunden
+          <p className="mb-2 px-1 text-sm text-ink-2" role="status">
+            {count(visible.length, "Projekt", "Projekte")}
           </p>
           <Card className="overflow-hidden">
             {visible.length === 0 ? (
               <EmptyState
                 title="Kein passendes Projekt"
                 action={
-                  <Button
-                    variant="secondary"
-                    onClick={() => {
-                      setSearch("");
-                      router.replace("/projekte", { scroll: false });
-                    }}
-                  >
+                  <Button variant="secondary" onClick={reset}>
                     Alle Projekte zeigen
                   </Button>
                 }

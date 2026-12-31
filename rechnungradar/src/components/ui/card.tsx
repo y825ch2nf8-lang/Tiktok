@@ -35,11 +35,14 @@ export function PageHeader({
   title,
   description,
   actions,
+  actionsOnPhone = true,
   above,
 }: {
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
+  /** false, wenn der Platz oben auf dem Handy für etwas Wichtigeres gebraucht wird. */
+  actionsOnPhone?: boolean;
   above?: ReactNode;
 }) {
   return (
@@ -50,7 +53,7 @@ export function PageHeader({
           <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
           {description && <div className="mt-1 max-w-[68ch] text-ink-2">{description}</div>}
         </div>
-        {actions && <div className="flex flex-wrap gap-2.5">{actions}</div>}
+        {actions && <div className={cn("flex flex-wrap gap-2.5", !actionsOnPhone && "max-sm:hidden")}>{actions}</div>}
       </div>
     </header>
   );

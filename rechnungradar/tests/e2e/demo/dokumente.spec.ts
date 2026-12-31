@@ -3,13 +3,12 @@ import { createProject, expect, sample, startDemo, test, uploadFiles } from "../
 test("erklärt, warum eine Datei nicht geht", async ({ page }) => {
   await startDemo(page);
   await createProject(page, "Dateitest");
-  await page.getByRole("button", { name: "Dokumente hinzufügen" }).click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByTestId("dateien").setInputFiles([
+  await page.getByTestId("dateien").setInputFiles([
     { name: "alt.doc", mimeType: "application/msword", buffer: Buffer.from("D0CF11E0", "hex") },
     { name: "leer.pdf", mimeType: "application/pdf", buffer: Buffer.alloc(0) },
     { name: "getarnt.pdf", mimeType: "application/pdf", buffer: Buffer.from("MZ das ist ein Programm") },
   ]);
+  const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("alert")).toHaveCount(3);
   await expect(dialog.getByText(/\.docx/).last()).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Speichern" })).toBeDisabled();
@@ -20,9 +19,8 @@ test("Text einfügen, bearbeiten, Art ändern, Original laden, löschen", async 
   await createProject(page, "Texttest");
 
   // Eine E-Mail einfach hineinkopieren
-  await page.getByRole("button", { name: "Dokumente hinzufügen" }).click();
+  await page.getByRole("button", { name: "Text einfügen" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: "Text einfügen" }).click();
   await dialog.getByRole("button", { name: "Text übernehmen" }).click();
   await expect(dialog.getByText("Bitte den Text einfügen.")).toBeVisible();
   await dialog.getByLabel("Name").fill("E-Mail vom 02.10.");
@@ -37,21 +35,30 @@ test("Text einfügen, bearbeiten, Art ändern, Original laden, löschen", async 
   await expect(dialog).toBeHidden();
 
   // Original herunterladen: Es ist unverändert.
-  await page.getByRole("button", { name: /Angebot_AN-2026-126\.pdf/ }).click();
-  const [original] = await Promise.all([page.waitForEvent("download"), dialog.getByRole("button", { name: "Original" }).click()]);
+  const offer = page.getByRole("button", { name: /Angebot AN-2026-126/ });
+  await expect(offer).toContainText("12.454,00 € netto, 6 Positionen");
+  await offer.click();
+  const [original] = await Promise.all([page.waitForEvent("download"), dialog.getByRole("button", { name: "Original herunterladen" }).click()]);
   expect(original.suggestedFilename()).toBe("Angebot_AN-2026-126.pdf");
 
   // Text korrigieren: Die Eckdaten rechnen sich neu.
+  await dialog.getByText("Wurde etwas falsch erkannt?").click();
   await dialog.getByRole("button", { name: "Text bearbeiten" }).click();
   await dialog.getByLabel("Ausgelesener Text").fill("Angebot AN-2026-126\nPos.  Bezeichnung  Menge  Einheit  Einzelpreis  Gesamt\n1  Regal montieren  2  Stk  50,00 €  100,00 €\nNettobetrag  100,00 €");
   await dialog.getByRole("button", { name: "Text speichern" }).click();
-  await expect(dialog).toContainText("100,00 € netto, 1 Position");
+  await expect(page.getByText("Text gespeichert. Bitte danach erneut prüfen.")).toBeVisible();
+  await dialog.getByText("Wurde etwas falsch erkannt?").click();
   await dialog.getByLabel("Art des Dokuments").selectOption("order");
   await expect(page.getByText("Art geändert. Bitte danach erneut prüfen.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Schließen" }).click();
+  const order = page.getByRole("button", { name: /Auftrag AN-2026-126/ });
+  await expect(order).toContainText("100,00 € netto, 1 Position");
 
-  await dialog.getByRole("button", { name: "Löschen" }).click();
+  await order.click();
+  await dialog.getByRole("button", { name: "Dokument löschen" }).click();
+  await expect(page.getByRole("dialog", { name: "Dokument löschen?" })).toBeVisible();
   await page.getByRole("button", { name: "Dokument löschen" }).click();
   await expect(page.getByText("Dokument gelöscht")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Angebot_AN-2026-126\.pdf/ })).toBeHidden();
+  await expect(order).toHaveCount(0);
   await expect(page.getByRole("button", { name: /E-Mail vom 02\.10\./ })).toBeVisible();
 });

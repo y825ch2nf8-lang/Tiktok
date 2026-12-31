@@ -1,14 +1,16 @@
 "use client";
 
-import { ChevronDown, Eye, EyeOff, Play } from "lucide-react";
+import { Eye, EyeOff, Play } from "lucide-react";
 import Link from "next/link";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { Disclosure } from "@/components/ui/disclosure";
 import { Notice } from "@/components/ui/feedback";
 import { Input } from "@/components/ui/field";
 import { usePublicConfig } from "@/data/workspace";
 import { setDemoMode } from "@/lib/demo-mode";
 import { loadPage } from "@/lib/load-page";
+import { HowItWorks } from "../flow/how-it-works";
 
 export function AuthHeading({ title, children }: { title: string; children?: ReactNode }) {
   return (
@@ -47,9 +49,10 @@ export function DemoStart({ variant = "secondary" }: { variant?: "primary" | "se
   return (
     <Button
       variant={variant}
+      size="lg"
       className="w-full"
       busy={busy}
-      icon={<Play className="size-4.5" aria-hidden="true" />}
+      icon={<Play className="size-5" aria-hidden="true" />}
       onClick={() => {
         setBusy(true);
         setDemoMode(true);
@@ -71,23 +74,47 @@ export function DemoOffer() {
   );
 }
 
-/** Ersetzt das Formular, solange es keinen Anmeldedienst gibt. Ein totes Formular würde nur frustrieren. */
+/** Erste Seite, solange es keine Konten gibt: Was macht die Software, und wie probiere ich sie aus? */
+export function Welcome() {
+  return (
+    <>
+      <AuthHeading title="RechnungRadar findet, was auf Ihrer Rechnung fehlt">
+        Für Betriebe, die in Projekten arbeiten. Angebot, Änderungen, Stunden und Rechnung werden miteinander verglichen. Sie entscheiden, was stimmt.
+      </AuthHeading>
+      <DemoStart variant="primary" />
+      <p className="mt-2.5 text-center text-sm text-ink-2">Ohne Anmeldung, mit erfundenen Beispieldaten</p>
+      <h2 className="mt-9 mb-4 text-lg font-bold">In vier Schritten zum Ergebnis</h2>
+      <HowItWorks />
+      <div className="mt-9 border-t border-line pt-4 text-sm">
+        <p className="font-semibold">Eigenes Konto</p>
+        <SetupHelp />
+      </div>
+    </>
+  );
+}
+
+/** Ersetzt ein Formular, das ohne Anmeldedienst ins Leere liefe. */
 export function SetupNotice() {
+  return (
+    <>
+      <Notice title="Konten gibt es hier noch nicht">Die Demo können Sie trotzdem vollständig ausprobieren.</Notice>
+      <div className="mt-5 mb-3">
+        <DemoStart variant="primary" />
+      </div>
+      <SetupHelp />
+    </>
+  );
+}
+
+/** Technisches steht nur im aufklappbaren Teil, für die Person, die die App einrichtet. */
+function SetupHelp() {
   const { supabaseProblem } = usePublicConfig();
   return (
     <>
-      <Notice tone="warning" title="Anmelden ist hier noch nicht möglich">
-        {supabaseProblem} Die Demo funktioniert trotzdem vollständig.
-      </Notice>
-      <div className="my-5">
-        <DemoStart variant="primary" />
-      </div>
-      <details className="group rounded-inner border border-line px-4 py-1 text-sm">
-        <summary className="flex min-h-11 items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
-          So richten Sie die Anmeldung ein
-          <ChevronDown className="size-5 text-ink-2 transition-transform group-open:rotate-180" aria-hidden="true" />
-        </summary>
-        <ol className="mb-3 list-decimal space-y-2 pl-5 text-ink-2">
+      <p className="text-ink-2">Anmelden ist möglich, sobald die App mit einer Datenbank verbunden ist.</p>
+      <Disclosure title="Für die Einrichtung: So geht das">
+        {supabaseProblem && <p className="mb-2">{supabaseProblem}</p>}
+        <ol className="mb-3 list-decimal space-y-2 pl-5">
           <li>Auf supabase.com ein Projekt anlegen, am besten mit einem Standort in der EU.</li>
           <li>
             Die Datenbank einrichten: <Code>npx supabase link</Code> und danach <Code>npx supabase db push</Code>
@@ -97,7 +124,7 @@ export function SetupNotice() {
           </li>
           <li>Die App neu starten.</li>
         </ol>
-      </details>
+      </Disclosure>
     </>
   );
 }

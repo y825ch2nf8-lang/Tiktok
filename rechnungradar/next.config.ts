@@ -3,6 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // Der Entwicklerknopf läge auf dem Handy genau über dem Menüpunkt „Start“.
+  devIndicators: false,
+  // Sonst legt der Entwicklungsserver bei jedem Start eine AGENTS.md an.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   turbopack: {
     rules: {
       "*.css": {

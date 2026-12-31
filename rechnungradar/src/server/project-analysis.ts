@@ -1,9 +1,10 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { AiUnavailableError, checkReadiness, runAnalysis, type AiAnalyzer, type ExistingFinding } from "@/analysis/run";
+import { AiUnavailableError, runAnalysis, type AiAnalyzer, type ExistingFinding } from "@/analysis/run";
 import { DataError, type AnalysisOutcome } from "@/data/repository";
 import { toDataError } from "@/data/supabase/errors";
 import { RUN_COLUMNS, toRun, type RunRow } from "@/data/supabase/rows";
+import { checkReadiness } from "@/domain/readiness";
 import type { AnalysisEngine, DocumentKind, ExtractionStatus } from "@/domain/types";
 
 interface DocumentTextRow {
@@ -35,7 +36,7 @@ export async function analyzeProject(client: SupabaseClient, projectId: string, 
   const project = await must<{ hourly_rate: number | null } | null>(
     client.from("projects").select("hourly_rate").eq("id", projectId).maybeSingle(),
   );
-  if (!project) throw new DataError("Dieses Projekt wurde nicht gefunden.", "not_found");
+  if (!project) throw new DataError("Dieses Projekt wurde nicht gefunden. Vielleicht wurde es gelöscht. Bitte laden Sie die Seite neu.", "not_found");
 
   const documents = await must<DocumentTextRow[]>(
     client

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 
-/** Bildmarke: halber Radarkreis mit einem Fund. Dasselbe Motiv wie auf der Übersicht. */
+/** Bildmarke: halber Radarkreis mit einem Fund. Dasselbe Motiv wie nach der Prüfung. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" className={cn("size-9", className)} aria-hidden="true">

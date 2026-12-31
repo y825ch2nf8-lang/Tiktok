@@ -62,7 +62,7 @@ export function rememberNext(path: string): void {
   try {
     window.localStorage.setItem(NEXT_KEY, path);
   } catch {
-    // Ohne Speicher landet man nach der Bestätigung auf der Übersicht.
+    // Ohne Speicher landet man nach der Bestätigung auf der Startseite.
   }
 }
 

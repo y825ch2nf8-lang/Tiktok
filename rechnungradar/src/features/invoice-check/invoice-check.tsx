@@ -1,28 +1,26 @@
 "use client";
 
-import { ChevronRight, CircleCheck, FileDown } from "lucide-react";
+import { CircleCheck, FileDown, ListChecks } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, SectionHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/feedback";
 import { Segmented } from "@/components/ui/tabs";
-import { confidenceLabel, confidenceLevel } from "@/domain/confidence";
-import { findingCategoryLabel, findingStatusLabel } from "@/domain/labels";
-import { chainLink, totalsOf, type ProjectSummary } from "@/domain/stats";
+import { findingStatusLabel } from "@/domain/labels";
+import { totalsOf, type ProjectSummary } from "@/domain/stats";
 import { FINDING_STATUSES, type Finding, type FindingStatus, type Id } from "@/domain/types";
 import { count, formatEuro } from "@/lib/format";
 import { projectPath } from "@/lib/routes";
-import { Disclaimer } from "../analysis/analysis-tab";
-import { byAmount } from "../analysis/finding-list";
-import { FindingAmount, FindingStatusBadge } from "../analysis/finding-parts";
+import { Disclaimer } from "../analysis/disclaimer";
+import { byAmount, FindingRow } from "../analysis/finding-row";
 import { ExportDialog } from "./export-dialog";
 import { FindingDialog } from "./finding-dialog";
 
 type Filter = "alle" | FindingStatus;
 
-/** Mögliche fehlende Rechnungspositionen: entscheiden, Überblick behalten, exportieren. Für ein Projekt oder alle. */
-export function InvoiceCheck({ summaries, showProject }: { summaries: ProjectSummary[]; showProject: boolean }) {
+/** Alle Hinweise mehrerer Projekte: der Reihe nach entscheiden, Überblick behalten, exportieren. */
+export function InvoiceCheck({ summaries }: { summaries: ProjectSummary[] }) {
   const findings = useMemo(() => summaries.flatMap((summary) => summary.findings), [summaries]);
   const totals = useMemo(() => totalsOf(findings), [findings]);
   const [filter, setFilter] = useState<Filter>(() => (totals.open > 0 ? "open" : "alle"));
@@ -45,16 +43,6 @@ export function InvoiceCheck({ summaries, showProject }: { summaries: ProjectSum
     setOpenId(next?.id ?? null);
   };
 
-  if (findings.length === 0) {
-    return (
-      <Card>
-        <EmptyState icon={<CircleCheck className="size-10" strokeWidth={1.5} aria-hidden="true" />} title="Keine Hinweise vorhanden">
-          Sobald eine Prüfung mögliche fehlende Positionen findet, stehen sie hier.
-        </EmptyState>
-      </Card>
-    );
-  }
-
   const items: Array<{ key: Filter; label: string; badge: number }> = [
     ...FINDING_STATUSES.map((status) => ({ key: status, label: findingStatusLabel[status], badge: findings.filter((finding) => finding.status === status).length })),
     { key: "alle" as const, label: "Alle", badge: findings.length },
@@ -63,18 +51,37 @@ export function InvoiceCheck({ summaries, showProject }: { summaries: ProjectSum
   return (
     <div className="space-y-5">
       <Card className="p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-          <dl className="grid flex-1 grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-10">
-            <Total label="Bestätigt" value={formatEuro(totals.confirmedAmount)} strong />
-            <Total label="Zu entscheiden" value={formatEuro(totals.openAmount)} />
-            {totals.unclear > 0 && <Total label="Unklar" value={formatEuro(totals.unclearAmount)} />}
-            {totals.corrections > 0 && <Total label="Korrekturen" value={formatEuro(-totals.correctionAmount)} />}
-          </dl>
-          <Button className="max-sm:w-full" icon={<FileDown className="size-5" aria-hidden="true" />} onClick={() => setExporting(true)}>
-            Exportieren
-          </Button>
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+          <div>
+            <p className="font-semibold text-ink-2">{totals.open > 0 ? "Auf Ihren Rechnungen könnten fehlen" : "Von Ihnen bestätigt"}</p>
+            <p className="tabular mt-0.5 text-3xl font-extrabold tracking-[-0.01em]" data-testid="summe">
+              {formatEuro(totals.open > 0 ? totals.openAmount : totals.confirmedAmount)}
+            </p>
+            <p className="mt-1 text-sm text-ink-2">
+              {totals.open > 0
+                ? [
+                    `aus ${count(totals.open, "offenen Hinweis", "offenen Hinweisen")}`,
+                    totals.confirmedAmount > 0 && `bereits bestätigt: ${formatEuro(totals.confirmedAmount)}`,
+                    totals.unclearAmount > 0 && `unklar: ${formatEuro(totals.unclearAmount)}`,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")
+                : totals.unclear > 0
+                  ? `Alles entschieden, ${totals.unclear} davon unklar`
+                  : "Alle Hinweise sind entschieden"}
+            </p>
+          </div>
+          <div className="grid w-full gap-2.5 sm:flex sm:w-auto sm:flex-row-reverse">
+            {queue[0] && (
+              <Button size="lg" icon={<ListChecks className="size-5.5" aria-hidden="true" />} onClick={() => queue[0] && setOpenId(queue[0].id)}>
+                Der Reihe nach prüfen
+              </Button>
+            )}
+            <Button size="lg" variant={queue[0] ? "secondary" : "primary"} icon={<FileDown className="size-5.5" aria-hidden="true" />} onClick={() => setExporting(true)}>
+              Exportieren
+            </Button>
+          </div>
         </div>
-        {summaries.length === 1 && summaries[0] && <Projection summary={summaries[0]} />}
       </Card>
 
       <Segmented label="Nach Entscheidung filtern" items={items} value={filter} onChange={setFilter} />
@@ -85,51 +92,31 @@ export function InvoiceCheck({ summaries, showProject }: { summaries: ProjectSum
             icon={<CircleCheck className="size-10" strokeWidth={1.5} aria-hidden="true" />}
             title={filter === "open" ? "Alles entschieden" : "Nichts in dieser Auswahl"}
             action={
-              <>
-                {filter === "open" && <Button onClick={() => setExporting(true)}>Ergebnis exportieren</Button>}
-                <Button variant="secondary" onClick={() => setFilter("alle")}>
-                  Alle Hinweise zeigen
-                </Button>
-              </>
+              <Button variant="secondary" onClick={() => setFilter("alle")}>
+                Alle Hinweise zeigen
+              </Button>
             }
-          />
+          >
+            {filter === "open" && "Bestätigte Hinweise können Sie jetzt exportieren und in Ihre Rechnung übernehmen."}
+          </EmptyState>
         </Card>
       ) : (
         groups.map(({ summary, visible }) => (
           <Card key={summary.project.id} className="overflow-hidden">
-            {showProject ? (
-              <SectionHeader
-                title={summary.project.name}
-                description={summary.project.customerName}
-                className="px-5 pt-4 pb-2"
-                action={
-                  <Link href={projectPath(summary.project.id)} className="inline-flex min-h-10 items-center text-sm font-semibold text-teal-700 underline-offset-3 hover:underline">
-                    Zum Projekt
-                  </Link>
-                }
-              />
-            ) : (
-              <SectionHeader title="Mögliche fehlende Rechnungspositionen" description={count(visible.length, "Hinweis", "Hinweise")} className="px-5 pt-4 pb-2" />
-            )}
+            <SectionHeader
+              title={summary.project.name}
+              description={summary.project.customerName}
+              className="px-5 pt-4 pb-2"
+              action={
+                <Link href={projectPath(summary.project.id)} className="inline-flex min-h-11 items-center text-sm font-semibold text-teal-700 underline-offset-3 hover:underline">
+                  Zum Projekt
+                </Link>
+              }
+            />
             <ul className="divide-y divide-line">
               {visible.map((finding) => (
                 <li key={finding.id}>
-                  <button type="button" onClick={() => setOpenId(finding.id)} className="group flex min-h-16 w-full items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-sunken">
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-baseline justify-between gap-4">
-                        <span className="min-w-0 font-semibold break-words">{finding.title}</span>
-                        <FindingAmount finding={finding} className="shrink-0" />
-                      </span>
-                      <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-2">
-                        {finding.status !== "open" && <FindingStatusBadge status={finding.status} />}
-                        <span>
-                          {findingCategoryLabel[finding.category]}
-                          {finding.status === "open" && `, ${confidenceLabel[confidenceLevel(finding.confidence)]}`}
-                        </span>
-                      </span>
-                    </span>
-                    <ChevronRight className="size-5 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                  </button>
+                  <FindingRow finding={finding} onClick={() => setOpenId(finding.id)} />
                 </li>
               ))}
             </ul>
@@ -144,40 +131,5 @@ export function InvoiceCheck({ summaries, showProject }: { summaries: ProjectSum
       )}
       {exporting && <ExportDialog summaries={summaries} onClose={() => setExporting(false)} />}
     </div>
-  );
-}
-
-function Total({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
-  return (
-    <div className="flex flex-col-reverse justify-end">
-      <dt className="text-sm text-ink-2">{label}</dt>
-      <dd className={strong ? "tabular text-2xl font-bold" : "tabular text-2xl font-bold text-ink-2"}>{value}</dd>
-    </div>
-  );
-}
-
-/** Rechnet vor, wie sich die Rechnungssumme durch die bestätigten Hinweise ändern würde. */
-function Projection({ summary }: { summary: ProjectSummary }) {
-  const invoiced = chainLink(summary.documents, ["invoice"]).net;
-  const { confirmedAmount, correctionAmount } = summary.totals;
-  if (invoiced === null || confirmedAmount + correctionAmount === 0) return null;
-  const rows: Array<[string, number]> = [
-    ["Bisher berechnet, laut Rechnung", invoiced],
-    ["Bestätigte Zusatzleistungen", confirmedAmount],
-    ...(correctionAmount > 0 ? [["Korrekturen zugunsten des Kunden", -correctionAmount] as [string, number]] : []),
-  ];
-  return (
-    <dl className="mt-5 max-w-md border-t border-line pt-4">
-      {rows.map(([label, value]) => (
-        <div key={label} className="flex items-baseline justify-between gap-6 py-0.5">
-          <dt className="text-ink-2">{label}</dt>
-          <dd className="tabular whitespace-nowrap">{formatEuro(value)}</dd>
-        </div>
-      ))}
-      <div className="mt-1.5 flex items-baseline justify-between gap-6 border-t border-line-strong pt-1.5 font-bold">
-        <dt>Neue Nettosumme</dt>
-        <dd className="tabular whitespace-nowrap">{formatEuro(invoiced + confirmedAmount - correctionAmount)}</dd>
-      </div>
-    </dl>
   );
 }

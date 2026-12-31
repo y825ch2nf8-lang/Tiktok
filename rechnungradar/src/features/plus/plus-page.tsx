@@ -19,12 +19,21 @@ import { TeamTab } from "./team-tab";
 type PlusTab = "status" | "aufgaben" | "dokumente" | "team" | "termine";
 
 const TABS: Array<TabItem<PlusTab>> = [
-  { key: "status", label: "Projektstatus" },
-  { key: "aufgaben", label: "Aufgabentafel" },
+  { key: "status", label: "Status" },
+  { key: "aufgaben", label: "Tafel" },
   { key: "dokumente", label: "Dokumente" },
   { key: "team", label: "Team" },
-  { key: "termine", label: "Termine und Fristen" },
+  { key: "termine", label: "Termine" },
 ];
+
+/** Steht unter der Überschrift, damit jeder Bereich sagt, wozu er da ist. */
+const HINTS: Record<PlusTab, string> = {
+  status: "Alle Projekte in einer Liste: Stand der Prüfung, nächster Termin und offene Aufgaben.",
+  aufgaben: "Offen, in Arbeit, erledigt: Verschieben Sie Aufgaben mit einem Tippen.",
+  dokumente: "Alle Dokumente aller Projekte an einem Ort. Oben steht, wo noch eines fehlt.",
+  team: "Wer kümmert sich um was, und was hat noch niemand übernommen?",
+  termine: "Termine, Fristen und fällige Aufgaben in der richtigen Reihenfolge.",
+};
 
 export function PlusPage() {
   const params = useSearchParams();
@@ -35,7 +44,7 @@ export function PlusPage() {
   if (!company.projectsPlus) return <Introduction />;
   return (
     <>
-      <PageHeader title="Projects Plus" description="Alle Projekte gemeinsam organisieren." />
+      <PageHeader title="Projects Plus" description={HINTS[tab]} />
       <Tabs label="Bereiche von Projects Plus" items={TABS} value={tab} onChange={(next) => replaceUrl(next === "status" ? "/projects-plus" : `/projects-plus?ansicht=${next}`)}>
         {tab === "status" && <StatusTab />}
         {tab === "aufgaben" && <BoardTab />}

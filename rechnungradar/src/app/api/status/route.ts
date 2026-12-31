@@ -21,7 +21,7 @@ async function checkSupabase(): Promise<ConnectionStatus["supabase"]> {
     if (error && toDataError(error).kind !== "forbidden") throw error;
     return { ok: true, message: "Verbunden. Login, Datenbank und Dateispeicher sind bereit." };
   } catch (cause) {
-    const error = cause instanceof Error && cause.name === "TimeoutError" ? new DataError("Supabase antwortet nicht.", "offline") : toDataError(cause);
+    const error = cause instanceof Error && cause.name === "TimeoutError" ? new DataError("Die Datenbank antwortet nicht. Bitte prüfen Sie, ob das Supabase-Projekt läuft und die Adresse in .env.local stimmt.", "offline") : toDataError(cause);
     return { ok: false, message: error.message };
   }
 }

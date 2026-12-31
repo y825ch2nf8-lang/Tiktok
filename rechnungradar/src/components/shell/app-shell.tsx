@@ -147,8 +147,11 @@ function MoreDialog({
       <nav aria-label="Weitere Bereiche" className="-mx-2">
         {items.map((item) => (
           <Link key={item.href} href={item.href} onClick={() => onOpenChange(false)} className={row}>
-            <item.icon className="size-5.5 text-teal-700" aria-hidden="true" />
-            {item.label}
+            <item.icon className="size-5.5 shrink-0 text-teal-700" aria-hidden="true" />
+            <span className="min-w-0 py-2">
+              <span className="block">{item.label}</span>
+              {item.hint && <span className="block text-sm font-normal text-ink-2">{item.hint}</span>}
+            </span>
           </Link>
         ))}
         <button
@@ -176,7 +179,7 @@ function DemoNotice() {
   if (mode !== "demo") return null;
   return (
     <div className="flex items-center justify-between gap-x-4 bg-mint-50 px-4 text-sm text-mint-700 sm:justify-center">
-      <p>
+      <p className="py-1.5">
         <strong>Demo</strong> mit erfundenen Daten
         <span className="max-sm:hidden">. Alles bleibt in diesem Browser.</span>
       </p>
@@ -196,7 +199,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const openFindings = findings.data?.filter((finding) => finding.status === "open").length ?? 0;
   const secondary: NavItem[] = [NAV.reports, ...(company.projectsPlus ? [NAV.plus] : []), NAV.settings];
-  const main: NavItem[] = [NAV.overview, NAV.projects, NAV.check, NAV.tasks];
+  const main: NavItem[] = [NAV.start, NAV.projects, NAV.findings, NAV.tasks];
   const moreActive = secondary.some((item) => isActive(pathname, item.href));
 
   return (
@@ -206,13 +209,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
 
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-surface px-3 py-5 lg:flex">
-        <Link href="/uebersicht" className="mb-5 px-2" aria-label="RechnungRadar AI, zur Übersicht">
+        <Link href="/uebersicht" className="mb-5 px-2" aria-label="RechnungRadar AI, zur Startseite">
           <Logo />
         </Link>
         <CompanyButton onClick={() => setCompanyOpen(true)} className="mb-4 border border-line" />
         <nav aria-label="Hauptbereiche" className="flex-1 space-y-1 overflow-y-auto">
           {[...main, ...secondary].map((item) => (
-            <SidebarLink key={item.href} item={item} badge={item === NAV.check ? openFindings : 0} />
+            <SidebarLink key={item.href} item={item} badge={item === NAV.findings ? openFindings : 0} />
           ))}
         </nav>
         <div className="mt-4 flex items-center gap-2.5 border-t border-line pt-4 pl-1">
@@ -234,9 +237,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 border-b border-line bg-surface pt-[env(safe-area-inset-top)] lg:hidden">
+        <header className="border-b border-line bg-surface pt-[env(safe-area-inset-top)] lg:hidden">
           <div className="flex min-h-14 items-center gap-1 px-3">
-            <Link href="/uebersicht" aria-label="Zur Übersicht" className="p-1">
+            <Link href="/uebersicht" aria-label="Zur Startseite" className="p-1">
               <LogoMark />
             </Link>
             <CompanyButton onClick={() => setCompanyOpen(true)} className="flex-1" />
@@ -246,7 +249,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <DemoNotice />
-        <main id="inhalt" className="mx-auto w-full max-w-6xl px-4 pt-6 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:pt-10 lg:pb-16">
+        <main id="inhalt" className="mx-auto w-full max-w-6xl px-4 pt-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:pt-10 lg:pb-16">
           {children}
         </main>
       </div>
@@ -264,8 +267,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                 className={cn("relative flex min-h-15 flex-col items-center justify-center gap-0.5 text-sm font-semibold", active ? "text-teal-700" : "text-ink-2")}
               >
                 <Icon className="size-6" strokeWidth={active ? 2.3 : 1.8} aria-hidden="true" />
-                {item.short ?? item.label}
-                {item === NAV.check && openFindings > 0 && (
+                {item.label}
+                {item === NAV.findings && openFindings > 0 && (
                   <span className="tabular absolute top-1 left-1/2 ml-1.5 min-w-5 rounded-full bg-amber-500 px-1 text-center text-xs leading-5 font-bold text-ink">
                     {openFindings}
                     <span className="sr-only"> offene Hinweise</span>

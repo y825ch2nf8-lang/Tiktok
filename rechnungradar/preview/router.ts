@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
  * Darum merkt sie sich die Adresse selbst, statt sie in die Adresszeile zu schreiben.
  */
 const KEY = "rr_vorschau_adresse";
-const START = "/uebersicht";
+const START = "/login";
 
 interface View {
   path: string;

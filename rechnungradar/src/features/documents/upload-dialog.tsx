@@ -1,7 +1,7 @@
 "use client";
 
 import { ClipboardPaste, FileUp, RotateCcw, Trash2 } from "lucide-react";
-import { useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState, type Dispatch, type DragEvent, type SetStateAction } from "react";
 import { Button, IconButton } from "@/components/ui/button";
 import { Dialog, DialogCancel } from "@/components/ui/dialog";
 import { Notice, Spinner } from "@/components/ui/feedback";
@@ -15,8 +15,11 @@ import { ACCEPT } from "@/extraction/file-check";
 import { cn } from "@/lib/cn";
 import { count } from "@/lib/format";
 import { newId } from "@/lib/id";
-import { DocumentIcon, factsLine, KindSelect } from "./document-parts";
+import { DocumentIcon, factsLine, FileName, KindSelect } from "./document-parts";
 import { draftFromText, readFile, toInput, withKind, type DraftDocument } from "./read-file";
+
+/** Was sich hochladen lässt, in Worten. */
+export const FORMATS = "PDF, Word (.docx), Excel (.xlsx), E-Mail (.eml) oder Text";
 
 interface Item {
   id: string;
@@ -26,36 +29,56 @@ interface Item {
   message: string | null;
 }
 
+type SetItems = Dispatch<SetStateAction<Item[]>>;
+
+const itemOf = (file: File): Item => ({ id: newId(), name: file.name, state: "reading", draft: null, message: null });
+
+/** Nacheinander, damit große PDFs ein Handy nicht überfordern. */
+async function readAll(added: Array<{ file: File; item: Item }>, presetKind: DocumentKind | null, setItems: SetItems): Promise<void> {
+  for (const { file, item } of added) {
+    const result = await readFile(file, presetKind);
+    const change: Partial<Item> = result.ok ? { state: "ready", draft: result.draft, message: result.draft.extractionNote } : { state: "rejected", message: result.message };
+    setItems((current) => current.map((entry) => (entry.id === item.id ? { ...entry, ...change } : entry)));
+  }
+}
+
 interface Props {
   projectId: Id;
   existing: ProjectDocument[];
   /** Vorauswahl, wenn in der Belegkette auf ein fehlendes Glied getippt wurde. */
   presetKind: DocumentKind | null;
+  /** Schon ausgewählte Dateien. Sie werden sofort gelesen. */
+  files?: File[];
+  /** Öffnet gleich das Feld zum Einfügen von Text. */
+  startWithText?: boolean;
   onClose: () => void;
 }
 
 /** Dateien auswählen, auslesen lassen, Art prüfen, speichern. Gespeichert wird erst nach Bestätigung. */
-export function UploadDialog({ projectId, existing, presetKind, onClose }: Props) {
+export function UploadDialog({ projectId, existing, presetKind, files, startWithText = false, onClose }: Props) {
   const toast = useToast();
   const input = useRef<HTMLInputElement>(null);
-  const [items, setItems] = useState<Item[]>([]);
+  const [brought] = useState(() => (files ?? []).map((file) => ({ file, item: itemOf(file) })));
+  const [items, setItems] = useState<Item[]>(() => brought.map(({ item }) => item));
   const [dragging, setDragging] = useState(false);
-  const [pasting, setPasting] = useState(false);
+  const [pasting, setPasting] = useState(startWithText);
+  const started = useRef(false);
   const save = useAction((repository, draft: DraftDocument, companyId) => repository.addDocument(companyId, toInput(draft, projectId)), ["documents"], { silent: true });
 
   const patch = (id: string, change: Partial<Item>) => setItems((current) => current.map((item) => (item.id === id ? { ...item, ...change } : item)));
   const remove = (id: string) => setItems((current) => current.filter((item) => item.id !== id));
 
-  const addFiles = async (files: File[]) => {
-    if (files.length === 0) return;
-    const added = files.map((file) => ({ file, item: { id: newId(), name: file.name, state: "reading", draft: null, message: null } satisfies Item }));
+  const addFiles = (chosen: File[]) => {
+    const added = chosen.map((file) => ({ file, item: itemOf(file) }));
     setItems((current) => [...current, ...added.map(({ item }) => item)]);
-    // Nacheinander, damit große PDFs ein Handy nicht überfordern.
-    for (const { file, item } of added) {
-      const result = await readFile(file, presetKind);
-      patch(item.id, result.ok ? { state: "ready", draft: result.draft, message: result.draft.extractionNote } : { state: "rejected", message: result.message });
-    }
+    void readAll(added, presetKind, setItems);
   };
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    void readAll(brought, presetKind, setItems);
+  }, [brought, presetKind]);
 
   const saveAll = async () => {
     let saved = 0;
@@ -81,7 +104,7 @@ export function UploadDialog({ projectId, existing, presetKind, onClose }: Props
   const onDrop = (event: DragEvent) => {
     event.preventDefault();
     setDragging(false);
-    void addFiles([...event.dataTransfer.files]);
+    addFiles([...event.dataTransfer.files]);
   };
 
   const pending = items.filter((item) => item.state === "ready" || item.state === "failed").length;
@@ -93,7 +116,7 @@ export function UploadDialog({ projectId, existing, presetKind, onClose }: Props
       open
       onOpenChange={(open) => !open && onClose()}
       title={presetKind ? `${documentKindLabel[presetKind]} hinzufügen` : "Dokumente hinzufügen"}
-      description="PDF, Word (.docx), Excel (.xlsx), E-Mail (.eml) oder Text, höchstens 20 MB je Datei."
+      description={items.length > 0 && !pasting ? "Stimmt die erkannte Art? Dann speichern. Sonst wählen Sie die richtige aus." : `${FORMATS}, höchstens 20 MB je Datei.`}
       size="lg"
       dismissable={!busy}
       footer={
@@ -115,16 +138,16 @@ export function UploadDialog({ projectId, existing, presetKind, onClose }: Props
         className="sr-only"
         tabIndex={-1}
         aria-label="Dateien auswählen"
-        data-testid="dateien"
+        data-testid="weitere-dateien"
         onChange={(event) => {
-          void addFiles([...(event.target.files ?? [])]);
+          addFiles([...(event.target.files ?? [])]);
           event.target.value = "";
         }}
       />
       {pasting ? (
         <PasteForm
           presetKind={presetKind}
-          onCancel={() => setPasting(false)}
+          onCancel={() => (startWithText && items.length === 0 ? onClose() : setPasting(false))}
           onAdd={(draft) => {
             setItems((current) => [...current, { id: newId(), name: draft.fileName, state: "ready", draft, message: null }]);
             setPasting(false);
@@ -190,7 +213,9 @@ function ItemRow({ item, duplicate, onKind, onRemove }: { item: Item; duplicate:
       <div className="flex items-start gap-3">
         <DocumentIcon fileName={item.name} className="mt-0.5" />
         <div className="min-w-0 flex-1">
-          <p className="font-semibold break-words">{item.name}</p>
+          <p className="font-semibold break-words">
+            <FileName name={item.name} />
+          </p>
           <p className="text-sm text-ink-2" role="status">
             {state === "reading" && "Wird ausgelesen"}
             {state === "saving" && "Wird gespeichert"}
@@ -206,8 +231,13 @@ function ItemRow({ item, duplicate, onKind, onRemove }: { item: Item; duplicate:
         )}
       </div>
       {draft && state !== "saving" && (
-        <div className="mt-2.5 sm:ml-9 sm:max-w-64">
-          <KindSelect label={`Art von ${item.name}`} value={draft.kind} onChange={onKind} />
+        <div className="mt-2 flex items-center gap-3 sm:ml-9">
+          <span className="shrink-0 text-sm text-ink-2" aria-hidden="true">
+            Erkannt als
+          </span>
+          <div className="min-w-0 flex-1 sm:max-w-64">
+            <KindSelect label={`Art von ${item.name}`} value={draft.kind} onChange={onKind} />
+          </div>
         </div>
       )}
       {duplicate && state === "ready" && <p className="mt-2 text-sm text-amber-700 sm:ml-9">Diese Datei gibt es in diesem Projekt schon.</p>}

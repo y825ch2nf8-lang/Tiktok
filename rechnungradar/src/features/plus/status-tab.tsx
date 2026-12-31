@@ -11,13 +11,13 @@ import { useToast } from "@/components/ui/toast";
 import { useAction, useEvents, useTasks } from "@/data/queries";
 import type { ProjectInput } from "@/data/repository";
 import { agendaEntries } from "@/domain/agenda";
+import { nextActionOf } from "@/domain/flow";
 import { projectStatusLabel } from "@/domain/labels";
 import { byUrgency } from "@/domain/stats";
 import { PROJECT_STATUSES, type Project, type ProjectStatus } from "@/domain/types";
 import { cn } from "@/lib/cn";
 import { formatDue, toIsoDate } from "@/lib/format";
 import { projectPath } from "@/lib/routes";
-import { reviewState } from "../projects/project-row";
 import { useProjectSummaries } from "../projects/use-summaries";
 
 const ORDER: Record<ProjectStatus, number> = { active: 0, paused: 1, completed: 2, archived: 3 };
@@ -38,7 +38,7 @@ export function StatusTab() {
   if (summaries.length === 0) {
     return (
       <Card>
-        <EmptyState title="Noch kein Projekt" action={<LinkButton href="/projekte">Zu den Projekten</LinkButton>}>
+        <EmptyState title="Noch kein Projekt" action={<LinkButton href="/projekte">Projekt anlegen</LinkButton>}>
           Sobald Projekte angelegt sind, sehen Sie hier Stand, Termine und offene Aufgaben auf einen Blick.
         </EmptyState>
       </Card>
@@ -80,7 +80,7 @@ export function StatusTab() {
                 <p className="truncate text-sm text-ink-2">{project.customerName}</p>
               </div>
               <dl className="space-y-0.5 pb-1 text-sm lg:contents lg:text-base">
-                <Cell label="Prüfung">{reviewState(summary)}</Cell>
+                <Cell label="Prüfung">{nextActionOf(summary).short}</Cell>
                 <Cell label="Als Nächstes">{next ? `${next.title}, ${formatDue(next.date, today)}` : null}</Cell>
                 <Cell label="Aufgaben">{open > 0 ? `${open} offen` : null}</Cell>
               </dl>

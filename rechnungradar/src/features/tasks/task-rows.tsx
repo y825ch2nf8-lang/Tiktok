@@ -6,7 +6,7 @@ import type { Task } from "@/domain/types";
 import { TaskDialog } from "./task-dialog";
 import { TaskRow, useTaskStatus } from "./task-row";
 
-/** Aufgabenzeilen mit Abhaken und Bearbeiten. Überall gleich, ob im Projekt, in der Übersicht oder im Team. */
+/** Aufgabenzeilen mit Abhaken und Bearbeiten. Überall gleich, ob im Projekt, in der Aufgabenliste oder im Team. */
 export function TaskRows({ tasks, showProject, showAssignee = true }: { tasks: Task[]; showProject: boolean; showAssignee?: boolean }) {
   const members = useMembers();
   const projects = useProjects();
