@@ -239,11 +239,12 @@ function RadarResult({ open, amount, reveal, onOpenFinding }: { open: Finding[];
   const active = open.find((finding) => finding.id === chosen) ?? open[0];
   return (
     <Card className="grid gap-x-10 p-5 sm:p-7 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center">
-      <div>
+      {/* Der Betrag richtet sich nach der Spalte, nicht nach dem Fenster. Sonst ragt er bei mittlerer Breite ins Radar. */}
+      <div className="@container">
         {amount > 0 && (
           <>
             <p className="font-semibold text-ink-2">Auf der Rechnung könnten fehlen</p>
-            <p className="tabular mt-1 text-hero font-extrabold tracking-[-0.02em]" data-testid="gefunden">
+            <p className="tabular mt-1 text-[clamp(2.25rem,17cqi,4rem)] leading-none font-extrabold tracking-[-0.02em]" data-testid="gefunden">
               {formatEuro(amount)}
             </p>
           </>

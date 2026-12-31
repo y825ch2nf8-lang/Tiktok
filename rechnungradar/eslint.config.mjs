@@ -26,6 +26,8 @@ export default defineConfig([
     "playwright-report/**",
     "test-results/**",
     "preview/dist/**",
+    // eigenes Projekt mit eigenen Paketen
+    "video/**",
     "next-env.d.ts",
   ]),
 ]);
