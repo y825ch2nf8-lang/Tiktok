@@ -83,10 +83,11 @@ export function writeTimesheet(input: { title: string; footer: string; rows: Arr
   });
 }
 
-/** E-Mail-Datei mit UTF-8-Text. */
+const toBase64 = (value: string) => btoa(String.fromCharCode(...strToU8(value)));
+
+/** E-Mail-Datei mit UTF-8-Text. Unkodiert, damit sie auch in einem Texteditor lesbar ist. */
 export function writeEml(input: { from: string; to: string; date: string; subject: string; body: string }): Uint8Array {
-  const encoded = (value: string) => (/^[\x20-\x7e]*$/.test(value) ? value : `=?UTF-8?B?${Buffer.from(value, "utf8").toString("base64")}?=`);
-  const base64 = Buffer.from(input.body, "utf8").toString("base64").replace(/.{76}/g, "$&\r\n");
+  const encoded = (value: string) => (/^[\x20-\x7e]*$/.test(value) ? value : `=?UTF-8?B?${toBase64(value)}?=`);
   return strToU8(
     [
       `From: ${input.from}`,
@@ -95,9 +96,9 @@ export function writeEml(input: { from: string; to: string; date: string; subjec
       `Date: ${new Date(input.date).toUTCString().replace("GMT", "+0000")}`,
       "MIME-Version: 1.0",
       "Content-Type: text/plain; charset=UTF-8",
-      "Content-Transfer-Encoding: base64",
+      "Content-Transfer-Encoding: 8bit",
       "",
-      base64,
+      input.body.replace(/\n/g, "\r\n"),
       "",
     ].join("\r\n"),
   );

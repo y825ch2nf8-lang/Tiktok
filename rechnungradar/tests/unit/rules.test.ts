@@ -3,6 +3,7 @@ import { runRules } from "@/analysis/rules";
 import { locateQuote } from "@/analysis/quotes";
 import type { AnalysisDocument, AnalysisResult } from "@/analysis/types";
 import type { DocumentKind } from "@/domain/types";
+import { formatEuro } from "@/lib/format";
 
 let counter = 0;
 function doc(kind: DocumentKind, text: string, fileName = `${kind}.pdf`): AnalysisDocument {
@@ -162,6 +163,15 @@ describe("runRules: fehlende Positionen", () => {
 });
 
 describe("runRules: Mengen und Preise", () => {
+  it("schreibt Mengen in richtigem Deutsch", () => {
+    const offer = "Angebot\n1  Schallschutztüren liefern und einbauen  4 Stk  1.180,00 €  4.720,00 €";
+    const reasonFor = (billed: number) =>
+      check([doc("offer", offer), doc("invoice", `Rechnung RE-1\n1  Schallschutztüren liefern und einbauen  ${billed} Stk  1.180,00 €  ${formatEuro(billed * 1180)}`)]).findings[0];
+    expect(reasonFor(3)).toMatchObject({ whyNotable: "In der Rechnung fehlt 1 Stk.", whatFound: "Vereinbart waren 4 Stk, berechnet wurden 3 Stk." });
+    expect(reasonFor(1)).toMatchObject({ whyNotable: "In der Rechnung fehlen 3 Stk.", whatFound: "Vereinbart waren 4 Stk, berechnet wurde 1 Stk." });
+    expect(reasonFor(5)?.whyNotable).toMatch(/^Es wurde 1 Stk mehr berechnet/);
+  });
+
   it("meldet zu wenig berechnete Mengen", () => {
     const result = check([
       doc("offer", "Angebot\n1  Schallschutztüren liefern und einbauen  3 Stk  1.180,00 €  3.540,00 €"),

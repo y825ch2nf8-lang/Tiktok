@@ -47,8 +47,8 @@ function ExportCard() {
     setProgress("Daten werden gesammelt");
     try {
       const file = await companyDataFile(repository, company, user, (done, total) => setProgress(`Dokument ${done} von ${total}`));
-      saveFile(file, exportFileName("Datenexport", company.name, "json"));
-      toast.success("Daten exportiert");
+      const saved = await saveFile(file, exportFileName("Datenexport", company.name, "json"));
+      if (saved) toast.success("Daten exportiert");
     } catch (cause) {
       toast.error(errorMessage(cause));
     }

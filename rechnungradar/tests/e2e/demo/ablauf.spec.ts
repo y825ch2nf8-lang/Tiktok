@@ -95,6 +95,7 @@ test("Entscheidungen in der Rechnungsprüfung über alle Projekte", async ({ pag
   await dialog.getByRole("button", { name: "Bestätigen" }).click();
   await expect(dialog).toContainText("Hinweis 1 von 10");
   await expect(dialog.getByRole("heading").first()).toContainText("Schallschutztüren");
+  await expect(dialog.getByText("Was wurde gefunden?")).toBeInViewport();
   await dialog.getByRole("button", { name: "Schließen" }).click();
   await expect(page.getByRole("button", { name: /^Zu entscheiden 10$/ })).toBeVisible();
 

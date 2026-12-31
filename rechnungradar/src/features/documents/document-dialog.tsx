@@ -59,7 +59,7 @@ export function DocumentDialog({ document, quote, onClose }: { document: Project
   const openFile = async () => {
     setLoadingFile(true);
     try {
-      saveFile(await repository.getDocumentFile(document.id), document.fileName);
+      await saveFile(await repository.getDocumentFile(document.id), document.fileName);
     } catch (cause) {
       toast.error(errorMessage(cause));
     }

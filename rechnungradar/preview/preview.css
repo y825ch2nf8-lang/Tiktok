@@ -1,0 +1,7 @@
+@import "../src/app/globals.css";
+@source "../src";
+
+/* Die App hat bewusst nur ein helles Design, auch wenn das Handy auf Dunkel steht. */
+:root {
+  color-scheme: light;
+}

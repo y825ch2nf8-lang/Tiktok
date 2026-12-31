@@ -20,7 +20,7 @@
   "kind": "email",
   "fileName": "E-Mail_Empfang_und_Flur.eml",
   "mimeType": "message/rfc822",
-  "sizeBytes": 681,
+  "sizeBytes": 578,
   "text": "Von: Praxis Dr. Albers <praxis@dr-albers.example>\nAn: Jana Berger <jana.berger@berger-projektbau.example>\nDatum: 02.10.2026\nBetreff: Praxisumbau: Empfang und Flur\n\nGuten Morgen Frau Berger,\n\nbeim Rundgang gestern sind uns noch zwei Dinge aufgefallen.\n\nAm Empfang brauchen wir bitte zusätzlich zwei Netzwerkdosen. Bitte bauen Sie außerdem noch eine Revisionsklappe im Flur ein, die 145,00 € dafür sind in Ordnung.\n\nViele Grüße\nPraxis Dr. Albers"
  },
  {
@@ -60,7 +60,7 @@
   "kind": "email",
   "fileName": "E-Mail_Teamraum.eml",
   "mimeType": "message/rfc822",
-  "sizeBytes": 493,
+  "sizeBytes": 443,
   "text": "Von: Tim Harms <t.harms@nordlicht-media.example>\nAn: Jana Berger <jana.berger@berger-projektbau.example>\nDatum: 14.09.2026\nBetreff: Änderung im Teamraum\n\nHallo Frau Berger,\n\nim Teamraum kommt ein weiterer Tisch dazu. Statt 24 brauchen wir bitte 30 Netzwerkdosen.\n\nDanke und viele Grüße\nTim Harms"
  },
  {
@@ -68,7 +68,7 @@
   "kind": "email",
   "fileName": "E-Mail_Reinigung.eml",
   "mimeType": "message/rfc822",
-  "sizeBytes": 438,
+  "sizeBytes": 397,
   "text": "Von: Tim Harms <t.harms@nordlicht-media.example>\nAn: Jana Berger <jana.berger@berger-projektbau.example>\nDatum: 21.09.2026\nBetreff: Reinigung nach dem Ausbau\n\nHallo Frau Berger,\n\ndie Endreinigung übernehmen wir selbst, die können Sie weglassen.\n\nViele Grüße\nTim Harms"
  },
  {
@@ -108,7 +108,7 @@
   "kind": "email",
   "fileName": "E-Mail_Spiegel_und_Leitung.eml",
   "mimeType": "message/rfc822",
-  "sizeBytes": 619,
+  "sizeBytes": 534,
   "text": "Von: Petra Lang <p.lang@gemeinde-wolkenburg.example>\nAn: Jana Berger <jana.berger@berger-projektbau.example>\nDatum: 21.10.2026\nBetreff: Kita: Spiegel und alte Leitung\n\nSehr geehrte Frau Berger,\n\nbitte montieren Sie zusätzlich zwei Spiegel in Kinderhöhe.\n\nDie alte Leitung hinter der Vorwand muss raus, das können Sie auf Stundenbasis abrechnen. Hiermit freigegeben.\n\nMit freundlichen Grüßen\nPetra Lang"
  },
  {
@@ -140,7 +140,7 @@
   "kind": "email",
   "fileName": "E-Mail_Thekenbeleuchtung.eml",
   "mimeType": "message/rfc822",
-  "sizeBytes": 491,
+  "sizeBytes": 440,
   "text": "Von: Lea Winter <hallo@cafe-morgenrot.example>\nAn: Jana Berger <jana.berger@berger-projektbau.example>\nDatum: 24.11.2026\nBetreff: Licht über der Theke\n\nLiebe Frau Berger,\n\nbitte nehmen Sie noch eine Beleuchtung über der Theke dazu, die 620,00 € sind in Ordnung.\n\nHerzliche Grüße\nLea Winter"
  },
  {
@@ -164,7 +164,7 @@
   "kind": "email",
   "fileName": "E-Mail_Steckdose.eml",
   "mimeType": "message/rfc822",
-  "sizeBytes": 449,
+  "sizeBytes": 404,
   "text": "Von: Sabine Lindner <s.lindner@mail.example>\nAn: Jana Berger <jana.berger@berger-projektbau.example>\nDatum: 20.08.2026\nBetreff: Bad: noch eine Steckdose\n\nHallo Frau Berger,\n\nkönnten Sie bitte zusätzlich eine zweite Steckdose am Waschtisch setzen?\n\nLiebe Grüße\nSabine Lindner"
  },
  {
@@ -204,7 +204,7 @@
   "kind": "email",
   "fileName": "E-Mail_Schaufenster.eml",
   "mimeType": "message/rfc822",
-  "sizeBytes": 506,
+  "sizeBytes": 447,
   "text": "Von: Ole Petersen <ole@blumen-petersen.example>\nAn: Jana Berger <jana.berger@berger-projektbau.example>\nDatum: 15.06.2026\nBetreff: Schaufenster\n\nMoin Frau Berger,\n\nbitte montieren Sie noch ein Hängesystem im Schaufenster, die 240,00 € passen.\n\nWas würde eine zusätzliche Markise kosten?\n\nBeste Grüße\nOle Petersen"
  },
  {
@@ -244,7 +244,7 @@
   "kind": "email",
   "fileName": "E-Mail_Unterseiten.eml",
   "mimeType": "message/rfc822",
-  "sizeBytes": 538,
+  "sizeBytes": 473,
   "text": "Von: Clara Sonnental <clara@weingut-sonnental.example>\nAn: Mara Voss <mara@studio-hellblau.example>\nDatum: 08.10.2026\nBetreff: Website: Unterseiten und Sprache\n\nHallo Mara,\n\nwir haben das Sortiment erweitert. Statt 8 brauchen wir bitte 11 Unterseiten.\n\nBitte ergänzen Sie außerdem zusätzlich eine englische Sprachversion.\n\nViele Grüße\nClara"
  },
  {

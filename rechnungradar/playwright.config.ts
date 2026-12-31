@@ -3,12 +3,15 @@ import { localKeys } from "./tests/lokale-supabase";
 
 /**
  * Testet die gebaute App im echten Browser: vorher „npm run build“.
- * Demo-Tests laufen immer. Mit SUPABASE_TESTS=1 kommen Login und Team gegen die lokale Supabase dazu.
+ * Demo-Tests laufen immer. Mit SUPABASE_TESTS=1 kommen Login und Team gegen die lokale Supabase dazu,
+ * mit VORSCHAU_TESTS=1 laufen die Demo-Tests auch gegen die statische Vorschau (vorher „npm run vorschau“).
  */
 const withSupabase = Boolean(process.env.SUPABASE_TESTS);
+const withPreview = Boolean(process.env.VORSCHAU_TESTS);
 const DEMO_PORT = 3100;
 const CLOUD_PORT = 3000; // steht so in supabase/config.jsonc, damit Links in E-Mails stimmen
 const AI_PORT = 3190;
+const PREVIEW_PORT = 3200;
 
 function cloudEnv(): Record<string, string> {
   const keys = localKeys();
@@ -30,6 +33,7 @@ const server = (port: number, env: Record<string, string>) => ({
 
 const { defaultBrowserType: _browser, ...iPhone } = devices["iPhone 14"];
 const demo = { baseURL: `http://localhost:${DEMO_PORT}` };
+const preview = { baseURL: `http://localhost:${PREVIEW_PORT}` };
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -45,6 +49,12 @@ export default defineConfig({
     ...(withSupabase
       ? [{ name: "konto", testMatch: /konto\/.*\.spec\.ts/, use: { ...iPhone, baseURL: `http://localhost:${CLOUD_PORT}` } }]
       : []),
+    ...(withPreview
+      ? [
+          { name: "vorschau", testMatch: /(demo|vorschau)\/.*\.spec\.ts/, grepInvert: /nur mit Server/, use: { ...iPhone, ...preview } },
+          { name: "vorschau-desktop", testMatch: /demo\/.*\.spec\.ts/, grepInvert: /nur mit Server/, use: { viewport: { width: 1360, height: 860 }, ...preview } },
+        ]
+      : []),
   ],
   webServer: [
     server(DEMO_PORT, { NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "", OPENAI_API_KEY: "" }),
@@ -53,6 +63,9 @@ export default defineConfig({
           { command: `node tests/e2e/openai-attrappe.mjs ${AI_PORT}`, url: `http://127.0.0.1:${AI_PORT}/v1/models/test`, reuseExistingServer: !process.env.CI },
           server(CLOUD_PORT, cloudEnv()),
         ]
+      : []),
+    ...(withPreview
+      ? [{ command: `node tests/e2e/vorschau-server.mjs ${PREVIEW_PORT}`, url: `http://localhost:${PREVIEW_PORT}/login`, reuseExistingServer: !process.env.CI }]
       : []),
   ],
 });

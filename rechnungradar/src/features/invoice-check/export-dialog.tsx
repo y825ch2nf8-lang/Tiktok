@@ -43,8 +43,8 @@ export function ExportDialog({ summaries, onClose }: { summaries: ProjectSummary
         members: members.data ?? [],
         runs: runs.data ?? [],
       });
-      saveFile(report, exportFileName("Prüfbericht", subject, "pdf"));
-      toast.success("Prüfbericht erstellt");
+      const saved = await saveFile(report, exportFileName("Prüfbericht", subject, "pdf"));
+      if (saved) toast.success("Prüfbericht erstellt");
     } catch (cause) {
       console.error("Prüfbericht konnte nicht erstellt werden", cause);
       toast.error("Der Prüfbericht konnte nicht erstellt werden. Bitte laden Sie die Seite neu und versuchen Sie es noch einmal.");
@@ -52,9 +52,9 @@ export function ExportDialog({ summaries, onClose }: { summaries: ProjectSummary
     setCreating(false);
   };
 
-  const saveCsv = () => {
-    saveFile(csvBlob(findingsCsv(summaries, members.data ?? [], isConfirmed)), exportFileName("Bestätigte Hinweise", subject, "csv"));
-    toast.success("CSV-Datei erstellt");
+  const saveCsv = async () => {
+    const saved = await saveFile(csvBlob(findingsCsv(summaries, members.data ?? [], isConfirmed)), exportFileName("Bestätigte Hinweise", subject, "csv"));
+    if (saved) toast.success("CSV-Datei erstellt");
   };
 
   const copy = async () => {
@@ -80,7 +80,7 @@ export function ExportDialog({ summaries, onClose }: { summaries: ProjectSummary
           </Button>
         </ExportOption>
         <ExportOption icon={<FileSpreadsheet className="size-6" strokeWidth={1.7} aria-hidden="true" />} title="CSV für Excel" text={confirmed.length > 0 ? `${amount} mit Betrag, Beleg und Notiz.` : "Verfügbar, sobald ein Hinweis bestätigt ist."}>
-          <Button size="sm" variant="secondary" onClick={saveCsv} disabled={confirmed.length === 0}>
+          <Button size="sm" variant="secondary" onClick={() => void saveCsv()} disabled={confirmed.length === 0}>
             Speichern
           </Button>
         </ExportOption>

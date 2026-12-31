@@ -51,8 +51,8 @@ export function ReportExportDialog({
         summaries,
         members: members.data ?? [],
       });
-      saveFile(file, exportFileName("Bericht", periodText(period), "pdf"));
-      toast.success("Bericht erstellt");
+      const saved = await saveFile(file, exportFileName("Bericht", periodText(period), "pdf"));
+      if (saved) toast.success("Bericht erstellt");
     } catch (cause) {
       console.error("Bericht konnte nicht erstellt werden", cause);
       toast.error("Der Bericht konnte nicht erstellt werden. Bitte laden Sie die Seite neu und versuchen Sie es noch einmal.");
@@ -60,9 +60,9 @@ export function ReportExportDialog({
     setCreating(false);
   };
 
-  const saveCsv = (name: string, csv: string) => {
-    saveFile(csvBlob(csv), exportFileName(name, periodText(period), "csv"));
-    toast.success("CSV-Datei erstellt");
+  const saveCsv = async (name: string, csv: string) => {
+    const saved = await saveFile(csvBlob(csv), exportFileName(name, periodText(period), "csv"));
+    if (saved) toast.success("CSV-Datei erstellt");
   };
 
   return (
@@ -74,7 +74,7 @@ export function ReportExportDialog({
           </Button>
         </ExportOption>
         <ExportOption icon={<CalendarRange {...icon} />} title="Monatsübersicht als CSV" text="Eine Zeile pro Monat, für Excel.">
-          <Button size="sm" variant="secondary" aria-label="Monatsübersicht speichern" onClick={() => saveCsv("Monatsübersicht", monthsCsv(months))}>
+          <Button size="sm" variant="secondary" aria-label="Monatsübersicht speichern" onClick={() => void saveCsv("Monatsübersicht", monthsCsv(months))}>
             Speichern
           </Button>
         </ExportOption>
@@ -84,7 +84,7 @@ export function ReportExportDialog({
             variant="secondary"
             aria-label="Hinweise speichern"
             disabled={included.size === 0}
-            onClick={() => saveCsv("Hinweise", findingsCsv(summaries, members.data ?? [], (finding) => included.has(finding.id)))}
+            onClick={() => void saveCsv("Hinweise", findingsCsv(summaries, members.data ?? [], (finding) => included.has(finding.id)))}
           >
             Speichern
           </Button>

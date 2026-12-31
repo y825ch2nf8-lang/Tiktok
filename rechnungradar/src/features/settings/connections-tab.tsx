@@ -3,24 +3,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { CircleCheck, CirclePause, RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
-import type { ConnectionStatus } from "@/app/api/status/route";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, SectionHeader } from "@/components/ui/card";
 import { Disclosure } from "@/components/ui/disclosure";
 import { ListSkeleton, Notice } from "@/components/ui/feedback";
 import { useWorkspace } from "@/data/workspace";
-
-async function loadStatus(): Promise<ConnectionStatus> {
-  const response = await fetch("/api/status", { cache: "no-store", signal: AbortSignal.timeout(20_000) });
-  if (!response.ok) throw new Error(`Status ${response.status}`);
-  return (await response.json()) as ConnectionStatus;
-}
+import { loadConnectionStatus } from "@/features/settings/connection-status";
 
 /** Was ist verbunden, was fehlt, und was bedeutet das für die Arbeit? */
 export function ConnectionsTab() {
   const { mode } = useWorkspace();
-  const status = useQuery({ queryKey: ["status", mode], queryFn: loadStatus, retry: false, staleTime: 30_000 });
+  const status = useQuery({ queryKey: ["status", mode], queryFn: loadConnectionStatus, retry: false, staleTime: 30_000 });
 
   return (
     <div className="space-y-5">

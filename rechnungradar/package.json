@@ -17,7 +17,9 @@
     "test:datenbank": "SUPABASE_TESTS=1 vitest run tests/supabase",
     "test:browser": "playwright test --project handy --project desktop",
     "test:konto": "SUPABASE_TESTS=1 playwright test --project konto",
-    "beispiele": "tsx scripts/beispiele/erzeugen.tsx"
+    "beispiele": "tsx scripts/beispiele/erzeugen.tsx",
+    "vorschau": "vite build --config preview/vite.config.ts",
+    "test:vorschau": "VORSCHAU_TESTS=1 playwright test --project vorschau --project vorschau-desktop"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.8",
@@ -39,6 +41,7 @@
   "devDependencies": {
     "@playwright/test": "^1.63.0",
     "@tailwindcss/turbopack": "^4.3.3",
+    "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -50,6 +53,7 @@
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.18",
     "typescript": "^5.9.3",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }

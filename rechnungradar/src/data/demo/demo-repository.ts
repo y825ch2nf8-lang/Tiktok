@@ -1,5 +1,6 @@
 import { AiUnavailableError, checkReadiness, isReplacedBy, runAnalysis, type AiAnalyzer } from "@/analysis/run";
 import type { AnalysisInput, AnalysisResult } from "@/analysis/types";
+import { loadSampleFile } from "@/data/demo/sample-file";
 import { createDemoState, DEMO_SCHEMA } from "@/demo/create-state";
 import type {
   Activity,
@@ -15,7 +16,6 @@ import type {
   ProjectEvent,
   Task,
 } from "@/domain/types";
-import { assetUrl } from "@/lib/asset-url";
 import { setDemoMode } from "@/lib/demo-mode";
 import { newId } from "@/lib/id";
 import {
@@ -338,9 +338,9 @@ export class DemoRepository implements Repository {
     const document = (await this.store.read()).documents.find((entry) => entry.id === documentId);
     if (!document) throw notFound();
     if (document.samplePath) {
-      const response = await fetch(assetUrl(document.samplePath)).catch(() => null);
-      if (!response?.ok) throw new DataError("Die Beispieldatei ist hier nicht verfügbar. Den ausgelesenen Text können Sie trotzdem ansehen.", "offline");
-      return new Blob([await response.arrayBuffer()], { type: document.mimeType });
+      const data = await loadSampleFile(document.samplePath);
+      if (!data) throw new DataError("Die Beispieldatei ist hier nicht verfügbar. Den ausgelesenen Text können Sie trotzdem ansehen.", "offline");
+      return new Blob([data], { type: document.mimeType });
     }
     const file = await this.store.getFile(documentId);
     if (!file) throw new DataError("Zu diesem Eintrag gibt es keine Originaldatei.", "not_found");

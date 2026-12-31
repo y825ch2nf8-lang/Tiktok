@@ -14,6 +14,7 @@ src/analysis    Regelprüfung, Abgleich von Texten, Zusammenführen mit dem KI-E
 src/extraction  Lesen von PDF, Word, Excel und E-Mail
 src/export      PDF-Berichte, CSV, Datenexport
 src/server      Nur auf dem Server: OpenAI, Sitzungen, Schwärzen
+preview         Die Demo als reine Webseite ohne Server, gebaut aus denselben Dateien
 supabase        Datenbankmodell, Zugriffsregeln, Funktionen, E-Mail-Vorlagen
 ```
 

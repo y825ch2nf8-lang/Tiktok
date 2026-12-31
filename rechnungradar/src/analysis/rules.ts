@@ -517,6 +517,8 @@ function pushQuantityFinding(
   const unit = item.unit ?? "";
   const under = missing > 0;
   const quantity = (value: number) => `${formatNumber(value)} ${unit}`.trim();
+  /** „fehlt 1 Stk“, aber „fehlen 3 Stk“ */
+  const withVerb = (value: number, one: string, many: string) => `${value === 1 ? one : many} ${quantity(value)}`;
   const amount = price !== null ? roundCents(Math.abs(missing) * price) : null;
   let confidence = 56 + best.score * 28 + (signal?.signal.approved ? 6 : 0) - (signal?.signal.pending ? 25 : 0);
   let reason = `Beide Mengen stehen in den Dokumenten (${lowerFirst(theDocument(signal?.doc ?? doc))} und ${lowerFirst(theDocument(best.doc))}).`;
@@ -533,11 +535,11 @@ function pushQuantityFinding(
     category: signal ? "scope_change" : "offer_invoice_deviation",
     title: `${item.description}: ${quantity(billed)} statt ${quantity(expected)} berechnet`,
     whatFound: signal
-      ? `${inDocument(signal.doc)} wurde die Menge von ${quantity(item.quantity ?? 0)} auf ${quantity(expected)} geändert. Berechnet wurden ${quantity(billed)}.`
-      : `Vereinbart waren ${quantity(expected)}, berechnet wurden ${quantity(billed)}.`,
+      ? `${inDocument(signal.doc)} wurde die Menge von ${quantity(item.quantity ?? 0)} auf ${quantity(expected)} geändert. Berechnet ${withVerb(billed, "wurde", "wurden")}.`
+      : `Vereinbart ${withVerb(expected, "war", "waren")}, berechnet ${withVerb(billed, "wurde", "wurden")}.`,
     whyNotable: under
-      ? `In der Rechnung fehlen ${quantity(Math.abs(missing))}.`
-      : `Es wurden ${quantity(Math.abs(missing))} mehr berechnet als vereinbart. Ein Beleg für die Mehrmenge wurde nicht gefunden.`,
+      ? `In der Rechnung ${withVerb(Math.abs(missing), "fehlt", "fehlen")}.`
+      : `Es ${withVerb(Math.abs(missing), "wurde", "wurden")} mehr berechnet als vereinbart. Ein Beleg für die Mehrmenge wurde nicht gefunden.`,
     evidence: [
       ...(signal ? [evidenceFrom(signal.doc, signal.signal.sentence)] : []),
       evidenceOf(source),

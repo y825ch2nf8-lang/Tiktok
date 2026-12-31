@@ -46,7 +46,7 @@ test("Team: Rolle ändern, einladen, widerrufen, entfernen", async ({ page }) =>
   await expect(page.getByRole("button", { name: /Noch niemand zuständig/ })).toContainText("2 Aufgaben");
 });
 
-test("Verbindungen zeigen ehrlich, was fehlt", async ({ page }) => {
+test("Verbindungen zeigen ehrlich, was fehlt (nur mit Server)", async ({ page }) => {
   await startDemo(page);
   await page.goto("/einstellungen?bereich=verbindungen");
   await expect(page.getByText("Es ist noch keine Supabase-Verbindung eingerichtet.")).toBeVisible();

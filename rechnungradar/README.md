@@ -77,6 +77,8 @@ npm run build
 npm run test:browser     # Demo im echten Browser, Handy und Desktop
 ```
 
+`npm run vorschau` baut die Demo zusätzlich als reine Webseite ohne Server nach `preview/dist`, zum Beispiel zum Zeigen. `npm run test:vorschau` spielt darin dieselben Abläufe durch.
+
 Mit Docker laufen zusätzlich die Tests gegen eine echte lokale Supabase, also Zugriffsrechte, Anmeldung, E-Mails und Team:
 
 ```bash

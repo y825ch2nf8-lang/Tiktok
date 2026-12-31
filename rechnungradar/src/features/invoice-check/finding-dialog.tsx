@@ -5,6 +5,9 @@ import type { ProjectSummary } from "@/domain/stats";
 import type { Finding } from "@/domain/types";
 import { FindingDetail } from "../analysis/finding-detail";
 
+/** Der nächste Hinweis soll oben beginnen, auch wenn der vorige schon bis zu den Knöpfen gescrollt war. */
+const startAtTop = (node: HTMLDivElement | null) => node?.parentElement?.scrollTo(0, 0);
+
 /** Hinweis als Fenster. Nach einer Entscheidung folgt gleich der nächste offene. */
 export function FindingDialog({
   finding,
@@ -27,8 +30,7 @@ export function FindingDialog({
       description={[summary.project.name, position].filter(Boolean).join(", ")}
       size="lg"
     >
-      {/* Der Schlüssel sorgt dafür, dass jeder Hinweis oben beginnt. */}
-      <div key={finding.id}>
+      <div key={finding.id} ref={startAtTop}>
         <FindingDetail finding={finding} documents={summary.documents} onDecided={onDecided} />
       </div>
     </Dialog>
