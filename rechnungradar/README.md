@@ -98,6 +98,10 @@ npm run test:konto
 
 Die OpenAI-Anbindung prüfen die Tests mit einem nachgebauten Server. Mit einem echten Schlüssel wurde sie noch nicht ausprobiert.
 
+## Pitch-Video
+
+Im Ordner [`video`](video/README.md) liegt der Film zur App: 79 Sekunden, quer und hochkant, gerendert mit Remotion aus Aufnahmen der laufenden Anwendung. Fertige Dateien stehen in `video/fertig`, Ablauf und Sprechertext im [Storyboard](video/STORYBOARD.md). Der Ordner ist ein eigenes Projekt mit eigenen Paketen, die App braucht ihn nicht.
+
 ## Vor dem Einsatz mit echten Kunden
 
 Diese Punkte kann die App nicht für Sie erledigen:

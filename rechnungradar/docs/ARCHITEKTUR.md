@@ -16,6 +16,7 @@ src/export      PDF-Berichte, CSV, Datenexport
 src/server      Nur auf dem Server: OpenAI, Sitzungen, Schwärzen
 preview         Die Demo als reine Webseite ohne Server, gebaut aus denselben Dateien
 supabase        Datenbankmodell, Zugriffsregeln, Funktionen, E-Mail-Vorlagen
+video           Pitch-Video als eigenes Remotion-Projekt, unabhängig von der App
 ```
 
 `src/data/repository.ts` beschreibt alles, was die App mit Daten tun kann. Dahinter stehen zwei vollständige Umsetzungen: `SupabaseRepository` für echte Konten und `DemoRepository`, das alles im Browser speichert. Die Demo ist deshalb keine Attrappe, sondern dieselbe App mit anderem Speicher. `tests/vertrag.ts` prüft beide mit denselben Tests.

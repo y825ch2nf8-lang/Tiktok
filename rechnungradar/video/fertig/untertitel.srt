@@ -1,0 +1,107 @@
+1
+00:00:00,350 --> 00:00:02,200
+„Können Sie das noch schnell mitmachen?“
+
+2
+00:00:02,450 --> 00:00:03,920
+Natürlich können Sie.
+
+3
+00:00:04,550 --> 00:00:06,850
+Wochen später schreiben Sie die Rechnung.
+
+4
+00:00:07,150 --> 00:00:10,020
+Und genau diese Arbeit steht nicht darauf.
+
+5
+00:00:10,900 --> 00:00:14,340
+RechnungRadar AI vergleicht Angebot, Auftrag,
+
+6
+00:00:14,340 --> 00:00:15,640
+Änderungen und Rechnung
+
+7
+00:00:15,640 --> 00:00:18,290
+und zeigt Ihnen, was darauf fehlen könnte.
+
+8
+00:00:18,950 --> 00:00:20,710
+Das geht in vier Schritten.
+
+9
+00:00:20,950 --> 00:00:22,740
+Sie legen ein Projekt an.
+
+10
+00:00:23,300 --> 00:00:25,280
+Sie fügen Ihre Dokumente hinzu,
+
+11
+00:00:25,280 --> 00:00:28,610
+ob PDF, Word, Excel oder E-Mail.
+
+12
+00:00:28,900 --> 00:00:31,370
+Und Sie starten die KI-Prüfung.
+
+13
+00:00:35,000 --> 00:00:36,710
+Ein Beispiel aus der Demo:
+
+14
+00:00:36,900 --> 00:00:39,810
+Per E-Mail gibt der Kunde zusätzliche Arbeit frei,
+
+15
+00:00:39,810 --> 00:00:41,310
+auf Stundenbasis.
+
+16
+00:00:41,500 --> 00:00:44,220
+Im Stundennachweis stehen elf Stunden.
+
+17
+00:00:44,450 --> 00:00:46,840
+Auf der Rechnung steht keine einzige.
+
+18
+00:00:48,450 --> 00:00:50,230
+Sie sehen die Stelle im Dokument,
+
+19
+00:00:50,230 --> 00:00:51,250
+den möglichen Betrag
+
+20
+00:00:51,250 --> 00:00:53,750
+und wie sicher der Hinweis ist.
+
+21
+00:00:54,150 --> 00:00:55,610
+Und dann entscheiden Sie:
+
+22
+00:00:55,610 --> 00:00:59,310
+bestätigen, ablehnen oder als unklar markieren.
+
+23
+00:01:01,700 --> 00:01:03,710
+So prüfen Sie weniger von Hand,
+
+24
+00:01:03,710 --> 00:01:05,270
+behalten alle Projekte im Blick
+
+25
+00:01:05,270 --> 00:01:07,920
+und vergessen weniger auf der Rechnung.
+
+26
+00:01:09,950 --> 00:01:11,950
+RechnungRadar AI.
+
+27
+00:01:12,150 --> 00:01:15,080
+Was vereinbart war, gehört auf die Rechnung.

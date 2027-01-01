@@ -1,0 +1,27 @@
+{
+  "name": "rechnungradar-pitch-video",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "aufnahme": "node aufnahme/aufnahme.mjs breit handy",
+    "bilder": "node werkzeug/bilder.mjs",
+    "zeiten": "node werkzeug/zeiten.mjs",
+    "ton": "node werkzeug/zeiten.mjs && python3 ton/musik.py && python3 ton/klaenge.py && python3 ton/mischung.py",
+    "entwurf": "node werkzeug/film.mjs quer --groesse=0.5 --jedes=2 --preset=veryfast --ziel=out/entwurf-quer.mp4",
+    "film": "node werkzeug/film.mjs quer --groesse=2 --crf=18 && node werkzeug/film.mjs hochkant --groesse=2 --crf=18",
+    "fertig": "node werkzeug/fertig.mjs",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@remotion/bundler": "^4.0.553",
+    "@remotion/cli": "^4.0.553",
+    "@remotion/paths": "^4.0.553",
+    "@remotion/renderer": "^4.0.553",
+    "@remotion/transitions": "^4.0.553",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.553"
+  }
+}

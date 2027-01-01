@@ -1,0 +1,318 @@
+{
+ "AB": {
+  "frage": 0,
+  "radar": 10.666666666666666,
+  "ablauf": 18.666666666666664,
+  "beispiel": 34.666666666666664,
+  "entscheiden": 48,
+  "nutzen": 61.33333333333333,
+  "schluss": 69.33333333333333,
+  "ende": 78.66666666666666
+ },
+ "SPRECHER": {
+  "frage": {
+   "film": 0.35,
+   "von": 0,
+   "bis": 1.6,
+   "teile": [
+    [
+     0,
+     "„Können Sie das noch schnell mitmachen?“"
+    ]
+   ],
+   "imBild": true
+  },
+  "natuerlich": {
+   "film": 2.45,
+   "von": 1.98,
+   "bis": 3.2,
+   "teile": [
+    [
+     1.98,
+     "Natürlich können Sie."
+    ]
+   ]
+  },
+  "wochen": {
+   "film": 4.55,
+   "von": 3.7,
+   "bis": 5.75,
+   "teile": [
+    [
+     3.7,
+     "Wochen später schreiben Sie die Rechnung."
+    ]
+   ]
+  },
+  "arbeit": {
+   "film": 7.15,
+   "von": 6.18,
+   "bis": 8.8,
+   "teile": [
+    [
+     6.18,
+     "Und genau diese Arbeit steht nicht darauf."
+    ]
+   ]
+  },
+  "radar": {
+   "film": 10.9,
+   "von": 9.86,
+   "bis": 17,
+   "teile": [
+    [
+     9.86,
+     "RechnungRadar AI vergleicht Angebot, Auftrag,"
+    ],
+    [
+     13.3,
+     "Änderungen und Rechnung"
+    ],
+    [
+     14.6,
+     "und zeigt Ihnen, was darauf fehlen könnte."
+    ]
+   ]
+  },
+  "schritte": {
+   "film": 18.95,
+   "von": 17.74,
+   "bis": 19.25,
+   "teile": [
+    [
+     17.74,
+     "Das geht in vier Schritten."
+    ]
+   ]
+  },
+  "projekt": {
+   "film": 20.95,
+   "von": 19.66,
+   "bis": 21.2,
+   "teile": [
+    [
+     19.66,
+     "Sie legen ein Projekt an."
+    ]
+   ]
+  },
+  "dokumente": {
+   "film": 23.3,
+   "von": 21.64,
+   "bis": 26.7,
+   "teile": [
+    [
+     21.64,
+     "Sie fügen Ihre Dokumente hinzu,"
+    ],
+    [
+     23.62,
+     "ob PDF, Word, Excel oder E-Mail."
+    ]
+   ]
+  },
+  "pruefung": {
+   "film": 28.9,
+   "von": 27.08,
+   "bis": 29.3,
+   "teile": [
+    [
+     27.08,
+     "Und Sie starten die KI-Prüfung."
+    ]
+   ]
+  },
+  "beispiel": {
+   "film": 35,
+   "von": 30.16,
+   "bis": 31.62,
+   "teile": [
+    [
+     30.16,
+     "Ein Beispiel aus der Demo:"
+    ]
+   ]
+  },
+  "mail": {
+   "film": 36.9,
+   "von": 32.04,
+   "bis": 36.2,
+   "teile": [
+    [
+     32.04,
+     "Per E-Mail gibt der Kunde zusätzliche Arbeit frei,"
+    ],
+    [
+     34.95,
+     "auf Stundenbasis."
+    ]
+   ]
+  },
+  "stunden": {
+   "film": 41.5,
+   "von": 36.58,
+   "bis": 39.05,
+   "teile": [
+    [
+     36.58,
+     "Im Stundennachweis stehen elf Stunden."
+    ]
+   ]
+  },
+  "keine": {
+   "film": 44.45,
+   "von": 39.36,
+   "bis": 41.5,
+   "teile": [
+    [
+     39.36,
+     "Auf der Rechnung steht keine einzige."
+    ]
+   ]
+  },
+  "sehen": {
+   "film": 48.45,
+   "von": 42.2,
+   "bis": 47.25,
+   "teile": [
+    [
+     42.2,
+     "Sie sehen die Stelle im Dokument,"
+    ],
+    [
+     43.98,
+     "den möglichen Betrag"
+    ],
+    [
+     45,
+     "und wie sicher der Hinweis ist."
+    ]
+   ]
+  },
+  "entscheiden": {
+   "film": 54.15,
+   "von": 47.64,
+   "bis": 52.55,
+   "teile": [
+    [
+     47.64,
+     "Und dann entscheiden Sie:"
+    ],
+    [
+     49.1,
+     "bestätigen, ablehnen oder als unklar markieren."
+    ]
+   ]
+  },
+  "nutzen": {
+   "film": 61.7,
+   "von": 53.33,
+   "bis": 59.3,
+   "teile": [
+    [
+     53.33,
+     "So prüfen Sie weniger von Hand,"
+    ],
+    [
+     55.34,
+     "behalten alle Projekte im Blick"
+    ],
+    [
+     56.9,
+     "und vergessen weniger auf der Rechnung."
+    ]
+   ]
+  },
+  "name": {
+   "film": 69.95,
+   "von": 59.8,
+   "bis": 61.55,
+   "teile": [
+    [
+     59.8,
+     "RechnungRadar AI."
+    ]
+   ],
+   "imBild": true
+  },
+  "claim": {
+   "film": 72.15,
+   "von": 61.92,
+   "bis": 64.6,
+   "teile": [
+    [
+     61.92,
+     "Was vereinbart war, gehört auf die Rechnung."
+    ]
+   ],
+   "imBild": true
+  }
+ },
+ "WORT": {
+  "natuerlich": 2.47,
+  "wochen": 4.55,
+  "rechnungSchreiben": 5.949999999999998,
+  "nichtDarauf": 8.47,
+  "name": 10.899999999999999,
+  "angebot": 12.68,
+  "auftrag": 13.560000000000002,
+  "aenderungen": 14.39,
+  "rechnung": 15.060000000000002,
+  "fehlen": 16.72,
+  "pdf": 25.46,
+  "word": 26.36,
+  "excel": 27.060000000000002,
+  "email": 27.659999999999997,
+  "starten": 29.42,
+  "kiPruefung": 30.019999999999996,
+  "zusaetzlich": 38.11000000000001,
+  "stundenbasis": 39.76,
+  "elf": 42.82000000000001,
+  "keine": 45.489999999999995,
+  "stelle": 48.95,
+  "betrag": 50.39999999999999,
+  "sicher": 51.95,
+  "entscheiden": 54.41,
+  "bestaetigen": 55.709999999999994,
+  "ablehnen": 56.61,
+  "unklar": 57.709999999999994,
+  "vonHand": 61.870000000000005,
+  "projekte": 63.870000000000005,
+  "vergessen": 65.67,
+  "schlussName": 69.95,
+  "claim": 72.14999999999999
+ },
+ "SCHRITTE_AB": [
+  18.78,
+  19.1,
+  19.42,
+  19.74
+ ],
+ "ABLAUF": {
+  "klein": 20.5,
+  "neu": 21.6,
+  "anlegen": 22.98,
+  "dokumente": 23.42,
+  "auswaehlen": 23.95,
+  "fallenlassen": 24.55,
+  "erkannt": 25.2,
+  "weiterUnten": 26.98,
+  "speichern": 28.32,
+  "pruefung": 28.98,
+  "starten": 30.2,
+  "gefunden": 32.95,
+  "radar": 34.55
+ },
+ "BEISPIEL": {
+  "ab": 34.6,
+  "frei": 36.75,
+  "zurMail": 36.95,
+  "zuStunden": 41.55,
+  "zurRechnung": 44.55,
+  "faellt": 45.489999999999995,
+  "ende": 48
+ },
+ "TIPP": 59.33333333333333,
+ "LANDUNG": 74.66666666666666,
+ "DAUER": 78.66666666666666
+}
