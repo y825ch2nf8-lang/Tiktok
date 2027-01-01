@@ -46,14 +46,16 @@ const MELDUNG: Kasten = { x: 12, y: 8, b: 366, h: 52 };
 /* ---------- hochkant: Fenster mit Kamera ---------- */
 
 const RAHMEN: FensterMass = { x: 64, y: 420, b: 900, h: 830 };
+/** Auch hier endet jeder Ausschnitt in einer Lücke zwischen zwei Zeilen. */
 const FAHRT: Fahrt = [
   [0, 0, { x: 195, y: 440, zoom: 2.308 }],
-  [48.85, 0.6, { x: 195, y: 528, zoom: 2.308 }],
+  [48.85, 0.6, { x: 195, y: 431, zoom: 2.308 }],
   [50.28, 0.53, { x: 195, y: 390, zoom: 2.308 }],
-  [51.9, 0.5, { x: 195, y: 470, zoom: 2.308 }],
   [54.6, 0.6, { x: 195, y: 640, zoom: 2.308 }],
-  [TIPP + 0.6, 0.5, { x: 195, y: 180, zoom: 2.308 }],
+  [TIPP + 0.6, 0.5, { x: 195, y: 171, zoom: 2.42 }],
 ];
+/** Abstand des Rahmens: um einen Textblock mehr als um einen Knopf. */
+const LUFT = { text: 22, knopf: 10 };
 
 /** Rahmen um das, was gerade genannt wird, in Pixeln der App. */
 function rahmenBei(t: number): Kasten {
@@ -61,7 +63,7 @@ function rahmenBei(t: number): Kasten {
   const nach = (a: Kasten, b: Kasten, x: number): Kasten => ({ x: misch(a.x, b.x, x), y: misch(a.y, b.y, x), b: misch(a.b, b.b, x), h: misch(a.h, b.h, x) });
   let k = nach(s, kasten("handy", T, "sicherheit", "betrag"), anteil(t, 49.75, 50.28, fahren));
   const sicher = kasten("handy", T, "sicherheit", "sicherheit");
-  k = nach(k, { ...sicher, h: 47 }, anteil(t, WORT.sicher - 0.25, WORT.sicher + 0.15, fahren));
+  k = nach(k, { ...sicher, h: 44 }, anteil(t, WORT.sicher - 0.25, WORT.sicher + 0.15, fahren));
   return knopfRahmen(t, k);
 }
 
@@ -97,14 +99,14 @@ export function punktBeimEntscheiden(t: number, hoch: boolean): Punkt2 & { r: nu
     p = { x: misch(p.x, ziel.x, x), y: misch(p.y, ziel.y, x), r: misch(p.r, r, x) };
   };
   if (hoch) {
-    const ecke = (k: Kasten) => {
+    const ecke = (k: Kasten, luft: number) => {
       const o = amFenster(t, k);
-      return { x: o.x - 16, y: o.y - 14 };
+      return { x: o.x - luft - 6, y: o.y - luft - 4 };
     };
-    weiter(48.85, 0.75, ecke(rahmenBei(Math.min(t, WORT.bestaetigen - 0.21))), 24);
+    weiter(48.85, 0.75, ecke(rahmenBei(Math.min(t, WORT.bestaetigen - 0.21)), LUFT.text), 24);
     const leiste = amFenster(t, LEISTE);
     weiter(Z.wechsel + 0.5, 0.55, { x: leiste.x - 6, y: leiste.y + 50 }, 24);
-    weiter(WORT.bestaetigen + 0.1, 0.4, ecke(rahmenBei(t)), 24);
+    weiter(WORT.bestaetigen + 0.1, 0.4, ecke(rahmenBei(t), LUFT.knopf), 24);
     const knopf = amFenster(TIPP, kasten("handy", T, "sicherheit", "bestaetigen"));
     weiter(TIPP + 0.02, 0.3, { x: knopf.x + knopf.b / 2, y: knopf.y + knopf.h * 0.28 }, 26);
     return p;
@@ -147,8 +149,7 @@ interface Teilbild {
   abgang: number;
 }
 
-function Ring({ k, auf, rand = 5, radius }: { k: Kasten; auf: number; rand?: number; radius: number }) {
-  const luft = rand + 5;
+function Ring({ k, auf, rand = 5, luft = rand + 5, radius }: { k: Kasten; auf: number; rand?: number; luft?: number; radius: number }) {
   return <div style={{ position: "absolute", left: k.x - luft, top: k.y - luft, width: k.b + luft * 2, height: k.h + luft * 2, boxSizing: "border-box", border: `${rand}px solid ${F.tinte}`, borderRadius: radius + luft, opacity: auf }} />;
 }
 
@@ -207,7 +208,7 @@ function Hochkant({ t, bild, herein, abgang }: Teilbild) {
     <div style={{ position: "absolute", inset: 0, opacity: Math.min(anteil(herein, 0, 0.4, gerade), 1 - abgang), transform: `translateY(${(1 - herein) * 300}px)` }}>
       <Schritte t={t} hoch auftritt={[0, 0, 0, Z.herein]} klein={1} stand={3} abgang={0} />
       <Fenster geraet="handy" mass={RAHMEN} kamera={kamera} lagen={[{ teil: T, plan: [[0, bild], [1, bild]], ab: 0 }]} t={t} radius={34} />
-      <Ring k={ring} auf={auf} radius={26} />
+      <Ring k={ring} auf={auf} luft={t < Z.wechsel + 0.5 ? LUFT.text : LUFT.knopf} radius={t < Z.wechsel + 0.5 ? 10 : 26} />
       <Tippwelle ort={finger} t={t} wann={TIPP} groesse={220} />
       <Finger ort={finger} t={t} tipps={[TIPP]} />
     </div>

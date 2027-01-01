@@ -27,7 +27,7 @@ Gebraucht werden Node 22.18 oder neuer, ffmpeg und die Pakete aus `npm install`.
 cd rechnungradar/video
 npm install
 npm run entwurf      # kleine, schnelle Fassung zum Ansehen (rund anderthalb Minuten auf vier Kernen)
-npm run film         # beide Formate in 4K, rund eine halbe Stunde auf vier Kernen
+npm run film         # beide Formate in 4K, rund 20 Minuten auf vier Kernen
 npm run fertig       # Bild und Ton verbinden, Ergebnis in fertig/
 ```
 

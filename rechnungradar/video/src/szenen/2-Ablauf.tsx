@@ -40,28 +40,27 @@ const lagen = (g: Geraet): Lage[] => {
   ];
 };
 
+/** Die Ausschnitte enden immer in einer Lücke zwischen zwei Zeilen, damit am Rand kein Text angeschnitten ist. */
 const FAHRT: Record<Geraet, Fahrt> = {
   breit: [
     [0, 0, { x: 560, y: 350, zoom: 1.143 }],
     [22.05, 0.8, { x: 560, y: 350, zoom: 1.92 }],
-    [23.55, 0.6, { x: 690, y: 440, zoom: 1.42 }],
-    [25.25, 0.6, { x: 560, y: 380, zoom: 1.675 }],
-    [28.2, 0.5, { x: 600, y: 440, zoom: 1.675 }],
-    [28.85, 0.48, { x: 700, y: 450, zoom: 1.5 }],
-    [31.0, 0.6, { x: 690, y: 470, zoom: 1.6 }],
-    [33.7, 0.7, { x: 688, y: 460, zoom: 1.6 }],
+    [23.55, 0.6, { x: 688, y: 378, zoom: 1.5 }],
+    [25.25, 0.6, { x: 560, y: 390, zoom: 1.6 }],
+    [28.85, 0.48, { x: 688, y: 442, zoom: 1.55 }],
+    [33.7, 0.7, { x: 688, y: 446, zoom: 1.575 }],
   ],
   handy: [
     [0, 0, { x: 195, y: 180, zoom: 2.308 }],
-    [21.5, 0.75, { x: 195, y: 612, zoom: 2.308 }],
+    [21.5, 0.75, { x: 195, y: 607, zoom: 2.308 }],
     // Hochkant springt die Kamera mit der Seite. Sonst läge der Finger kurz auf der Leiste unten statt auf dem nächsten Knopf.
     [SEITE.angelegt, 0, { x: 195, y: 462, zoom: 2.308 }],
-    [25.2, 0.5, { x: 195, y: 420, zoom: 2.308 }],
-    [26.98, 0.4, { x: 195, y: 384, zoom: 2.308 }],
-    [28.2, 0.5, { x: 195, y: 620, zoom: 2.308 }],
-    [SEITE.gespeichert, 0, { x: 195, y: 556, zoom: 2.308 }],
+    [25.2, 0.5, { x: 195, y: 412, zoom: 2.308 }],
+    [26.98, 0.4, { x: 195, y: 389, zoom: 2.308 }],
+    [28.2, 0.5, { x: 195, y: 610, zoom: 2.308 }],
+    [SEITE.gespeichert, 0, { x: 195, y: 544, zoom: 2.308 }],
     [30.95, 0.55, { x: 195, y: 500, zoom: 2.308 }],
-    [33.6, 0.6, { x: 195, y: 536, zoom: 2.308 }],
+    [33.6, 0.6, { x: 195, y: 544, zoom: 2.308 }],
   ],
 };
 
@@ -74,9 +73,9 @@ const WEGE: Record<Geraet, Weg> = {
     [22.45, 0.3, { x: 470, y: 376 }],
     [Z.anlegen - 0.05, 0.4, ort("breit", "1-projekt", "anlegen")],
     // links vom Untertitel, damit die Dateien nichts verdecken
-    [23.62, 0.5, { x: 84, y: 660 }],
-    [Z.fallenlassen - 0.12, 0.75, { x: 688, y: 570 }],
-    [25.5, 0.5, { x: 905, y: 300 }],
+    [23.62, 0.5, { x: 134, y: 607 }],
+    [Z.fallenlassen - 0.12, 0.75, { x: 688, y: 545 }],
+    [25.5, 0.5, { x: 720, y: 330 }],
     [Z.speichern - 0.08, 0.6, ort("breit", "2-dokumente", "speichern")],
     [Z.pruefung - 0.02, 0.4, mitte(kasten("breit", "2-dokumente", "gespeichert", "knopf"))],
     [Z.starten - 0.05, 0.4, ort("breit", "3-pruefung", "starten")],
