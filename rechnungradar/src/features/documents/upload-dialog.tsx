@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardPaste, FileUp, RotateCcw, Trash2 } from "lucide-react";
+import { CircleCheck, ClipboardPaste, FileUp, RotateCcw, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, type Dispatch, type DragEvent, type SetStateAction } from "react";
 import { Button, IconButton } from "@/components/ui/button";
 import { Dialog, DialogCancel } from "@/components/ui/dialog";
@@ -24,7 +24,7 @@ export const FORMATS = "PDF, Word (.docx), Excel (.xlsx), E-Mail (.eml) oder Tex
 interface Item {
   id: string;
   name: string;
-  state: "reading" | "rejected" | "ready" | "saving" | "failed";
+  state: "reading" | "rejected" | "ready" | "saving" | "saved" | "failed";
   draft: DraftDocument | null;
   message: string | null;
 }
@@ -88,18 +88,20 @@ export function UploadDialog({ projectId, existing, presetKind, files, startWith
       patch(item.id, { state: "saving", message: null });
       try {
         await save.mutateAsync(item.draft);
-        remove(item.id);
+        patch(item.id, { state: "saved" });
         saved += 1;
       } catch (cause) {
         patch(item.id, { state: "failed", message: errorMessage(cause) });
         failed += 1;
       }
     }
-    // Hat alles geklappt, zeigt Schritt 2 die Dokumente. Sonst bleiben hier nur die übrig, die noch fehlen.
     if (saved > 0 && failed > 0) toast.success(`${count(saved, "Dokument", "Dokumente")} gespeichert`);
+    // Die Liste bleibt beim Speichern unverändert stehen, damit nichts springt. Hat alles geklappt, zeigt Schritt 2 die Dokumente.
+    // Sonst bleiben nur die übrig, die noch fehlen. Abgelehnte Dateien soll man noch lesen können.
     setItems((current) => {
-      // Nur schließen, wenn nichts mehr offen ist. Abgelehnte Dateien soll man noch lesen können.
-      if (current.length === 0) window.setTimeout(onClose, 0);
+      const open = current.filter((item) => item.state !== "saved");
+      if (open.length > 0) return open;
+      window.setTimeout(onClose, 0);
       return current;
     });
   };
@@ -111,7 +113,7 @@ export function UploadDialog({ projectId, existing, presetKind, files, startWith
   };
 
   const pending = items.filter((item) => item.state === "ready" || item.state === "failed").length;
-  const busy = items.some((item) => item.state === "saving");
+  const busy = items.some((item) => item.state === "saving" || item.state === "saved");
   const reading = items.some((item) => item.state === "reading");
 
   return (
@@ -127,7 +129,7 @@ export function UploadDialog({ projectId, existing, presetKind, files, startWith
           <>
             <DialogCancel onClick={onClose} disabled={busy} />
             <Button onClick={() => void saveAll()} busy={busy} disabled={pending === 0 || reading}>
-              {pending === 0 && !busy ? "Speichern" : `${count(Math.max(pending, busy ? 1 : 0), "Dokument", "Dokumente")} speichern`}
+              {busy ? "Wird gespeichert" : pending === 0 ? "Speichern" : `${count(pending, "Dokument", "Dokumente")} speichern`}
             </Button>
           </>
         ) : undefined
@@ -195,6 +197,7 @@ export function UploadDialog({ projectId, existing, presetKind, files, startWith
                 <ItemRow
                   key={item.id}
                   item={item}
+                  locked={busy}
                   duplicate={existing.some((document) => document.fileName === item.name && document.sizeBytes === item.draft?.sizeBytes)}
                   onKind={(kind) => item.draft && patch(item.id, { draft: withKind(item.draft, kind) })}
                   onRemove={() => remove(item.id)}
@@ -208,7 +211,16 @@ export function UploadDialog({ projectId, existing, presetKind, files, startWith
   );
 }
 
-function ItemRow({ item, duplicate, onKind, onRemove }: { item: Item; duplicate: boolean; onKind: (kind: DocumentKind) => void; onRemove: () => void }) {
+interface RowProps {
+  item: Item;
+  /** Während gespeichert wird, lässt sich nichts ändern oder entfernen. */
+  locked: boolean;
+  duplicate: boolean;
+  onKind: (kind: DocumentKind) => void;
+  onRemove: () => void;
+}
+
+function ItemRow({ item, locked, duplicate, onKind, onRemove }: RowProps) {
   const { draft, state } = item;
   const facts = draft ? factsLine(draft.facts) : "";
   return (
@@ -221,25 +233,28 @@ function ItemRow({ item, duplicate, onKind, onRemove }: { item: Item; duplicate:
           </p>
           <p className="text-sm text-ink-2" role="status">
             {state === "reading" && "Wird ausgelesen"}
-            {state === "saving" && "Wird gespeichert"}
-            {(state === "ready" || state === "failed") && (facts || (draft?.extractionStatus === "done" ? "Text gelesen" : ""))}
+            {draft && (facts || (draft.extractionStatus === "done" ? "Text gelesen" : ""))}
+            {state === "saving" && <span className="sr-only">. Wird gespeichert</span>}
+            {state === "saved" && <span className="sr-only">. Gespeichert</span>}
           </p>
         </div>
         {state === "reading" || state === "saving" ? (
-          <Spinner className="m-3 size-5 text-teal-700" />
+          <Spinner className="mt-1.5 mr-1.5 mb-3 ml-3 size-5 shrink-0 text-teal-700" />
+        ) : state === "saved" ? (
+          <CircleCheck className="mt-1.5 mr-1.5 mb-3 ml-3 size-5 shrink-0 text-mint-700" aria-hidden="true" />
         ) : (
-          <IconButton label={`${item.name} entfernen`} onClick={onRemove} className="-mt-1.5 -mr-1.5">
+          <IconButton label={`${item.name} entfernen`} onClick={onRemove} disabled={locked} className="-mt-1.5 -mr-1.5">
             <Trash2 className="size-5" aria-hidden="true" />
           </IconButton>
         )}
       </div>
-      {draft && state !== "saving" && (
+      {draft && (
         <div className="mt-2 flex items-center gap-3 sm:ml-9">
           <span className="shrink-0 text-sm text-ink-2" aria-hidden="true">
             Erkannt als
           </span>
           <div className="min-w-0 flex-1 sm:max-w-64">
-            <KindSelect label={`Art von ${item.name}`} value={draft.kind} onChange={onKind} />
+            <KindSelect label={`Art von ${item.name}`} value={draft.kind} onChange={onKind} disabled={locked} />
           </div>
         </div>
       )}

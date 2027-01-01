@@ -14,6 +14,27 @@ test("erklärt, warum eine Datei nicht geht", async ({ page }) => {
   await expect(dialog.getByRole("button", { name: "Speichern" })).toBeDisabled();
 });
 
+test("beim Speichern bleibt die Liste ruhig stehen, bis das Fenster zu ist", async ({ page }) => {
+  await startDemo(page);
+  await createProject(page, "Ruhetest");
+  const { dialog, save } = await uploadFiles(page, sample("kita", "Angebot_AN-2026-126.pdf", "Auftrag_Gemeinde_Wolkenburg.docx", "Stundennachweis_Kita.xlsx"));
+  // Ein Springen dauert nur Sekundenbruchteile. Deshalb schreibt die Seite jede Änderung selbst mit.
+  const before = await dialog.getByRole("list").evaluate((list) => {
+    const heights: number[] = [];
+    Object.assign(window, { heights });
+    const frame = list.closest("[role=dialog]") as HTMLElement;
+    new MutationObserver(() => {
+      if (frame.isConnected) heights.push(frame.querySelector("ul")?.offsetHeight ?? 0);
+    }).observe(frame, { attributes: true, characterData: true, childList: true, subtree: true });
+    return (list as HTMLElement).offsetHeight;
+  });
+  await save.click();
+  await expect(dialog).toBeHidden();
+  const heights = await page.evaluate(() => (window as unknown as { heights: number[] }).heights);
+  expect(heights.length).toBeGreaterThan(0);
+  expect([...new Set(heights)]).toEqual([before]);
+});
+
 test("Text einfügen, bearbeiten, Art ändern, Original laden, löschen", async ({ page }) => {
   await startDemo(page);
   await createProject(page, "Texttest");

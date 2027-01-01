@@ -21,7 +21,7 @@ import type {
 import { addDays, toIsoDate } from "@/lib/format";
 import samples from "./beispiele.json";
 
-/** Bei jeder Änderung am Aufbau oder an den Beispieldaten erhöhen. */
+/** Erhöhen, wenn gespeicherte Demos nicht mehr zum Aufbau passen. Sie werden dann neu angelegt. */
 export const DEMO_SCHEMA = 2;
 
 const BERGER = "demo-berger";
@@ -46,7 +46,10 @@ interface ProjectSeed {
   startDate: string;
   status: ProjectStatus;
   createdDaysAgo: number;
-  /** Tage seit der letzten Prüfung. Fehlt die Angabe, wurde noch nicht geprüft. */
+  /**
+   * Tage seit der letzten Prüfung. Fehlt die Angabe, wurde noch nicht geprüft.
+   * Höchstens 150: So liegt jede Prüfung auch am Monatsanfang in den letzten 6 Monaten, die der Bericht zeigt.
+   */
   reviewedDaysAgo?: number;
   decisions?: Decision[];
   uploadedBy?: Id;
@@ -108,7 +111,7 @@ const PROJECTS: ProjectSeed[] = [
   {
     key: "treppenhaus", company: BERGER, name: "Treppenhaus Gartenstraße", customer: "Hausverwaltung Gartenstraße", status: "archived",
     description: "Anstrich, Handlauf und Fluchtwegbeleuchtung.",
-    startDate: "2026-04-20", createdDaysAgo: 280, reviewedDaysAgo: 155,
+    startDate: "2026-04-20", createdDaysAgo: 280, reviewedDaysAgo: 148,
     decisions: [
       { match: "Fluchtwegbeleuchtung", status: "confirmed", by: JANA, amount: 1260 },
       { match: "Handlauf", status: "rejected", by: "demo-tom", note: "Tatsächlich nur 26 m verbaut." },

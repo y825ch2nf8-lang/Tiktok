@@ -2,6 +2,8 @@ import "fake-indexeddb/auto";
 import { describe, expect, it } from "vitest";
 import { DemoRepository } from "@/data/demo/demo-repository";
 import { createDemoState } from "@/demo/create-state";
+import { lastMonths, periodReport } from "@/domain/report";
+import { summarizeProjects } from "@/domain/stats";
 import { repositoryContract } from "../vertrag";
 
 repositoryContract("Demo", async () => new DemoRepository({ aiAvailable: false }));
@@ -25,6 +27,16 @@ describe("Beispieldaten", () => {
     expect(state.findings.every((entry) => (entry.decidedAt ?? "") < now)).toBe(true);
     for (const list of [state.projects, state.documents, state.findings, state.tasks, state.events, state.activities]) {
       expect(new Set(list.map((entry) => entry.id)).size).toBe(list.length);
+    }
+  });
+
+  it("zeigen im Bericht an jedem Tag dasselbe Bild, auch am Monatsanfang", () => {
+    for (let month = 0; month < 12; month += 1) {
+      const now = new Date(2027, month, 1, 9, 0);
+      const { projects, documents, findings, runs } = createDemoState(now);
+      const own = projects.filter((project) => project.companyId === "demo-berger");
+      const report = periodReport(summarizeProjects(own, documents, findings), runs, lastMonths(6, now));
+      expect([now.getMonth(), report.reviewed.length, report.confirmedAmount]).toEqual([month, 6, 4405]);
     }
   });
 

@@ -146,8 +146,8 @@ test("Berichte: Zeitraum wählen und als PDF und CSV speichern", async ({ page }
   expect((await contentOf(pdf)).subarray(0, 5).toString()).toBe("%PDF-");
   await dialog.getByRole("button", { name: "Schließen" }).click();
 
-  // Ein einzelner Monat ohne Prüfung bietet einen Ausweg an.
-  await page.getByLabel("Zeitraum").selectOption({ index: 5 });
+  // Ein einzelner Monat ohne Prüfung bietet einen Ausweg an. Die Demo beginnt erst fünf Monate vor heute, dieser liegt davor.
+  await page.getByLabel("Zeitraum").selectOption({ index: 10 });
   await expect(page.getByText("In diesem Zeitraum wurde nichts geprüft")).toBeVisible();
   await expect(page.getByRole("button", { name: "Exportieren" })).toBeDisabled();
   await page.getByRole("button", { name: "Letzte 12 Monate zeigen" }).click();

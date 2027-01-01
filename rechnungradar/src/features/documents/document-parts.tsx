@@ -25,9 +25,9 @@ export function factsLine(facts: DocumentFacts): string {
     .join(", ");
 }
 
-export function KindSelect({ value, onChange, label, id }: { value: DocumentKind; onChange: (kind: DocumentKind) => void; label?: string; id?: string }) {
+export function KindSelect({ value, onChange, label, id, disabled }: { value: DocumentKind; onChange: (kind: DocumentKind) => void; label?: string; id?: string; disabled?: boolean }) {
   return (
-    <Select id={id} aria-label={label} value={value} onChange={(event) => onChange(event.target.value as DocumentKind)}>
+    <Select id={id} aria-label={label} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value as DocumentKind)}>
       {DOCUMENT_KINDS.map((kind) => (
         <option key={kind} value={kind}>
           {documentKindLabel[kind]}
